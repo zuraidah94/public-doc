@@ -22578,6 +22578,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf147", "29 Nov 2026", ["📱 Butang tutup (X) besar di penjuru kanan atas semua skrin telefon", "⌨️ Tekan Esc untuk menutup telefon", "🔓 Apl yang membuka panel penuh (Panduan, Simpan & Muat) tidak lagi tersekat", "🧩 Panel dipulihkan seperti asal selepas telefon ditutup"]],
    ["hf146", "28 Nov 2026", ["📱 Antara muka telefon lama diganti telefon baharu; semua 56 apl dibuka dalam bingkai telefon", "🎨 Ikon apl lukisan tangan yang seragam pada skrin utama", "🧹 Panel telefon lama tidak lagi dipaparkan", "💾 Simpanan kekal seperti biasa"]],
    ["hf145", "28 Nov 2026", ["📱 Telefon pintar: casing 3D dan HF, charm gelung bulat, wallpaper, dan satu tempat Tema untuk semua", "💬 Kecoh digabung dengan Gramku dan Ciap dalam satu apl sosial", "🛒 Pasar Kilat: kedai online dengan kupon, harga kumpulan, ulasan dan troli", "🏠 Semua rumah kini 3D: kampung, bertingkat, estet dan istana; simpanan lama dipindah sendiri", "💰 Cukai naik pada teres 2 tingkat dan banglo 3-4 tingkat", "🧹 Aset rumah dan perabot lama dibuang"]],
    ["hf144", "28 Nov 2026", ["🗺️ Ikon Peta dan kad kedai kini bangunan kecil yang seragam dengan sekolah dan hospital (tiada kotak atau bulatan)", "🧍 Pose Nadia: menonton TV dan mengisi mesin basuh dilukis semula, termasuk rehat dan menyiram pokok", "⚡ Fail permainan lebih kecil kira-kira 135 KB"]],
@@ -46331,7 +46332,7 @@ try { (() => {   /* an IIFE: block-level function declarations would otherwise l
  const avatar = (n, sz) => `<span class="av" style="background:${hue(n)};${sz ? `width:${sz}px;height:${sz}px;font-size:${Math.round(sz * .42)}px` : ""}">${E(String(n).trim().charAt(0).toUpperCase())}</span>`;
  const unreadTot = () => { const P = ph(false); if (!P) return 0; let n = 0; const a = me(); if (!a) return 0; for (const k in P.T) if (k.indexOf(a.id + "|") === 0) n += P.T[k].u || 0; return n };
  const css = () => `<style id="hfphcss">
-#hfph{position:fixed;inset:0;padding:8px 0 0;box-sizing:border-box;z-index:92;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(40,22,10,.55);touch-action:manipulation}
+#hfph{position:fixed;inset:0;padding:max(8px,env(safe-area-inset-top)) 0 env(safe-area-inset-bottom);box-sizing:border-box;z-index:92;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(40,22,10,.55);touch-action:manipulation}
 #hfph[hidden]{display:none}
 #hfph .hff{position:relative;box-sizing:border-box;width:min(390px,100%);height:100%;padding:9px;border-radius:42px;filter:drop-shadow(0 12px 26px rgba(0,0,0,.5))}
 #hfph .hff.hc{height:min(844px,calc(100% - 84px));margin-bottom:84px}
@@ -46339,7 +46340,9 @@ try { (() => {   /* an IIFE: block-level function declarations would otherwise l
 #hfph .hff::after{content:"";position:absolute;right:-3px;top:160px;width:4px;height:78px;border-radius:0 3px 3px 0;background:rgba(0,0,0,.45)}
 #hfph .hfp{position:relative;display:flex;flex-direction:column;width:100%;height:100%;border-radius:33px;background:var(--bg);color:var(--fg);font:600 14px/1.4 system-ui,-apple-system,sans-serif;overflow:hidden;box-sizing:border-box;box-shadow:0 0 0 3px #0c0c10}
 #hfph .hfp::before{content:"";position:absolute;top:7px;left:50%;transform:translateX(-50%);width:76px;height:21px;border-radius:12px;background:#050507;z-index:4;pointer-events:none}
-#hfph .st span:nth-child(2){visibility:hidden}
+#hfph .st span:nth-child(2){visibility:hidden;flex:1}
+#hfph .xx{flex:0 0 auto;width:44px;height:44px;min-width:44px;min-height:44px;border:0;border-radius:50%;background:#2b1d14;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.85);font:800 20px/1 system-ui;padding:0;margin-left:4px;z-index:6}
+#hfph .xx:active{filter:brightness(.9)}
 #hfph .hfch{position:absolute;right:20px;top:calc(100% - 34px);margin-top:0;pointer-events:none;transform-origin:50% 0;animation:hfsw 3.6s ease-in-out infinite;z-index:5}
 #hfph .hfch.hbk{right:14px;top:calc(100% - 22px);margin-top:0}
 #hfph .bkw{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(390px,100%);height:100%;padding:8px 10px 10px;box-sizing:border-box;overflow:auto;background:#fff8ee;color:#3b2a20;border-radius:30px;animation:hfflip .45s ease}
@@ -46371,7 +46374,7 @@ try { (() => {   /* an IIFE: block-level function declarations would otherwise l
 @media (prefers-reduced-motion:reduce){#hfph .hfch svg{animation:none}}
 @media (min-width:600px){#hfph .hff{height:min(780px,94vh);width:min(372px,100%);padding:10px;border-radius:46px}#hfph .hff.hc{height:min(780px,calc(94vh - 84px))}#hfph .hfp{border-radius:36px}}
 @media (max-width:599px){#hfph .hff{padding:7px;border-radius:38px}#hfph .hfp{border-radius:31px}}
-#hfph .st{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:7px 14px 4px;padding:3px 10px;border-radius:10px;background:rgba(255,255,255,.88);color:#111;font:600 12px system-ui;flex:0 0 auto}
+#hfph .st{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:7px 10px 4px;padding:0 3px 0 12px;min-height:46px;box-sizing:border-box;border-radius:10px;background:rgba(255,255,255,.88);color:#111;font:600 12px system-ui;flex:0 0 auto}
 #hfph .hfc>.home{flex:1 1 auto;overflow:hidden;min-height:0}
 #hfph .hfb{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #hfph button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -46725,7 +46728,7 @@ try { (() => {   /* an IIFE: block-level function declarations would otherwise l
  function vChat() {
   const c = cOf(VIEW.k); if (!c) { VIEW = { v: "msgs" }; return vMsgs() }
   const T = th(c); T.u = 0; badges();
-  return `<div class="hd"><button class="bt" type="button" data-a="msgs" aria-label="Kembali">‹</button>${avatar(c.name, 38)}<h3>${E(c.name)}<small id="hfphst"></small></h3>${c.s || c.g ? "" : `<button class="bt" type="button" data-a="call" aria-label="Telefon ${E(c.name)}">📞</button>`}<button class="bt" type="button" data-a="home" aria-label="Tutup perbualan">✕</button></div>
+  return `<div class="hd"><button class="bt" type="button" data-a="msgs" aria-label="Kembali">‹</button>${avatar(c.name, 38)}<h3>${E(c.name)}<small id="hfphst"></small></h3>${c.s || c.g ? "" : `<button class="bt" type="button" data-a="call" aria-label="Telefon ${E(c.name)}">📞</button>`}</div>
   <div class="hfb" id="hfphm"></div><div id="hfphx"></div><div class="qr" id="hfphq"></div>
   <div class="cm"><button class="bt" type="button" data-a="cam2" aria-label="Hantar gambar">📷</button><button class="bt" type="button" data-a="emo" aria-label="Emoji">😊</button><input id="hfphin" type="text" maxlength="160" placeholder="Tulis mesej" aria-label="Tulis mesej" autocomplete="off"><button class="go" type="button" data-a="send" aria-label="Hantar">↑</button></div>`;
  }
@@ -47181,12 +47184,12 @@ try { (() => {   /* an IIFE: block-level function declarations would otherwise l
   if (tab === "case") { const keys = Object.keys(CASES).map(k => "c:" + k).concat(Object.keys(PCASE).filter(k => k !== "auto")); ctl = `<div class="chp">${keys.map(k => `<button type="button" data-a="pc" data-v="${k}" class="${ck === k ? "on" : ""}" aria-pressed="${ck === k}"><i style="background:${dot(k)}"></i>${E(nm(k).replace(/^\S+ (?=[A-Z])/, ""))}<small>${ownedCase(a, k) ? "dimiliki" : "RM " + price(k)}</small></button>`).join("")}</div>${ownedCase(a, ck) ? "" : `<p style="margin:4px 0;text-align:center">Pratonton sahaja. Casing ini RM ${price(ck)}.</p><button class="bt pr" type="button" data-a="shop">🛍️ Beli di Pasar Kilat</button>`}` }
   else if (tab === "charm") { const ownT = k => k === "tiada" || own(a, "hfCharms").includes(k); ctl = `<div class="chp"><button type="button" data-a="pt" data-v="tiada" class="${ct === "tiada" ? "on" : ""}" aria-pressed="${ct === "tiada"}">🚫 Tiada charm</button>${Object.entries(CHARMSETS).map(([k, v]) => `<button type="button" data-a="pt" data-v="${k}" class="${ct === k ? "on" : ""}" aria-pressed="${ct === k}">${E(v[0])}<small>${ownT(k) ? "dimiliki" : "RM " + v[1]}</small></button>`).join("")}</div>${ownT(ct) ? "" : `<p style="margin:4px 0;text-align:center">Pratonton sahaja. Charm ini RM ${CHARMSETS[ct][1]}.</p><button class="bt pr" type="button" data-a="shop">🛍️ Beli di Pasar Kilat</button>`}` }
   else { const cw = a.phoneWP || "auto"; const lst = [["auto", "✨ Ikut gaya saya"]].concat(Object.entries(WP).filter(([k]) => k !== "auto").map(([k, v]) => [k, v[0]]), Object.entries(WPS).filter(([k]) => k !== "ikut").map(([k, v]) => ["svg:" + k, v[0]])); ctl = `<div class="chp">${lst.map(([k, l]) => `<button type="button" data-a="wp" data-v="${k}" class="${cw === k ? "on" : ""}" aria-pressed="${cw === k}">${E(l)}</button>`).join("")}</div><p style="text-align:center;color:var(--mu)">Wallpaper dipakai terus pada skrin telefon.</p>` }
-  return `<div style="display:flex;gap:8px;width:100%;align-items:center"><button class="bt" type="button" data-a="home" aria-label="Pusing semula ke depan">‹ Depan</button><b style="flex:1;text-align:center">Belakang telefon</b></div>${bkHtml(prevCase, prevCh)}<div class="tps" style="padding:0"><button type="button" data-a="bt" data-v="case" class="${tab === "case" ? "on" : ""}">Casing</button><button type="button" data-a="bt" data-v="charm" class="${tab === "charm" ? "on" : ""}">Charm</button><button type="button" data-a="bt" data-v="wp" class="${tab === "wp" ? "on" : ""}">Wallpaper</button></div>${ctl}`;
+  return `<div style="display:flex;gap:8px;width:100%;align-items:center"><button class="bt" type="button" data-a="home" aria-label="Pusing semula ke depan">‹ Depan</button><b style="flex:1;text-align:center">Belakang telefon</b><button class="xx" type="button" data-a="x" aria-label="Tutup telefon">✕</button></div>${bkHtml(prevCase, prevCh)}<div class="tps" style="padding:0"><button type="button" data-a="bt" data-v="case" class="${tab === "case" ? "on" : ""}">Casing</button><button type="button" data-a="bt" data-v="charm" class="${tab === "charm" ? "on" : ""}">Charm</button><button type="button" data-a="bt" data-v="wp" class="${tab === "wp" ? "on" : ""}">Wallpaper</button></div>${ctl}`;
  }
  function draw() {
   if (!UI) return; const t = themeW(); UI.querySelector(".hfp").style.cssText = THEMEVARS(t);
   { const a0 = me(), ff = UI.querySelector(".hff"), bw = UI.querySelector(".bkw"), ch = charmOf(a0); ff.hidden = VIEW.v === "back"; bw.hidden = VIEW.v !== "back"; bw.style.cssText = THEMEVARS(t); ff.style.cssText = caseFront(a0, curCase(a0)); ff.classList.toggle("hc", ch !== "tiada"); const old = ff.querySelector(".hfch"); if (old) old.remove(); if (ch !== "tiada") ff.insertAdjacentHTML("beforeend", `<div class="hfch">${charmImg(ch, 112)}</div>`); if (VIEW.v === "back") bw.innerHTML = vBack(); }
-  const a = me(); UI.querySelector(".st").innerHTML = `<span>${clk()}</span><span>${E((() => { try { return PHONES[phoneOf(a)].n } catch (e) { return first(a.name) } })())}</span><span>📶 🔋${(() => { try { return Math.round(batt(a)) } catch (e) { return 100 } })()}%</span>`;
+  const a = me(); UI.querySelector(".st").innerHTML = `<span>${clk()}</span><span>${E((() => { try { return PHONES[phoneOf(a)].n } catch (e) { return first(a.name) } })())}</span><span>📶 🔋${(() => { try { return Math.round(batt(a)) } catch (e) { return 100 } })()}%</span><button class="xx" type="button" data-a="x" aria-label="Tutup telefon">✕</button>`;
   if (VIEW.v !== "lg" && VIEW.v !== "lgwa") lgUnmount();
   if (VIEW.v === "back") return;
   const bd = UI.querySelector(".hfc"); let h = "";
@@ -47201,11 +47204,11 @@ try { (() => {   /* an IIFE: block-level function declarations would otherwise l
   document.head.insertAdjacentHTML("beforeend", css());
   document.body.insertAdjacentHTML("beforeend", `<div id="hfph" hidden role="dialog" aria-modal="true" aria-label="Telefon pintar"><div class="hff"><div class="hfp"><div class="st"></div><div class="hfc" style="display:flex;flex-direction:column;flex:1 1 auto;min-height:0"></div></div></div><div class="bkw" hidden></div></div>`);
   UI = document.getElementById("hfph");
-  UI.addEventListener("click", ev => { try { onClick(ev) } catch (e) { fail(e) } if (VIEW.v === "lgwa" || VIEW.v === "lg") setTimeout(() => { try { if ((VIEW.v === "lgwa" || VIEW.v === "lg") && LG.sh.length && LG.sh.every(x => x.e.hidden) && (VIEW.v === "lgwa" || phoneView === "home")) go("home") } catch (e) { fail(e) } }, 60) });
+  UI.addEventListener("click", ev => { try { if (ev.target === UI) { close(); return } onClick(ev) } catch (e) { fail(e) } if (VIEW.v === "lgwa" || VIEW.v === "lg") setTimeout(() => { try { if ((VIEW.v === "lgwa" || VIEW.v === "lg") && LG.sh.length && LG.sh.every(x => x.e.hidden) && (VIEW.v === "lgwa" || phoneView === "home")) go("home") } catch (e) { fail(e) } }, 60) });
   UI.addEventListener("input", ev => { try { const t = ev.target; if (t.id === "hfphsch") document.getElementById("hfphlist").innerHTML = newList(t.value); else if (t.id === "hfphss") { VIEW.q = t.value; VIEW.pg = 0; const l = document.getElementById("hfphshl"); if (l) l.innerHTML = shopList(); } else if (t.id === "hfphtx") { VIEW.draft.x = t.value; document.getElementById("hfphcnt").textContent = t.value.length + "/140" } } catch (e) { fail(e) } });
   UI.addEventListener("change", ev => { try { if (ev.target.id === "hfphtag") VIEW.draft.tag = ev.target.value } catch (e) { fail(e) } });
   UI.addEventListener("keydown", ev => { try { if (ev.key === "Enter" && ev.target.id === "hfphin") { ev.preventDefault(); sendTyped() } else if ((ev.key === "Enter" || ev.key === " ") && ev.target.dataset && ev.target.dataset.a === "rx") { ev.preventDefault(); ev.target.click() } } catch (e) { fail(e) } });
-  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && UI && !UI.hidden) { if (VIEW.v === "home") close(); else go("home") } });
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && UI && !UI.hidden) close() });
   const pe = popEl(); pe.addEventListener("click", () => { pe.hidden = true; open("chat", pe.dataset.k) });
  };
  const sendTyped = () => { const i = document.getElementById("hfphin"), c = cOf(VIEW.k); if (!i || !c) return; const t = i.value.trim(); if (!t) return; i.value = ""; send(c, classify(t), t) };
@@ -47213,6 +47216,7 @@ try { (() => {   /* an IIFE: block-level function declarations would otherwise l
   const t = ev.target.closest && ev.target.closest("[data-a]"); if (!t) return; const a = t.dataset.a, v = t.dataset.v, P = ph();
   try { sfx("tap") } catch (e) { }
   switch (a) {
+   case "x": close(); break;
    case "home": go("home"); break; case "msgs": go("msgs"); break; case "new": go("new"); break;
    case "chat": VIEW = { v: "chat", k: v }; draw(); setTimeout(() => { try { const i = document.getElementById("hfphin"); if (i && matchMedia("(hover:hover)").matches) i.focus() } catch (e) { } }, 30); break;
    case "call": { const c = cOf(VIEW.k), a2 = me(); if (c && !c.s && !c.g) { try { useBatt(a2, 3); enqueue(a2, { type: "self", act: "call", npc: c.id }); toast(`📞 ${a2.name} menelefon ${c.name}…`) } catch (e) { fail(e) } } break }
@@ -47274,7 +47278,9 @@ try { (() => {   /* an IIFE: block-level function declarations would otherwise l
   for (const e of L) { LG.sh.push({ e, p: e.parentNode, n: e.nextSibling }); host.appendChild(e) }
   return L.length;
  };
- const mapOpen = () => { const m = document.getElementById("kmap"); return !!(m && !m.hidden) };
+ /* a big fixed overlay of the old game that sits above the popup (Panduan's #guide, z 9000 …) has its own close button: the popup closes behind it, as for the map */
+ const bigOverlay = () => { for (const e of document.body.children) { if (e.id === "hfph" || e.id === "hfpop" || e.id === "hfnote" || e.hidden) continue; const s = getComputedStyle(e); if (s.position === "fixed" && s.display !== "none" && (parseInt(s.zIndex) || 0) > 92 && e.offsetWidth > 200 && e.offsetHeight > 300) return true } return false };
+ const mapOpen = () => { const m = document.getElementById("kmap"); return !!(m && !m.hidden) || bigOverlay() };
  function lgMount(wa, k) {
   const host = document.getElementById("hfphlg"); if (!host) return;
   if (!LG.on) { LG.prev = tab; LG.on = 1 }
@@ -47330,7 +47336,7 @@ try { (() => {   /* an IIFE: block-level function declarations would otherwise l
    const x = UI.querySelector("[data-a]"); if (x && x.focus) UI.querySelector(".hfp").setAttribute("tabindex", "-1");
   } catch (e) { fail(e) }
  }
- function close() { if (UI) UI.hidden = true; lgUnmount(); badges() }
+ function close() { if (UI) UI.hidden = true; try { lgUnmount(); phoneMenu = null; LG.busy = 0; const p = document.getElementById("hfpop"); if (p) p.hidden = true } catch (e) { fail(e) } badges() }
  /* ---- entry buttons and poll ---- */
  /* the entry is the game's own Telefon tab: a tap on it pops the phone up over the house instead of switching tab (one capture listener on that one button, added once) */
  const ensure = () => { };
