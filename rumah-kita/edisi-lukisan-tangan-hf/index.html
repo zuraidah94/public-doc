@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#2c6b5a">
 <meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Rumah Kita — Edisi Lukisan Tangan (HF)</title>
-<link rel="preload" href="game.js?v=hf149" as="script">
+<link rel="preload" href="game.js?v=hf150" as="script">
 <script>/* rk-ringan (laju): the two lists the game asks for first, fetched while game.js still downloads (same URLs, ?v= from the line above) */(function(){try{var v=(/game\.js\?v=([\w.-]+)/.exec(document.querySelector('link[rel=preload][as=script]').getAttribute('href'))||[])[1];if(!v)return;['img/orang-hf/index.json?v='+v,'img/orang/atlas.json'].forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u;document.head.appendChild(l)})}catch(e){}})()</script>
 <div id="rkload" aria-live="polite" style="position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#efe5cf radial-gradient(120% 80% at 50% 30%,#fbf3df 0%,#efe2c4 55%,#dcc9a0 100%);color:#2e2418;font:600 16px system-ui,sans-serif;transition:opacity .35s">
 <div style="width:min(260px,70vw);animation:rkb 3.2s ease-in-out infinite"><svg viewBox="0 0 260 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:block;width:100%;height:auto">
@@ -47,8 +47,9 @@ window.addEventListener('error',function(e){var m=E('rkmsg');if(m&&E('rkload')&&
 
 <script>(function(){
 /* the intro music of the loading screen (hf156, owner's own track, img/audio/intro-rk.m4a, 0.54 MB): fetched only AFTER the first paint (the game's own download is not delayed),
-   tries to play at once, and when the browser blocks it (iOS Safari, Chrome) starts at the first tap on the screen or on the small sound button; fades out and stops when the loading screen goes;
-   once per browser session; a muted choice (rkhf_intro_mute) is remembered and then nothing is fetched; silent when the file is missing. window.RKINTRO is for tests. */
+   tries to play at once, and when the browser blocks it (iOS Safari, Chrome) starts at the first tap on the screen or on the small sound button; hf169: when the loading screen goes and the title screen (.lt-title, "Sambung permainan" / "Simpanan lain") is up, the SAME audio element carries on playing there (no cut, no restart), the small
+   sound button moves onto the title screen, and the music fades out and stops when the player chooses Sambung permainan / Simpanan lain or the title closes (game starts); if there is no title it fades out and stops when the loading screen goes;
+   once per browser session (never replayed after it has stopped); a muted choice (rkhf_intro_mute) is remembered and then nothing is fetched; silent when the file is missing. window.RKINTRO is for tests. */
 var E=function(i){return document.getElementById(i)},R=window.RKINTRO={state:'idle',au:null,played:0,done:0,muted:0};
 try{if(sessionStorage.getItem('rk_intro')==='1'){R.state='skip';return}}catch(e){}
 try{R.muted=localStorage.getItem('rkhf_intro_mute')==='1'?1:0}catch(e){}
@@ -81,9 +82,18 @@ function stop(){if(R.done)return;R.done=1;R.state='fading';try{sessionStorage.se
 function fin(){clearInterval(tm);try{if(au){au.pause();au.removeAttribute('src');au.load()}}catch(e){}try{if(ac)ac.close()}catch(e){}R.state='done';if(b.parentNode)b.parentNode.removeChild(b)}
 /* the loading screen goes: its style turns to opacity 0 / display none */
 function gone(){return l.style.display==='none'||l.style.opacity==='0'}
-try{new MutationObserver(function(){if(gone())stop()}).observe(l,{attributes:true,attributeFilter:['style']})}catch(e){}
+/* hf169: the title screen of the game (created by the game's own script, over the loading screen) takes the music over */
+function findTitle(){return document.querySelector('.lt-title')}
+function titleLive(){var t=findTitle();return !!t&&t.style.opacity!=='0'&&t.style.pointerEvents!=='none'}
+function enterTitle(){var t=findTitle();if(!t||R.title||R.done)return;R.title=1;
+ try{t.appendChild(b);b.style.zIndex='3'}catch(e){}ui();
+ t.addEventListener('click',function(e){var x=e.target&&e.target.closest?e.target.closest('button'):null;if(x&&x!==b)stop()},true);
+ try{new MutationObserver(function(){if(t.style.opacity==='0'||t.style.pointerEvents==='none'||!t.isConnected)stop()}).observe(t,{attributes:true,attributeFilter:['style']})}catch(e){}
+ try{new MutationObserver(function(m,o){if(!t.isConnected){o.disconnect();stop()}}).observe(document.body,{childList:true})}catch(e){}}
+function handOver(){if(R.done||R.title)return;if(titleLive())enterTitle();else stop()}
+try{new MutationObserver(function(){if(gone())handOver()}).observe(l,{attributes:true,attributeFilter:['style']})}catch(e){}
 /* after the first paint, off the critical path */
-function start(){setTimeout(function(){if(!R.done&&!gone())init();else if(gone())stop()},R.muted?1e9:400)}
+function start(){setTimeout(function(){if(R.done)return;if(!gone())init();else{handOver();if(R.title)init()}},R.muted?1e9:400)}
 if(window.requestAnimationFrame)requestAnimationFrame(function(){requestAnimationFrame(start)});else start();
 })();</script>
 
@@ -599,5 +609,5 @@ html:not([data-theme="dark"]) body #tree .ftband:nth-child(odd){background:rgba(
 <div id="cac" class="cac" hidden></div>
 <div id="tree" class="cac" hidden></div>
 
-<script src="game.js?v=hf149"></script>
+<script src="game.js?v=hf150"></script>
 </body></html>

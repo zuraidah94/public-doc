@@ -22670,6 +22670,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf150", "29 Nov 2026", ["🎨 32 muka watak solek lukisan Hugging Face, dengan rupa solek berbeza: harian, majlis, nikah dan bersanding (natural, artis dan bertunang menyusul)", "💄 Solek langkah demi langkah yang interaktif (urut, tepuk, calit, sapu, lukis, tekan) di Studio Solek, Salun Ratu Cantik (pelanggan watak HF) dan Kilau Live; produk berjenama fiktif", "🛍️ Studio Solek dan Niaga Mak (14 kad bisnes) kini di Kerjaya > Bisnes sendiri", "👕 Ampaian di semua rumah dan diorama sidai baju lukisan Hugging Face", "🛋️ Kedai Hiasan dan gaya perabot 3D baharu (fail 1 MB lebih kecil)", "🎵 Lagu intro bersambung ke skrin tajuk", "🛠️ Pembetulan Live, zum dan kulit"]],
    ["hf149", "29 Nov 2026", ["🎵 Muzik intro bila permainan dibuka", "🏛️ Lukisan istana lama dipadam; Makam Diraja kuning di lot kubur dengan Riwayat Almarhum", "🐔 Ayam, kebun dan kelapa kini dalam rumah Kampung 3D", "🖼️ Hiasan dinding 3D", "🧱 Dinding extra dan perabot terkeluar di Kampung 3D dibaiki (simpanan lama turut dibaiki)", "🛋️ Perabot 3D tidak lagi hilang bila digunakan", "💄 Servis Solek Ratu Cantik (7 jenis), Studio Solek Saya (pelanggan jiran, lagenda, bunian, diraja) dan app Kilau Live", "🧹 Kod estet lama dibuang"]],
    ["hf148", "29 Nov 2026", ["🍽️ Pose makan baharu: Nadia duduk di atas kerusi menghadap meja, pinggan dan gelas di depan tangan, makanan semakin berkurang (10 rumah)", "🛋️ 189 jenis perabot kini sprite 3D, dimuat bila diperlukan", "🧍 Kedudukan orang di Kampung 3D dibetulkan selepas lawat rumah, tukar rumah dan muat simpanan"]],
    ["hf147", "29 Nov 2026", ["📱 Butang tutup (X) besar di penjuru kanan atas semua skrin telefon", "⌨️ Tekan Esc untuk menutup telefon", "🔓 Apl yang membuka panel penuh (Panduan, Simpan & Muat) tidak lagi tersekat", "🧩 Panel dipulihkan seperti asal selepas telefon ditutup"]],
@@ -33453,6 +33454,7 @@ ${dul ? `<button type="button" class="bt${focus === "hantaran" ? "" : " s"}" dat
 } catch (e) { fail(e) }
 
 /* ---------- 109. Rumah kampung 2 (rk-kampung-2, 15 Nov; owner, iPhone: "All can be pick as it based on value price. But can show how it
+   [hf168: the painted sheet kampung2.webp is gone: the nine floor pieces draw from their 3D sprites in a3db/b3db (section 179b) and the four wall pieces from img/perabot/dinding3d.webp, rendered by tools/hf/dinding3d.mjs; "Batik gantung" is now "Kain gantung", a plain woven cloth]
    embedded in game and how furnishing and wall can between and can we see cross out without high wall when playing game"; owner
    decisions: all 12 items in the shop, a real wall slot, papan tulisan (non-religious Malay words), the new painting as the kampung house card).
    (a) 12 new pieces in Beli, one by one at their price: Para dapur, Batu giling (key lesung), Gerobok kayu, Peti kayu berukir,
@@ -33476,7 +33478,7 @@ ${dul ? `<button type="button" class="bt${focus === "hantaran" ? "" : " s"}" dat
 try {
  const K2 = HF.k2 = { on: true };
  const BR = HF.binaRumah || {};   /* section 95's tools (doors, windows, wall heights) */
- const AT = /*ATLAS:kampung2*/ {"w":1024,"h":1960,"s":{"sangkar":[0,0,180,392,121,367],"para":[182,0,220,321,159,300],"perigi":[404,0,308,307,175,287],"tilam":[0,394,333,290,227,270],"gerobok":[335,394,225,282,90,263],"peti":[562,394,280,282,128,264],"batik":[0,686,230,274,87,255],"bingkai":[232,686,217,272,149,254],"pelita":[514,1478,116,233,57,218],"rehalquran":[632,1478,247,233,129,217],"lesung":[0,1736,292,224,125,209]},"p":{"khat-selamat":[451,686,512,256,[451,686],[963,686],[451,942]],"khat-rumahkita":[0,962,512,256,[0,962],[512,962],[0,1218]],"khat-kasih":[0,1220,512,256,[0,1220],[512,1220],[0,1476]],"khat-bersatu":[0,1478,512,256,[0,1478],[512,1478],[0,1734]],"batik":[294,1736,91,200,[295.2,1761.8],[376.2,1737.2],[303.0,1935.2]],"bingkai-b":[387,1736,71,148,[388.2,1737.2],[454.2,1767.2],[390.6,1852.4]],"bingkai-a":[460,1736,49,122,[461.2,1737.2],[506.8,1756.4],[462.4,1838.0]],"bingkai-c":[511,1736,49,98,[512.2,1737.2],[557.8,1756.4],[513.4,1814.0]]}} /*END:kampung2*/;
+ const AT = /*ATLAS:dinding3d*/ {"w":640,"h":543,"p":{"khat-selamat":[0,0,306,156,[3,3],[303,3],[3,153]],"khat-rumahkita":[308,0,306,156,[311,3],[611,3],[311,153]],"khat-kasih":[0,158,306,156,[3,161],[303,161],[3,311]],"khat-bersatu":[308,158,306,156,[311,161],[611,161],[311,311]],"batik":[0,316,161,225,[3,319],[158,319],[3,538]],"bingkai":[163,316,280,130,[166,319],[440,319],[166,443]]}} /*END:dinding3d*/;
  const WALLT = { khat: 1, batik: 1, bingkai: 1 };
  K2.WALLT = WALLT;
  const KHAT = [["selamat", "Selamat Datang"], ["rumahkita", "Rumah Kita"], ["kasih", "Kasih Sayang"], ["bersatu", "Bersatu Teguh"]];
@@ -33492,7 +33494,7 @@ try {
   sangkar: { name: "Sangkar burung", price: 140, decor: 2, acts: [], h: 1.5, note: "Sangkar merbok pada tiang, +2 bilik", cat: "hias", wt: .66 },
   rehalquran: { name: "Rehal & telekung", price: 90, decor: 2, acts: ["mengaji"], h: .6, note: "Mengaji di rehal · ketenangan, +2 bilik", cat: "ilmu", wt: .96 },
   khat: { name: "Papan tulisan", price: 160, decor: 3, acts: [], h: .05, note: "Dinding: papan hijau tulisan emas (Selamat Datang, Rumah Kita ...), +3 bilik", cat: "hias" },
-  batik: { name: "Batik gantung", price: 100, decor: 2, acts: [], h: .05, note: "Dinding: kain batik pada galang, +2 bilik", cat: "hias" },
+  batik: { name: "Kain gantung", price: 100, decor: 2, acts: [], h: .05, note: "Dinding: kain tenun polos berpetak pada galang, +2 bilik", cat: "hias" },
   bingkai: { name: "Bingkai gambar keluarga", price: 110, decor: 2, acts: ["tengokgambar"], h: .05, note: "Dinding: tiga gambar lama · Sosial sedikit, +2 bilik", cat: "hias" }
  };
  K2.NEW = NEW;
@@ -33510,9 +33512,8 @@ try {
  const loaded = () => IMG.complete && IMG.naturalWidth > 0 && !IMG._bad;
  IMG.onload = () => { try { for (const k in NEW) delete THB[k] } catch (e) { } try { LCACHE.clear() } catch (e) { } try { if (HF.lapis) HF.lapis.ver++ } catch (e) { } try { redrawNow() } catch (e) { } };
  IMG.onerror = () => { IMG._bad = true };
- setTimeout(() => { IMG.src = "img/perabot/kampung2.webp" }, 600);
+ setTimeout(() => { IMG.src = "img/perabot/dinding3d.webp?v=hf168" }, 600);   /* hf168: the four wall pieces rendered from small 3D models (tools/hf/dinding3d.mjs); the floor pieces have their sprites in the 3D sheets (a3db / b3db) */
  K2.loaded = loaded;
- const hasArt = k => !!(AT.s[k] || AT.p[k]);
 
  /* ---- walls: slots ---- */
  const eParts = e => { const [t, a, b] = String(e).split(","); return [t, +a, +b] };
@@ -33651,28 +33652,21 @@ try {
   const [t, A, B] = eParts(e), zr = zRatio(), sp0 = freeSpan(e) || [0, 1], sc0 = Math.min(1, sp0[1] - sp0[0]), cc = (sp0[0] + sp0[1]) / 2;
   if (o.type === "khat") {
    const kk = KHAT[(o.v | 0) % KHAT.length][0], r = AT.p["khat-" + kk]; if (!r) return fallbackDecor(o, e);
-   const wu = (1) * sc0, hz = wu * (r[3] / r[2]) * zr, zc = thumb ? .75 : .93, c = cc, fr = .026 * sc0;
-   const u0 = c - wu / 2, u1 = c + wu / 2, z1 = zc + hz / 2, z0 = zc - hz / 2;
-   quadFill(t, A, B, u0 - fr, u1 + fr, z0 - fr * zr * 1.2, z1 + fr * zr * 1.2, .006, "#5a3418"); quadFill(t, A, B, u0 - fr * .55, u1 + fr * .55, z0 - fr * zr * .6, z1 + fr * zr * .6, .009, "#9a6430");
+   const wu = (1) * sc0, hz = wu * (r[3] / r[2]) * zr, zc = thumb ? .75 : .93, c = cc;
+   const u0 = c - wu / 2, u1 = c + wu / 2, z1 = zc + hz / 2, z0 = zc - hz / 2;   /* the 3D plate carries its own frame */
    if (!plate("khat-" + kk, t, A, B, u0, u1, z1, z0)) quadFill(t, A, B, u0, u1, z0, z1, .012, "#1c4234");
    return
   }
   if (o.type === "batik") {
    const r = AT.p.batik; if (!r) return fallbackDecor(o, e);
-   const wu = .4 * sc0, hz = wu * (r[3] / r[2]) * zr * .92, zt = thumb ? 1.15 : 1.12, c = cc;
-   quadFill(t, A, B, c - wu / 2 - .06, c + wu / 2 + .06, zt, zt + .035, .02, "#7a4a22");   /* the pole */
-   quadFill(t, A, B, c - wu / 2 - .06, c - wu / 2 - .03, zt - .03, zt + .06, .02, "#5a3418"); quadFill(t, A, B, c + wu / 2 + .03, c + wu / 2 + .06, zt - .03, zt + .06, .02, "#5a3418");
-   if (!plate("batik", t, A, B, c - wu / 2, c + wu / 2, zt, zt - hz)) quadFill(t, A, B, c - wu / 2, c + wu / 2, zt - hz, zt, .014, "#c8453a");
+   const wu = .45 * sc0, hz = wu * (r[3] / r[2]) * zr, zt = thumb ? 1.15 : 1.12, c = cc;   /* a plain woven cloth on its rod (3D plate) */
+   if (!plate("batik", t, A, B, c - wu / 2, c + wu / 2, zt + .02, zt + .02 - hz)) quadFill(t, A, B, c - wu / 2, c + wu / 2, zt - hz, zt, .014, "#3c5878");
    return
   }
   if (o.type === "bingkai") {
-   const keys = ["bingkai-a", "bingkai-b", "bingkai-c"], zc = thumb ? .78 : .94, fr = .02;
-   const sp = [[.1, .33, .86], [.34, .66, 1], [.67, .9, .86]].map(q => [cc + (q[0] - .5) * sc0, cc + (q[1] - .5) * sc0, q[2]]);
-   quadFill(t, A, B, cc + (.05 - .5) * sc0, cc + (.95 - .5) * sc0, zc - .21 * zr * 1.15 * sc0, zc + .2 * zr * 1.15 * sc0, .005, "#6b4426");
-   for (let i = 0; i < 3; i++) {
-    const r = AT.p[keys[i]]; if (!r) continue; const [u0, u1, sc] = sp[i], hz = (u1 - u0) * (r[3] / r[2]) * zr * sc * 1.03;
-    if (!plate(keys[i], t, A, B, u0, u1, zc + hz / 2, zc - hz / 2)) quadFill(t, A, B, u0, u1, zc - hz / 2, zc + hz / 2, .012, "#d9c7a4")
-   }
+   const r = AT.p.bingkai; if (!r) return fallbackDecor(o, e);
+   const wu = .95 * sc0, hz = wu * (r[3] / r[2]) * zr, zc = thumb ? .78 : .94;   /* the board with its three framed pictures (3D plate) */
+   if (!plate("bingkai", t, A, B, cc - wu / 2, cc + wu / 2, zc + hz / 2, zc - hz / 2)) quadFill(t, A, B, cc - wu / 2, cc + wu / 2, zc - hz / 2, zc + hz / 2, .012, "#d9c7a4");
    return
   }
  }
@@ -33799,33 +33793,23 @@ try {
    quadFill(t, 0, 0, a0 - .04, a1 + .04, zc - hz / 2 - .04, zc + hz / 2 + .04, .004, "#c9a24a");
    plate("khat-selamat", t, 0, 0, a0, a1, zc + hz / 2, zc - hz / 2)
   } } } catch (er) { fail(er) }
- /* ---- the floor pieces ---- */
- const SPR = new Set(Object.keys(NEW).filter(k => !WALLT[k]));
+ /* ---- the floor pieces: hf168, their sprites are rendered from 3D models and live in the 3D sheets (a3db / b3db, section 179b): the game's own drawItem draws them; only the lamp's glow at night is added here ---- */
  const night = () => { const h = S.t % 1440 / 60; return h >= 18.6 || h < 6.2 };
- function drawFloorPiece(o, ts) {
-  const t = o.type, r = AT.s[t], i = o.x, j = o.y;
-  if (!r || !loaded()) { box(i + .22, j + .22, i + .78, j + .78, 0, Math.max(.2, NEW[t].h), t === "lesung" ? "#9a9a96" : "#9a6a3c"); return }
-  const [cx, cy] = P(i + .5, j + .5, 0), k = TW * NEW[t].wt / r[2], mir = o.kr === "x+" || o.kr === "x-" || o.kr === "y-";
-  isoEll(i + .5, j + .52, .004, t === "perigi" ? .5 : .34, "rgba(40,25,10,.16)");
-  ctx.save();
-  try {
-   ctx.translate(cx, cy + TH * .02);
-   if (mir) ctx.scale(-1, 1);
-   ctx.drawImage(IMG, r[0], r[1], r[2], r[3], -r[4] * k, -r[5] * k, r[2] * k, r[3] * k)
-  } finally { ctx.restore() }
-  if (t === "pelita" && night()) {
-   const gx = cx, gy = cy - r[5] * k * .62 + (r[3] - r[5]) * 0, g = ctx.createRadialGradient(gx, gy, 1, gx, gy, TW * .9);
-   g.addColorStop(0, "rgba(255,214,120,.55)"); g.addColorStop(1, "rgba(255,190,90,0)"); ctx.fillStyle = g; ctx.fillRect(gx - TW, gy - TW, TW * 2, TW * 2)
-  }
- }
  const di = drawItem;
  drawItem = function (o2, ts) {
   if (o2 && NEW[o2.type]) {
+   if (WALLT[o2.type]) {
+    try { if (o2.id === -900) { const e = "h,0,1"; quadFill("h", 0, 1, 0, 1, 0, 1.45, .004, "rgba(240,228,205,.9)"); drawDecor(o2, e, true) } } catch (e) { fail(e) }
+    ctx.globalAlpha = 1; return
+   }
+   const r = di.apply(this, arguments);
    try {
-    if (WALLT[o2.type]) { if (o2.id === -900) { const e = "h,0,1"; quadFill("h", 0, 1, 0, 1, 0, 1.45, .004, "rgba(240,228,205,.9)"); drawDecor(o2, e, true) } }
-    else drawFloorPiece(o2, ts || 0)
+    if (o2.type === "pelita" && night()) {
+     const [gx, gy] = P(o2.x + .5, o2.y + .5, .3), g = ctx.createRadialGradient(gx, gy, 1, gx, gy, TW * .9);
+     g.addColorStop(0, "rgba(255,214,120,.55)"); g.addColorStop(1, "rgba(255,190,90,0)"); ctx.fillStyle = g; ctx.fillRect(gx - TW, gy - TW, TW * 2, TW * 2)
+    }
    } catch (e) { fail(e) }
-   ctx.globalAlpha = 1; return
+   return r
   }
   return di.apply(this, arguments)
  };
@@ -34082,7 +34066,7 @@ try {
  document.head.insertAdjacentHTML("beforeend", `<style>#hfrumah .k2hero{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin:0 0 8px;border:1px solid #e3d5bd;background:#e8f0d8}</style>`);
  try {
   const gb = GUIDE.find(g2 => g2[0] === "bina");
-  if (gb) gb[4].push("<b>Hiasan dinding:</b> papan tulisan, batik gantung dan bingkai gambar keluarga digantung PADA dinding: pilih di Beli, ketik dinding (atau petak di depannya). Ia tidak menghalang jalan dan tidak muncul pada dinding yang dipotong rendah: pilih 🧱 Penuh untuk nampak dan ketik hiasan (Alih / Jual). <b>Gaya rumah kampung:</b> di Beli, satu ketik memasang Kampung Lama, Moden atau Besar (harga jumlah barang kurang 10%, perabot lama ditukar masuk 60%). <b>🧱 Potong:</b> dinding naik hanya jika tiada barang atau orang di belakangnya.");
+  if (gb) gb[4].push("<b>Hiasan dinding:</b> papan tulisan, kain gantung dan bingkai gambar keluarga digantung PADA dinding: pilih di Beli, ketik dinding (atau petak di depannya). Ia tidak menghalang jalan dan tidak muncul pada dinding yang dipotong rendah: pilih 🧱 Penuh untuk nampak dan ketik hiasan (Alih / Jual). <b>Gaya rumah kampung:</b> di Beli, satu ketik memasang Kampung Lama, Moden atau Besar (harga jumlah barang kurang 10%, perabot lama ditukar masuk 60%). <b>🧱 Potong:</b> dinding naik hanya jika tiada barang atau orang di belakangnya.");
   const ga = GUIDE.find(g2 => g2[0] === "asas");
   if (ga) ga[4].push("<b>Lihat dalam rumah:</b> butang 🧱 di bar zum (atau kekunci C) bertukar Penuh, Potong, Rendah. Potong ialah pilihan lalai.");
  } catch (e) { }
@@ -37037,8 +37021,9 @@ try {
  const fin = v => typeof v === "number" && isFinite(v);
  const Q0 = () => { let Q = S.hfSidai; if (!Q || typeof Q !== "object" || Array.isArray(Q)) Q = S.hfSidai = {}; for (const k of ["best", "n"]) if (!fin(Q[k]) || Q[k] < 0) Q[k] = 0; if (typeof Q.by !== "string") Q.by = ""; return Q };
  /* the painted grown-ups (tools/hf/diorama_sidai.py): [x, y, w, h, footX, footY] per "who-pose"; "pegang" (standing) sets the scale */
- const SIDAI = /*SIDAI:diorama*/ {"mak-pegang":[0,0,82,230,59.0,229],"mak-sidai":[84,0,117,242,63.0,241],"mak-bakul":[203,0,102,225,43.5,224],"mak-dongak":[307,0,73,224,48.5,223],"mak-lari":[382,0,118,210,59.0,209],"ayah-pegang":[502,0,97,230,73.5,229],"ayah-sidai":[601,0,99,246,52.0,245],"ayah-bakul":[702,0,97,227,72.5,226],"ayah-dongak":[801,0,77,229,51.5,228],"ayah-lari":[880,0,117,203,58.5,202]} /*END:sidai*/;
+ const SIDAI = /*SIDAI:diorama*/ {"mak-pegang":[0,0,82,230,58.5,229],"mak-sidai":[84,0,119,238,68.5,237],"mak-bakul":[205,0,102,225,43.5,224],"mak-dongak":[309,0,73,224,48.5,223],"mak-lari":[384,0,112,219,56.0,218],"ayah-pegang":[498,0,95,230,72.0,229],"ayah-sidai":[595,0,116,234,71.5,233],"ayah-bakul":[713,0,97,227,72.5,226],"ayah-dongak":[812,0,77,229,51.5,228],"ayah-lari":[891,0,120,207,60.0,206]} /*END:sidai*/;
  const SIDAIV = "1";
+ const BALK = new Set(["flatppr", "apartmen", "sewasd", "sewamw", "sewamr"]), landed = () => { try { return !BALK.has(S.htype) } catch (e) { return true } };   /* hf164: a house with a halaman (kampung, teres, banglo, panjang, berkembar, bunian, istana) dries on the yard; a flat or a rented room on the balkoni */
  let sdImg = null;
  const sdLoad = () => { if (!sdImg && Object.keys(SIDAI).length) { sdImg = new Image(); sdImg.src = "img/diorama/sidai.webp?v=" + SIDAIV } return sdImg };
  const figure = (who, pose, k0) => {
@@ -37133,6 +37118,19 @@ try {
   }
   for (const v of LINE_V) for (let u = -SPANU - .1; u <= SPANU + .1; u += .02) { const [x, y] = W2(u, v), z = lineZ(Math.min(SPANU, Math.abs(u))); D.plot(x, y, z, LR, .78); D.plot(x, y, z - .035, LR, .6); if (Math.abs(u * 10 % 4) < .2) D.shadow(D.sM, x, y, z, .05, .35) }
  };
+ /* hf164 (29 Nov, owner: "diorama sidai baju (seperti sebelum ini) tapi guna lukisan Hugging Face"): the same game, the picture painted. The ampaian, the baju and kain, the besen and bakul (img/diorama/sidai-lukis.webp, one
+    small atlas) and the halaman or the balkoni (img/diorama/latar-halaman.webp, latar-balkoni.webp) were painted on Hugging Face (tools/hf/diorama_sidai_lukis.py, art only); they load when the diorama opens (the atlas and
+    the one backdrop the scene needs). Until they are there, or if they cannot be loaded, the diorama draws itself in code as before. RKHF.sidaiHF = false turns the paintings off (the code drawing; a test and a comparison). */
+ const SIDAIHF = /*SIDAIHF:diorama*/ {"kurung-1":[0,0,74,112],"kurung-2":[76,0,79,112],"pelekat-1":[157,0,63,112],"pelekat-2":[222,0,50,112],"tshirt-1":[274,0,80,76],"tshirt-2":[356,0,82,76],"tuala-1":[440,0,65,88],"tuala-2":[0,114,64,88],"seluar-1":[66,114,51,104],"seluar-2":[119,114,48,104],"stokin-1":[169,114,50,44],"stokin-2":[221,114,45,44],"sarung-1":[268,114,54,112],"sarung-2":[324,114,44,112],"tiang-kayu":[370,114,59,190],"tiang-besi":[431,114,43,190],"besen":[0,306,98,70],"bakul":[100,306,98,74],"latar-halaman":[0,0,640,533],"latar-balkoni":[0,0,640,533]} /*END:sidaihf*/;
+ const HFV = "1", HFI = { a: null, bg: {}, bad: false };
+ const hfOn = () => HF.sidaiHF !== false && !HFI.bad && !!SIDAIHF["kurung-1"];
+ const hfLoad = kind => {
+  if (!hfOn()) return;
+  const mk = (src, cb) => { const im = new Image(); im.decoding = "async"; im.onload = () => { try { cb && cb() } catch (e) { } try { if (Gm && !D.running) draw() } catch (e) { } }; im.onerror = () => { HFI.bad = true; try { if (Gm) draw() } catch (e) { } }; im.src = src; return im };
+  if (!HFI.a) HFI.a = mk("img/diorama/sidai-lukis.webp?v=" + HFV);
+  const bk = kind === "yard" ? "latar-halaman" : "latar-balkoni"; if (!HFI.bg[bk]) HFI.bg[bk] = mk("img/diorama/" + bk + ".webp?v=" + HFV)
+ };
+ const hfReady = kind => { const a = HFI.a, b = HFI.bg[kind === "yard" ? "latar-halaman" : "latar-balkoni"]; return !!(a && a.complete && a.naturalWidth && b && b.complete && b.naturalWidth) };
  const DS = {};
  const dio = k => DS[k] || (DS[k] = DIO.create({ w: 300, h: 240, gs: 19, oy: 150, isle: 6.95, tuftR: 5.2, cy: 0, portrait: 2.3, people: 1.32, scene: scene[k] }));
  let Gm = null, cv = null, D = null, buf = null;
@@ -37162,7 +37160,7 @@ try {
    for (const kind of kinds) {
     const K = KINDS[kind], cu = u + K.w / 2, [x, y] = W2(cu, LINE_V[line]), P = PAL[kind][Math.floor(Math.random() * PAL[kind].length)];
     Gm.items.push(Object.assign({ id: Gm.items.length + 1, kind, cu, line, x, y, z: lineZ(cu), vx: 0, vy: 0, vz: 0, state: line ? "wait" : "line", wet: 0, pop: 0, rot: 0, spin: 0, drop: 0,
-     phase: Math.random() * 6.28, seed: Math.random() * 40, stripes: Math.random() > .55, L: P.map(lut) }, K));
+     phase: Math.random() * 6.28, seed: Math.random() * 40, v: 1 + Math.floor(Math.random() * 2), stripes: Math.random() > .55, L: P.map(lut) }, K));
     u += K.w + gap
    }
   });
@@ -37334,7 +37332,7 @@ try {
   Gm.items.filter(i => i.state === "wait").forEach((it, k) => { const a = k * 2.1 + .4, d = .32; D.ball(bx + Math.cos(a) * d, by + Math.sin(a) * d, BESEN.h - .05, .3, it.L[0]) });
   D.shadow(D.dM, bx, by, .2, R, .7)
  };
- const draw = () => {
+ const drawOld = () => {
   if (!buf || buf.length !== D.GW * D.GH) buf = new Uint8Array(D.GW * D.GH); else buf.fill(0);
   const windT = Math.floor(Gm.time * 12) / 12, storm = stormLevel();
   D.frame(D => {
@@ -37355,6 +37353,119 @@ try {
   /* the sky behind the halaman: sun and blue, then the dark storm */
   const b = box(); if (b) { const s1 = b.querySelector(".sksun"), s2 = b.querySelector(".skgel"); if (s1) s1.style.opacity = String(1 - storm); if (s2) s2.style.opacity = String(Math.min(1, storm * .95 + Gm.flash * .3)) }
  };
+ /* ---- hf164: the painted drawing (the same Gm, the same rules; only the picture is different) ---- */
+ const BGP = { yard: { w: 330, ax: .56, ay: .66, X: 150, Y: 168 }, balkoni: { w: 300, ax: .5, ay: .6, X: 150, Y: 166 } };   /* where the backdrop sits: its width and its open middle (fractions of the picture) on the canvas's design size (300 × 240) */
+ const SPR = it => (it.kind === "batik" ? "sarung" : it.kind) + "-" + (it.v || 1);
+ const HTINT = new Map(), FIGC = new WeakMap();
+ const hfTint = (key, lv) => {   /* the painted cloth, a little darker and bluer when wet (cached) */
+  const r = SIDAIHF[key], kk = key + "|" + lv; let c = HTINT.get(kk); if (c) return c;
+  c = document.createElement("canvas"); c.width = r[2]; c.height = r[3]; const g = c.getContext("2d");
+  g.drawImage(HFI.a, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); g.globalCompositeOperation = "source-atop"; g.fillStyle = `rgba(52,76,124,${lv * .17})`; g.fillRect(0, 0, r[2], r[3]); HTINT.set(kk, c); return c
+ };
+ const hfFig = S => { let c = FIGC.get(S); if (!c) { c = document.createElement("canvas"); c.width = S.w; c.height = S.h; c.getContext("2d").putImageData(new ImageData(S.data, S.w, S.h), 0, 0); FIGC.set(S, c) } return c };
+ const hfDraw = () => {
+  const T = SIDAIHF, A = HFI.a, RF = D.RF, W0 = D.GW, H0 = D.GH, Kc = Math.max(1, Math.min(2.6, 1100 / W0)), cw = Math.round(W0 * Kc), ch = Math.round(H0 * Kc);
+  if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch }
+  const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.clearRect(0, 0, cw, ch); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  const storm = stormLevel(), windT = Math.floor(Gm.time * 12) / 12, flash = Gm.flash * .4, U = D.GS * Kc, Q = RF * Kc, yard = Gm.kind === "yard";
+  const P = (x, y, z) => { const p = D.prj(x, y, z); return [p[0] * Kc, p[1] * Kc] };
+  /* clouds in the sky above (behind the picture) */
+  if (storm > 0) for (const c of CLOUDS) {
+   const show = cl(storm * 1.5 - c.from * .6, 0, 1); if (show <= 0) continue;
+   const cx = (20 + ((c.x + windT * c.sp) % 260)) * Q, cy = c.y * Q, rx = c.r * 1.7 * Q, ry = c.r * Q, gr = g.createRadialGradient(0, 0, 0, 0, 0, rx), k0 = flash;
+   const cc = `${lerp(112, 240, k0) | 0},${lerp(114, 240, k0) | 0},${lerp(140, 250, k0) | 0}`;
+   gr.addColorStop(0, `rgba(${cc},${.92 * show})`); gr.addColorStop(1, `rgba(${cc},0)`);
+   g.save(); g.translate(cx, cy); g.scale(1, ry / rx); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, 6.2832); g.fill(); g.restore()
+  }
+  /* the painted halaman or balkoni */
+  const bi = HFI.bg[yard ? "latar-halaman" : "latar-balkoni"], B = BGP[Gm.kind], bw = B.w * Q, bh = bw * bi.naturalHeight / bi.naturalWidth;
+  g.drawImage(bi, B.X * Q - B.ax * bw, B.Y * Q - B.ay * bh, bw, bh);
+  const shad = (x, y, r, a) => { const p = P(x, y, 0), rx = r * U, gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, `rgba(78,54,34,${a})`); gr.addColorStop(1, "rgba(78,54,34,0)"); g.save(); g.translate(p[0] + rx * .18, p[1]); g.scale(1, .5); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, 6.2832); g.fill(); g.restore() };
+  const spr = (key, dx, dy, dw, dh) => { const r = T[key]; if (r) g.drawImage(A, r[0], r[1], r[2], r[3], dx, dy, dw, dh) };
+  /* the two posts, the two tali */
+  for (const s of [-1, 1]) {
+   const [x, y] = W2(s * (SPANU + .1), (LINE_V[0] + LINE_V[1]) / 2), p = P(x, y, 0), r = T[yard ? "tiang-kayu" : "tiang-besi"], hh = (LZ + .4) * COS * U, w = r[2] * hh / r[3];
+   shad(x, y, .9, .32);
+   if (s > 0) { g.save(); g.translate(p[0], p[1]); g.scale(-1, 1); g.drawImage(A, r[0], r[1], r[2], r[3], -w / 2, -hh, w, hh); g.restore() } else g.drawImage(A, r[0], r[1], r[2], r[3], p[0] - w / 2, p[1] - hh, w, hh)
+  }
+  const rope = li => {
+   g.beginPath(); for (let u = -SPANU - .1; u <= SPANU + .11; u += .2) { const [x, y] = W2(u, LINE_V[li]), p = P(x, y, lineZ(Math.min(SPANU, Math.abs(u)))); u < -SPANU ? g.moveTo(p[0], p[1]) : g.lineTo(p[0], p[1]) }
+   g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "rgba(96,70,44,.45)"; g.lineWidth = Math.max(1.5, .07 * U); g.save(); g.translate(0, .035 * U); g.stroke(); g.restore(); g.strokeStyle = "rgba(236,226,198,.97)"; g.lineWidth = Math.max(1.2, .045 * U); g.stroke()
+  };
+  /* what is drawn, nearest last */
+  const L = [], items = Gm.items.filter(live);
+  const [bx, by] = W2(BASKET.u, BASKET.v), [sx0, sy0] = W2(BESEN.u, BESEN.v);
+  L.push({ k: LINE_V[0] - .5, f: () => rope(0) }, { k: LINE_V[1] - .5, f: () => rope(1) });
+  L.push({ k: BESEN.v, f: () => {
+   const p = P(sx0, sy0, 0), r = T.besen, w = BESEN.r * 2.5 * U, h = r[3] * w / r[2]; shad(sx0, sy0, BESEN.r * 1.3, .3);
+   spr("besen", p[0] - w / 2, p[1] - h * .7, w, h);
+   Gm.items.filter(i => i.state === "wait").slice(0, 6).forEach((it, k) => { const q = T[SPR(it)]; if (!q) return; const a = k * 2.1 + .4, ww = w * .3, hh = q[3] * ww / q[2]; g.save(); g.translate(p[0] + Math.cos(a) * w * .17, p[1] - h * .42 + Math.sin(a) * h * .06); g.rotate(Math.sin(a * 3) * .5); spr(SPR(it), -ww / 2, -hh / 2, ww, hh); g.restore() })
+  } });
+  L.push({ k: BASKET.v, f: () => {
+   const p = P(bx, by, 0), r = T.bakul, w = BASKET.r * 2.5 * U, h = r[3] * w / r[2]; shad(bx, by, BASKET.r * 1.35, .34);
+   spr("bakul", p[0] - w / 2, p[1] - h * .72, w, h);
+   Gm.items.filter(i => i.state === "basket").forEach((it, k) => { const q = T[SPR(it)]; if (!q) return; const a = hsh(k, 51) * 6.28, d = hsh(k, 52), ww = w * .36, hh = q[3] * ww / q[2]; g.save(); g.translate(p[0] + Math.cos(a) * d * w * .2, p[1] - h * (.5 + Math.min(.22, k * .028)) + Math.sin(a) * d * h * .05); g.rotate((hsh(k, 53) - .5) * 1.4); spr(SPR(it), -ww / 2, -hh / 2, ww, hh); g.restore() })
+  } });
+  for (const it of items) L.push({ k: UV(it.x, it.y)[1] + (it.state === "flying" || it.state === "held" || it.state === "falling" ? 30 : .02), f: () => hfCloth(g, it, windT, U, P, Kc) });
+  const M = Gm.sim, k0 = DIO.BODY_H * Gm.sz * D.opt.people * COS * D.GS * Kc, Sp = figure(Gm.who, M.pose, k0), bob = M.pose === "lari" || M.pose === "bakul" || (M.pose === "pegang" && Gm.phase === "hang") ? Math.abs(Math.sin(M.t * 9)) * .07 : 0;
+  (Gm.painted = Gm.painted || {})[M.pose] = !!Sp;
+  L.push({ k: UV(M.x, M.y)[1] + .05, f: () => {
+   shad(M.x, M.y, .8, .34); if (!Sp) return; const c = hfFig(Sp), p = P(M.x, M.y, bob), y0 = p[1] - Sp.fy;
+   if (M.flip) { const x0 = p[0] - (Sp.w - Sp.fx); g.save(); g.translate(x0 + Sp.w, y0); g.scale(-1, 1); g.drawImage(c, 0, 0); g.restore() } else g.drawImage(c, p[0] - Sp.fx, y0)
+  } });
+  L.sort((a, b) => a.k - b.k); for (const e of L) e.f();
+  if (Gm.held && !Gm.auto && Gm.phase === "play") {   /* the drop target: a ring over the bakul */
+   const p = P(bx, by, BASKET.h + .05), on = overBasket(Gm.held); g.save(); g.translate(p[0], p[1]); g.scale(1, .5); g.strokeStyle = on ? "rgba(120,214,120,.95)" : "rgba(255,250,236,.92)"; g.lineWidth = Math.max(2, .09 * U); g.setLineDash([.28 * U, .2 * U]); g.beginPath(); g.arc(0, 0, 1.15 * U, 0, 6.2832); g.stroke(); g.restore()
+  }
+  /* the storm grade over everything painted (only where something is drawn), the wet halaman, lightning, rain */
+  g.globalCompositeOperation = "source-atop";
+  if (storm > 0) { g.fillStyle = `rgba(40,50,100,${.58 * storm})`; g.fillRect(0, 0, cw, ch) }
+  if (Gm.wetness > 0) { g.fillStyle = `rgba(52,72,112,${.14 * Gm.wetness})`; g.fillRect(0, 0, cw, ch) }
+  if (flash > 0) { g.fillStyle = `rgba(244,244,255,${flash})`; g.fillRect(0, 0, cw, ch) }
+  g.globalCompositeOperation = "source-over";
+  if (Gm.bolt) { const Bt = Gm.bolt; for (const [w, c] of [[5, "rgba(120,112,214,.5)"], [2, "rgba(252,244,160,.95)"]]) { g.beginPath(); Bt.forEach((q, i) => i ? g.lineTo(q[0] * Kc, q[1] * Kc) : g.moveTo(q[0] * Kc, q[1] * Kc)); g.strokeStyle = c; g.lineWidth = w * Kc * .6; g.lineJoin = "round"; g.stroke() } }
+  if (drops.length) {
+   const wd = (3 + Gm.gustGlow * 5) / 26; g.beginPath();
+   for (const d of drops) { const a = P(d.x, d.y, d.z), b = P(d.x - wd * 1.2 * EU[0], d.y - wd * 1.2 * EU[1], d.z + 1.2); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]) }
+   g.strokeStyle = "rgba(118,140,196,.8)"; g.lineWidth = Math.max(1, .6 * Q); g.lineCap = "round"; g.stroke();
+   g.strokeStyle = "rgba(224,234,250,.8)"; g.lineWidth = Math.max(1, .5 * Q); g.beginPath(); for (const s of splashes) { const p = P(s.x, s.y, 0); g.moveTo(p[0] - 2 * Q, p[1]); g.lineTo(p[0] + 2 * Q, p[1]) } g.stroke()
+  }
+  Gm.hf = 1
+ };
+ /* one painted piece of cloth, pinned at its top edge (sways about the peg), flying, carried, or lying on the ground; its box (the screen, design pixels) is what a finger can pick */
+ const hfCloth = (g, it, t, U, P, Kc) => {
+  const key = SPR(it), r = SIDAIHF[key]; if (!r) return;
+  const pinned = it.state === "line" || it.state === "loose", flying = it.state === "flying" || it.state === "falling", flat = it.state === "ground";
+  const storm = stormLevel(), gusty = 1 + storm * .9 + Gm.gustGlow * 1.2, amp = it.state === "loose" ? .55 : flying || it.state === "held" ? .4 : (Gm.phase === "hang" ? .16 : .12 * gusty);
+  const spd = it.state === "loose" ? 9 : 3 + storm * 2, wv = Math.sin(t * spd + it.phase), wpx = it.w * U, hpx = it.h * COS * U, sc = Math.min(wpx / r[2], hpx / r[3]), w = r[2] * sc, h = r[3] * sc, z0 = it.z + it.drop * 1.2;
+  const lv = Math.min(3, Math.round(it.wet * 3)), src = lv ? hfTint(key, lv) : null;
+  const put = (dx, dy) => { if (src) g.drawImage(src, dx, dy, w, h); else g.drawImage(HFI.a, r[0], r[1], r[2], r[3], dx, dy, w, h) };
+  if (flat) {
+   const p = P(it.x, it.y, .05); g.save(); g.translate(p[0], p[1]); g.scale(1, .42); g.rotate(it.rot); put(-w / 2, -h / 2); g.restore();
+   it._bb = [(p[0] - w / 2) / Kc, (p[1] - h * .21) / Kc, (p[0] + w / 2) / Kc, (p[1] + h * .21) / Kc]; return
+  }
+  const p = P(it.x, it.y, z0), mid = it.state === "held" || flying;   /* a held or flying piece turns about its middle, a pinned one about its peg */
+  const a = pinned ? wv * amp * .5 / Math.max(.8, it.h) : it.rot + wv * amp * .25, sk = pinned ? wv * amp * .35 : 0;
+  g.save(); g.translate(p[0], p[1]); g.rotate(a); g.transform(1, 0, sk, 1, 0, 0);
+  if (mid) put(-w / 2, -h / 2); else put(-w / 2, 0);
+  if (pinned) for (const dx of it.kind === "stokin" ? [0] : [-.42, .42]) { g.fillStyle = it.state === "loose" ? "#ffd60a" : "#a97c4e"; g.strokeStyle = "rgba(70,46,26,.7)"; g.lineWidth = Math.max(1, .03 * U); const pw = .085 * U, ph = .2 * U; g.beginPath(); g.rect(dx * w - pw / 2, -ph * .35, pw, ph); g.fill(); g.stroke() }
+  g.restore();
+  const y0 = mid ? p[1] - h / 2 : p[1];
+  it._bb = [(p[0] - w / 2) / Kc, y0 / Kc, (p[0] + w / 2) / Kc, (y0 + h) / Kc]
+ };
+ const pickHF = (sx, sy) => {   /* a finger: the nearest piece whose box (a little bigger on a phone) holds the point */
+  const R = 7 * D.RF; let best = null, bd = 1e9;
+  for (const it of Gm.items) { if (!live(it) || it.state === "held" || !it._bb) continue; const b = it._bb, dx = Math.max(b[0] - R - sx, 0, sx - (b[2] + R)), dy = Math.max(b[1] - R - sy, 0, sy - (b[3] + R)); if (dx > 0 || dy > 0) continue; const d = Math.hypot(sx - (b[0] + b[2]) / 2, sy - (b[1] + b[3]) / 2); if (d < bd) { bd = d; best = it } }
+  return best
+ };
+ const draw = () => {
+  if (hfOn()) {
+   if (hfReady(Gm.kind)) { hfDraw(); return }
+   if (performance.now() - (Gm.t0 || 0) <= 7000) { const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); return }   /* the paintings are on their way (after 7 s the code drawing stands in) */
+  }
+  Gm.hf = 0; if (cv.width !== D.GW || cv.height !== D.GH) { cv.width = D.GW; cv.height = D.GH }
+  drawOld()
+ };
  const hud = () => {
   const b = box(); if (!b || !Gm) return;
   const set = (e, t) => { if (e && e.textContent !== t) e.textContent = t };
@@ -37367,7 +37478,7 @@ try {
  const kick = () => { if (Gm && cv) D.loop(step) };
  const card = html => DIO.card(box(), html);
  const introCard = () => card(`<h3>👕 Sidai Kain</h3><p>Panas terik — ${esc(Gm.s.name)} sidai kain di ${Gm.kind === "yard" ? "ampaian" : "penyidai balkoni"}. Tapi cuaca cepat berubah…</p>
-<ul><li>🌥️ Bila langit gelap, <b>seret kain ke dalam bakul</b> sebelum hujan.</li><li>Kain batik & baju kurung lebih banyak mata, tapi berat — lambat diseret.</li><li>💨 Angin menerbangkan kain: tangkap sebelum keluar halaman. Kain basah kurang mata.</li></ul>
+<ul><li>🌥️ Bila langit gelap, <b>seret kain ke dalam bakul</b> sebelum hujan.</li><li>${hfOn() ? "Kain sarung" : "Kain batik"} & baju kurung lebih banyak mata, tapi berat — lambat diseret.</li><li>💨 Angin menerbangkan kain: tangkap sebelum keluar halaman. Kain basah kurang mata.</li></ul>
 <button type="button" class="go" data-kgo="1">Mula</button><button type="button" class="n2" data-kno="1">Langkau</button>${matchMedia("(pointer:fine)").matches ? `<p style="font-size:11.5px;color:#7a6650">Papan kekunci: Ruang hantar kain seterusnya ke bakul.</p>` : ""}`);
  const begin = () => { card(""); Gm.phase = "hang"; Gm.t = 0; say(`☀️ Panas terik — ${Gm.s.name} sidai kain`); hud(); kick() };
  const resultCard = () => {
@@ -37401,12 +37512,12 @@ try {
    if (HF.sidaiOn || (HF.dioBusy && HF.dioBusy())) return false;
    const ch = $("#choice"); if (ch) ch.hidden = true; try { closeMenu() } catch (e) { }
    const kind = opt.kind || (typeof isKamp === "function" && !isKamp() ? "balkoni" : "yard");
-   D = dio(kind);
+   D = dio(kind); hfLoad(kind); KINDS.batik.n = hfOn() ? "kain sarung" : "kain batik";
    const b = box(); b.innerHTML = DIO.shell({ p: "k", title: "👕 Sidai Kain", aria: kind === "yard" ? "Halaman kampung, ampaian kain dan bakul" : "Balkoni, penyidai kain dan bakul" }); b.hidden = false; HF.sidaiOn = true;
    const st = b.querySelector("[data-kst]"); st.insertAdjacentHTML("afterbegin", `<div class="sky sksun"></div><div class="sky skgel"></div>`);
    cv = b.querySelector("canvas");
    const [sx, sy] = W2(BESEN.u + .9, BESEN.v - .5);
-   Gm = { s: s2, kind, who: fem(s2) ? "mak" : "ayah", pal: DIO.palOf(s2), sz: DIO.scOf(s2), phase: "intro", t: 0, time: 0, items: [], held: null, auto: false, pointer: null, score: 0, banked: 0,
+   Gm = { t0: performance.now(), s: s2, kind, who: fem(s2) ? "mak" : "ayah", pal: DIO.palOf(s2), sz: DIO.scOf(s2), phase: "intro", t: 0, time: 0, items: [], held: null, auto: false, pointer: null, score: 0, banked: 0,
     gustIn: 4, gustGlow: 0, flash: 0, boltIn: 2, bolt: null, wetness: 0, overT: 0, after: opt.after || null, sim: { x: sx, y: sy, t: 0, pose: "pegang", flip: true, hold: 0 } };
    hangWashing();
    D.mount(st, cv, () => { if (Gm) draw() }); draw(); hud();
@@ -37418,8 +37529,8 @@ try {
  const restart = () => { if (!Gm) return; const s2 = Gm.s, k = Gm.kind, af = Gm.after; close(); open(s2, { kind: k, go: true, after: af }) };
  const finishNow = () => { if (!Gm) return; if (Gm.phase === "play" && (Gm.banked || Gm.items.some(i => i.state === "lost"))) { endGame(); Gm.overT = 2.4; update(0); draw(); hud() } else close() };
  /* input: grab a piece under the finger (a few px of slack, so stokin can be caught on a phone), drag, let go over the bakul */
- const toCanvas = ev => { const r = cv.getBoundingClientRect(); return { x: (ev.clientX - r.left) * cv.width / r.width, y: (ev.clientY - r.top) * cv.height / r.height } };
- const pickAt = (sx, sy) => { const W = D.GW, H = D.GH, R = Math.round(7 * D.RF); for (let rad = 0; rad <= R; rad++) for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== rad) continue; const ix = Math.round(sx) + dx, iy = Math.round(sy) + dy; if (ix < 0 || iy < 0 || ix >= W || iy >= H) continue; const id = buf[iy * W + ix]; if (id) { const it = Gm.items[id - 1]; if (it && live(it) && it.state !== "held") return it } } return null };
+ const toCanvas = ev => { const r = cv.getBoundingClientRect(); return { x: (ev.clientX - r.left) * D.GW / r.width, y: (ev.clientY - r.top) * D.GH / r.height } };   /* the engine's pixels (the painted drawing has a finer canvas; hf164) */
+ const pickAt = (sx, sy) => { if (Gm.hf) return pickHF(sx, sy); const W = D.GW, H = D.GH, R = Math.round(7 * D.RF); for (let rad = 0; rad <= R; rad++) for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== rad) continue; const ix = Math.round(sx) + dx, iy = Math.round(sy) + dy; if (ix < 0 || iy < 0 || ix >= W || iy >= H) continue; const id = buf[iy * W + ix]; if (id) { const it = Gm.items[id - 1]; if (it && live(it) && it.state !== "held") return it } } return null };
  document.addEventListener("pointerdown", ev => {
   try {
    if (!Gm || !cv || !ev.target.closest || !ev.target.closest("#hfsidai [data-kst]") || ev.target.closest("#hfsidai .gcard")) return;
@@ -37454,10 +37565,10 @@ try {
  /* the daily chore done → the diorama, the first time that day (the chore's own reward has already been given by then) */
  { const fi = finish; finish = function (s2, c2) {
    let go = null;
-   try { if (c2 && ((c2.type === "yard" && c2.act === "laundry") || c2.act === "sidai") && (S.laundry || 0) > 0 && s2 && !s2.visitFrom && !isBaby(s2) && (S.sims || []).includes(s2)) go = c2.act === "sidai" ? "balkoni" : "yard" } catch (e) { fail(e) }
+   try { if (c2 && ((c2.type === "yard" && c2.act === "laundry") || c2.act === "sidai") && (S.laundry || 0) > 0 && s2 && !s2.visitFrom && !isBaby(s2) && (S.sims || []).includes(s2)) go = c2.act === "sidai" ? (((objById(c2.obj) || {}).type === "ampaian" && landed()) ? "yard" : "balkoni") : "yard" } catch (e) { fail(e) }
    const r = fi.apply(this, arguments);
    try {
-    if (go) { const Q = Q0(), d = dayIdx(); if (Q.auto !== d && !HF.sidaiOff) { Q.auto = d; setTimeout(() => { try { if (!HF.sidaiOn && !(HF.dioBusy && HF.dioBusy())) open(s2, { kind: go === "yard" && typeof isKamp === "function" && !isKamp() ? "balkoni" : go, after: go === "yard" ? "lipat" : null }) } catch (e) { fail(e) } }, 650) } }
+    if (go) { const Q = Q0(), d = dayIdx(); if (Q.auto !== d && !HF.sidaiOff) { Q.auto = d; setTimeout(() => { try { if (!HF.sidaiOn && !(HF.dioBusy && HF.dioBusy())) open(s2, { kind: go === "yard" && !landed() ? "balkoni" : go, after: go === "yard" ? "lipat" : null }) } catch (e) { fail(e) } }, 650) } }
    } catch (e) { fail(e) }
    return r
   } }
@@ -37473,10 +37584,62 @@ try {
  /* tests: jump to a moment (game seconds), carry the next piece to the bakul, read the state */
  HF.sidaiWarp = t => { try { if (!Gm) return false; if (Gm.phase === "intro") begin(); while (Gm && Gm.t < t && Gm.phase !== "over") update(.05); if (Gm) draw(); return true } catch (e) { fail(e); return false } };
  HF.sidaiAuto = () => { try { if (!Gm || Gm.phase !== "play" || Gm.held) return false; const it = nextItem(); if (!it) return false; grab(it, true); return true } catch (e) { fail(e); return false } };
- HF.sidaiAt = id => { try { const it = Gm && Gm.items[id - 1]; if (!it || !D) return null; const p = D.prj(it.x, it.y, it.z - it.h * .45), r = cv.getBoundingClientRect(); return { x: r.left + p[0] * r.width / cv.width, y: r.top + p[1] * r.height / cv.height } } catch (e) { return null } };
- HF.sidaiBasketAt = () => { try { const [x, y] = W2(BASKET.u, BASKET.v), p = D.prj(x, y, BASKET.h + CARRY_Z), r = cv.getBoundingClientRect(); return { x: r.left + p[0] * r.width / cv.width, y: r.top + p[1] * r.height / cv.height } } catch (e) { return null } };
- HF.sidaiState = () => Gm && { phase: Gm.phase, t: Gm.t, kind: Gm.kind, who: Gm.who, score: Gm.score, banked: Gm.banked, n: Gm.items.length, held: Gm.held && Gm.held.id, items: Gm.items.map(i => ({ id: i.id, kind: i.kind, line: i.line, state: i.state, wet: Math.round(i.wet * 100) / 100 })), out: Gm.out || null, carded: !!Gm.carded, rf: D && D.RF, loop: D && D.running, painted: Gm.painted || null, pose: Gm.sim.pose };
+ HF.sidaiAt = id => { try { const it = Gm && Gm.items[id - 1]; if (!it || !D) return null; const p = D.prj(it.x, it.y, it.z - it.h * .45), r = cv.getBoundingClientRect(); return { x: r.left + p[0] * r.width / D.GW, y: r.top + p[1] * r.height / D.GH } } catch (e) { return null } };
+ HF.sidaiBasketAt = () => { try { const [x, y] = W2(BASKET.u, BASKET.v), p = D.prj(x, y, BASKET.h + CARRY_Z), r = cv.getBoundingClientRect(); return { x: r.left + p[0] * r.width / D.GW, y: r.top + p[1] * r.height / D.GH } } catch (e) { return null } };
+ HF.sidaiState = () => Gm && { hf: Gm.hf || 0, phase: Gm.phase, t: Gm.t, kind: Gm.kind, who: Gm.who, score: Gm.score, banked: Gm.banked, n: Gm.items.length, held: Gm.held && Gm.held.id, items: Gm.items.map(i => ({ id: i.id, kind: i.kind, line: i.line, state: i.state, wet: Math.round(i.wet * 100) / 100 })), out: Gm.out || null, carded: !!Gm.carded, rf: D && D.RF, loop: D && D.running, painted: Gm.painted || null, pose: Gm.sim.pose };
  HF.sidaiPerf = n => { if (!Gm) return 0; const t0 = performance.now(); for (let k = 0; k < (n || 20); k++) draw(); return (performance.now() - t0) / (n || 20) };
+} catch (e) { fail(e) }
+/* ---------- hf164 (29 Nov, owner: "Tambah ampaian di rumah kampung dan rumah lain jika tiada"). Every home has somewhere to hang the washing that a Teman can use.
+   The Ampaian baju (ITEMS.ampaian, painted for the model houses in the 3D atlases, "Dobi & laman" in Beli) is now a working piece: "Sidai baju" (ACT.sidai, as the penyidai) hangs the dirty laundry and opens the Sidai Kain diorama.
+   The teres, banglo, rumah panjang and flat PPR already lay one in their plan; a home with neither an ampaian nor a penyidai (the Kampung 3D's yard strip, bunian, istana, apartmen, berkembar and the three rented rooms)
+   gets one, once, free, on a floor tile placeOk accepts that leaves the floor open (the yard strip of the kampung; the service corner elsewhere). Once only per home (S.hfAmp): one the family later sells does not come back.
+   Save: S.hfAmp = "<type>|<address>" per home (HOMEF); an old save simply gets it laid at the next tick. ---------- */
+try {
+ if (typeof HOMEF === "undefined" || typeof placeOk !== "function" || typeof floorOk !== "function" || typeof blockedSet !== "function") throw new Error("hf164: ampaian");
+ if (!HOMEF.includes("hfAmp")) HOMEF.push("hfAmp");
+ const PREF = {   /* the first tile placeOk accepts; then the nearest free one to the first */
+  kampung: [[8, 2, "y+"], [9, 3, "y+"], [8, 3, "y+"], [7, 2, "y+"], [9, 2, "y+"]],
+  bunian: [[8, 3], [8, 1], [7, 3], [7, 2]],
+  istana: [[24, 10], [22, 10], [25, 11], [21, 9], [24, 9]],
+  apartmen: [[7, 1], [6, 1], [7, 2], [6, 2]],
+  berkembar: [[9, 1], [8, 1], [9, 2], [8, 2]],
+  sewasd: [[6, 4], [6, 5], [6, 3], [4, 0]],
+  sewamw: [[4, 0], [3, 0], [2, 0], [1, 0]],
+  sewamr: [[6, 4], [6, 5], [6, 3], [4, 0]]
+ };
+ const keyOfHome = () => { const t = S.htype; if (t && PREF[t]) return t; if (t && t !== "kampung") return null; try { return isKamp() && S.dalaman === "k3d" ? "kampung" : null } catch (e) { return null } };
+ const has = () => (S.objs || []).some(o => o && (o.type === "ampaian" || o.type === "penyidai"));
+ const lay = (type, cand) => {
+  const pl0 = placing, v0 = S.view; let o = null;
+  try {
+   S.view = 0; placing = { type, moveId: -1 };
+   for (const [i, j, kr] of cand) {
+    let ok = false; try { ok = placeOk(i, j) === true } catch (e) { ok = false }
+    if (!ok) continue;
+    const q = { id: S.nextId++, type, x: i, y: j, f: 0 }; if (kr) q.kr = kr; S.objs.push(q);
+    let shut = false; try { shut = !floorOk(0, blockedSet(0), wallSet(0)) } catch (e) { shut = false }
+    if (shut) { S.objs.pop(); S.nextId--; continue }
+    o = q; break
+   }
+  } finally { placing = pl0; S.view = v0 }
+  return o
+ };
+ const ensure = () => {
+  try {
+   if (S.visiting || S.view !== 0 || !S.sims || !S.sims.length || !S.objs || S.objs.length < 5 || S.party && !S.party.over) return;
+   const k = keyOfHome(); if (!k) return;
+   const sig = k + "|" + (S.addr || ""); if (S.hfAmp === sig) return;   /* once per home (moving house changes the address) */
+   if (k === "kampung" && S.k3fix !== 1) return;   /* the kampung's own tidy-up of the yard strip first */
+   if (has()) { S.hfAmp = sig; return }
+   const P0 = PREF[k], cand = P0.slice(), seen = new Set(P0.map(a => a[0] + "," + a[1]));
+   const all = []; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (!seen.has(i + "," + j)) all.push([i, j, P0[0][2], Math.abs(i - P0[0][0]) + Math.abs(j - P0[0][1])]);
+   all.sort((a, b) => a[3] - b[3]); for (const a of all.slice(0, 60)) cand.push([a[0], a[1], a[2]]);
+   const o = lay("ampaian", cand);
+   if (o) { S.hfAmp = sig; HF.ampLog = (HF.ampLog || []).concat([[k, o.x, o.y]]); try { LCACHE.clear() } catch (e) { } try { if (window.RKDal) RKDal.v++ } catch (e) { } try { renderAll() } catch (e) { } try { redrawNow() } catch (e) { } try { diary("Ampaian baju dipasang di rumah ini.") } catch (e) { } }
+  } catch (e) { fail(e) }
+ };
+ HF.ampEnsure = ensure; HF.ampHas = has; HF.ampKey = keyOfHome;
+ setInterval(ensure, 1300);
 } catch (e) { fail(e) }
 /* §123–§125: traditional games (rk-tradisi) */
 /* ---------- §123. Congkak — a round of congkak with Amin on the serambi (rk-tradisi, 16 Nov; owner, after Main Gasing and Sepak Raga:
@@ -40388,6 +40551,7 @@ try {
 } catch (e) { try { fail(e) } catch (e2) { } }
 
 /* ---------- §140. hf130 Rumah kampung disusun semula + perabot Poly Haven (owner 22 Nov: "interior design mmg pelik dan tak
+   [hf168: the Poly Haven paintings (polyhaven.webp) are replaced by 3D renders, style "asli", in img/perabot/gaya3d.webp (HF.g3d, below); o.ph keeps its meaning in old saves]
    teratur... perabot pon pelik", "start awal untuk rumah kampung", then "buat balik dari asal" with Poly Haven furniture,
    repainted on Hugging Face). Report: laporan/2026-11-22-rk-rumah-kampung-susun.md.
    (1) The STARTING layout of the own kampung house (RKDal.LAY.main, used only by a new game, game.js fresh() -> S.dalPend) is
@@ -40461,17 +40625,20 @@ try {
  H140.finish = finish;
  setInterval(finish, 1000);
  /* (2) the Poly Haven paintings */
- const PH = H140.PH = {"cell":288.0,"TW":144.0,"OX":144.0,"OY":202.5,"r":0.68,"zs":0.78,"atlas":{"almari|x+":[0,0,105,219,75,55],"almari|y+":[107,0,105,219,108,55],"almarikaca|x+":[214,0,109,212,76,68],"almarikaca|y+":[325,0,109,212,103,68],"almari|x-":[436,0,105,211,108,77],"almari|y-":[543,0,105,211,75,77],"almarikaca|x-":[650,0,107,202,104,86],"almarikaca|y-":[759,0,107,202,77,86],"bookshelf|x-":[868,0,93,182,98,101],"bookshelf|x+":[963,0,93,182,98,101],"bookshelf|y-":[1058,0,93,182,98,101],"bookshelf|y+":[1153,0,93,182,98,101],"sofa|x+":[1248,0,122,150,83,138],"sofa|y+":[1372,0,122,150,83,138],"kerusirotan|x+":[1496,0,114,144,87,144],"kerusirotan|y+":[1612,0,114,144,87,144],"dining|x-":[1728,0,98,130,95,158],"dining|x+":[1828,0,98,130,95,158],"dining|y-":[1928,0,98,130,95,158],"dining|y+":[0,221,98,130,95,158],"sofa|x-":[100,221,122,130,83,158],"sofa|y-":[224,221,122,130,83,158],"kerusirotan|x-":[348,221,114,125,87,163],"kerusirotan|y-":[464,221,114,125,87,163],"mejabelajar|x-":[580,221,106,116,91,172],"mejabelajar|y-":[688,221,106,116,92,172],"mejabelajar|x+":[796,221,108,113,89,168],"mejabelajar|y+":[906,221,108,113,91,168],"mejakopi|x-":[1016,221,105,104,92,179],"mejakopi|x+":[1123,221,105,104,92,179],"mejakopi|y-":[1230,221,105,104,92,179],"mejakopi|y+":[1337,221,105,104,92,179]}};
- let IMG = null;
- const sheet = () => {
-  if (!IMG) {
-   IMG = new Image(); IMG.decoding = "async";
-   IMG.onload = () => { try { if (window.RKDal) RKDal.v++; LCACHE.clear() } catch (e) { } try { dirty = true } catch (e) { } };
-   IMG.onerror = () => { IMG._bad = true };
-   IMG.src = "img/perabot/polyhaven.webp?v=hf130b"
+ /* hf168: the eight plain pieces (and their styles: Kayu asli, terang, gelap, krim) are 3D renders (tools/hf/perabot_baru3d/spec6.json, pek_gaya.py) in ONE small sheet img/perabot/gaya3d.webp,
+    shared by sections 140, 143 and 144 (HF.g3d); it replaces polyhaven.webp, polyhaven-bandar.webp and polyhaven-gaya.webp. Key "<camera>|<type>|<facing>|<style>": camera atas = four facings, camera bandar = ONE picture ("-"), mirrored by the game. */
+ const G3 = HF.g3d = HF.g3d || { T: /*GAYA3D*/{"bandar|bookshelf|-|asli":[0,0,64,205,112.0,49.6],"bandar|bookshelf|-|gelap":[66,0,64,205,112.0,49.6],"bandar|bookshelf|-|krim":[132,0,64,205,112.0,49.6],"bandar|bookshelf|-|terang":[198,0,64,205,112.0,49.6],"atas|almarikaca|x+|asli":[264,0,73,197,107.0,79.7],"atas|almarikaca|x-|asli":[339,0,73,197,108.0,79.7],"atas|almarikaca|y+|asli":[414,0,73,197,108.0,79.7],"atas|almarikaca|y-|asli":[489,0,73,197,107.0,79.7],"atas|almarikaca|x+|gelap":[564,0,73,197,107.0,79.7],"atas|almarikaca|x-|gelap":[639,0,73,197,108.0,79.7],"atas|almarikaca|y+|gelap":[714,0,73,197,108.0,79.7],"atas|almarikaca|y-|gelap":[789,0,73,197,107.0,79.7],"atas|almarikaca|x+|krim":[864,0,73,197,107.0,79.7],"atas|almarikaca|x-|krim":[939,0,73,197,108.0,79.7],"atas|almarikaca|y+|krim":[1014,0,73,197,108.0,79.7],"atas|almarikaca|y-|krim":[1089,0,73,197,107.0,79.7],"atas|almarikaca|x+|terang":[1164,0,73,197,107.0,79.7],"atas|almarikaca|x-|terang":[1239,0,73,197,108.0,79.7],"atas|almarikaca|y+|terang":[1314,0,73,197,108.0,79.7],"atas|almarikaca|y-|terang":[1389,0,73,197,107.0,79.7],"atas|almari|x+|asli":[0,207,83,193,102.0,84.7],"atas|almari|x-|asli":[85,207,83,193,103.0,85.7],"atas|almari|y+|asli":[170,207,83,193,103.0,84.7],"atas|almari|y-|asli":[255,207,83,193,102.0,85.7],"atas|almari|x+|gelap":[340,207,83,193,102.0,84.7],"atas|almari|x-|gelap":[425,207,83,193,103.0,85.7],"atas|almari|y+|gelap":[510,207,83,193,103.0,84.7],"atas|almari|y-|gelap":[595,207,83,193,102.0,85.7],"atas|almari|x+|krim":[680,207,83,193,102.0,84.7],"atas|almari|x-|krim":[765,207,83,193,103.0,85.7],"atas|almari|y+|krim":[850,207,83,193,103.0,84.7],"atas|almari|y-|krim":[935,207,83,193,102.0,85.7],"atas|almari|x+|terang":[1020,207,83,193,102.0,84.7],"atas|almari|x-|terang":[1105,207,83,193,103.0,85.7],"atas|almari|y+|terang":[1190,207,83,193,103.0,84.7],"atas|almari|y-|terang":[1275,207,83,193,102.0,85.7],"atas|bookshelf|x+|asli":[1360,207,64,191,112.0,82.7],"atas|bookshelf|x-|asli":[1426,207,64,191,112.0,82.7],"atas|bookshelf|x+|gelap":[0,402,64,191,112.0,82.7],"atas|bookshelf|x-|gelap":[66,402,64,191,112.0,82.7],"atas|bookshelf|x+|krim":[132,402,64,191,112.0,82.7],"atas|bookshelf|x-|krim":[198,402,64,191,112.0,82.7],"atas|bookshelf|x+|terang":[264,402,64,191,112.0,82.7],"atas|bookshelf|x-|terang":[330,402,64,191,112.0,82.7],"atas|bookshelf|y+|asli":[396,402,64,190,112.0,83.7],"atas|bookshelf|y-|asli":[462,402,64,190,112.0,83.7],"atas|bookshelf|y+|gelap":[528,402,64,190,112.0,83.7],"atas|bookshelf|y-|gelap":[594,402,64,190,112.0,83.7],"atas|bookshelf|y+|krim":[660,402,64,190,112.0,83.7],"atas|bookshelf|y-|krim":[726,402,64,190,112.0,83.7],"atas|bookshelf|y+|terang":[792,402,64,190,112.0,83.7],"atas|bookshelf|y-|terang":[858,402,64,190,112.0,83.7],"atas|dining|y+|asli":[924,402,126,158,81.0,134.7],"atas|dining|y-|asli":[1052,402,126,158,81.0,134.7],"atas|dining|y+|gelap":[1180,402,126,158,81.0,134.7],"atas|dining|y-|gelap":[1308,402,126,158,81.0,134.7],"atas|dining|y+|krim":[0,595,126,158,81.0,134.7],"atas|dining|y-|krim":[128,595,126,158,81.0,134.7],"atas|dining|y+|terang":[256,595,126,158,81.0,134.7],"atas|dining|y-|terang":[384,595,126,158,81.0,134.7],"atas|dining|x+|asli":[512,595,126,157,81.0,135.7],"atas|dining|x-|asli":[640,595,126,157,81.0,135.7],"atas|dining|x+|gelap":[768,595,126,157,81.0,135.7],"atas|dining|x-|gelap":[896,595,126,157,81.0,135.7],"atas|dining|x+|krim":[1024,595,126,157,81.0,135.7],"atas|dining|x-|krim":[1152,595,126,157,81.0,135.7],"atas|dining|x+|terang":[1280,595,126,157,81.0,135.7],"atas|dining|x-|terang":[1408,595,126,157,81.0,135.7],"atas|sofa|x+|asli":[0,755,139,151,74.0,142.7],"atas|sofa|y+|asli":[141,755,139,151,74.0,142.7],"atas|sofa|x+|gelap":[282,755,139,151,74.0,142.7],"atas|sofa|y+|gelap":[423,755,139,151,74.0,142.7],"atas|sofa|x+|krim":[564,755,139,151,74.0,142.7],"atas|sofa|y+|krim":[705,755,139,151,74.0,142.7],"atas|sofa|x+|terang":[846,755,139,151,74.0,142.7],"atas|sofa|y+|terang":[987,755,139,151,74.0,142.7],"bandar|dining|-|asli":[1128,755,126,150,81.0,119.6],"bandar|dining|-|gelap":[1256,755,126,150,81.0,119.6],"bandar|dining|-|krim":[1384,755,126,150,81.0,119.6],"bandar|dining|-|terang":[0,908,126,150,81.0,119.6],"bandar|sofa|-|asli":[128,908,139,140,74.0,129.6],"bandar|sofa|-|gelap":[269,908,139,140,74.0,129.6],"bandar|sofa|-|krim":[410,908,139,140,74.0,129.6],"bandar|sofa|-|terang":[551,908,139,140,74.0,129.6],"atas|sofa|x-|asli":[692,908,139,138,74.0,155.7],"atas|sofa|y-|asli":[833,908,139,138,74.0,155.7],"atas|sofa|x-|gelap":[974,908,139,138,74.0,155.7],"atas|sofa|y-|gelap":[1115,908,139,138,74.0,155.7],"atas|sofa|x-|krim":[1256,908,139,138,74.0,155.7],"atas|sofa|y-|krim":[0,1060,139,138,74.0,155.7],"atas|sofa|x-|terang":[141,1060,139,138,74.0,155.7],"atas|sofa|y-|terang":[282,1060,139,138,74.0,155.7],"atas|kerusirotan|x+|asli":[423,1060,72,125,108.0,148.7],"atas|kerusirotan|y+|asli":[497,1060,72,125,108.0,148.7],"atas|kerusirotan|x+|gelap":[571,1060,72,125,108.0,148.7],"atas|kerusirotan|y+|gelap":[645,1060,72,125,108.0,148.7],"atas|kerusirotan|x+|krim":[719,1060,72,125,108.0,148.7],"atas|kerusirotan|y+|krim":[793,1060,72,125,108.0,148.7],"atas|kerusirotan|x+|terang":[867,1060,72,125,108.0,148.7],"atas|kerusirotan|y+|terang":[941,1060,72,125,108.0,148.7],"atas|kerusirotan|x-|asli":[1015,1060,72,104,108.0,169.7],"atas|kerusirotan|y-|asli":[1089,1060,72,104,108.0,169.7],"atas|kerusirotan|x-|gelap":[1163,1060,72,104,108.0,169.7],"atas|kerusirotan|y-|gelap":[1237,1060,72,104,108.0,169.7],"atas|kerusirotan|x-|krim":[1311,1060,72,104,108.0,169.7],"atas|kerusirotan|y-|krim":[1385,1060,72,104,108.0,169.7],"atas|kerusirotan|x-|terang":[1459,1060,72,104,108.0,169.7],"atas|kerusirotan|y-|terang":[0,1200,72,104,108.0,169.7],"bandar|mejabelajar|-|asli":[74,1200,68,98,110.0,149.6],"bandar|mejabelajar|-|gelap":[144,1200,68,98,110.0,149.6],"bandar|mejabelajar|-|krim":[214,1200,68,98,110.0,149.6],"bandar|mejabelajar|-|terang":[284,1200,68,98,110.0,149.6],"atas|mejabelajar|x+|asli":[354,1200,68,96,110.0,177.7],"atas|mejabelajar|y+|asli":[424,1200,68,96,110.0,170.7],"atas|mejabelajar|x+|gelap":[494,1200,68,96,110.0,177.7],"atas|mejabelajar|y+|gelap":[564,1200,68,96,110.0,170.7],"atas|mejabelajar|x+|krim":[634,1200,68,96,110.0,177.7],"atas|mejabelajar|y+|krim":[704,1200,68,96,110.0,170.7],"atas|mejabelajar|x+|terang":[774,1200,68,96,110.0,177.7],"atas|mejabelajar|y+|terang":[844,1200,68,96,110.0,170.7],"atas|mejakopi|x+|asli":[914,1200,88,92,100.0,185.7],"atas|mejakopi|x-|asli":[1004,1200,88,92,100.0,185.7],"atas|mejakopi|y+|asli":[1094,1200,88,92,100.0,185.7],"atas|mejakopi|y-|asli":[1184,1200,88,92,100.0,185.7],"atas|mejakopi|x+|gelap":[1274,1200,88,92,100.0,185.7],"atas|mejakopi|x-|gelap":[1364,1200,88,92,100.0,185.7],"atas|mejakopi|y+|gelap":[0,1306,88,92,100.0,185.7],"atas|mejakopi|y-|gelap":[90,1306,88,92,100.0,185.7],"atas|mejakopi|x+|krim":[180,1306,88,92,100.0,185.7],"atas|mejakopi|x-|krim":[270,1306,88,92,100.0,185.7],"atas|mejakopi|y+|krim":[360,1306,88,92,100.0,185.7],"atas|mejakopi|y-|krim":[450,1306,88,92,100.0,185.7],"atas|mejakopi|x+|terang":[540,1306,88,92,100.0,185.7],"atas|mejakopi|x-|terang":[630,1306,88,92,100.0,185.7],"atas|mejakopi|y+|terang":[720,1306,88,92,100.0,185.7],"atas|mejakopi|y-|terang":[810,1306,88,92,100.0,185.7],"atas|mejabelajar|y-|asli":[900,1306,68,88,110.0,185.7],"atas|mejabelajar|y-|gelap":[970,1306,68,88,110.0,185.7],"atas|mejabelajar|y-|krim":[1040,1306,68,88,110.0,185.7],"atas|mejabelajar|y-|terang":[1110,1306,68,88,110.0,185.7],"atas|mejabelajar|x-|asli":[1180,1306,68,86,110.0,180.7],"atas|mejabelajar|x-|gelap":[1250,1306,68,86,110.0,180.7],"atas|mejabelajar|x-|krim":[1320,1306,68,86,110.0,180.7],"atas|mejabelajar|x-|terang":[1390,1306,68,86,110.0,180.7]}/*END:gaya3d*/, img: null, sheet() {
+  if (!G3.img) {
+   const im = G3.img = new Image(); im.decoding = "async";
+   im.onload = () => { try { if (window.RKDal) RKDal.v++; LCACHE.clear() } catch (e) { } try { dirty = true } catch (e) { } };
+   im.onerror = () => { im._bad = true };
+   im.src = "img/perabot/gaya3d.webp?v=hf168"
   }
-  return IMG.complete && IMG.naturalWidth && !IMG._bad ? IMG : null
- };
+  const im = G3.img; return im.complete && im.naturalWidth && !im._bad ? im : null
+ } };
+ const PH = H140.PH = { cell: 288, TW: 144, OX: 144, OY: 202.5, r: 0.68, zs: 0.78, atlas: {} };
+ for (const k in G3.T) { const m = /^atas\|(\w+)\|([xy][+-])\|asli$/.exec(k); if (m) PH.atlas[m[1] + "|" + m[2]] = G3.T[k] }
+ const sheet = () => G3.sheet();
  /* someone sitting on it (drawn on the painting by RKDal's chDraw), as RKDal's seatedOn */
  const seated = (s2, o2) => { try { const st = typeof seatOf === "function" ? seatOf(s2, new Set()) : null; return !!(st && st.obj === o2 && st.kind !== "wash" && st.kind !== "toilet") } catch (e) { return false } };
  const entry = o2 => {
@@ -40544,7 +40711,7 @@ try {
    const r = rf.apply(this, arguments);
    try {
     const el = document.getElementById("p-family"), at = el && el.querySelector("#perlukis");
-    if (at && !el.querySelector("#phkredit")) at.closest("label").insertAdjacentHTML("afterend", `<p class="hint" id="phkredit">Perabot permulaan rumah kampung dan rumah bandar (almari, almari kaca, rak buku, kerusi rotan, meja kopi, kerusi panjang, meja makan, meja belajar) dilukis semula daripada model 3D Poly Haven (polyhaven.com, CC0) oleh Kirill Sannikov, Rico Cilliers, Ulan Cabanilla, Aron Łyczek dan Ethan Place; hiasan kedai (kerusi goyang, meja sisi & lampu, pasu, bakul, kotak mainan, kusyen, tanglung) oleh Jorge Camacho, Yann Kervran, Kuutti Siitonen, James Ray Cock dan Serhii Khromov; tumbuhan nurseri oleh Rico Cilliers, James Ray Cock, Amal Kumar dan Rob Tuytel. Semua CC0.</p>`)
+    if (at && !el.querySelector("#phkredit")) at.closest("label").insertAdjacentHTML("afterend", `<p class="hint" id="phkredit">Perabot kedai, gaya dan perabot permulaan (almari, almari kaca, rak buku, kerusi rotan, meja kopi, kerusi panjang, meja makan, meja belajar, kerusi goyang, meja sisi, pasu, tanglung, pokok dan lain-lain) dirender daripada model 3D \u201cLow Poly Furniture / Dining Room / Patio & Garden Pack\u201d oleh reodesuxz dan bentuk ringkas buatan sendiri, lalu dibakar menjadi gambar 2D.</p>`)
    } catch (e) { fail(e) }
    return r
   }
@@ -40637,6 +40804,7 @@ try {
 } catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
 
 /* ---------- §143. hf130 (bahagian 4) Perabot polos di rumah bandar (owner 22 Nov: "Ok" to the same plain Poly Haven furniture
+   [hf168: the painting of the town pieces now comes from the shared 3D sheet (HF.g3d, section 140), style "asli", camera bandar]
    in the other house types). The town homes are seen in the 2:1 camera, not the kampung top camera of §140, so the same models
    (wooden_bookshelf_worn, chinese_sofa, dining_table + painted_wooden_chair_02, WoodenTable_01) were painted again in the town
    studio (tools/qa/scenes/studio-bandar.mjs, polyhaven_lukis.py with RK_KAMERA=bandar): rak buku, kerusi panjang, meja makan,
@@ -40648,7 +40816,8 @@ try {
 try {
  const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };
  const HOMES = ["nb:kl_zul", "nb:kl_tan", "nb:kl_amirul", "nb:kl_sasha"];
- const PHB = {"cell":288.0,"TW":144.0,"OX":144.0,"OY":202.5,"r":0.5,"zs":1.0,"atlas":{"bookshelf|-":[0,0,93,200,98,63],"sofa|-":[95,0,122,154,83,116],"dining|-":[219,0,105,129,92,139],"mejabelajar|-":[326,0,112,118,88,152]}};
+ const PHB = { cell: 288, TW: 144, OX: 144, OY: 202.5, r: 0.5, zs: 1, atlas: {} };   /* hf168: from the shared 3D sheet (HF.g3d, section 140), style "asli", camera bandar */
+ for (const k in HF.g3d.T) { const m = /^bandar\|(\w+)\|-\|asli$/.exec(k); if (m) PHB.atlas[m[1] + "|-"] = HF.g3d.T[k] }
  const H143 = HF.h143 = { PHB, drawn: 0, marked: 0 };
  if (typeof fresh === "function") {
   const fr = fresh;
@@ -40666,16 +40835,7 @@ try {
  };
  H143.mark = mark;
  setInterval(mark, 1000);
- let IMG = null;
- const sheet = () => {
-  if (!IMG) {
-   IMG = new Image(); IMG.decoding = "async";
-   IMG.onload = () => { try { if (window.RKDal) RKDal.v++; LCACHE.clear() } catch (e) { } try { dirty = true } catch (e) { } };
-   IMG.onerror = () => { IMG._bad = true };
-   IMG.src = "img/perabot/polyhaven-bandar.webp?v=hf130"
-  }
-  return IMG.complete && IMG.naturalWidth && !IMG._bad ? IMG : null
- };
+ const sheet = () => HF.g3d.sheet();
  const seated = (s2, o2) => { try { const st = typeof seatOf === "function" ? seatOf(s2, new Set()) : null; return !!(st && st.obj === o2 && st.kind !== "wash" && st.kind !== "toilet") } catch (e) { return false } };
  const entry = o2 => {
   if (!o2 || !o2.ph || !window.RKDal || !RKDal.perabot) return null;
@@ -40706,6 +40866,7 @@ try {
 } catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
 
 /* ---------- §144. hf130 (bahagian 5) Gaya perabot dalam Mod beli (owner 22 Nov: "Ok" to several styles of each plain piece,
+   [hf168: the style paintings (polyhaven-gaya.webp) are replaced by 3D renders in the shared sheet img/perabot/gaya3d.webp (tools/hf/perabot_baru3d/spec6.json); o.gv keeps its meaning in old saves]
    chosen in the shop, in at most two sheets). Under the shop card of each of the eight plain pieces (almari, almari kaca, rak
    buku, kerusi rotan, meja kopi, kerusi panjang, meja makan, meja belajar) a row of chips: Biasa (the game's own painting, as
    before), Kayu asli (the plain Poly Haven painting of §140 / §143), Kayu terang, Kayu gelap, Putih / krim (tools/hf/perabot_gaya.py:
@@ -40716,7 +40877,7 @@ try {
    buys as before. Another camera, the setting off, or a piece in use (not a seat with its sitter): the old drawing. ---------- */
 try {
  const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };
- const GY = {"atas|almari|y+|gelap":[0,0,105,219,108,55],"atas|almari|x+|gelap":[107,0,105,219,75,55],"atas|almari|y+|krim":[214,0,105,219,108,55],"atas|almari|x+|krim":[321,0,105,219,75,55],"atas|almari|y+|terang":[428,0,105,219,108,55],"atas|almari|x+|terang":[535,0,105,219,75,55],"atas|almarikaca|y+|gelap":[642,0,109,212,103,68],"atas|almarikaca|x+|gelap":[753,0,109,212,76,68],"atas|almarikaca|y+|krim":[864,0,109,212,103,68],"atas|almarikaca|x+|krim":[975,0,109,212,76,68],"atas|almarikaca|y+|terang":[1086,0,109,212,103,68],"atas|almarikaca|x+|terang":[1197,0,109,212,76,68],"atas|almari|y-|gelap":[1308,0,105,211,75,77],"atas|almari|x-|gelap":[1415,0,105,211,108,77],"atas|almari|y-|krim":[1522,0,105,211,75,77],"atas|almari|x-|krim":[1629,0,105,211,108,77],"atas|almari|y-|terang":[1736,0,105,211,75,77],"atas|almari|x-|terang":[1843,0,105,211,108,77],"atas|almarikaca|y-|gelap":[0,221,106,202,78,86],"atas|almarikaca|x-|gelap":[108,221,106,202,104,86],"atas|almarikaca|y-|krim":[216,221,106,202,78,86],"atas|almarikaca|x-|krim":[324,221,106,202,104,86],"atas|almarikaca|y-|terang":[432,221,106,202,78,86],"atas|almarikaca|x-|terang":[540,221,106,202,104,86],"bandar|bookshelf|-|gelap":[648,221,93,200,98,63],"bandar|bookshelf|-|krim":[743,221,93,200,98,63],"bandar|bookshelf|-|terang":[838,221,93,200,98,63],"atas|bookshelf|y-|gelap":[933,221,93,182,98,101],"atas|bookshelf|x-|gelap":[1028,221,93,182,97,101],"atas|bookshelf|y-|krim":[1123,221,93,182,98,101],"atas|bookshelf|x-|krim":[1218,221,93,182,97,101],"atas|bookshelf|y-|terang":[1313,221,93,182,98,101],"atas|bookshelf|x-|terang":[1408,221,93,182,97,101],"atas|bookshelf|y+|gelap":[1503,221,93,182,98,101],"atas|bookshelf|x+|gelap":[1598,221,93,182,97,101],"atas|bookshelf|y+|krim":[1693,221,93,182,98,101],"atas|bookshelf|x+|krim":[1788,221,93,182,97,101],"atas|bookshelf|y+|terang":[1883,221,93,182,98,101],"atas|bookshelf|x+|terang":[0,425,93,182,97,101],"bandar|sofa|-|gelap":[95,425,122,154,83,116],"bandar|sofa|-|krim":[219,425,122,154,83,116],"bandar|sofa|-|terang":[343,425,122,154,83,116],"atas|sofa|y+|gelap":[467,425,122,150,83,138],"atas|sofa|x+|gelap":[591,425,122,150,83,138],"atas|sofa|y+|krim":[715,425,122,150,83,138],"atas|sofa|x+|krim":[839,425,122,150,83,138],"atas|sofa|y+|terang":[963,425,122,150,83,138],"atas|sofa|x+|terang":[1087,425,122,150,83,138],"atas|kerusirotan|y+|gelap":[1211,425,114,144,87,144],"atas|kerusirotan|x+|gelap":[1327,425,114,144,87,144],"atas|kerusirotan|y+|krim":[1443,425,114,144,87,144],"atas|kerusirotan|x+|krim":[1559,425,114,144,87,144],"atas|kerusirotan|y+|terang":[1675,425,114,144,87,144],"atas|kerusirotan|x+|terang":[1791,425,114,144,87,144],"atas|dining|y-|gelap":[1907,425,98,130,95,158],"atas|dining|x-|gelap":[0,609,98,130,95,158],"atas|dining|y-|krim":[100,609,98,130,95,158],"atas|dining|x-|krim":[200,609,98,130,95,158],"atas|dining|y-|terang":[300,609,98,130,95,158],"atas|dining|x-|terang":[400,609,98,130,95,158],"atas|dining|y+|gelap":[500,609,98,130,95,158],"atas|dining|x+|gelap":[600,609,98,130,95,158],"atas|dining|y+|krim":[700,609,98,130,95,158],"atas|dining|x+|krim":[800,609,98,130,95,158],"atas|dining|y+|terang":[900,609,98,130,95,158],"atas|dining|x+|terang":[1000,609,98,130,95,158],"atas|sofa|y-|gelap":[1100,609,122,130,83,158],"atas|sofa|x-|gelap":[1224,609,122,130,83,158],"atas|sofa|y-|krim":[1348,609,122,130,83,158],"atas|sofa|x-|krim":[1472,609,122,130,83,158],"atas|sofa|y-|terang":[1596,609,122,130,83,158],"atas|sofa|x-|terang":[1720,609,122,130,83,158],"bandar|dining|-|gelap":[1844,609,105,129,92,139],"bandar|dining|-|krim":[0,741,105,129,92,139],"bandar|dining|-|terang":[107,741,105,129,92,139],"atas|kerusirotan|y-|gelap":[214,741,114,125,87,163],"atas|kerusirotan|x-|gelap":[330,741,114,125,87,163],"atas|kerusirotan|y-|krim":[446,741,113,125,87,163],"atas|kerusirotan|x-|krim":[561,741,113,125,88,163],"atas|kerusirotan|y-|terang":[676,741,114,125,87,163],"atas|kerusirotan|x-|terang":[792,741,114,125,87,163],"bandar|mejabelajar|-|gelap":[908,741,112,118,88,152],"bandar|mejabelajar|-|krim":[1022,741,112,118,88,152],"bandar|mejabelajar|-|terang":[1136,741,112,118,88,152],"atas|mejabelajar|y+|gelap":[1250,741,104,112,92,168],"atas|mejabelajar|x+|gelap":[1356,741,104,112,92,168],"atas|mejabelajar|y+|krim":[1462,741,107,112,92,168],"atas|mejabelajar|x+|krim":[1571,741,107,112,89,168],"atas|mejabelajar|y+|terang":[1680,741,107,112,92,168],"atas|mejabelajar|x+|terang":[1789,741,107,112,89,168],"atas|mejabelajar|y-|gelap":[1898,741,106,106,92,182],"atas|mejabelajar|x-|gelap":[0,872,106,106,90,182],"atas|mejabelajar|y-|krim":[108,872,106,106,92,182],"atas|mejabelajar|x-|krim":[216,872,106,106,90,182],"atas|mejabelajar|y-|terang":[324,872,106,106,92,182],"atas|mejabelajar|x-|terang":[432,872,106,106,90,182],"atas|mejakopi|y-|gelap":[540,872,104,104,92,179],"atas|mejakopi|x-|gelap":[646,872,104,104,92,179],"atas|mejakopi|y-|krim":[752,872,104,104,92,179],"atas|mejakopi|x-|krim":[858,872,104,104,92,179],"atas|mejakopi|y-|terang":[964,872,104,104,92,179],"atas|mejakopi|x-|terang":[1070,872,104,104,92,179],"atas|mejakopi|y+|gelap":[1176,872,104,104,92,179],"atas|mejakopi|x+|gelap":[1282,872,104,104,92,179],"atas|mejakopi|y+|krim":[1388,872,104,104,92,179],"atas|mejakopi|x+|krim":[1494,872,104,104,92,179],"atas|mejakopi|y+|terang":[1600,872,104,104,92,179],"atas|mejakopi|x+|terang":[1706,872,104,104,92,179]};
+ const GY = HF.g3d.T;   /* hf168: the style renders (3D) of the shared sheet */
  const ST = [["", "Biasa"], ["asli", "Kayu asli"], ["terang", "Kayu terang"], ["gelap", "Kayu gelap"], ["krim", "Putih / krim"]];
  const TYPES = { almari: 1, almarikaca: 1, bookshelf: 1, kerusirotan: 1, mejakopi: 1, sofa: 1, dining: 1, mejabelajar: 1 };
  const H144 = HF.h144 = { GY, pick: {}, drawn: 0, bought: 0 };
@@ -40771,16 +40932,7 @@ try {
   }
  }
  /* drawing a styled piece */
- let IMG = null;
- const sheet = () => {
-  if (!IMG) {
-   IMG = new Image(); IMG.decoding = "async";
-   IMG.onload = () => { try { if (window.RKDal) RKDal.v++; LCACHE.clear() } catch (e) { } try { dirty = true } catch (e) { } };
-   IMG.onerror = () => { IMG._bad = true };
-   IMG.src = "img/perabot/polyhaven-gaya.webp?v=hf130"
-  }
-  return IMG.complete && IMG.naturalWidth && !IMG._bad ? IMG : null
- };
+ const sheet = () => HF.g3d.sheet();
  const seated = (s2, o2) => { try { const st = typeof seatOf === "function" ? seatOf(s2, new Set()) : null; return !!(st && st.obj === o2 && st.kind !== "wash" && st.kind !== "toilet") } catch (e) { return false } };
  const entry = o2 => {
   if (!o2 || !o2.gv || !o2.ph || !window.RKDal || !RKDal.perabot) return null;
@@ -40901,6 +41053,7 @@ try {
 } catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
 
 /* ---------- §146. hf130 (bahagian 7) Kedai Hiasan Seri Laman + barang hiasan baharu, dan rangka kedai di peta (owner 22 Nov:
+   [hf168: perabot-baru.webp is gone: the pieces draw from their 3D sprites (a3db/b3db, section 179b) through the game's own drawItem, the card pictures too]
    "Okay" to the shop plan: shops are places on the map; "tambah perabot macam dalam video ini", plain paintings, no batik).
    (1) A small framework the later shop slices reuse: HF.h146.items(defs) registers new shop pieces (ITEMS, a shop category),
        drawn from ONE sheet img/perabot/perabot-baru.webp (tools/hf/perabot_baru.py; keys "atas|type|facing" for the kampung top
@@ -40913,9 +41066,6 @@ try {
 try {
  const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };
  const NB = {}, SHOPS = {}, H146 = HF.h146 = { NB, SHOPS, drawn: 0, opened: 0 };
- const SB = {"bandar|pokokduit|-":[0,0,60,152,112,98],"bandar|mejasisi|-":[62,0,67,135,110,119],"atas|pokokduit|y+":[131,0,58,124,112,143],"atas|pokokduit|x+":[191,0,58,124,118,143],"bandar|bungaraya|-":[251,0,50,124,121,123],"atas|mejasisi|y+":[303,0,67,118,110,154],"atas|mejasisi|x+":[372,0,67,118,111,154],"bandar|kerusigoyang|-":[441,0,70,117,106,136],"atas|pokokduit|y-":[513,0,59,113,116,146],"atas|pokokduit|x-":[574,0,59,113,113,146],"atas|kerusigoyang|y+":[635,0,70,109,106,165],"atas|kerusigoyang|x+":[707,0,70,109,112,165],"bandar|limaukasturi|-":[779,0,40,109,119,137],"atas|bungaraya|y+":[821,0,55,104,117,159],"atas|bungaraya|x+":[878,0,55,104,116,159],"atas|mejasisi|y-":[935,0,67,100,112,171],"atas|mejasisi|x-":[1004,0,67,100,109,171],"atas|bungaraya|y-":[1073,0,55,93,116,170],"atas|bungaraya|x-":[1130,0,55,93,117,170],"atas|limaukasturi|y+":[1187,0,40,92,119,170],"atas|limaukasturi|x+":[1229,0,40,92,129,170],"bandar|paku|-":[1271,0,53,92,122,152],"bandar|pasuantik|-":[1326,0,44,91,122,155],"atas|kotaktanaman|y+":[1372,0,89,90,103,188],"atas|kotaktanaman|x+":[1463,0,89,90,96,188],"atas|bungakertas|y-":[1554,0,65,88,105,176],"atas|bungakertas|x-":[1621,0,65,88,118,176],"atas|kotaktanaman|y-":[1688,0,88,88,98,189],"atas|kotaktanaman|x-":[1778,0,88,88,102,189],"bandar|kotaktanaman|-":[1868,0,89,88,103,170],"atas|kerusigoyang|y-":[1959,0,70,83,112,181],"atas|kerusigoyang|x-":[0,154,70,83,106,181],"atas|kotakherba|y-":[72,154,80,82,104,196],"atas|kotakherba|x-":[154,154,80,82,104,196],"atas|kotakherba|y+":[236,154,80,82,104,195],"atas|kotakherba|x+":[318,154,80,82,104,195],"bandar|kotakherba|-":[400,154,80,82,104,176],"atas|pasuantik|y-":[482,154,44,80,122,182],"atas|pasuantik|x-":[528,154,44,80,122,182],"atas|pasuantik|y+":[574,154,44,80,122,182],"atas|pasuantik|x+":[620,154,44,80,122,182],"atas|paku|y+":[666,154,52,80,118,178],"atas|paku|x+":[720,154,52,80,118,178],"atas|paku|y-":[774,154,50,79,120,180],"atas|paku|x-":[826,154,50,79,118,180],"atas|kotakmainan|y-":[878,154,67,77,110,197],"atas|kotakmainan|x-":[947,154,67,77,111,197],"atas|limaukasturi|y-":[1016,154,40,77,129,176],"atas|limaukasturi|x-":[1058,154,40,77,119,176],"atas|kotakmainan|y+":[1100,154,67,76,111,196],"atas|kotakmainan|x+":[1169,154,67,76,110,196],"bandar|tanglungkayu|-":[1238,154,40,76,124,170],"atas|anthurium|y-":[1280,154,44,76,122,185],"atas|anthurium|x-":[1326,154,44,76,122,185],"bandar|anthurium|-":[1372,154,44,76,122,168],"bandar|bungakertas|-":[1418,154,65,76,118,165],"bandar|kotakmainan|-":[1485,154,67,74,111,180],"bandar|calathea|-":[1554,154,55,74,122,170],"atas|tanglungkayu|y+":[1611,154,40,67,124,196],"atas|tanglungkayu|x+":[1653,154,40,67,124,196],"atas|kusyenlantai|y-":[1695,154,62,66,110,206],"atas|kusyenlantai|x-":[1759,154,62,66,116,206],"atas|kusyenlantai|y+":[1823,154,61,66,116,203],"atas|kusyenlantai|x+":[1886,154,61,66,111,203],"atas|tanglungkayu|y-":[1949,154,40,66,123,198],"atas|tanglungkayu|x-":[1991,154,40,66,125,198],"atas|anthurium|y+":[0,239,44,66,122,194],"atas|anthurium|x+":[46,239,44,66,122,194],"atas|bungakertas|y+":[92,239,67,65,116,190],"atas|bungakertas|x+":[161,239,67,65,105,190],"bandar|kusyenlantai|-":[230,239,62,64,116,187],"bandar|pasubunga|-":[294,239,33,64,128,181],"atas|calathea|y+":[329,239,55,63,122,196],"atas|calathea|x+":[386,239,55,63,111,196],"atas|bakul|y+":[443,239,60,60,114,209],"atas|bakul|x+":[505,239,60,60,114,209],"atas|bakul|y-":[567,239,60,59,114,209],"atas|bakul|x-":[629,239,60,59,114,209],"atas|calathea|y-":[691,239,55,58,112,199],"atas|calathea|x-":[748,239,55,58,121,199],"atas|pasubunga|y-":[805,239,33,57,128,202],"atas|pasubunga|x-":[840,239,33,57,127,202],"atas|pasubunga|y+":[875,239,33,57,128,202],"atas|pasubunga|x+":[910,239,33,57,127,202],"bandar|bakul|-":[945,239,60,56,114,195]};
- H146.SB = SB;
- H146.setSheet = t => { for (const k in t) SB[k] = t[k] };
  /* (1a) the pieces */
  H146.items = defs => {
   for (const k in defs) {
@@ -40924,37 +41074,7 @@ try {
    try { const c2 = BCAT.find(c => c[0] === d.cat); if (c2 && !c2[2].includes(k)) c2[2].push(k) } catch (e) { fail(e) }
   }
  };
- let IMG = null;
- const sheet = () => {
-  if (!IMG) {
-   IMG = new Image(); IMG.decoding = "async";
-   IMG.onload = () => { try { if (window.RKDal) RKDal.v++; LCACHE.clear() } catch (e) { } try { if (typeof THB !== "undefined") for (const k in NB) delete THB[k] } catch (e) { } try { dirty = true } catch (e) { } };
-   IMG.onerror = () => { IMG._bad = true };
-   IMG.src = "img/perabot/perabot-baru.webp?v=hf130n"
-  }
-  return IMG.complete && IMG.naturalWidth && !IMG._bad ? IMG : null
- };
- const cam = () => { try { return HF.h144 && HF.h144.cam ? HF.h144.cam() : "" } catch (e) { return "" } };
- if (typeof drawItem === "function") {
-  const di = drawItem;
-  drawItem = function (o2, ts) {
-   try {
-    if (o2 && NB[o2.type]) {
-     const c = cam(), e = c && SB[c + "|" + o2.type + "|" + (c === "atas" ? (o2.kr || "y+") : "-")], A = e && (!window.RKDal || RKDal.perabot) && sheet();
-     if (A) {
-      const b = P(o2.x, o2.y, 0), k = TW / 144, y = b[1] + (e[5] - 202.5) * k;
-      if (c === "bandar" && o2.rot) { ctx.save(); ctx.translate(b[0], 0); ctx.scale(-1, 1); ctx.drawImage(A, e[0], e[1], e[2], e[3], (e[4] - 144) * k, y, e[2] * k, e[3] * k); ctx.restore() }
-      else ctx.drawImage(A, e[0], e[1], e[2], e[3], b[0] + (e[4] - 144) * k, y, e[2] * k, e[3] * k);
-      H146.drawn++; return
-     }
-     const d = NB[o2.type], i = o2.x, j = o2.y, w = Math.min(.42, (d.fp || .6) / 2);   /* not loaded / another camera: a plain box */
-     box(i + .5 - w, j + .5 - w, i + .5 + w, j + .5 + w, 0, d.h || .4, d.col || "#a07a52"); return
-    }
-   } catch (x) { fail(x) }
-   return di.apply(this, arguments)
-  };
-  try { drawItem.toString = () => Function.prototype.toString.call(di) } catch (e) { }
- }
+ /* hf168: the pieces are drawn by the game's own drawItem from the 3D sprite sheets (a3db / b3db, section 179b, made by tools/hf/perabot_baru3d); the old painted sheet img/perabot/perabot-baru.webp and its drawing here are gone */
  /* (1b) the shops on the map */
  const css = () => {
   if (document.getElementById("hf146css")) return;
@@ -40972,18 +41092,19 @@ try {
  };
  const el = () => { let e = document.getElementById("hfkedai2"); if (!e) { e = document.createElement("div"); e.id = "hfkedai2"; e.hidden = true; e.setAttribute("role", "dialog"); document.body.appendChild(e) } return e };
  const close = () => { const e = el(); e.hidden = true; e.innerHTML = ""; HF.kedai2On = false; try { renderAll() } catch (x) { } };
- /* a piece's picture for the card: its painting in the town camera at a fixed size */
+ /* a piece's picture for the card: drawn by the game (its 3D sprite, in the house's own camera) on a scratch canvas, cropped to what was drawn and fitted to the card */
  const thumb = (cv, t) => {
   try {
-   const A = sheet(), e = A && (SB["bandar|" + t + "|-"] || SB["atas|" + t + "|y+"]); const g = cv.getContext("2d"); g.clearRect(0, 0, cv.width, cv.height);
-   if (!e) {   /* a piece of the game's own: drawn by the game into the card, in a small studio camera (as the shop's own pictures) */
-    if (NB[t]) { g.fillStyle = NB[t].col || "#a07a52"; g.fillRect(cv.width / 2 - 18, cv.height - 46, 36, 36); return }
-    const sv = { ctx, TW, TH, OX, OY, ZS };
-    try { ctx = g; TW = 52; TH = 26; ZS = 1; OX = cv.width / 2; OY = cv.height - 36; drawItem({ id: 93000, type: t, x: 0, y: 0, f: 0, rot: 0 }, performance.now()) } catch (x) { } finally { ctx = sv.ctx; TW = sv.TW; TH = sv.TH; OX = sv.OX; OY = sv.OY; ZS = sv.ZS }
-    return
-   }
-   const s = Math.min((cv.width - 8) / e[2], (cv.height - 8) / e[3]); g.drawImage(A, e[0], e[1], e[2], e[3], (cv.width - e[2] * s) / 2, (cv.height - e[3] * s) / 2, e[2] * s, e[3] * s)
-  } catch (x) { fail(x) }
+   const g = cv.getContext("2d"); g.clearRect(0, 0, cv.width, cv.height);
+   const tc = document.createElement("canvas"); tc.width = 380; tc.height = 420; const tg = tc.getContext("2d");
+   const sv = { ctx, TW, TH, OX, OY, ZS };
+   try { const wl = !!(HF.k2 && HF.k2.WALLT && HF.k2.WALLT[t]); ctx = tg; TW = 144; TH = TW * sv.TH / sv.TW; OX = 190; OY = 300; drawItem({ id: wl ? -900 : 93000, type: t, x: 0, y: 0, f: 0, rot: 0, kr: "y+" }, performance.now()) } catch (x) { } finally { ctx = sv.ctx; TW = sv.TW; TH = sv.TH; OX = sv.OX; OY = sv.OY; ZS = sv.ZS }
+   const d = tg.getImageData(0, 0, 380, 420).data; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, n = 0;
+   for (let y = 0; y < 420; y++) for (let x = 0; x < 380; x++) if (d[(y * 380 + x) * 4 + 3] > 20) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y }
+   if (n < 400) { if (NB[t]) { g.fillStyle = NB[t].col || "#a07a52"; g.fillRect(cv.width / 2 - 18, cv.height - 46, 36, 36) } return false }   /* the sprite sheet is not in yet: a plain block, redrawn when it is */
+   const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min((cv.width - 10) / w, (cv.height - 6) / h, 1);
+   g.drawImage(tc, x0, y0, w, h, (cv.width - w * k) / 2, (cv.height - h * k) / 2, w * k, h * k); return true
+  } catch (x) { fail(x); return true }
  };
  const open = (id, s2) => {
   try {
@@ -40998,8 +41119,8 @@ try {
 <div class="gl">${L.map(t => { const it = ITEMS[t], can = S.freeBuild || S.money >= it.price; return `<div class="it"><canvas width="150" height="84" data-th="${t}"></canvas><b>${esc(it.name)}</b>${NB[t] && NB[t].tag ? `<span class="tg">${esc(NB[t].tag)}</span>` : ""}<small>${esc(it.note || "")}</small><button type="button" data-kb="${t}" ${can ? "" : "disabled"}>Beli & letak · RM ${it.price}</button></div>` }).join("")}</div>
 <button type="button" class="ct" data-kc="1">🛋️ Buka katalog (Mod beli)</button><p class="nt">Barang dihantar ke rumah: ketik lantai untuk meletaknya.</p></div>`;
    e.hidden = false; HF.kedai2On = true; H146.opened++; e._id = id;
-   e.querySelectorAll("canvas[data-th]").forEach(cv => thumb(cv, cv.dataset.th));
-   if (!sheet()) setTimeout(() => { try { if (HF.kedai2On) e.querySelectorAll("canvas[data-th]").forEach(cv => thumb(cv, cv.dataset.th)) } catch (x) { } }, 900);
+   e.querySelectorAll("canvas[data-th]").forEach(cv => { cv._ok = thumb(cv, cv.dataset.th) });
+   for (const ms of [400, 1000, 2000, 3500, 6000]) setTimeout(() => { try { if (HF.kedai2On && e._id === id) e.querySelectorAll("canvas[data-th]").forEach(cv => { if (!cv._ok) cv._ok = thumb(cv, cv.dataset.th) }) } catch (x) { } }, ms);   /* the 3D sheets load on first draw: redrawn as they arrive */
    return true
   } catch (x) { fail(x); return false }
  };
@@ -43396,7 +43517,7 @@ try {
    Now: (1) kpnApply does nothing on this house (and waits for the first laying of a new game); (2) the shop card keeps only the camera buttons here; (3) laying the house clears the plan's marks (S.kpn, S.kpBack, the nine room labels);
    (4) the old pieces put back by the model-house move (Buang lama) never stand in the yard strip; (5) a save that already has the plan on this house gets it taken off once (S.k3fix): the plan's walls and pieces go back to what stood before it
    (S.kpBack; the old kampung walls come back the same way through "Kembalikan susun atur lama", now closed on this house too) or, if that was not this house, the house is laid again (the pieces traded in at 60 %), and a piece of furniture left in the yard strip is moved onto the floor (or traded in). Only the yard's own pieces stay out there. ---------- */
- const YARDOK = new Set(["bangku", "plant", "monstera", "tempayan", "penyidai", "sangkar", "perigi", "pelita", "shower", "toilet", "peti"]);
+ const YARDOK = new Set(["bangku", "plant", "monstera", "tempayan", "penyidai", "ampaian", "sangkar", "perigi", "pelita", "shower", "toilet", "peti"]);
  K3.YARDOK = YARDOK;
  const kpnRooms = fl => Array.isArray(fl) && fl.length === 9 && fl.some(r => r && (r.ft === "serambi" || r.t === "open"));
  function kpnClear() { try { S.kpn = 0; S.kpBack = null; S.kpnSeen = 1; if (S.flRooms && kpnRooms(S.flRooms[0])) S.flRooms[0] = [] } catch (e) { fail(e) } }
@@ -43879,7 +44000,7 @@ try {
  /* the laundry yard as real pieces (28 Nov, owner): a tumble dryer and a clothes line join the front-loader (ITEMS "mesinbasuh"); every house has them in Beli > Dobi & laman (a plain drawing where the house has no sprite) */
  try {
   if (!ITEMS.pengering) ITEMS.pengering = { name: "Mesin pengering", price: 450, decor: 0, acts: [], h: .55, note: "Pengering baju · hiasan dobi" };
-  if (!ITEMS.ampaian) ITEMS.ampaian = { name: "Ampaian baju", price: 90, decor: 1, acts: [], h: 1.3, note: "Sidai baju di laman · +1 hiasan" };
+  if (!ITEMS.ampaian) ITEMS.ampaian = { name: "Ampaian baju", price: 90, decor: 1, acts: ["sidai"], h: 1.3, note: "Sidai baju di laman, kurang kain kotor · +1 hiasan" };   /* hf164: usable (Sidai baju, as the penyidai) */
   if (!BCAT.some(c => c[0] === "dobi")) BCAT.push(["dobi", "🧺 Dobi & laman", ["mesinbasuh", "mesinduatub", "pengering", "ampaian", "penyidai"]]);
   const dq = drawItem;
   drawItem = function (o2, ts) {
@@ -44696,8 +44817,8 @@ try {
    that has no painting of its own for a piece type draws it from here (before the old teres / banglo sheets). Made by tools/hf/perabot_baru3d (render.mjs with the game's camera from local models kept outside the repo or small procedural models; pek.py packs and writes these tables). ---------- */
 try {
  const D = window.RKDal; window.RK3D = window.RK3D || {};
- const B3 = { b3db: /*PB3D:b3db*/{"s":{"katildiraja|x+":[0,0,218,283,33.0,9.6],"katildiraja|-":[220,0,218,283,37.0,9.6],"katildiraja|y+":[440,0,218,283,37.0,9.6],"katildiraja|x-":[660,0,218,228,37.0,64.6],"katildiraja|y-":[880,0,218,228,33.0,64.6],"luxfridge|x+":[1100,0,81,228,102.0,28.6],"luxfridge|-":[1183,0,81,228,105.0,28.6],"luxfridge|y+":[0,285,81,228,105.0,28.6],"luxfridge|x-":[83,285,81,227,105.0,30.6],"luxfridge|y-":[166,285,81,227,102.0,30.6],"almarikaca|x+":[249,285,73,211,107.0,46.6],"almarikaca|x-":[324,285,73,211,108.0,46.6],"almarikaca|-":[399,285,73,211,108.0,46.6],"almarikaca|y+":[474,285,73,211,108.0,46.6],"almarikaca|y-":[549,285,73,211,107.0,46.6],"fridge|x+":[624,285,74,208,106.0,46.6],"fridge|x-":[700,285,73,208,108.0,48.6],"fridge|-":[775,285,73,208,108.0,46.6],"fridge|y+":[850,285,73,208,108.0,46.6],"fridge|y-":[925,285,74,208,106.0,48.6],"bookshelf|-":[1001,285,64,205,112.0,49.6],"gerobok|x+":[1067,285,83,200,102.0,48.6],"gerobok|x-":[1152,285,83,200,102.0,48.6],"gerobok|-":[0,515,83,200,102.0,48.6],"gerobok|y+":[85,515,83,200,102.0,48.6],"gerobok|y-":[170,515,83,200,102.0,48.6],"jambandul|-":[255,515,42,195,123.0,54.6],"buaian|x+":[299,515,74,194,107.0,62.6],"buaian|x-":[375,515,74,194,107.0,62.6],"buaian|-":[451,515,74,194,107.0,62.6],"buaian|y+":[527,515,74,194,107.0,62.6],"buaian|y-":[603,515,74,194,107.0,62.6],"piano|-":[679,515,119,192,82.0,78.6],"mirror|x-":[800,515,56,189,113.0,62.6],"mirror|y-":[858,515,56,189,119.0,62.6],"minilib|-":[916,515,66,187,111.0,68.6],"vanity|-":[984,515,77,186,106.0,68.6],"kingbed|x+":[1063,515,186,185,51.0,100.6],"kingbed|-":[0,717,186,185,51.0,100.6],"kingbed|y+":[188,717,186,185,51.0,100.6],"mirror|x+":[376,717,56,184,119.0,70.6],"mirror|-":[434,717,56,184,113.0,70.6],"mirror|y+":[492,717,56,184,113.0,70.6],"ampaian|-":[550,717,70,182,109.0,73.6],"perigi|-":[622,717,68,181,110.0,75.6],"singgahsana|x+":[692,717,97,181,94.0,81.6],"singgahsana|-":[791,717,97,181,97.0,81.6],"singgahsana|y+":[890,717,97,181,97.0,81.6],"lamp|-":[989,717,30,176,129.0,69.6],"songketrak|-":[1021,717,74,171,107.0,86.6],"umbrellatbl|-":[1097,717,128,165,80.0,85.6],"dining8|x+":[0,904,154,164,67.0,112.6],"dining8|x-":[156,904,154,164,67.0,112.6],"dining8|-":[312,904,154,164,67.0,112.6],"dining8|y+":[468,904,154,164,67.0,112.6],"dining8|y-":[624,904,154,164,67.0,112.6],"singgahsana|x-":[780,904,97,164,97.0,98.6],"singgahsana|y-":[879,904,97,164,94.0,98.6],"lampin|-":[978,904,83,161,102.0,98.6],"para|-":[1063,904,80,152,104.0,106.6],"dining|x+":[1145,904,126,150,81.0,119.6],"dining|x-":[0,1070,126,150,81.0,119.6],"dining|-":[128,1070,126,150,81.0,119.6],"dining|y+":[256,1070,126,150,81.0,119.6],"dining|y-":[384,1070,126,150,81.0,119.6],"dapurkayu|-":[512,1070,86,149,101.0,111.6],"dapurkayu|y+":[600,1070,86,149,101.0,111.6],"dapurkayu|y-":[688,1070,86,149,101.0,111.6],"bed|x+":[776,1070,152,148,68.0,128.6],"bed|-":[930,1070,152,148,68.0,128.6],"bed|y+":[1084,1070,152,148,68.0,128.6],"dapurkayu|x+":[0,1222,86,148,101.0,112.6],"dapurkayu|x-":[88,1222,86,148,101.0,112.6],"kipas|x-":[176,1222,34,144,127.0,103.6],"kipas|y-":[212,1222,34,144,127.0,103.6],"kipas|x+":[248,1222,34,142,127.0,105.6],"kipas|-":[284,1222,34,142,127.0,105.6],"kipas|y+":[320,1222,34,142,127.0,105.6],"kingbed|x-":[356,1222,186,141,51.0,144.6],"kingbed|y-":[544,1222,186,141,51.0,144.6],"mesinduatub|x+":[732,1222,86,141,101.0,119.6],"mesinduatub|x-":[820,1222,86,141,101.0,119.6],"mesinduatub|-":[908,1222,86,141,101.0,119.6],"mesinduatub|y+":[996,1222,86,141,101.0,119.6],"mesinduatub|y-":[1084,1222,86,141,101.0,119.6],"sofa|x+":[0,1372,139,140,74.0,129.6],"sofa|-":[141,1372,139,140,74.0,129.6],"sofa|y+":[282,1372,139,140,74.0,129.6],"crib|x+":[423,1372,114,139,87.0,128.6],"crib|x-":[539,1372,114,139,87.0,128.6],"crib|-":[655,1372,114,139,87.0,128.6],"crib|y+":[771,1372,114,139,87.0,128.6],"crib|y-":[887,1372,114,139,87.0,128.6],"luxsofa|x+":[1003,1372,151,138,69.0,135.6],"luxsofa|-":[0,1514,151,137,68.0,136.6],"luxsofa|y+":[153,1514,151,137,68.0,136.6],"bungakertas|-":[306,1514,58,136,115.0,110.6],"computer|-":[366,1514,68,136,110.0,111.6],"island|x+":[436,1514,122,136,83.0,131.6],"island|x-":[560,1514,122,136,83.0,131.6],"tvlama|x+":[684,1514,72,136,108.0,120.6],"tvlama|x-":[758,1514,72,136,108.0,120.6],"tvlama|-":[832,1514,75,136,105.0,120.6],"tvlama|y+":[909,1514,75,136,105.0,120.6],"tvlama|y-":[986,1514,74,136,108.0,120.6],"island|-":[1062,1514,122,135,83.0,131.6],"island|y+":[0,1653,122,135,83.0,131.6],"island|y-":[124,1653,122,135,83.0,131.6],"mesinbasuh|x+":[248,1653,76,135,105.0,122.6],"mesinbasuh|x-":[326,1653,76,135,107.0,123.6],"mesinbasuh|-":[404,1653,76,135,107.0,122.6],"mesinbasuh|y+":[482,1653,76,135,107.0,122.6],"mesinbasuh|y-":[560,1653,76,135,105.0,123.6],"aquarium|-":[638,1653,74,132,107.0,125.6],"stove|x-":[714,1653,71,131,110.0,125.6],"stove|y-":[787,1653,71,131,107.0,125.6],"mesinjahit|x+":[860,1653,72,130,108.0,125.6],"mesinjahit|x-":[934,1653,72,130,108.0,125.6],"mesinjahit|-":[1008,1653,72,130,108.0,125.6],"mesinjahit|y+":[1082,1653,72,130,108.0,125.6],"mesinjahit|y-":[1156,1653,72,130,108.0,125.6],"stove|-":[0,1790,71,130,110.0,124.6],"stove|y+":[73,1790,71,130,110.0,124.6],"stove|x+":[146,1790,71,129,107.0,124.6],"bungaraya|-":[219,1790,49,127,119.0,117.6],"kerusirotan|x+":[270,1790,72,127,108.0,128.6],"kerusirotan|-":[344,1790,72,127,108.0,128.6],"kerusirotan|y+":[418,1790,72,127,108.0,128.6],"luxsofa|x-":[492,1790,151,127,68.0,146.6],"luxsofa|y-":[645,1790,151,127,69.0,146.6],"bnpelita|-":[798,1790,28,125,130.0,121.6],"sofa|x-":[828,1790,139,124,74.0,145.6],"sofa|y-":[969,1790,139,124,74.0,145.6],"penyidai|-":[1110,1790,48,122,120.0,128.6],"monstera|-":[1160,1790,66,120,111.0,127.6],"pengering|x+":[0,1922,71,119,106.0,133.6],"pengering|x-":[73,1922,72,119,110.0,135.6],"pengering|-":[147,1922,72,119,110.0,133.6],"pengering|y+":[221,1922,72,119,110.0,133.6],"pengering|y-":[295,1922,71,119,106.0,135.6],"bncermin|-":[368,1922,50,118,119.0,133.6],"bncermin|y+":[420,1922,50,118,119.0,133.6],"bncermin|y-":[472,1922,50,118,119.0,133.6],"bed|x-":[524,1922,152,117,68.0,159.6],"bed|y-":[678,1922,152,117,68.0,159.6],"bncermin|x+":[832,1922,50,117,119.0,134.6],"bncermin|x-":[884,1922,50,117,119.0,134.6],"kidbed|x+":[936,1922,126,116,80.0,142.6],"bnkecapi|-":[1064,1922,47,115,120.0,134.6],"kidbed|-":[1113,1922,126,115,82.0,142.6],"kidbed|y+":[0,2043,126,115,82.0,142.6],"bbqgrill|x+":[128,2043,54,114,114.0,134.6],"bbqgrill|x-":[184,2043,53,114,120.0,132.6],"bbqgrill|y-":[239,2043,54,114,114.0,132.6],"kerusigoyang|x+":[295,2043,56,113,116.0,138.6],"kerusigoyang|x-":[353,2043,56,113,116.0,137.6],"kerusigoyang|-":[411,2043,56,113,116.0,138.6],"kerusigoyang|y+":[469,2043,56,113,116.0,138.6],"kerusigoyang|y-":[527,2043,56,113,116.0,137.6],"kerusirotan|x-":[585,2043,72,112,108.0,143.6],"kerusirotan|y-":[659,2043,72,112,108.0,143.6],"calathea|-":[733,2043,36,109,126.0,133.6],"purifier|-":[771,2043,42,108,123.0,141.6],"bbqgrill|-":[815,2043,53,107,120.0,134.6],"bbqgrill|y+":[870,2043,53,107,120.0,134.6],"limaukasturi|-":[925,2043,41,107,123.0,137.6],"plant|-":[968,2043,41,107,123.0,137.6],"peti|x+":[1011,2043,86,104,101.0,155.6],"peti|x-":[1099,2043,86,104,101.0,155.6],"peti|-":[1187,2043,86,104,101.0,155.6],"peti|y+":[0,2160,86,104,101.0,155.6],"peti|y-":[88,2160,86,104,101.0,155.6],"tvwall|x+":[176,2160,67,101,108.0,51.6],"tvwall|x-":[245,2160,67,101,113.0,54.6],"tvwall|-":[314,2160,67,101,113.0,51.6],"tvwall|y+":[383,2160,67,101,113.0,51.6],"tvwall|y-":[452,2160,67,101,108.0,54.6],"kidbed|x-":[521,2160,126,100,82.0,158.6],"kidbed|y-":[649,2160,126,100,80.0,158.6],"mejabelajar|x+":[777,2160,68,99,110.0,155.6],"mejabelajar|-":[847,2160,68,98,110.0,149.6],"mejabelajar|y+":[917,2160,68,98,110.0,149.6],"pokokduit|-":[987,2160,37,96,125.0,147.6],"bathtub|-":[1026,2160,100,95,94.0,164.6],"rakpinggan|x+":[1128,2160,64,95,112.0,159.6],"rakpinggan|x-":[1194,2160,64,95,112.0,159.6],"rakpinggan|-":[0,2266,64,95,112.0,159.6],"rakpinggan|y+":[66,2266,64,95,112.0,159.6],"rakpinggan|y-":[132,2266,64,95,112.0,159.6],"tempayan|-":[198,2266,66,95,111.0,156.6],"tilam|-":[266,2266,146,93,71.0,177.6],"mejabelajar|y-":[414,2266,68,92,110.0,162.6],"kipassiling|-":[484,2266,58,91,115.0,-14.4],"lounger|x+":[544,2266,83,91,103.0,167.6],"lounger|-":[629,2266,84,91,102.0,167.6],"lounger|y+":[715,2266,84,91,102.0,167.6],"pasuantik|-":[801,2266,42,91,123.0,155.6],"mejabelajar|x-":[845,2266,68,89,110.0,157.6],"tanglungkayu|-":[915,2266,46,89,121.0,160.6],"bakul|-":[963,2266,52,87,118.0,164.6],"mejalipat|-":[1017,2266,88,87,100.0,170.6],"tikar|-":[1107,2266,166,87,61.0,193.6],"kerusimalas|x+":[0,2363,78,86,105.0,171.6],"kerusimalas|-":[80,2363,78,86,105.0,171.6],"kerusimalas|y+":[160,2363,78,86,105.0,171.6],"paku|-":[240,2363,33,86,127.0,157.6],"kotakmainan|-":[275,2363,70,85,109.0,170.6],"mejakopi|x+":[347,2363,88,84,100.0,174.6],"mejakopi|x-":[437,2363,88,84,100.0,174.6],"mejakopi|-":[527,2363,88,84,100.0,174.6],"mejakopi|y+":[617,2363,88,84,100.0,174.6],"mejakopi|y-":[707,2363,88,84,100.0,174.6],"kolam|-":[797,2363,112,83,88.0,184.6],"rakkasut|-":[911,2363,62,83,113.0,170.6],"tv|x+":[975,2363,56,83,116.0,167.6],"tv|-":[1033,2363,56,83,116.0,167.6],"tv|y+":[1091,2363,56,83,116.0,167.6],"tv|x-":[1149,2363,56,82,116.0,168.6],"tv|y-":[1207,2363,56,82,116.0,168.6],"anthurium|-":[0,2451,30,79,129.0,166.6],"sangkar|-":[32,2451,44,79,122.0,170.6],"lesung|-":[78,2451,46,78,121.0,172.6],"radiokaset|x+":[126,2451,43,76,123.0,173.6],"mejasisi|-":[171,2451,38,74,125.0,172.6],"radiokaset|y-":[211,2451,43,73,123.0,176.6],"bungapahar|-":[256,2451,18,70,135.0,172.6],"rehal|-":[276,2451,47,70,120.0,180.6],"cctv|-":[325,2451,21,68,131.0,172.6],"pasubunga|-":[348,2451,32,68,128.0,176.6],"rehalquran|-":[382,2451,47,68,120.0,182.6],"radiokaset|-":[431,2451,43,65,122.0,184.6],"radiokaset|y+":[476,2451,43,65,122.0,184.6],"tudungsaji|-":[521,2451,50,65,119.0,186.6],"aircond|x+":[573,2451,65,64,109.0,67.6],"aircond|x-":[640,2451,65,64,114.0,70.6],"aircond|-":[707,2451,65,64,114.0,67.6],"aircond|y+":[774,2451,65,64,114.0,67.6],"aircond|y-":[841,2451,65,64,109.0,70.6],"bangku|-":[908,2451,32,64,128.0,183.6],"kotaktanaman|-":[942,2451,56,64,116.0,189.6],"lounger|x-":[1000,2451,84,63,102.0,192.6],"lounger|y-":[1086,2451,84,63,102.0,192.6],"radiokaset|x-":[1172,2451,43,62,122.0,187.6],"babytoys|-":[0,2532,92,61,98.0,200.6],"kerusimalas|x-":[94,2532,78,60,105.0,194.6],"kerusimalas|y-":[174,2532,78,60,105.0,194.6],"pemadam|-":[254,2532,18,60,136.0,183.6],"bantalpanjang|-":[274,2532,72,59,108.0,196.6],"jamdinding|x-":[348,2532,29,59,132.0,51.6],"jamdinding|x+":[379,2532,29,58,127.0,49.6],"jamdinding|-":[410,2532,29,58,132.0,49.6],"jamdinding|y+":[441,2532,29,58,132.0,49.6],"jamdinding|y-":[472,2532,29,58,127.0,52.6],"kusyenlantai|-":[503,2532,80,56,104.0,203.6],"periuknasi|-":[585,2532,38,55,125.0,193.6],"kotakherba|-":[625,2532,48,53,120.0,197.6],"boardgame|-":[675,2532,92,51,98.0,210.6],"pelita|-":[769,2532,16,45,136.0,198.6],"sejadah|-":[787,2532,82,44,103.0,215.6],"bookshelf|y+":[1001,285,64,205,112.0,49.6],"bookshelf|x+":[1001,285,64,205,112.0,49.6],"bookshelf|y-":[1001,285,64,205,112.0,49.6],"bookshelf|x-":[1001,285,64,205,112.0,49.6],"jambandul|y+":[255,515,42,195,123.0,54.6],"jambandul|x+":[255,515,42,195,123.0,54.6],"jambandul|y-":[255,515,42,195,123.0,54.6],"jambandul|x-":[255,515,42,195,123.0,54.6],"piano|y+":[679,515,119,192,82.0,78.6],"piano|x+":[679,515,119,192,82.0,78.6],"piano|y-":[679,515,119,192,82.0,78.6],"piano|x-":[679,515,119,192,82.0,78.6],"minilib|y+":[916,515,66,187,111.0,68.6],"minilib|x+":[916,515,66,187,111.0,68.6],"minilib|y-":[916,515,66,187,111.0,68.6],"minilib|x-":[916,515,66,187,111.0,68.6],"vanity|y+":[984,515,77,186,106.0,68.6],"vanity|x+":[984,515,77,186,106.0,68.6],"vanity|y-":[984,515,77,186,106.0,68.6],"vanity|x-":[984,515,77,186,106.0,68.6],"ampaian|y+":[550,717,70,182,109.0,73.6],"ampaian|x+":[550,717,70,182,109.0,73.6],"ampaian|y-":[550,717,70,182,109.0,73.6],"ampaian|x-":[550,717,70,182,109.0,73.6],"perigi|y+":[622,717,68,181,110.0,75.6],"perigi|x+":[622,717,68,181,110.0,75.6],"perigi|y-":[622,717,68,181,110.0,75.6],"perigi|x-":[622,717,68,181,110.0,75.6],"lamp|y+":[989,717,30,176,129.0,69.6],"lamp|x+":[989,717,30,176,129.0,69.6],"lamp|y-":[989,717,30,176,129.0,69.6],"lamp|x-":[989,717,30,176,129.0,69.6],"songketrak|y+":[1021,717,74,171,107.0,86.6],"songketrak|x+":[1021,717,74,171,107.0,86.6],"songketrak|y-":[1021,717,74,171,107.0,86.6],"songketrak|x-":[1021,717,74,171,107.0,86.6],"umbrellatbl|y+":[1097,717,128,165,80.0,85.6],"umbrellatbl|x+":[1097,717,128,165,80.0,85.6],"umbrellatbl|y-":[1097,717,128,165,80.0,85.6],"umbrellatbl|x-":[1097,717,128,165,80.0,85.6],"lampin|y+":[978,904,83,161,102.0,98.6],"lampin|x+":[978,904,83,161,102.0,98.6],"lampin|y-":[978,904,83,161,102.0,98.6],"lampin|x-":[978,904,83,161,102.0,98.6],"para|y+":[1063,904,80,152,104.0,106.6],"para|x+":[1063,904,80,152,104.0,106.6],"para|y-":[1063,904,80,152,104.0,106.6],"para|x-":[1063,904,80,152,104.0,106.6],"bungakertas|y+":[306,1514,58,136,115.0,110.6],"bungakertas|x+":[306,1514,58,136,115.0,110.6],"bungakertas|y-":[306,1514,58,136,115.0,110.6],"bungakertas|x-":[306,1514,58,136,115.0,110.6],"computer|y+":[366,1514,68,136,110.0,111.6],"computer|x+":[366,1514,68,136,110.0,111.6],"computer|y-":[366,1514,68,136,110.0,111.6],"computer|x-":[366,1514,68,136,110.0,111.6],"aquarium|y+":[638,1653,74,132,107.0,125.6],"aquarium|x+":[638,1653,74,132,107.0,125.6],"aquarium|y-":[638,1653,74,132,107.0,125.6],"aquarium|x-":[638,1653,74,132,107.0,125.6],"bungaraya|y+":[219,1790,49,127,119.0,117.6],"bungaraya|x+":[219,1790,49,127,119.0,117.6],"bungaraya|y-":[219,1790,49,127,119.0,117.6],"bungaraya|x-":[219,1790,49,127,119.0,117.6],"bnpelita|y+":[798,1790,28,125,130.0,121.6],"bnpelita|x+":[798,1790,28,125,130.0,121.6],"bnpelita|y-":[798,1790,28,125,130.0,121.6],"bnpelita|x-":[798,1790,28,125,130.0,121.6],"penyidai|y+":[1110,1790,48,122,120.0,128.6],"penyidai|x+":[1110,1790,48,122,120.0,128.6],"penyidai|y-":[1110,1790,48,122,120.0,128.6],"penyidai|x-":[1110,1790,48,122,120.0,128.6],"monstera|y+":[1160,1790,66,120,111.0,127.6],"monstera|x+":[1160,1790,66,120,111.0,127.6],"monstera|y-":[1160,1790,66,120,111.0,127.6],"monstera|x-":[1160,1790,66,120,111.0,127.6],"bnkecapi|y+":[1064,1922,47,115,120.0,134.6],"bnkecapi|x+":[1064,1922,47,115,120.0,134.6],"bnkecapi|y-":[1064,1922,47,115,120.0,134.6],"bnkecapi|x-":[1064,1922,47,115,120.0,134.6],"calathea|y+":[733,2043,36,109,126.0,133.6],"calathea|x+":[733,2043,36,109,126.0,133.6],"calathea|y-":[733,2043,36,109,126.0,133.6],"calathea|x-":[733,2043,36,109,126.0,133.6],"purifier|y+":[771,2043,42,108,123.0,141.6],"purifier|x+":[771,2043,42,108,123.0,141.6],"purifier|y-":[771,2043,42,108,123.0,141.6],"purifier|x-":[771,2043,42,108,123.0,141.6],"limaukasturi|y+":[925,2043,41,107,123.0,137.6],"limaukasturi|x+":[925,2043,41,107,123.0,137.6],"limaukasturi|y-":[925,2043,41,107,123.0,137.6],"limaukasturi|x-":[925,2043,41,107,123.0,137.6],"plant|y+":[968,2043,41,107,123.0,137.6],"plant|x+":[968,2043,41,107,123.0,137.6],"plant|y-":[968,2043,41,107,123.0,137.6],"plant|x-":[968,2043,41,107,123.0,137.6],"pokokduit|y+":[987,2160,37,96,125.0,147.6],"pokokduit|x+":[987,2160,37,96,125.0,147.6],"pokokduit|y-":[987,2160,37,96,125.0,147.6],"pokokduit|x-":[987,2160,37,96,125.0,147.6],"bathtub|y+":[1026,2160,100,95,94.0,164.6],"bathtub|x+":[1026,2160,100,95,94.0,164.6],"bathtub|y-":[1026,2160,100,95,94.0,164.6],"bathtub|x-":[1026,2160,100,95,94.0,164.6],"tempayan|y+":[198,2266,66,95,111.0,156.6],"tempayan|x+":[198,2266,66,95,111.0,156.6],"tempayan|y-":[198,2266,66,95,111.0,156.6],"tempayan|x-":[198,2266,66,95,111.0,156.6],"tilam|y+":[266,2266,146,93,71.0,177.6],"tilam|x+":[266,2266,146,93,71.0,177.6],"tilam|y-":[266,2266,146,93,71.0,177.6],"tilam|x-":[266,2266,146,93,71.0,177.6],"kipassiling|y+":[484,2266,58,91,115.0,-14.4],"kipassiling|x+":[484,2266,58,91,115.0,-14.4],"kipassiling|y-":[484,2266,58,91,115.0,-14.4],"kipassiling|x-":[484,2266,58,91,115.0,-14.4],"pasuantik|y+":[801,2266,42,91,123.0,155.6],"pasuantik|x+":[801,2266,42,91,123.0,155.6],"pasuantik|y-":[801,2266,42,91,123.0,155.6],"pasuantik|x-":[801,2266,42,91,123.0,155.6],"tanglungkayu|y+":[915,2266,46,89,121.0,160.6],"tanglungkayu|x+":[915,2266,46,89,121.0,160.6],"tanglungkayu|y-":[915,2266,46,89,121.0,160.6],"tanglungkayu|x-":[915,2266,46,89,121.0,160.6],"bakul|y+":[963,2266,52,87,118.0,164.6],"bakul|x+":[963,2266,52,87,118.0,164.6],"bakul|y-":[963,2266,52,87,118.0,164.6],"bakul|x-":[963,2266,52,87,118.0,164.6],"mejalipat|y+":[1017,2266,88,87,100.0,170.6],"mejalipat|x+":[1017,2266,88,87,100.0,170.6],"mejalipat|y-":[1017,2266,88,87,100.0,170.6],"mejalipat|x-":[1017,2266,88,87,100.0,170.6],"tikar|y+":[1107,2266,166,87,61.0,193.6],"tikar|x+":[1107,2266,166,87,61.0,193.6],"tikar|y-":[1107,2266,166,87,61.0,193.6],"tikar|x-":[1107,2266,166,87,61.0,193.6],"paku|y+":[240,2363,33,86,127.0,157.6],"paku|x+":[240,2363,33,86,127.0,157.6],"paku|y-":[240,2363,33,86,127.0,157.6],"paku|x-":[240,2363,33,86,127.0,157.6],"kotakmainan|y+":[275,2363,70,85,109.0,170.6],"kotakmainan|x+":[275,2363,70,85,109.0,170.6],"kotakmainan|y-":[275,2363,70,85,109.0,170.6],"kotakmainan|x-":[275,2363,70,85,109.0,170.6],"kolam|y+":[797,2363,112,83,88.0,184.6],"kolam|x+":[797,2363,112,83,88.0,184.6],"kolam|y-":[797,2363,112,83,88.0,184.6],"kolam|x-":[797,2363,112,83,88.0,184.6],"rakkasut|y+":[911,2363,62,83,113.0,170.6],"rakkasut|x+":[911,2363,62,83,113.0,170.6],"rakkasut|y-":[911,2363,62,83,113.0,170.6],"rakkasut|x-":[911,2363,62,83,113.0,170.6],"anthurium|y+":[0,2451,30,79,129.0,166.6],"anthurium|x+":[0,2451,30,79,129.0,166.6],"anthurium|y-":[0,2451,30,79,129.0,166.6],"anthurium|x-":[0,2451,30,79,129.0,166.6],"sangkar|y+":[32,2451,44,79,122.0,170.6],"sangkar|x+":[32,2451,44,79,122.0,170.6],"sangkar|y-":[32,2451,44,79,122.0,170.6],"sangkar|x-":[32,2451,44,79,122.0,170.6],"lesung|y+":[78,2451,46,78,121.0,172.6],"lesung|x+":[78,2451,46,78,121.0,172.6],"lesung|y-":[78,2451,46,78,121.0,172.6],"lesung|x-":[78,2451,46,78,121.0,172.6],"mejasisi|y+":[171,2451,38,74,125.0,172.6],"mejasisi|x+":[171,2451,38,74,125.0,172.6],"mejasisi|y-":[171,2451,38,74,125.0,172.6],"mejasisi|x-":[171,2451,38,74,125.0,172.6],"bungapahar|y+":[256,2451,18,70,135.0,172.6],"bungapahar|x+":[256,2451,18,70,135.0,172.6],"bungapahar|y-":[256,2451,18,70,135.0,172.6],"bungapahar|x-":[256,2451,18,70,135.0,172.6],"rehal|y+":[276,2451,47,70,120.0,180.6],"rehal|x+":[276,2451,47,70,120.0,180.6],"rehal|y-":[276,2451,47,70,120.0,180.6],"rehal|x-":[276,2451,47,70,120.0,180.6],"cctv|y+":[325,2451,21,68,131.0,172.6],"cctv|x+":[325,2451,21,68,131.0,172.6],"cctv|y-":[325,2451,21,68,131.0,172.6],"cctv|x-":[325,2451,21,68,131.0,172.6],"pasubunga|y+":[348,2451,32,68,128.0,176.6],"pasubunga|x+":[348,2451,32,68,128.0,176.6],"pasubunga|y-":[348,2451,32,68,128.0,176.6],"pasubunga|x-":[348,2451,32,68,128.0,176.6],"rehalquran|y+":[382,2451,47,68,120.0,182.6],"rehalquran|x+":[382,2451,47,68,120.0,182.6],"rehalquran|y-":[382,2451,47,68,120.0,182.6],"rehalquran|x-":[382,2451,47,68,120.0,182.6],"tudungsaji|y+":[521,2451,50,65,119.0,186.6],"tudungsaji|x+":[521,2451,50,65,119.0,186.6],"tudungsaji|y-":[521,2451,50,65,119.0,186.6],"tudungsaji|x-":[521,2451,50,65,119.0,186.6],"bangku|y+":[908,2451,32,64,128.0,183.6],"bangku|x+":[908,2451,32,64,128.0,183.6],"bangku|y-":[908,2451,32,64,128.0,183.6],"bangku|x-":[908,2451,32,64,128.0,183.6],"kotaktanaman|y+":[942,2451,56,64,116.0,189.6],"kotaktanaman|x+":[942,2451,56,64,116.0,189.6],"kotaktanaman|y-":[942,2451,56,64,116.0,189.6],"kotaktanaman|x-":[942,2451,56,64,116.0,189.6],"babytoys|y+":[0,2532,92,61,98.0,200.6],"babytoys|x+":[0,2532,92,61,98.0,200.6],"babytoys|y-":[0,2532,92,61,98.0,200.6],"babytoys|x-":[0,2532,92,61,98.0,200.6],"pemadam|y+":[254,2532,18,60,136.0,183.6],"pemadam|x+":[254,2532,18,60,136.0,183.6],"pemadam|y-":[254,2532,18,60,136.0,183.6],"pemadam|x-":[254,2532,18,60,136.0,183.6],"bantalpanjang|y+":[274,2532,72,59,108.0,196.6],"bantalpanjang|x+":[274,2532,72,59,108.0,196.6],"bantalpanjang|y-":[274,2532,72,59,108.0,196.6],"bantalpanjang|x-":[274,2532,72,59,108.0,196.6],"kusyenlantai|y+":[503,2532,80,56,104.0,203.6],"kusyenlantai|x+":[503,2532,80,56,104.0,203.6],"kusyenlantai|y-":[503,2532,80,56,104.0,203.6],"kusyenlantai|x-":[503,2532,80,56,104.0,203.6],"periuknasi|y+":[585,2532,38,55,125.0,193.6],"periuknasi|x+":[585,2532,38,55,125.0,193.6],"periuknasi|y-":[585,2532,38,55,125.0,193.6],"periuknasi|x-":[585,2532,38,55,125.0,193.6],"kotakherba|y+":[625,2532,48,53,120.0,197.6],"kotakherba|x+":[625,2532,48,53,120.0,197.6],"kotakherba|y-":[625,2532,48,53,120.0,197.6],"kotakherba|x-":[625,2532,48,53,120.0,197.6],"boardgame|y+":[675,2532,92,51,98.0,210.6],"boardgame|x+":[675,2532,92,51,98.0,210.6],"boardgame|y-":[675,2532,92,51,98.0,210.6],"boardgame|x-":[675,2532,92,51,98.0,210.6],"pelita|y+":[769,2532,16,45,136.0,198.6],"pelita|x+":[769,2532,16,45,136.0,198.6],"pelita|y-":[769,2532,16,45,136.0,198.6],"pelita|x-":[769,2532,16,45,136.0,198.6],"sejadah|y+":[787,2532,82,44,103.0,215.6],"sejadah|x+":[787,2532,82,44,103.0,215.6],"sejadah|y-":[787,2532,82,44,103.0,215.6],"sejadah|x-":[787,2532,82,44,103.0,215.6]},"tvq":{},"ol":1}/*END:PB3D:b3db*/, a3db: /*PB3D:a3db*/{"s":{"katildiraja|-":[0,0,218,295,37.0,29.7],"katildiraja|y+":[220,0,218,295,37.0,29.7],"katildiraja|x+":[440,0,218,294,33.0,29.7],"katildiraja|y-":[660,0,218,220,33.0,104.7],"katildiraja|x-":[880,0,218,219,37.0,104.7],"luxfridge|x+":[1100,0,81,213,102.0,63.7],"luxfridge|x-":[1183,0,81,213,105.0,65.7],"luxfridge|-":[0,297,81,213,105.0,63.7],"luxfridge|y+":[83,297,81,213,105.0,63.7],"luxfridge|y-":[166,297,81,213,102.0,65.7],"kingbed|x+":[249,297,186,204,51.0,110.7],"kingbed|-":[437,297,186,204,51.0,110.7],"kingbed|y+":[625,297,186,204,51.0,110.7],"almarikaca|x+":[813,297,73,197,107.0,79.7],"almarikaca|x-":[888,297,73,197,108.0,79.7],"almarikaca|-":[963,297,73,197,108.0,79.7],"almarikaca|y+":[1038,297,73,197,108.0,79.7],"almarikaca|y-":[1113,297,73,197,107.0,79.7],"fridge|x-":[1188,297,73,194,108.0,81.7],"fridge|y-":[0,512,74,194,106.0,81.7],"fridge|x+":[76,512,74,193,106.0,79.7],"fridge|-":[152,512,73,193,108.0,79.7],"fridge|y+":[227,512,73,193,108.0,79.7],"piano|-":[302,512,119,193,82.0,101.7],"gerobok|x+":[423,512,83,191,102.0,79.7],"gerobok|x-":[508,512,83,191,102.0,79.7],"gerobok|-":[593,512,83,191,102.0,79.7],"gerobok|y+":[678,512,83,191,102.0,79.7],"gerobok|y-":[763,512,83,191,102.0,79.7],"bookshelf|-":[848,512,64,190,112.0,83.7],"buaian|x+":[914,512,74,182,107.0,93.7],"buaian|x-":[990,512,74,182,107.0,93.7],"buaian|-":[1066,512,74,182,107.0,93.7],"buaian|y+":[1142,512,74,182,107.0,93.7],"buaian|y-":[0,708,74,182,107.0,93.7],"dining8|x+":[76,708,154,177,67.0,125.7],"dining8|x-":[232,708,154,177,67.0,125.7],"dining8|-":[388,708,154,177,67.0,125.7],"dining8|y+":[544,708,154,177,67.0,125.7],"dining8|y-":[700,708,154,177,67.0,125.7],"singgahsana|x+":[856,708,97,177,94.0,106.7],"singgahsana|-":[955,708,97,177,97.0,106.7],"singgahsana|y+":[1054,708,97,177,97.0,106.7],"jambandul|-":[1153,708,42,175,123.0,90.7],"minilib|-":[1197,708,66,175,111.0,99.7],"mirror|x-":[0,892,56,173,113.0,95.7],"mirror|y-":[58,892,56,173,119.0,95.7],"perigi|-":[116,892,68,169,110.0,106.7],"ampaian|-":[186,892,70,168,109.0,106.7],"vanity|-":[258,892,77,168,106.0,104.7],"mirror|-":[337,892,56,166,113.0,106.7],"mirror|y+":[395,892,56,166,113.0,106.7],"kingbed|x-":[453,892,186,165,51.0,149.7],"kingbed|y-":[641,892,186,165,51.0,149.7],"mirror|x+":[829,892,56,165,119.0,107.7],"bed|x+":[887,892,152,163,68.0,139.7],"bed|-":[1041,892,152,163,68.0,139.7],"bed|y+":[0,1067,152,163,68.0,139.7],"songketrak|-":[154,1067,74,163,107.0,113.7],"umbrellatbl|-":[230,1067,128,161,80.0,105.7],"dining|-":[360,1067,126,158,81.0,134.7],"dining|y+":[488,1067,126,158,81.0,134.7],"dining|y-":[616,1067,126,158,81.0,134.7],"dining|x+":[744,1067,126,157,81.0,135.7],"dining|x-":[872,1067,126,157,81.0,135.7],"lamp|-":[1000,1067,30,155,129.0,105.7],"singgahsana|x-":[1032,1067,97,154,97.0,129.7],"singgahsana|y-":[1131,1067,97,154,94.0,129.7],"lampin|-":[0,1232,83,153,102.0,126.7],"luxsofa|x+":[85,1232,151,151,69.0,148.7],"luxsofa|-":[238,1232,151,151,68.0,148.7],"luxsofa|y+":[391,1232,151,151,68.0,148.7],"sofa|x+":[544,1232,139,151,74.0,142.7],"sofa|-":[685,1232,139,151,74.0,142.7],"sofa|y+":[826,1232,139,151,74.0,142.7],"crib|x+":[967,1232,114,147,87.0,143.7],"crib|x-":[1083,1232,114,147,87.0,143.7],"crib|-":[0,1387,114,147,87.0,143.7],"crib|y+":[116,1387,114,147,87.0,143.7],"crib|y-":[232,1387,114,147,87.0,143.7],"island|x+":[348,1387,122,144,83.0,145.7],"island|x-":[472,1387,122,144,83.0,145.7],"island|-":[596,1387,122,144,83.0,145.7],"island|y+":[720,1387,122,144,83.0,145.7],"island|y-":[844,1387,122,144,83.0,145.7],"luxsofa|x-":[968,1387,151,144,68.0,154.7],"luxsofa|y-":[1121,1387,151,144,69.0,154.7],"para|-":[0,1536,80,144,104.0,133.7],"dapurkayu|x+":[82,1536,86,143,101.0,137.7],"dapurkayu|x-":[170,1536,86,143,101.0,137.7],"dapurkayu|-":[258,1536,86,143,101.0,137.7],"dapurkayu|y+":[346,1536,86,143,101.0,137.7],"dapurkayu|y-":[434,1536,86,143,101.0,137.7],"mesinduatub|x+":[522,1536,86,141,101.0,139.7],"mesinduatub|x-":[610,1536,86,141,101.0,139.7],"mesinduatub|-":[698,1536,86,140,101.0,140.7],"mesinduatub|y+":[786,1536,86,140,101.0,140.7],"mesinduatub|y-":[874,1536,86,140,101.0,140.7],"sofa|x-":[962,1536,139,138,74.0,155.7],"sofa|y-":[1103,1536,139,138,74.0,155.7],"bed|x-":[0,1682,152,137,68.0,165.7],"bed|y-":[154,1682,152,137,68.0,165.7],"mesinbasuh|x-":[308,1682,76,134,107.0,144.7],"mesinbasuh|y-":[386,1682,76,134,105.0,144.7],"mesinbasuh|x+":[464,1682,76,133,105.0,143.7],"mesinbasuh|-":[542,1682,76,133,107.0,143.7],"mesinbasuh|y+":[620,1682,76,133,107.0,143.7],"tvlama|x+":[698,1682,72,133,108.0,143.7],"tvlama|x-":[772,1682,72,133,108.0,143.7],"tvlama|-":[846,1682,75,132,105.0,143.7],"tvlama|y+":[923,1682,75,132,105.0,143.7],"tvlama|y-":[1000,1682,74,132,108.0,143.7],"kipas|x-":[1076,1682,34,130,127.0,133.7],"kipas|y-":[1112,1682,34,130,127.0,133.7],"aquarium|-":[1148,1682,74,129,107.0,147.7],"kidbed|x+":[0,1821,126,129,80.0,154.7],"kidbed|-":[128,1821,126,129,82.0,154.7],"kidbed|y+":[256,1821,126,129,82.0,154.7],"computer|-":[384,1821,68,128,110.0,138.7],"kipas|x+":[454,1821,34,128,127.0,135.7],"kipas|-":[490,1821,34,128,127.0,135.7],"kipas|y+":[526,1821,34,128,127.0,135.7],"stove|x-":[562,1821,71,128,110.0,147.7],"stove|y-":[635,1821,71,128,107.0,147.7],"stove|-":[708,1821,71,127,110.0,145.7],"stove|y+":[781,1821,71,127,110.0,145.7],"stove|x+":[854,1821,71,126,107.0,145.7],"kerusirotan|x+":[927,1821,72,125,108.0,148.7],"kerusirotan|-":[1001,1821,72,125,108.0,148.7],"kerusirotan|y+":[1075,1821,72,125,108.0,148.7],"mesinjahit|x+":[1149,1821,72,123,108.0,151.7],"mesinjahit|x-":[0,1952,72,123,108.0,151.7],"mesinjahit|-":[74,1952,72,122,108.0,151.7],"mesinjahit|y+":[148,1952,72,122,108.0,151.7],"mesinjahit|y-":[222,1952,72,122,108.0,151.7],"bungakertas|-":[296,1952,58,120,115.0,141.7],"pengering|x+":[356,1952,71,117,106.0,152.7],"pengering|x-":[429,1952,72,117,110.0,155.7],"pengering|-":[503,1952,72,117,110.0,152.7],"pengering|y+":[577,1952,72,117,110.0,152.7],"pengering|y-":[651,1952,71,117,106.0,155.7],"tikar|-":[724,1952,166,116,61.0,192.7],"tilam|-":[892,1952,146,116,71.0,181.7],"kidbed|x-":[1040,1952,126,115,82.0,169.7],"kidbed|y-":[0,2077,126,115,80.0,169.7],"penyidai|-":[128,2077,48,113,120.0,154.7],"bungaraya|-":[178,2077,49,111,119.0,148.7],"bncermin|-":[229,2077,50,110,119.0,158.7],"bncermin|y+":[281,2077,50,110,119.0,158.7],"bncermin|y-":[333,2077,50,110,119.0,158.7],"bnpelita|-":[385,2077,28,110,130.0,151.7],"kipassiling|-":[415,2077,58,110,115.0,11.7],"peti|x+":[475,2077,86,110,101.0,169.7],"peti|x-":[563,2077,86,110,101.0,169.7],"peti|-":[651,2077,86,110,101.0,169.7],"peti|y+":[739,2077,86,110,101.0,169.7],"peti|y-":[827,2077,86,110,101.0,169.7],"bncermin|x+":[915,2077,50,109,119.0,159.7],"bncermin|x-":[967,2077,50,109,119.0,159.7],"kerusigoyang|x+":[1019,2077,56,108,116.0,160.7],"kerusigoyang|x-":[1077,2077,56,108,116.0,159.7],"kerusigoyang|y-":[1135,2077,56,108,116.0,159.7],"bbqgrill|x+":[1193,2077,54,107,114.0,157.7],"kerusigoyang|-":[0,2194,56,107,116.0,161.7],"kerusigoyang|y+":[58,2194,56,107,116.0,161.7],"monstera|-":[116,2194,66,107,111.0,155.7],"bbqgrill|x-":[184,2194,53,106,120.0,156.7],"bbqgrill|y-":[239,2194,54,105,114.0,156.7],"kerusirotan|x-":[295,2194,72,104,108.0,169.7],"kerusirotan|y-":[369,2194,72,104,108.0,169.7],"bathtub|-":[443,2194,100,103,94.0,178.7],"bnkecapi|-":[545,2194,47,103,120.0,162.7],"tvwall|x-":[594,2194,67,103,113.0,87.7],"tvwall|x+":[663,2194,67,102,108.0,84.7],"tvwall|-":[732,2194,67,102,113.0,84.7],"tvwall|y+":[801,2194,67,102,113.0,84.7],"tvwall|y-":[870,2194,67,102,108.0,87.7],"purifier|-":[939,2194,42,99,123.0,166.7],"bbqgrill|-":[983,2194,53,98,120.0,157.7],"bbqgrill|y+":[1038,2194,53,98,120.0,157.7],"kolam|-":[1093,2194,112,98,88.0,191.7],"lounger|x+":[0,2303,83,97,103.0,180.7],"lounger|-":[85,2303,84,97,102.0,180.7],"lounger|y+":[171,2303,84,97,102.0,180.7],"rakpinggan|x+":[257,2303,64,97,112.0,176.7],"rakpinggan|x-":[323,2303,64,97,112.0,176.7],"rakpinggan|-":[389,2303,64,97,112.0,176.7],"rakpinggan|y+":[455,2303,64,97,112.0,176.7],"rakpinggan|y-":[521,2303,64,97,112.0,176.7],"mejabelajar|x+":[587,2303,68,96,110.0,177.7],"mejabelajar|-":[657,2303,68,96,110.0,170.7],"mejabelajar|y+":[727,2303,68,96,110.0,170.7],"calathea|-":[797,2303,35,95,126.0,161.7],"mejalipat|-":[834,2303,88,94,100.0,182.7],"limaukasturi|-":[924,2303,41,93,123.0,165.7],"plant|-":[967,2303,41,93,123.0,165.7],"mejakopi|x+":[1010,2303,88,92,100.0,185.7],"mejakopi|x-":[1100,2303,88,92,100.0,185.7],"mejakopi|-":[1190,2303,88,92,100.0,185.7],"mejakopi|y+":[0,2402,88,92,100.0,185.7],"mejakopi|y-":[90,2402,88,92,100.0,185.7],"tempayan|-":[180,2402,66,92,111.0,176.7],"kerusimalas|x+":[248,2402,78,91,105.0,185.7],"kerusimalas|-":[328,2402,78,91,105.0,185.7],"kerusimalas|y+":[408,2402,78,91,105.0,185.7],"mejabelajar|y-":[488,2402,68,88,110.0,185.7],"mejabelajar|x-":[558,2402,68,86,110.0,180.7],"kotakmainan|-":[628,2402,70,85,109.0,189.7],"rakkasut|-":[700,2402,62,85,113.0,186.7],"pokokduit|-":[764,2402,37,84,125.0,173.7],"tv|x+":[803,2402,56,82,116.0,186.7],"tv|-":[861,2402,56,82,116.0,186.7],"tv|y+":[919,2402,56,82,116.0,186.7],"bakul|-":[977,2402,52,81,118.0,187.7],"tanglungkayu|-":[1031,2402,46,81,121.0,184.7],"pasuantik|-":[1079,2402,42,80,123.0,181.7],"tv|x-":[1123,2402,56,80,116.0,188.7],"tv|y-":[1181,2402,56,80,116.0,188.7],"sangkar|-":[0,2496,44,78,122.0,188.7],"paku|-":[46,2496,33,75,127.0,182.7],"radiokaset|x+":[81,2496,43,73,123.0,192.7],"lounger|x-":[126,2496,84,72,102.0,202.7],"lounger|y-":[212,2496,83,72,103.0,202.7],"aircond|x+":[297,2496,65,71,109.0,97.7],"aircond|x-":[364,2496,65,71,114.0,101.7],"lesung|-":[431,2496,46,71,121.0,196.7],"mejasisi|-":[479,2496,38,71,125.0,190.7],"aircond|-":[519,2496,65,70,114.0,98.7],"aircond|y+":[586,2496,65,70,114.0,98.7],"aircond|y-":[653,2496,65,70,109.0,101.7],"anthurium|-":[720,2496,30,70,129.0,189.7],"babytoys|-":[752,2496,92,70,98.0,212.7],"radiokaset|y-":[846,2496,43,69,123.0,196.7],"kerusimalas|x-":[891,2496,78,68,105.0,205.7],"kerusimalas|y-":[971,2496,78,68,105.0,205.7],"rehal|-":[1051,2496,47,68,120.0,199.7],"bantalpanjang|-":[1100,2496,72,67,108.0,207.7],"kusyenlantai|-":[1174,2496,80,67,104.0,211.7],"boardgame|-":[0,2576,92,66,98.0,216.7],"rehalquran|-":[94,2576,47,66,120.0,201.7],"kotaktanaman|-":[143,2576,56,64,116.0,206.7],"bungapahar|-":[201,2576,18,62,135.0,193.7],"bangku|-":[221,2576,32,61,128.0,201.7],"pasubunga|-":[255,2576,32,61,128.0,198.7],"tudungsaji|-":[289,2576,50,61,119.0,207.7],"cctv|-":[341,2576,21,60,131.0,193.7],"radiokaset|-":[364,2576,43,58,122.0,207.7],"radiokaset|y+":[409,2576,43,58,122.0,207.7],"sejadah|-":[454,2576,82,58,103.0,221.7],"jamdinding|x+":[538,2576,29,57,127.0,86.7],"jamdinding|x-":[569,2576,29,57,132.0,90.7],"jamdinding|-":[600,2576,29,57,132.0,86.7],"jamdinding|y+":[631,2576,29,57,132.0,86.7],"jamdinding|y-":[662,2576,29,57,127.0,90.7],"radiokaset|x-":[693,2576,43,57,122.0,208.7],"periuknasi|-":[738,2576,38,55,125.0,209.7],"kotakherba|-":[778,2576,48,54,120.0,213.7],"pemadam|-":[828,2576,18,54,136.0,203.7],"pelita|-":[848,2576,16,41,136.0,216.7],"piano|y+":[302,512,119,193,82.0,101.7],"piano|x+":[302,512,119,193,82.0,101.7],"piano|y-":[302,512,119,193,82.0,101.7],"piano|x-":[302,512,119,193,82.0,101.7],"bookshelf|y+":[848,512,64,190,112.0,83.7],"bookshelf|x+":[848,512,64,190,112.0,83.7],"bookshelf|y-":[848,512,64,190,112.0,83.7],"bookshelf|x-":[848,512,64,190,112.0,83.7],"jambandul|y+":[1153,708,42,175,123.0,90.7],"jambandul|x+":[1153,708,42,175,123.0,90.7],"jambandul|y-":[1153,708,42,175,123.0,90.7],"jambandul|x-":[1153,708,42,175,123.0,90.7],"minilib|y+":[1197,708,66,175,111.0,99.7],"minilib|x+":[1197,708,66,175,111.0,99.7],"minilib|y-":[1197,708,66,175,111.0,99.7],"minilib|x-":[1197,708,66,175,111.0,99.7],"perigi|y+":[116,892,68,169,110.0,106.7],"perigi|x+":[116,892,68,169,110.0,106.7],"perigi|y-":[116,892,68,169,110.0,106.7],"perigi|x-":[116,892,68,169,110.0,106.7],"ampaian|y+":[186,892,70,168,109.0,106.7],"ampaian|x+":[186,892,70,168,109.0,106.7],"ampaian|y-":[186,892,70,168,109.0,106.7],"ampaian|x-":[186,892,70,168,109.0,106.7],"vanity|y+":[258,892,77,168,106.0,104.7],"vanity|x+":[258,892,77,168,106.0,104.7],"vanity|y-":[258,892,77,168,106.0,104.7],"vanity|x-":[258,892,77,168,106.0,104.7],"songketrak|y+":[154,1067,74,163,107.0,113.7],"songketrak|x+":[154,1067,74,163,107.0,113.7],"songketrak|y-":[154,1067,74,163,107.0,113.7],"songketrak|x-":[154,1067,74,163,107.0,113.7],"umbrellatbl|y+":[230,1067,128,161,80.0,105.7],"umbrellatbl|x+":[230,1067,128,161,80.0,105.7],"umbrellatbl|y-":[230,1067,128,161,80.0,105.7],"umbrellatbl|x-":[230,1067,128,161,80.0,105.7],"lamp|y+":[1000,1067,30,155,129.0,105.7],"lamp|x+":[1000,1067,30,155,129.0,105.7],"lamp|y-":[1000,1067,30,155,129.0,105.7],"lamp|x-":[1000,1067,30,155,129.0,105.7],"lampin|y+":[0,1232,83,153,102.0,126.7],"lampin|x+":[0,1232,83,153,102.0,126.7],"lampin|y-":[0,1232,83,153,102.0,126.7],"lampin|x-":[0,1232,83,153,102.0,126.7],"para|y+":[0,1536,80,144,104.0,133.7],"para|x+":[0,1536,80,144,104.0,133.7],"para|y-":[0,1536,80,144,104.0,133.7],"para|x-":[0,1536,80,144,104.0,133.7],"aquarium|y+":[1148,1682,74,129,107.0,147.7],"aquarium|x+":[1148,1682,74,129,107.0,147.7],"aquarium|y-":[1148,1682,74,129,107.0,147.7],"aquarium|x-":[1148,1682,74,129,107.0,147.7],"computer|y+":[384,1821,68,128,110.0,138.7],"computer|x+":[384,1821,68,128,110.0,138.7],"computer|y-":[384,1821,68,128,110.0,138.7],"computer|x-":[384,1821,68,128,110.0,138.7],"bungakertas|y+":[296,1952,58,120,115.0,141.7],"bungakertas|x+":[296,1952,58,120,115.0,141.7],"bungakertas|y-":[296,1952,58,120,115.0,141.7],"bungakertas|x-":[296,1952,58,120,115.0,141.7],"tikar|y+":[724,1952,166,116,61.0,192.7],"tikar|x+":[724,1952,166,116,61.0,192.7],"tikar|y-":[724,1952,166,116,61.0,192.7],"tikar|x-":[724,1952,166,116,61.0,192.7],"tilam|y+":[892,1952,146,116,71.0,181.7],"tilam|x+":[892,1952,146,116,71.0,181.7],"tilam|y-":[892,1952,146,116,71.0,181.7],"tilam|x-":[892,1952,146,116,71.0,181.7],"penyidai|y+":[128,2077,48,113,120.0,154.7],"penyidai|x+":[128,2077,48,113,120.0,154.7],"penyidai|y-":[128,2077,48,113,120.0,154.7],"penyidai|x-":[128,2077,48,113,120.0,154.7],"bungaraya|y+":[178,2077,49,111,119.0,148.7],"bungaraya|x+":[178,2077,49,111,119.0,148.7],"bungaraya|y-":[178,2077,49,111,119.0,148.7],"bungaraya|x-":[178,2077,49,111,119.0,148.7],"bnpelita|y+":[385,2077,28,110,130.0,151.7],"bnpelita|x+":[385,2077,28,110,130.0,151.7],"bnpelita|y-":[385,2077,28,110,130.0,151.7],"bnpelita|x-":[385,2077,28,110,130.0,151.7],"kipassiling|y+":[415,2077,58,110,115.0,11.7],"kipassiling|x+":[415,2077,58,110,115.0,11.7],"kipassiling|y-":[415,2077,58,110,115.0,11.7],"kipassiling|x-":[415,2077,58,110,115.0,11.7],"monstera|y+":[116,2194,66,107,111.0,155.7],"monstera|x+":[116,2194,66,107,111.0,155.7],"monstera|y-":[116,2194,66,107,111.0,155.7],"monstera|x-":[116,2194,66,107,111.0,155.7],"bathtub|y+":[443,2194,100,103,94.0,178.7],"bathtub|x+":[443,2194,100,103,94.0,178.7],"bathtub|y-":[443,2194,100,103,94.0,178.7],"bathtub|x-":[443,2194,100,103,94.0,178.7],"bnkecapi|y+":[545,2194,47,103,120.0,162.7],"bnkecapi|x+":[545,2194,47,103,120.0,162.7],"bnkecapi|y-":[545,2194,47,103,120.0,162.7],"bnkecapi|x-":[545,2194,47,103,120.0,162.7],"purifier|y+":[939,2194,42,99,123.0,166.7],"purifier|x+":[939,2194,42,99,123.0,166.7],"purifier|y-":[939,2194,42,99,123.0,166.7],"purifier|x-":[939,2194,42,99,123.0,166.7],"kolam|y+":[1093,2194,112,98,88.0,191.7],"kolam|x+":[1093,2194,112,98,88.0,191.7],"kolam|y-":[1093,2194,112,98,88.0,191.7],"kolam|x-":[1093,2194,112,98,88.0,191.7],"calathea|y+":[797,2303,35,95,126.0,161.7],"calathea|x+":[797,2303,35,95,126.0,161.7],"calathea|y-":[797,2303,35,95,126.0,161.7],"calathea|x-":[797,2303,35,95,126.0,161.7],"mejalipat|y+":[834,2303,88,94,100.0,182.7],"mejalipat|x+":[834,2303,88,94,100.0,182.7],"mejalipat|y-":[834,2303,88,94,100.0,182.7],"mejalipat|x-":[834,2303,88,94,100.0,182.7],"limaukasturi|y+":[924,2303,41,93,123.0,165.7],"limaukasturi|x+":[924,2303,41,93,123.0,165.7],"limaukasturi|y-":[924,2303,41,93,123.0,165.7],"limaukasturi|x-":[924,2303,41,93,123.0,165.7],"plant|y+":[967,2303,41,93,123.0,165.7],"plant|x+":[967,2303,41,93,123.0,165.7],"plant|y-":[967,2303,41,93,123.0,165.7],"plant|x-":[967,2303,41,93,123.0,165.7],"tempayan|y+":[180,2402,66,92,111.0,176.7],"tempayan|x+":[180,2402,66,92,111.0,176.7],"tempayan|y-":[180,2402,66,92,111.0,176.7],"tempayan|x-":[180,2402,66,92,111.0,176.7],"kotakmainan|y+":[628,2402,70,85,109.0,189.7],"kotakmainan|x+":[628,2402,70,85,109.0,189.7],"kotakmainan|y-":[628,2402,70,85,109.0,189.7],"kotakmainan|x-":[628,2402,70,85,109.0,189.7],"rakkasut|y+":[700,2402,62,85,113.0,186.7],"rakkasut|x+":[700,2402,62,85,113.0,186.7],"rakkasut|y-":[700,2402,62,85,113.0,186.7],"rakkasut|x-":[700,2402,62,85,113.0,186.7],"pokokduit|y+":[764,2402,37,84,125.0,173.7],"pokokduit|x+":[764,2402,37,84,125.0,173.7],"pokokduit|y-":[764,2402,37,84,125.0,173.7],"pokokduit|x-":[764,2402,37,84,125.0,173.7],"bakul|y+":[977,2402,52,81,118.0,187.7],"bakul|x+":[977,2402,52,81,118.0,187.7],"bakul|y-":[977,2402,52,81,118.0,187.7],"bakul|x-":[977,2402,52,81,118.0,187.7],"tanglungkayu|y+":[1031,2402,46,81,121.0,184.7],"tanglungkayu|x+":[1031,2402,46,81,121.0,184.7],"tanglungkayu|y-":[1031,2402,46,81,121.0,184.7],"tanglungkayu|x-":[1031,2402,46,81,121.0,184.7],"pasuantik|y+":[1079,2402,42,80,123.0,181.7],"pasuantik|x+":[1079,2402,42,80,123.0,181.7],"pasuantik|y-":[1079,2402,42,80,123.0,181.7],"pasuantik|x-":[1079,2402,42,80,123.0,181.7],"sangkar|y+":[0,2496,44,78,122.0,188.7],"sangkar|x+":[0,2496,44,78,122.0,188.7],"sangkar|y-":[0,2496,44,78,122.0,188.7],"sangkar|x-":[0,2496,44,78,122.0,188.7],"paku|y+":[46,2496,33,75,127.0,182.7],"paku|x+":[46,2496,33,75,127.0,182.7],"paku|y-":[46,2496,33,75,127.0,182.7],"paku|x-":[46,2496,33,75,127.0,182.7],"lesung|y+":[431,2496,46,71,121.0,196.7],"lesung|x+":[431,2496,46,71,121.0,196.7],"lesung|y-":[431,2496,46,71,121.0,196.7],"lesung|x-":[431,2496,46,71,121.0,196.7],"mejasisi|y+":[479,2496,38,71,125.0,190.7],"mejasisi|x+":[479,2496,38,71,125.0,190.7],"mejasisi|y-":[479,2496,38,71,125.0,190.7],"mejasisi|x-":[479,2496,38,71,125.0,190.7],"anthurium|y+":[720,2496,30,70,129.0,189.7],"anthurium|x+":[720,2496,30,70,129.0,189.7],"anthurium|y-":[720,2496,30,70,129.0,189.7],"anthurium|x-":[720,2496,30,70,129.0,189.7],"babytoys|y+":[752,2496,92,70,98.0,212.7],"babytoys|x+":[752,2496,92,70,98.0,212.7],"babytoys|y-":[752,2496,92,70,98.0,212.7],"babytoys|x-":[752,2496,92,70,98.0,212.7],"rehal|y+":[1051,2496,47,68,120.0,199.7],"rehal|x+":[1051,2496,47,68,120.0,199.7],"rehal|y-":[1051,2496,47,68,120.0,199.7],"rehal|x-":[1051,2496,47,68,120.0,199.7],"bantalpanjang|y+":[1100,2496,72,67,108.0,207.7],"bantalpanjang|x+":[1100,2496,72,67,108.0,207.7],"bantalpanjang|y-":[1100,2496,72,67,108.0,207.7],"bantalpanjang|x-":[1100,2496,72,67,108.0,207.7],"kusyenlantai|y+":[1174,2496,80,67,104.0,211.7],"kusyenlantai|x+":[1174,2496,80,67,104.0,211.7],"kusyenlantai|y-":[1174,2496,80,67,104.0,211.7],"kusyenlantai|x-":[1174,2496,80,67,104.0,211.7],"boardgame|y+":[0,2576,92,66,98.0,216.7],"boardgame|x+":[0,2576,92,66,98.0,216.7],"boardgame|y-":[0,2576,92,66,98.0,216.7],"boardgame|x-":[0,2576,92,66,98.0,216.7],"rehalquran|y+":[94,2576,47,66,120.0,201.7],"rehalquran|x+":[94,2576,47,66,120.0,201.7],"rehalquran|y-":[94,2576,47,66,120.0,201.7],"rehalquran|x-":[94,2576,47,66,120.0,201.7],"kotaktanaman|y+":[143,2576,56,64,116.0,206.7],"kotaktanaman|x+":[143,2576,56,64,116.0,206.7],"kotaktanaman|y-":[143,2576,56,64,116.0,206.7],"kotaktanaman|x-":[143,2576,56,64,116.0,206.7],"bungapahar|y+":[201,2576,18,62,135.0,193.7],"bungapahar|x+":[201,2576,18,62,135.0,193.7],"bungapahar|y-":[201,2576,18,62,135.0,193.7],"bungapahar|x-":[201,2576,18,62,135.0,193.7],"bangku|y+":[221,2576,32,61,128.0,201.7],"bangku|x+":[221,2576,32,61,128.0,201.7],"bangku|y-":[221,2576,32,61,128.0,201.7],"bangku|x-":[221,2576,32,61,128.0,201.7],"pasubunga|y+":[255,2576,32,61,128.0,198.7],"pasubunga|x+":[255,2576,32,61,128.0,198.7],"pasubunga|y-":[255,2576,32,61,128.0,198.7],"pasubunga|x-":[255,2576,32,61,128.0,198.7],"tudungsaji|y+":[289,2576,50,61,119.0,207.7],"tudungsaji|x+":[289,2576,50,61,119.0,207.7],"tudungsaji|y-":[289,2576,50,61,119.0,207.7],"tudungsaji|x-":[289,2576,50,61,119.0,207.7],"cctv|y+":[341,2576,21,60,131.0,193.7],"cctv|x+":[341,2576,21,60,131.0,193.7],"cctv|y-":[341,2576,21,60,131.0,193.7],"cctv|x-":[341,2576,21,60,131.0,193.7],"sejadah|y+":[454,2576,82,58,103.0,221.7],"sejadah|x+":[454,2576,82,58,103.0,221.7],"sejadah|y-":[454,2576,82,58,103.0,221.7],"sejadah|x-":[454,2576,82,58,103.0,221.7],"periuknasi|y+":[738,2576,38,55,125.0,209.7],"periuknasi|x+":[738,2576,38,55,125.0,209.7],"periuknasi|y-":[738,2576,38,55,125.0,209.7],"periuknasi|x-":[738,2576,38,55,125.0,209.7],"kotakherba|y+":[778,2576,48,54,120.0,213.7],"kotakherba|x+":[778,2576,48,54,120.0,213.7],"kotakherba|y-":[778,2576,48,54,120.0,213.7],"kotakherba|x-":[778,2576,48,54,120.0,213.7],"pemadam|y+":[828,2576,18,54,136.0,203.7],"pemadam|x+":[828,2576,18,54,136.0,203.7],"pemadam|y-":[828,2576,18,54,136.0,203.7],"pemadam|x-":[828,2576,18,54,136.0,203.7],"pelita|y+":[848,2576,16,41,136.0,216.7],"pelita|x+":[848,2576,16,41,136.0,216.7],"pelita|y-":[848,2576,16,41,136.0,216.7],"pelita|x-":[848,2576,16,41,136.0,216.7]},"tvq":{},"ol":1}/*END:PB3D:a3db*/ };
- if (D && D.PB) for (const g in B3) { D.PB.atlas[g] = B3[g].s; window.RK3D[g] = "b1"
+ const B3 = { b3db: /*PB3D:b3db*/{"s":{"katildiraja|x+":[0,0,218,283,33.0,9.6],"katildiraja|-":[220,0,218,283,37.0,9.6],"katildiraja|y+":[440,0,218,283,37.0,9.6],"katildiraja|x-":[660,0,218,228,37.0,64.6],"katildiraja|y-":[880,0,218,228,33.0,64.6],"luxfridge|x+":[1100,0,81,228,102.0,28.6],"luxfridge|-":[1183,0,81,228,105.0,28.6],"luxfridge|y+":[0,285,81,228,105.0,28.6],"luxfridge|x-":[83,285,81,227,105.0,30.6],"luxfridge|y-":[166,285,81,227,102.0,30.6],"almarikaca|x+":[249,285,73,211,107.0,46.6],"almarikaca|x-":[324,285,73,211,108.0,46.6],"almarikaca|-":[399,285,73,211,108.0,46.6],"almarikaca|y+":[474,285,73,211,108.0,46.6],"almarikaca|y-":[549,285,73,211,107.0,46.6],"fridge|x+":[624,285,74,208,106.0,46.6],"fridge|x-":[700,285,73,208,108.0,48.6],"fridge|-":[775,285,73,208,108.0,46.6],"fridge|y+":[850,285,73,208,108.0,46.6],"fridge|y-":[925,285,74,208,106.0,48.6],"bookshelf|-":[1001,285,64,205,112.0,49.6],"gerobok|x+":[1067,285,83,200,102.0,48.6],"gerobok|x-":[1152,285,83,200,102.0,48.6],"gerobok|-":[0,515,83,200,102.0,48.6],"gerobok|y+":[85,515,83,200,102.0,48.6],"gerobok|y-":[170,515,83,200,102.0,48.6],"jambandul|-":[255,515,42,195,123.0,54.6],"buaian|x+":[299,515,74,194,107.0,62.6],"buaian|x-":[375,515,74,194,107.0,62.6],"buaian|-":[451,515,74,194,107.0,62.6],"buaian|y+":[527,515,74,194,107.0,62.6],"buaian|y-":[603,515,74,194,107.0,62.6],"piano|-":[679,515,119,192,82.0,78.6],"mirror|x-":[800,515,56,189,113.0,62.6],"mirror|y-":[858,515,56,189,119.0,62.6],"minilib|-":[916,515,66,187,111.0,68.6],"vanity|-":[984,515,77,186,106.0,68.6],"kingbed|x+":[1063,515,186,185,51.0,100.6],"kingbed|-":[0,717,186,185,51.0,100.6],"kingbed|y+":[188,717,186,185,51.0,100.6],"mirror|x+":[376,717,56,184,119.0,70.6],"mirror|-":[434,717,56,184,113.0,70.6],"mirror|y+":[492,717,56,184,113.0,70.6],"ampaian|-":[550,717,70,182,109.0,73.6],"perigi|-":[622,717,68,181,110.0,75.6],"singgahsana|x+":[692,717,97,181,94.0,81.6],"singgahsana|-":[791,717,97,181,97.0,81.6],"singgahsana|y+":[890,717,97,181,97.0,81.6],"lamp|-":[989,717,30,176,129.0,69.6],"songketrak|-":[1021,717,74,171,107.0,86.6],"umbrellatbl|-":[1097,717,128,165,80.0,85.6],"dining8|x+":[0,904,154,164,67.0,112.6],"dining8|x-":[156,904,154,164,67.0,112.6],"dining8|-":[312,904,154,164,67.0,112.6],"dining8|y+":[468,904,154,164,67.0,112.6],"dining8|y-":[624,904,154,164,67.0,112.6],"singgahsana|x-":[780,904,97,164,97.0,98.6],"singgahsana|y-":[879,904,97,164,94.0,98.6],"lampin|-":[978,904,83,161,102.0,98.6],"para|-":[1063,904,80,152,104.0,106.6],"dining|x+":[1145,904,126,150,81.0,119.6],"dining|x-":[0,1070,126,150,81.0,119.6],"dining|-":[128,1070,126,150,81.0,119.6],"dining|y+":[256,1070,126,150,81.0,119.6],"dining|y-":[384,1070,126,150,81.0,119.6],"dapurkayu|-":[512,1070,86,149,101.0,111.6],"dapurkayu|y+":[600,1070,86,149,101.0,111.6],"dapurkayu|y-":[688,1070,86,149,101.0,111.6],"bed|x+":[776,1070,152,148,68.0,128.6],"bed|-":[930,1070,152,148,68.0,128.6],"bed|y+":[1084,1070,152,148,68.0,128.6],"dapurkayu|x+":[0,1222,86,148,101.0,112.6],"dapurkayu|x-":[88,1222,86,148,101.0,112.6],"kipas|x-":[176,1222,34,144,127.0,103.6],"kipas|y-":[212,1222,34,144,127.0,103.6],"kipas|x+":[248,1222,34,142,127.0,105.6],"kipas|-":[284,1222,34,142,127.0,105.6],"kipas|y+":[320,1222,34,142,127.0,105.6],"kingbed|x-":[356,1222,186,141,51.0,144.6],"kingbed|y-":[544,1222,186,141,51.0,144.6],"mesinduatub|x+":[732,1222,86,141,101.0,119.6],"mesinduatub|x-":[820,1222,86,141,101.0,119.6],"mesinduatub|-":[908,1222,86,141,101.0,119.6],"mesinduatub|y+":[996,1222,86,141,101.0,119.6],"mesinduatub|y-":[1084,1222,86,141,101.0,119.6],"sofa|x+":[0,1372,139,140,74.0,129.6],"sofa|-":[141,1372,139,140,74.0,129.6],"sofa|y+":[282,1372,139,140,74.0,129.6],"crib|x+":[423,1372,114,139,87.0,128.6],"crib|x-":[539,1372,114,139,87.0,128.6],"crib|-":[655,1372,114,139,87.0,128.6],"crib|y+":[771,1372,114,139,87.0,128.6],"crib|y-":[887,1372,114,139,87.0,128.6],"luxsofa|x+":[1003,1372,151,138,69.0,135.6],"luxsofa|-":[0,1514,151,137,68.0,136.6],"luxsofa|y+":[153,1514,151,137,68.0,136.6],"bungakertas|-":[306,1514,58,136,115.0,110.6],"computer|-":[366,1514,68,136,110.0,111.6],"island|x+":[436,1514,122,136,83.0,131.6],"island|x-":[560,1514,122,136,83.0,131.6],"tvlama|x+":[684,1514,72,136,108.0,120.6],"tvlama|x-":[758,1514,72,136,108.0,120.6],"tvlama|-":[832,1514,75,136,105.0,120.6],"tvlama|y+":[909,1514,75,136,105.0,120.6],"tvlama|y-":[986,1514,74,136,108.0,120.6],"island|-":[1062,1514,122,135,83.0,131.6],"island|y+":[0,1653,122,135,83.0,131.6],"island|y-":[124,1653,122,135,83.0,131.6],"mesinbasuh|x+":[248,1653,76,135,105.0,122.6],"mesinbasuh|x-":[326,1653,76,135,107.0,123.6],"mesinbasuh|-":[404,1653,76,135,107.0,122.6],"mesinbasuh|y+":[482,1653,76,135,107.0,122.6],"mesinbasuh|y-":[560,1653,76,135,105.0,123.6],"aquarium|-":[638,1653,74,132,107.0,125.6],"stove|x-":[714,1653,71,131,110.0,125.6],"stove|y-":[787,1653,71,131,107.0,125.6],"mesinjahit|x+":[860,1653,72,130,108.0,125.6],"mesinjahit|x-":[934,1653,72,130,108.0,125.6],"mesinjahit|-":[1008,1653,72,130,108.0,125.6],"mesinjahit|y+":[1082,1653,72,130,108.0,125.6],"mesinjahit|y-":[1156,1653,72,130,108.0,125.6],"stove|-":[0,1790,71,130,110.0,124.6],"stove|y+":[73,1790,71,130,110.0,124.6],"stove|x+":[146,1790,71,129,107.0,124.6],"kerusigoyang|x+":[219,1790,69,128,109.0,123.6],"kerusigoyang|-":[290,1790,69,128,110.0,123.6],"kerusigoyang|y+":[361,1790,69,128,110.0,123.6],"bungaraya|-":[432,1790,49,127,119.0,117.6],"kerusirotan|x+":[483,1790,72,127,108.0,128.6],"kerusirotan|-":[557,1790,72,127,108.0,128.6],"kerusirotan|y+":[631,1790,72,127,108.0,128.6],"luxsofa|x-":[705,1790,151,127,68.0,146.6],"luxsofa|y-":[858,1790,151,127,69.0,146.6],"bnpelita|-":[1011,1790,28,125,130.0,121.6],"sofa|x-":[1041,1790,139,124,74.0,145.6],"sofa|y-":[0,1922,139,124,74.0,145.6],"penyidai|-":[141,1922,48,122,120.0,128.6],"monstera|-":[191,1922,66,120,111.0,127.6],"pengering|x+":[259,1922,71,119,106.0,133.6],"pengering|x-":[332,1922,72,119,110.0,135.6],"pengering|-":[406,1922,72,119,110.0,133.6],"pengering|y+":[480,1922,72,119,110.0,133.6],"pengering|y-":[554,1922,71,119,106.0,135.6],"bncermin|-":[627,1922,50,118,119.0,133.6],"bncermin|y+":[679,1922,50,118,119.0,133.6],"bncermin|y-":[731,1922,50,118,119.0,133.6],"bed|x-":[783,1922,152,117,68.0,159.6],"bed|y-":[937,1922,152,117,68.0,159.6],"bncermin|x+":[1091,1922,50,117,119.0,134.6],"bncermin|x-":[1143,1922,50,117,119.0,134.6],"kidbed|x+":[0,2048,126,116,80.0,142.6],"kerusigoyang|x-":[128,2048,69,116,109.0,134.6],"kerusigoyang|y-":[199,2048,69,116,110.0,134.6],"bnkecapi|-":[270,2048,47,115,120.0,134.6],"kidbed|-":[319,2048,126,115,82.0,142.6],"kidbed|y+":[447,2048,126,115,82.0,142.6],"bbqgrill|x+":[575,2048,54,114,114.0,134.6],"bbqgrill|x-":[631,2048,53,114,120.0,132.6],"bbqgrill|y-":[686,2048,54,114,114.0,132.6],"kerusirotan|x-":[742,2048,72,112,108.0,143.6],"kerusirotan|y-":[816,2048,72,112,108.0,143.6],"calathea|-":[890,2048,36,109,126.0,133.6],"purifier|-":[928,2048,42,108,123.0,141.6],"bbqgrill|-":[972,2048,53,107,120.0,134.6],"bbqgrill|y+":[1027,2048,53,107,120.0,134.6],"limaukasturi|-":[1082,2048,41,107,123.0,137.6],"plant|-":[1125,2048,41,107,123.0,137.6],"peti|x+":[1168,2048,86,104,101.0,155.6],"peti|x-":[0,2166,86,104,101.0,155.6],"peti|-":[88,2166,86,104,101.0,155.6],"peti|y+":[176,2166,86,104,101.0,155.6],"peti|y-":[264,2166,86,104,101.0,155.6],"tvwall|x+":[352,2166,67,101,108.0,51.6],"tvwall|x-":[421,2166,67,101,113.0,54.6],"tvwall|-":[490,2166,67,101,113.0,51.6],"tvwall|y+":[559,2166,67,101,113.0,51.6],"tvwall|y-":[628,2166,67,101,108.0,54.6],"kidbed|x-":[697,2166,126,100,82.0,158.6],"kidbed|y-":[825,2166,126,100,80.0,158.6],"mejabelajar|x+":[953,2166,68,99,110.0,155.6],"mejabelajar|-":[1023,2166,68,98,110.0,149.6],"mejabelajar|y+":[1093,2166,68,98,110.0,149.6],"pokokduit|-":[1163,2166,37,96,125.0,147.6],"bathtub|-":[0,2272,100,95,94.0,164.6],"rakpinggan|x+":[102,2272,64,95,112.0,159.6],"rakpinggan|x-":[168,2272,64,95,112.0,159.6],"rakpinggan|-":[234,2272,64,95,112.0,159.6],"rakpinggan|y+":[300,2272,64,95,112.0,159.6],"rakpinggan|y-":[366,2272,64,95,112.0,159.6],"tempayan|-":[432,2272,66,95,111.0,156.6],"mejasisi|-":[500,2272,38,95,125.0,150.6],"tilam|-":[540,2272,146,93,71.0,177.6],"mejabelajar|y-":[688,2272,68,92,110.0,162.6],"kipassiling|-":[758,2272,58,91,115.0,-14.4],"lounger|x+":[818,2272,83,91,103.0,167.6],"lounger|-":[903,2272,84,91,102.0,167.6],"lounger|y+":[989,2272,84,91,102.0,167.6],"mejabelajar|x-":[1075,2272,68,89,110.0,157.6],"tanglungkayu|-":[1145,2272,46,89,121.0,160.6],"mejalipat|-":[0,2369,88,87,100.0,170.6],"tikar|-":[90,2369,166,87,61.0,193.6],"pasuantik|-":[258,2369,38,87,125.0,157.6],"kerusimalas|x+":[298,2369,78,86,105.0,171.6],"kerusimalas|-":[378,2369,78,86,105.0,171.6],"kerusimalas|y+":[458,2369,78,86,105.0,171.6],"paku|-":[538,2369,33,86,127.0,157.6],"kotakmainan|-":[573,2369,70,85,109.0,170.6],"mejakopi|x+":[645,2369,88,84,100.0,174.6],"mejakopi|x-":[735,2369,88,84,100.0,174.6],"mejakopi|-":[825,2369,88,84,100.0,174.6],"mejakopi|y+":[915,2369,88,84,100.0,174.6],"mejakopi|y-":[1005,2369,88,84,100.0,174.6],"kolam|-":[1095,2369,112,83,88.0,184.6],"rakkasut|-":[1209,2369,62,83,113.0,170.6],"tv|x+":[0,2458,56,83,116.0,167.6],"tv|-":[58,2458,56,83,116.0,167.6],"tv|y+":[116,2458,56,83,116.0,167.6],"tv|x-":[174,2458,56,82,116.0,168.6],"tv|y-":[232,2458,56,82,116.0,168.6],"anthurium|-":[290,2458,30,79,129.0,166.6],"sangkar|-":[322,2458,44,79,122.0,170.6],"pasubunga|-":[368,2458,21,79,134.0,164.6],"lesung|-":[391,2458,46,78,121.0,172.6],"radiokaset|x+":[439,2458,43,76,123.0,173.6],"radiokaset|y-":[484,2458,43,73,123.0,176.6],"bungapahar|-":[529,2458,18,70,135.0,172.6],"rehal|-":[549,2458,47,70,120.0,180.6],"cctv|-":[598,2458,21,68,131.0,172.6],"rehalquran|-":[621,2458,47,68,120.0,182.6],"radiokaset|-":[670,2458,43,65,122.0,184.6],"radiokaset|y+":[715,2458,43,65,122.0,184.6],"tudungsaji|-":[760,2458,50,65,119.0,186.6],"aircond|x+":[812,2458,65,64,109.0,67.6],"aircond|x-":[879,2458,65,64,114.0,70.6],"aircond|-":[946,2458,65,64,114.0,67.6],"aircond|y+":[1013,2458,65,64,114.0,67.6],"aircond|y-":[1080,2458,65,64,109.0,70.6],"bangku|-":[1147,2458,32,64,128.0,183.6],"kotaktanaman|-":[1181,2458,56,64,116.0,189.6],"lounger|x-":[0,2543,84,63,102.0,192.6],"lounger|y-":[86,2543,84,63,102.0,192.6],"radiokaset|x-":[172,2543,43,62,122.0,187.6],"babytoys|-":[217,2543,92,61,98.0,200.6],"kerusimalas|x-":[311,2543,78,60,105.0,194.6],"kerusimalas|y-":[391,2543,78,60,105.0,194.6],"pemadam|-":[471,2543,18,60,136.0,183.6],"bantalpanjang|-":[491,2543,72,59,108.0,196.6],"jamdinding|x-":[565,2543,29,59,132.0,51.6],"jamdinding|x+":[596,2543,29,58,127.0,49.6],"jamdinding|-":[627,2543,29,58,132.0,49.6],"jamdinding|y+":[658,2543,29,58,132.0,49.6],"jamdinding|y-":[689,2543,29,58,127.0,52.6],"periuknasi|-":[720,2543,38,55,125.0,193.6],"kotakherba|-":[760,2543,48,53,120.0,197.6],"bakul|-":[810,2543,52,52,118.0,195.6],"kusyenlantai|-":[864,2543,79,52,105.0,203.6],"boardgame|-":[945,2543,92,51,98.0,210.6],"pelita|-":[1039,2543,16,45,136.0,198.6],"sejadah|-":[1057,2543,82,44,103.0,215.6],"bookshelf|y+":[1001,285,64,205,112.0,49.6],"bookshelf|x+":[1001,285,64,205,112.0,49.6],"bookshelf|y-":[1001,285,64,205,112.0,49.6],"bookshelf|x-":[1001,285,64,205,112.0,49.6],"jambandul|y+":[255,515,42,195,123.0,54.6],"jambandul|x+":[255,515,42,195,123.0,54.6],"jambandul|y-":[255,515,42,195,123.0,54.6],"jambandul|x-":[255,515,42,195,123.0,54.6],"piano|y+":[679,515,119,192,82.0,78.6],"piano|x+":[679,515,119,192,82.0,78.6],"piano|y-":[679,515,119,192,82.0,78.6],"piano|x-":[679,515,119,192,82.0,78.6],"minilib|y+":[916,515,66,187,111.0,68.6],"minilib|x+":[916,515,66,187,111.0,68.6],"minilib|y-":[916,515,66,187,111.0,68.6],"minilib|x-":[916,515,66,187,111.0,68.6],"vanity|y+":[984,515,77,186,106.0,68.6],"vanity|x+":[984,515,77,186,106.0,68.6],"vanity|y-":[984,515,77,186,106.0,68.6],"vanity|x-":[984,515,77,186,106.0,68.6],"ampaian|y+":[550,717,70,182,109.0,73.6],"ampaian|x+":[550,717,70,182,109.0,73.6],"ampaian|y-":[550,717,70,182,109.0,73.6],"ampaian|x-":[550,717,70,182,109.0,73.6],"perigi|y+":[622,717,68,181,110.0,75.6],"perigi|x+":[622,717,68,181,110.0,75.6],"perigi|y-":[622,717,68,181,110.0,75.6],"perigi|x-":[622,717,68,181,110.0,75.6],"lamp|y+":[989,717,30,176,129.0,69.6],"lamp|x+":[989,717,30,176,129.0,69.6],"lamp|y-":[989,717,30,176,129.0,69.6],"lamp|x-":[989,717,30,176,129.0,69.6],"songketrak|y+":[1021,717,74,171,107.0,86.6],"songketrak|x+":[1021,717,74,171,107.0,86.6],"songketrak|y-":[1021,717,74,171,107.0,86.6],"songketrak|x-":[1021,717,74,171,107.0,86.6],"umbrellatbl|y+":[1097,717,128,165,80.0,85.6],"umbrellatbl|x+":[1097,717,128,165,80.0,85.6],"umbrellatbl|y-":[1097,717,128,165,80.0,85.6],"umbrellatbl|x-":[1097,717,128,165,80.0,85.6],"lampin|y+":[978,904,83,161,102.0,98.6],"lampin|x+":[978,904,83,161,102.0,98.6],"lampin|y-":[978,904,83,161,102.0,98.6],"lampin|x-":[978,904,83,161,102.0,98.6],"para|y+":[1063,904,80,152,104.0,106.6],"para|x+":[1063,904,80,152,104.0,106.6],"para|y-":[1063,904,80,152,104.0,106.6],"para|x-":[1063,904,80,152,104.0,106.6],"bungakertas|y+":[306,1514,58,136,115.0,110.6],"bungakertas|x+":[306,1514,58,136,115.0,110.6],"bungakertas|y-":[306,1514,58,136,115.0,110.6],"bungakertas|x-":[306,1514,58,136,115.0,110.6],"computer|y+":[366,1514,68,136,110.0,111.6],"computer|x+":[366,1514,68,136,110.0,111.6],"computer|y-":[366,1514,68,136,110.0,111.6],"computer|x-":[366,1514,68,136,110.0,111.6],"aquarium|y+":[638,1653,74,132,107.0,125.6],"aquarium|x+":[638,1653,74,132,107.0,125.6],"aquarium|y-":[638,1653,74,132,107.0,125.6],"aquarium|x-":[638,1653,74,132,107.0,125.6],"bungaraya|y+":[432,1790,49,127,119.0,117.6],"bungaraya|x+":[432,1790,49,127,119.0,117.6],"bungaraya|y-":[432,1790,49,127,119.0,117.6],"bungaraya|x-":[432,1790,49,127,119.0,117.6],"bnpelita|y+":[1011,1790,28,125,130.0,121.6],"bnpelita|x+":[1011,1790,28,125,130.0,121.6],"bnpelita|y-":[1011,1790,28,125,130.0,121.6],"bnpelita|x-":[1011,1790,28,125,130.0,121.6],"penyidai|y+":[141,1922,48,122,120.0,128.6],"penyidai|x+":[141,1922,48,122,120.0,128.6],"penyidai|y-":[141,1922,48,122,120.0,128.6],"penyidai|x-":[141,1922,48,122,120.0,128.6],"monstera|y+":[191,1922,66,120,111.0,127.6],"monstera|x+":[191,1922,66,120,111.0,127.6],"monstera|y-":[191,1922,66,120,111.0,127.6],"monstera|x-":[191,1922,66,120,111.0,127.6],"bnkecapi|y+":[270,2048,47,115,120.0,134.6],"bnkecapi|x+":[270,2048,47,115,120.0,134.6],"bnkecapi|y-":[270,2048,47,115,120.0,134.6],"bnkecapi|x-":[270,2048,47,115,120.0,134.6],"calathea|y+":[890,2048,36,109,126.0,133.6],"calathea|x+":[890,2048,36,109,126.0,133.6],"calathea|y-":[890,2048,36,109,126.0,133.6],"calathea|x-":[890,2048,36,109,126.0,133.6],"purifier|y+":[928,2048,42,108,123.0,141.6],"purifier|x+":[928,2048,42,108,123.0,141.6],"purifier|y-":[928,2048,42,108,123.0,141.6],"purifier|x-":[928,2048,42,108,123.0,141.6],"limaukasturi|y+":[1082,2048,41,107,123.0,137.6],"limaukasturi|x+":[1082,2048,41,107,123.0,137.6],"limaukasturi|y-":[1082,2048,41,107,123.0,137.6],"limaukasturi|x-":[1082,2048,41,107,123.0,137.6],"plant|y+":[1125,2048,41,107,123.0,137.6],"plant|x+":[1125,2048,41,107,123.0,137.6],"plant|y-":[1125,2048,41,107,123.0,137.6],"plant|x-":[1125,2048,41,107,123.0,137.6],"pokokduit|y+":[1163,2166,37,96,125.0,147.6],"pokokduit|x+":[1163,2166,37,96,125.0,147.6],"pokokduit|y-":[1163,2166,37,96,125.0,147.6],"pokokduit|x-":[1163,2166,37,96,125.0,147.6],"bathtub|y+":[0,2272,100,95,94.0,164.6],"bathtub|x+":[0,2272,100,95,94.0,164.6],"bathtub|y-":[0,2272,100,95,94.0,164.6],"bathtub|x-":[0,2272,100,95,94.0,164.6],"tempayan|y+":[432,2272,66,95,111.0,156.6],"tempayan|x+":[432,2272,66,95,111.0,156.6],"tempayan|y-":[432,2272,66,95,111.0,156.6],"tempayan|x-":[432,2272,66,95,111.0,156.6],"mejasisi|y+":[500,2272,38,95,125.0,150.6],"mejasisi|x+":[500,2272,38,95,125.0,150.6],"mejasisi|y-":[500,2272,38,95,125.0,150.6],"mejasisi|x-":[500,2272,38,95,125.0,150.6],"tilam|y+":[540,2272,146,93,71.0,177.6],"tilam|x+":[540,2272,146,93,71.0,177.6],"tilam|y-":[540,2272,146,93,71.0,177.6],"tilam|x-":[540,2272,146,93,71.0,177.6],"kipassiling|y+":[758,2272,58,91,115.0,-14.4],"kipassiling|x+":[758,2272,58,91,115.0,-14.4],"kipassiling|y-":[758,2272,58,91,115.0,-14.4],"kipassiling|x-":[758,2272,58,91,115.0,-14.4],"tanglungkayu|y+":[1145,2272,46,89,121.0,160.6],"tanglungkayu|x+":[1145,2272,46,89,121.0,160.6],"tanglungkayu|y-":[1145,2272,46,89,121.0,160.6],"tanglungkayu|x-":[1145,2272,46,89,121.0,160.6],"mejalipat|y+":[0,2369,88,87,100.0,170.6],"mejalipat|x+":[0,2369,88,87,100.0,170.6],"mejalipat|y-":[0,2369,88,87,100.0,170.6],"mejalipat|x-":[0,2369,88,87,100.0,170.6],"tikar|y+":[90,2369,166,87,61.0,193.6],"tikar|x+":[90,2369,166,87,61.0,193.6],"tikar|y-":[90,2369,166,87,61.0,193.6],"tikar|x-":[90,2369,166,87,61.0,193.6],"pasuantik|y+":[258,2369,38,87,125.0,157.6],"pasuantik|x+":[258,2369,38,87,125.0,157.6],"pasuantik|y-":[258,2369,38,87,125.0,157.6],"pasuantik|x-":[258,2369,38,87,125.0,157.6],"paku|y+":[538,2369,33,86,127.0,157.6],"paku|x+":[538,2369,33,86,127.0,157.6],"paku|y-":[538,2369,33,86,127.0,157.6],"paku|x-":[538,2369,33,86,127.0,157.6],"kotakmainan|y+":[573,2369,70,85,109.0,170.6],"kotakmainan|x+":[573,2369,70,85,109.0,170.6],"kotakmainan|y-":[573,2369,70,85,109.0,170.6],"kotakmainan|x-":[573,2369,70,85,109.0,170.6],"kolam|y+":[1095,2369,112,83,88.0,184.6],"kolam|x+":[1095,2369,112,83,88.0,184.6],"kolam|y-":[1095,2369,112,83,88.0,184.6],"kolam|x-":[1095,2369,112,83,88.0,184.6],"rakkasut|y+":[1209,2369,62,83,113.0,170.6],"rakkasut|x+":[1209,2369,62,83,113.0,170.6],"rakkasut|y-":[1209,2369,62,83,113.0,170.6],"rakkasut|x-":[1209,2369,62,83,113.0,170.6],"anthurium|y+":[290,2458,30,79,129.0,166.6],"anthurium|x+":[290,2458,30,79,129.0,166.6],"anthurium|y-":[290,2458,30,79,129.0,166.6],"anthurium|x-":[290,2458,30,79,129.0,166.6],"sangkar|y+":[322,2458,44,79,122.0,170.6],"sangkar|x+":[322,2458,44,79,122.0,170.6],"sangkar|y-":[322,2458,44,79,122.0,170.6],"sangkar|x-":[322,2458,44,79,122.0,170.6],"pasubunga|y+":[368,2458,21,79,134.0,164.6],"pasubunga|x+":[368,2458,21,79,134.0,164.6],"pasubunga|y-":[368,2458,21,79,134.0,164.6],"pasubunga|x-":[368,2458,21,79,134.0,164.6],"lesung|y+":[391,2458,46,78,121.0,172.6],"lesung|x+":[391,2458,46,78,121.0,172.6],"lesung|y-":[391,2458,46,78,121.0,172.6],"lesung|x-":[391,2458,46,78,121.0,172.6],"bungapahar|y+":[529,2458,18,70,135.0,172.6],"bungapahar|x+":[529,2458,18,70,135.0,172.6],"bungapahar|y-":[529,2458,18,70,135.0,172.6],"bungapahar|x-":[529,2458,18,70,135.0,172.6],"rehal|y+":[549,2458,47,70,120.0,180.6],"rehal|x+":[549,2458,47,70,120.0,180.6],"rehal|y-":[549,2458,47,70,120.0,180.6],"rehal|x-":[549,2458,47,70,120.0,180.6],"cctv|y+":[598,2458,21,68,131.0,172.6],"cctv|x+":[598,2458,21,68,131.0,172.6],"cctv|y-":[598,2458,21,68,131.0,172.6],"cctv|x-":[598,2458,21,68,131.0,172.6],"rehalquran|y+":[621,2458,47,68,120.0,182.6],"rehalquran|x+":[621,2458,47,68,120.0,182.6],"rehalquran|y-":[621,2458,47,68,120.0,182.6],"rehalquran|x-":[621,2458,47,68,120.0,182.6],"tudungsaji|y+":[760,2458,50,65,119.0,186.6],"tudungsaji|x+":[760,2458,50,65,119.0,186.6],"tudungsaji|y-":[760,2458,50,65,119.0,186.6],"tudungsaji|x-":[760,2458,50,65,119.0,186.6],"bangku|y+":[1147,2458,32,64,128.0,183.6],"bangku|x+":[1147,2458,32,64,128.0,183.6],"bangku|y-":[1147,2458,32,64,128.0,183.6],"bangku|x-":[1147,2458,32,64,128.0,183.6],"kotaktanaman|y+":[1181,2458,56,64,116.0,189.6],"kotaktanaman|x+":[1181,2458,56,64,116.0,189.6],"kotaktanaman|y-":[1181,2458,56,64,116.0,189.6],"kotaktanaman|x-":[1181,2458,56,64,116.0,189.6],"babytoys|y+":[217,2543,92,61,98.0,200.6],"babytoys|x+":[217,2543,92,61,98.0,200.6],"babytoys|y-":[217,2543,92,61,98.0,200.6],"babytoys|x-":[217,2543,92,61,98.0,200.6],"pemadam|y+":[471,2543,18,60,136.0,183.6],"pemadam|x+":[471,2543,18,60,136.0,183.6],"pemadam|y-":[471,2543,18,60,136.0,183.6],"pemadam|x-":[471,2543,18,60,136.0,183.6],"bantalpanjang|y+":[491,2543,72,59,108.0,196.6],"bantalpanjang|x+":[491,2543,72,59,108.0,196.6],"bantalpanjang|y-":[491,2543,72,59,108.0,196.6],"bantalpanjang|x-":[491,2543,72,59,108.0,196.6],"periuknasi|y+":[720,2543,38,55,125.0,193.6],"periuknasi|x+":[720,2543,38,55,125.0,193.6],"periuknasi|y-":[720,2543,38,55,125.0,193.6],"periuknasi|x-":[720,2543,38,55,125.0,193.6],"kotakherba|y+":[760,2543,48,53,120.0,197.6],"kotakherba|x+":[760,2543,48,53,120.0,197.6],"kotakherba|y-":[760,2543,48,53,120.0,197.6],"kotakherba|x-":[760,2543,48,53,120.0,197.6],"bakul|y+":[810,2543,52,52,118.0,195.6],"bakul|x+":[810,2543,52,52,118.0,195.6],"bakul|y-":[810,2543,52,52,118.0,195.6],"bakul|x-":[810,2543,52,52,118.0,195.6],"kusyenlantai|y+":[864,2543,79,52,105.0,203.6],"kusyenlantai|x+":[864,2543,79,52,105.0,203.6],"kusyenlantai|y-":[864,2543,79,52,105.0,203.6],"kusyenlantai|x-":[864,2543,79,52,105.0,203.6],"boardgame|y+":[945,2543,92,51,98.0,210.6],"boardgame|x+":[945,2543,92,51,98.0,210.6],"boardgame|y-":[945,2543,92,51,98.0,210.6],"boardgame|x-":[945,2543,92,51,98.0,210.6],"pelita|y+":[1039,2543,16,45,136.0,198.6],"pelita|x+":[1039,2543,16,45,136.0,198.6],"pelita|y-":[1039,2543,16,45,136.0,198.6],"pelita|x-":[1039,2543,16,45,136.0,198.6],"sejadah|y+":[1057,2543,82,44,103.0,215.6],"sejadah|x+":[1057,2543,82,44,103.0,215.6],"sejadah|y-":[1057,2543,82,44,103.0,215.6],"sejadah|x-":[1057,2543,82,44,103.0,215.6]},"tvq":{},"ol":1}/*END:PB3D:b3db*/, a3db: /*PB3D:a3db*/{"s":{"katildiraja|-":[0,0,218,295,37.0,29.7],"katildiraja|y+":[220,0,218,295,37.0,29.7],"katildiraja|x+":[440,0,218,294,33.0,29.7],"katildiraja|y-":[660,0,218,220,33.0,104.7],"katildiraja|x-":[880,0,218,219,37.0,104.7],"luxfridge|x+":[1100,0,81,213,102.0,63.7],"luxfridge|x-":[1183,0,81,213,105.0,65.7],"luxfridge|-":[0,297,81,213,105.0,63.7],"luxfridge|y+":[83,297,81,213,105.0,63.7],"luxfridge|y-":[166,297,81,213,102.0,65.7],"kingbed|x+":[249,297,186,204,51.0,110.7],"kingbed|-":[437,297,186,204,51.0,110.7],"kingbed|y+":[625,297,186,204,51.0,110.7],"almarikaca|x+":[813,297,73,197,107.0,79.7],"almarikaca|x-":[888,297,73,197,108.0,79.7],"almarikaca|-":[963,297,73,197,108.0,79.7],"almarikaca|y+":[1038,297,73,197,108.0,79.7],"almarikaca|y-":[1113,297,73,197,107.0,79.7],"fridge|x-":[1188,297,73,194,108.0,81.7],"fridge|y-":[0,512,74,194,106.0,81.7],"fridge|x+":[76,512,74,193,106.0,79.7],"fridge|-":[152,512,73,193,108.0,79.7],"fridge|y+":[227,512,73,193,108.0,79.7],"piano|-":[302,512,119,193,82.0,101.7],"gerobok|x+":[423,512,83,191,102.0,79.7],"gerobok|x-":[508,512,83,191,102.0,79.7],"gerobok|-":[593,512,83,191,102.0,79.7],"gerobok|y+":[678,512,83,191,102.0,79.7],"gerobok|y-":[763,512,83,191,102.0,79.7],"bookshelf|-":[848,512,64,190,112.0,83.7],"buaian|x+":[914,512,74,182,107.0,93.7],"buaian|x-":[990,512,74,182,107.0,93.7],"buaian|-":[1066,512,74,182,107.0,93.7],"buaian|y+":[1142,512,74,182,107.0,93.7],"buaian|y-":[0,708,74,182,107.0,93.7],"dining8|x+":[76,708,154,177,67.0,125.7],"dining8|x-":[232,708,154,177,67.0,125.7],"dining8|-":[388,708,154,177,67.0,125.7],"dining8|y+":[544,708,154,177,67.0,125.7],"dining8|y-":[700,708,154,177,67.0,125.7],"singgahsana|x+":[856,708,97,177,94.0,106.7],"singgahsana|-":[955,708,97,177,97.0,106.7],"singgahsana|y+":[1054,708,97,177,97.0,106.7],"jambandul|-":[1153,708,42,175,123.0,90.7],"minilib|-":[1197,708,66,175,111.0,99.7],"mirror|x-":[0,892,56,173,113.0,95.7],"mirror|y-":[58,892,56,173,119.0,95.7],"perigi|-":[116,892,68,169,110.0,106.7],"ampaian|-":[186,892,70,168,109.0,106.7],"vanity|-":[258,892,77,168,106.0,104.7],"mirror|-":[337,892,56,166,113.0,106.7],"mirror|y+":[395,892,56,166,113.0,106.7],"kingbed|x-":[453,892,186,165,51.0,149.7],"kingbed|y-":[641,892,186,165,51.0,149.7],"mirror|x+":[829,892,56,165,119.0,107.7],"bed|x+":[887,892,152,163,68.0,139.7],"bed|-":[1041,892,152,163,68.0,139.7],"bed|y+":[0,1067,152,163,68.0,139.7],"songketrak|-":[154,1067,74,163,107.0,113.7],"umbrellatbl|-":[230,1067,128,161,80.0,105.7],"dining|-":[360,1067,126,158,81.0,134.7],"dining|y+":[488,1067,126,158,81.0,134.7],"dining|y-":[616,1067,126,158,81.0,134.7],"dining|x+":[744,1067,126,157,81.0,135.7],"dining|x-":[872,1067,126,157,81.0,135.7],"lamp|-":[1000,1067,30,155,129.0,105.7],"singgahsana|x-":[1032,1067,97,154,97.0,129.7],"singgahsana|y-":[1131,1067,97,154,94.0,129.7],"lampin|-":[0,1232,83,153,102.0,126.7],"luxsofa|x+":[85,1232,151,151,69.0,148.7],"luxsofa|-":[238,1232,151,151,68.0,148.7],"luxsofa|y+":[391,1232,151,151,68.0,148.7],"sofa|x+":[544,1232,139,151,74.0,142.7],"sofa|-":[685,1232,139,151,74.0,142.7],"sofa|y+":[826,1232,139,151,74.0,142.7],"crib|x+":[967,1232,114,147,87.0,143.7],"crib|x-":[1083,1232,114,147,87.0,143.7],"crib|-":[0,1387,114,147,87.0,143.7],"crib|y+":[116,1387,114,147,87.0,143.7],"crib|y-":[232,1387,114,147,87.0,143.7],"island|x+":[348,1387,122,144,83.0,145.7],"island|x-":[472,1387,122,144,83.0,145.7],"island|-":[596,1387,122,144,83.0,145.7],"island|y+":[720,1387,122,144,83.0,145.7],"island|y-":[844,1387,122,144,83.0,145.7],"luxsofa|x-":[968,1387,151,144,68.0,154.7],"luxsofa|y-":[1121,1387,151,144,69.0,154.7],"para|-":[0,1536,80,144,104.0,133.7],"dapurkayu|x+":[82,1536,86,143,101.0,137.7],"dapurkayu|x-":[170,1536,86,143,101.0,137.7],"dapurkayu|-":[258,1536,86,143,101.0,137.7],"dapurkayu|y+":[346,1536,86,143,101.0,137.7],"dapurkayu|y-":[434,1536,86,143,101.0,137.7],"mesinduatub|x+":[522,1536,86,141,101.0,139.7],"mesinduatub|x-":[610,1536,86,141,101.0,139.7],"mesinduatub|-":[698,1536,86,140,101.0,140.7],"mesinduatub|y+":[786,1536,86,140,101.0,140.7],"mesinduatub|y-":[874,1536,86,140,101.0,140.7],"sofa|x-":[962,1536,139,138,74.0,155.7],"sofa|y-":[1103,1536,139,138,74.0,155.7],"bed|x-":[0,1682,152,137,68.0,165.7],"bed|y-":[154,1682,152,137,68.0,165.7],"mesinbasuh|x-":[308,1682,76,134,107.0,144.7],"mesinbasuh|y-":[386,1682,76,134,105.0,144.7],"mesinbasuh|x+":[464,1682,76,133,105.0,143.7],"mesinbasuh|-":[542,1682,76,133,107.0,143.7],"mesinbasuh|y+":[620,1682,76,133,107.0,143.7],"tvlama|x+":[698,1682,72,133,108.0,143.7],"tvlama|x-":[772,1682,72,133,108.0,143.7],"tvlama|-":[846,1682,75,132,105.0,143.7],"tvlama|y+":[923,1682,75,132,105.0,143.7],"tvlama|y-":[1000,1682,74,132,108.0,143.7],"kipas|x-":[1076,1682,34,130,127.0,133.7],"kipas|y-":[1112,1682,34,130,127.0,133.7],"aquarium|-":[1148,1682,74,129,107.0,147.7],"kidbed|x+":[0,1821,126,129,80.0,154.7],"kidbed|-":[128,1821,126,129,82.0,154.7],"kidbed|y+":[256,1821,126,129,82.0,154.7],"computer|-":[384,1821,68,128,110.0,138.7],"kipas|x+":[454,1821,34,128,127.0,135.7],"kipas|-":[490,1821,34,128,127.0,135.7],"kipas|y+":[526,1821,34,128,127.0,135.7],"stove|x-":[562,1821,71,128,110.0,147.7],"stove|y-":[635,1821,71,128,107.0,147.7],"stove|-":[708,1821,71,127,110.0,145.7],"stove|y+":[781,1821,71,127,110.0,145.7],"stove|x+":[854,1821,71,126,107.0,145.7],"kerusirotan|x+":[927,1821,72,125,108.0,148.7],"kerusirotan|-":[1001,1821,72,125,108.0,148.7],"kerusirotan|y+":[1075,1821,72,125,108.0,148.7],"mesinjahit|x+":[1149,1821,72,123,108.0,151.7],"mesinjahit|x-":[0,1952,72,123,108.0,151.7],"kerusigoyang|-":[74,1952,68,123,111.0,146.7],"kerusigoyang|y+":[144,1952,68,123,111.0,146.7],"mesinjahit|-":[214,1952,72,122,108.0,151.7],"mesinjahit|y+":[288,1952,72,122,108.0,151.7],"mesinjahit|y-":[362,1952,72,122,108.0,151.7],"kerusigoyang|x+":[436,1952,68,122,109.0,147.7],"bungakertas|-":[506,1952,58,120,115.0,141.7],"pengering|x+":[566,1952,71,117,106.0,152.7],"pengering|x-":[639,1952,72,117,110.0,155.7],"pengering|-":[713,1952,72,117,110.0,152.7],"pengering|y+":[787,1952,72,117,110.0,152.7],"pengering|y-":[861,1952,71,117,106.0,155.7],"tikar|-":[934,1952,166,116,61.0,192.7],"tilam|-":[1102,1952,146,116,71.0,181.7],"kidbed|x-":[0,2077,126,115,82.0,169.7],"kidbed|y-":[128,2077,126,115,80.0,169.7],"penyidai|-":[256,2077,48,113,120.0,154.7],"bungaraya|-":[306,2077,49,111,119.0,148.7],"bncermin|-":[357,2077,50,110,119.0,158.7],"bncermin|y+":[409,2077,50,110,119.0,158.7],"bncermin|y-":[461,2077,50,110,119.0,158.7],"bnpelita|-":[513,2077,28,110,130.0,151.7],"kipassiling|-":[543,2077,58,110,115.0,11.7],"peti|x+":[603,2077,86,110,101.0,169.7],"peti|x-":[691,2077,86,110,101.0,169.7],"peti|-":[779,2077,86,110,101.0,169.7],"peti|y+":[867,2077,86,110,101.0,169.7],"peti|y-":[955,2077,86,110,101.0,169.7],"bncermin|x+":[1043,2077,50,109,119.0,159.7],"bncermin|x-":[1095,2077,50,109,119.0,159.7],"bbqgrill|x+":[1147,2077,54,107,114.0,157.7],"monstera|-":[1203,2077,66,107,111.0,155.7],"kerusigoyang|x-":[0,2194,68,107,109.0,162.7],"kerusigoyang|y-":[70,2194,68,107,111.0,162.7],"bbqgrill|x-":[140,2194,53,106,120.0,156.7],"bbqgrill|y-":[195,2194,54,105,114.0,156.7],"kerusirotan|x-":[251,2194,72,104,108.0,169.7],"kerusirotan|y-":[325,2194,72,104,108.0,169.7],"bathtub|-":[399,2194,100,103,94.0,178.7],"bnkecapi|-":[501,2194,47,103,120.0,162.7],"tvwall|x-":[550,2194,67,103,113.0,87.7],"tvwall|x+":[619,2194,67,102,108.0,84.7],"tvwall|-":[688,2194,67,102,113.0,84.7],"tvwall|y+":[757,2194,67,102,113.0,84.7],"tvwall|y-":[826,2194,67,102,108.0,87.7],"purifier|-":[895,2194,42,99,123.0,166.7],"bbqgrill|-":[939,2194,53,98,120.0,157.7],"bbqgrill|y+":[994,2194,53,98,120.0,157.7],"kolam|-":[1049,2194,112,98,88.0,191.7],"lounger|x+":[1163,2194,83,97,103.0,180.7],"lounger|-":[0,2303,84,97,102.0,180.7],"lounger|y+":[86,2303,84,97,102.0,180.7],"rakpinggan|x+":[172,2303,64,97,112.0,176.7],"rakpinggan|x-":[238,2303,64,97,112.0,176.7],"rakpinggan|-":[304,2303,64,97,112.0,176.7],"rakpinggan|y+":[370,2303,64,97,112.0,176.7],"rakpinggan|y-":[436,2303,64,97,112.0,176.7],"mejabelajar|x+":[502,2303,68,96,110.0,177.7],"mejabelajar|-":[572,2303,68,96,110.0,170.7],"mejabelajar|y+":[642,2303,68,96,110.0,170.7],"calathea|-":[712,2303,35,95,126.0,161.7],"mejalipat|-":[749,2303,88,94,100.0,182.7],"limaukasturi|-":[839,2303,41,93,123.0,165.7],"plant|-":[882,2303,41,93,123.0,165.7],"mejakopi|x+":[925,2303,88,92,100.0,185.7],"mejakopi|x-":[1015,2303,88,92,100.0,185.7],"mejakopi|-":[1105,2303,88,92,100.0,185.7],"mejakopi|y+":[0,2402,88,92,100.0,185.7],"mejakopi|y-":[90,2402,88,92,100.0,185.7],"tempayan|-":[180,2402,66,92,111.0,176.7],"kerusimalas|x+":[248,2402,78,91,105.0,185.7],"kerusimalas|-":[328,2402,78,91,105.0,185.7],"kerusimalas|y+":[408,2402,78,91,105.0,185.7],"mejabelajar|y-":[488,2402,68,88,110.0,185.7],"mejabelajar|x-":[558,2402,68,86,110.0,180.7],"kotakmainan|-":[628,2402,70,85,109.0,189.7],"rakkasut|-":[700,2402,62,85,113.0,186.7],"mejasisi|-":[764,2402,38,85,125.0,175.7],"pokokduit|-":[804,2402,37,84,125.0,173.7],"tv|x+":[843,2402,56,82,116.0,186.7],"tv|-":[901,2402,56,82,116.0,186.7],"tv|y+":[959,2402,56,82,116.0,186.7],"tanglungkayu|-":[1017,2402,46,81,121.0,184.7],"tv|x-":[1065,2402,56,80,116.0,188.7],"tv|y-":[1123,2402,56,80,116.0,188.7],"pasuantik|-":[1181,2402,38,79,125.0,180.7],"sangkar|-":[1221,2402,44,78,122.0,188.7],"paku|-":[0,2496,33,75,127.0,182.7],"radiokaset|x+":[35,2496,43,73,123.0,192.7],"lounger|x-":[80,2496,84,72,102.0,202.7],"lounger|y-":[166,2496,83,72,103.0,202.7],"aircond|x+":[251,2496,65,71,109.0,97.7],"aircond|x-":[318,2496,65,71,114.0,101.7],"lesung|-":[385,2496,46,71,121.0,196.7],"aircond|-":[433,2496,65,70,114.0,98.7],"aircond|y+":[500,2496,65,70,114.0,98.7],"aircond|y-":[567,2496,65,70,109.0,101.7],"anthurium|-":[634,2496,30,70,129.0,189.7],"babytoys|-":[666,2496,92,70,98.0,212.7],"pasubunga|-":[760,2496,21,70,134.0,187.7],"radiokaset|y-":[783,2496,43,69,123.0,196.7],"kerusimalas|x-":[828,2496,78,68,105.0,205.7],"kerusimalas|y-":[908,2496,78,68,105.0,205.7],"rehal|-":[988,2496,47,68,120.0,199.7],"bantalpanjang|-":[1037,2496,72,67,108.0,207.7],"boardgame|-":[1111,2496,92,66,98.0,216.7],"rehalquran|-":[1205,2496,47,66,120.0,201.7],"kotaktanaman|-":[0,2573,56,64,116.0,206.7],"bungapahar|-":[58,2573,18,62,135.0,193.7],"bangku|-":[78,2573,32,61,128.0,201.7],"tudungsaji|-":[112,2573,50,61,119.0,207.7],"cctv|-":[164,2573,21,60,131.0,193.7],"kusyenlantai|-":[187,2573,79,59,105.0,215.7],"radiokaset|-":[268,2573,43,58,122.0,207.7],"radiokaset|y+":[313,2573,43,58,122.0,207.7],"sejadah|-":[358,2573,82,58,103.0,221.7],"jamdinding|x+":[442,2573,29,57,127.0,86.7],"jamdinding|x-":[473,2573,29,57,132.0,90.7],"jamdinding|-":[504,2573,29,57,132.0,86.7],"jamdinding|y+":[535,2573,29,57,132.0,86.7],"jamdinding|y-":[566,2573,29,57,127.0,90.7],"radiokaset|x-":[597,2573,43,57,122.0,208.7],"periuknasi|-":[642,2573,38,55,125.0,209.7],"kotakherba|-":[682,2573,48,54,120.0,213.7],"pemadam|-":[732,2573,18,54,136.0,203.7],"bakul|-":[752,2573,52,54,118.0,209.7],"pelita|-":[806,2573,16,41,136.0,216.7],"piano|y+":[302,512,119,193,82.0,101.7],"piano|x+":[302,512,119,193,82.0,101.7],"piano|y-":[302,512,119,193,82.0,101.7],"piano|x-":[302,512,119,193,82.0,101.7],"bookshelf|y+":[848,512,64,190,112.0,83.7],"bookshelf|x+":[848,512,64,190,112.0,83.7],"bookshelf|y-":[848,512,64,190,112.0,83.7],"bookshelf|x-":[848,512,64,190,112.0,83.7],"jambandul|y+":[1153,708,42,175,123.0,90.7],"jambandul|x+":[1153,708,42,175,123.0,90.7],"jambandul|y-":[1153,708,42,175,123.0,90.7],"jambandul|x-":[1153,708,42,175,123.0,90.7],"minilib|y+":[1197,708,66,175,111.0,99.7],"minilib|x+":[1197,708,66,175,111.0,99.7],"minilib|y-":[1197,708,66,175,111.0,99.7],"minilib|x-":[1197,708,66,175,111.0,99.7],"perigi|y+":[116,892,68,169,110.0,106.7],"perigi|x+":[116,892,68,169,110.0,106.7],"perigi|y-":[116,892,68,169,110.0,106.7],"perigi|x-":[116,892,68,169,110.0,106.7],"ampaian|y+":[186,892,70,168,109.0,106.7],"ampaian|x+":[186,892,70,168,109.0,106.7],"ampaian|y-":[186,892,70,168,109.0,106.7],"ampaian|x-":[186,892,70,168,109.0,106.7],"vanity|y+":[258,892,77,168,106.0,104.7],"vanity|x+":[258,892,77,168,106.0,104.7],"vanity|y-":[258,892,77,168,106.0,104.7],"vanity|x-":[258,892,77,168,106.0,104.7],"songketrak|y+":[154,1067,74,163,107.0,113.7],"songketrak|x+":[154,1067,74,163,107.0,113.7],"songketrak|y-":[154,1067,74,163,107.0,113.7],"songketrak|x-":[154,1067,74,163,107.0,113.7],"umbrellatbl|y+":[230,1067,128,161,80.0,105.7],"umbrellatbl|x+":[230,1067,128,161,80.0,105.7],"umbrellatbl|y-":[230,1067,128,161,80.0,105.7],"umbrellatbl|x-":[230,1067,128,161,80.0,105.7],"lamp|y+":[1000,1067,30,155,129.0,105.7],"lamp|x+":[1000,1067,30,155,129.0,105.7],"lamp|y-":[1000,1067,30,155,129.0,105.7],"lamp|x-":[1000,1067,30,155,129.0,105.7],"lampin|y+":[0,1232,83,153,102.0,126.7],"lampin|x+":[0,1232,83,153,102.0,126.7],"lampin|y-":[0,1232,83,153,102.0,126.7],"lampin|x-":[0,1232,83,153,102.0,126.7],"para|y+":[0,1536,80,144,104.0,133.7],"para|x+":[0,1536,80,144,104.0,133.7],"para|y-":[0,1536,80,144,104.0,133.7],"para|x-":[0,1536,80,144,104.0,133.7],"aquarium|y+":[1148,1682,74,129,107.0,147.7],"aquarium|x+":[1148,1682,74,129,107.0,147.7],"aquarium|y-":[1148,1682,74,129,107.0,147.7],"aquarium|x-":[1148,1682,74,129,107.0,147.7],"computer|y+":[384,1821,68,128,110.0,138.7],"computer|x+":[384,1821,68,128,110.0,138.7],"computer|y-":[384,1821,68,128,110.0,138.7],"computer|x-":[384,1821,68,128,110.0,138.7],"bungakertas|y+":[506,1952,58,120,115.0,141.7],"bungakertas|x+":[506,1952,58,120,115.0,141.7],"bungakertas|y-":[506,1952,58,120,115.0,141.7],"bungakertas|x-":[506,1952,58,120,115.0,141.7],"tikar|y+":[934,1952,166,116,61.0,192.7],"tikar|x+":[934,1952,166,116,61.0,192.7],"tikar|y-":[934,1952,166,116,61.0,192.7],"tikar|x-":[934,1952,166,116,61.0,192.7],"tilam|y+":[1102,1952,146,116,71.0,181.7],"tilam|x+":[1102,1952,146,116,71.0,181.7],"tilam|y-":[1102,1952,146,116,71.0,181.7],"tilam|x-":[1102,1952,146,116,71.0,181.7],"penyidai|y+":[256,2077,48,113,120.0,154.7],"penyidai|x+":[256,2077,48,113,120.0,154.7],"penyidai|y-":[256,2077,48,113,120.0,154.7],"penyidai|x-":[256,2077,48,113,120.0,154.7],"bungaraya|y+":[306,2077,49,111,119.0,148.7],"bungaraya|x+":[306,2077,49,111,119.0,148.7],"bungaraya|y-":[306,2077,49,111,119.0,148.7],"bungaraya|x-":[306,2077,49,111,119.0,148.7],"bnpelita|y+":[513,2077,28,110,130.0,151.7],"bnpelita|x+":[513,2077,28,110,130.0,151.7],"bnpelita|y-":[513,2077,28,110,130.0,151.7],"bnpelita|x-":[513,2077,28,110,130.0,151.7],"kipassiling|y+":[543,2077,58,110,115.0,11.7],"kipassiling|x+":[543,2077,58,110,115.0,11.7],"kipassiling|y-":[543,2077,58,110,115.0,11.7],"kipassiling|x-":[543,2077,58,110,115.0,11.7],"monstera|y+":[1203,2077,66,107,111.0,155.7],"monstera|x+":[1203,2077,66,107,111.0,155.7],"monstera|y-":[1203,2077,66,107,111.0,155.7],"monstera|x-":[1203,2077,66,107,111.0,155.7],"bathtub|y+":[399,2194,100,103,94.0,178.7],"bathtub|x+":[399,2194,100,103,94.0,178.7],"bathtub|y-":[399,2194,100,103,94.0,178.7],"bathtub|x-":[399,2194,100,103,94.0,178.7],"bnkecapi|y+":[501,2194,47,103,120.0,162.7],"bnkecapi|x+":[501,2194,47,103,120.0,162.7],"bnkecapi|y-":[501,2194,47,103,120.0,162.7],"bnkecapi|x-":[501,2194,47,103,120.0,162.7],"purifier|y+":[895,2194,42,99,123.0,166.7],"purifier|x+":[895,2194,42,99,123.0,166.7],"purifier|y-":[895,2194,42,99,123.0,166.7],"purifier|x-":[895,2194,42,99,123.0,166.7],"kolam|y+":[1049,2194,112,98,88.0,191.7],"kolam|x+":[1049,2194,112,98,88.0,191.7],"kolam|y-":[1049,2194,112,98,88.0,191.7],"kolam|x-":[1049,2194,112,98,88.0,191.7],"calathea|y+":[712,2303,35,95,126.0,161.7],"calathea|x+":[712,2303,35,95,126.0,161.7],"calathea|y-":[712,2303,35,95,126.0,161.7],"calathea|x-":[712,2303,35,95,126.0,161.7],"mejalipat|y+":[749,2303,88,94,100.0,182.7],"mejalipat|x+":[749,2303,88,94,100.0,182.7],"mejalipat|y-":[749,2303,88,94,100.0,182.7],"mejalipat|x-":[749,2303,88,94,100.0,182.7],"limaukasturi|y+":[839,2303,41,93,123.0,165.7],"limaukasturi|x+":[839,2303,41,93,123.0,165.7],"limaukasturi|y-":[839,2303,41,93,123.0,165.7],"limaukasturi|x-":[839,2303,41,93,123.0,165.7],"plant|y+":[882,2303,41,93,123.0,165.7],"plant|x+":[882,2303,41,93,123.0,165.7],"plant|y-":[882,2303,41,93,123.0,165.7],"plant|x-":[882,2303,41,93,123.0,165.7],"tempayan|y+":[180,2402,66,92,111.0,176.7],"tempayan|x+":[180,2402,66,92,111.0,176.7],"tempayan|y-":[180,2402,66,92,111.0,176.7],"tempayan|x-":[180,2402,66,92,111.0,176.7],"kotakmainan|y+":[628,2402,70,85,109.0,189.7],"kotakmainan|x+":[628,2402,70,85,109.0,189.7],"kotakmainan|y-":[628,2402,70,85,109.0,189.7],"kotakmainan|x-":[628,2402,70,85,109.0,189.7],"rakkasut|y+":[700,2402,62,85,113.0,186.7],"rakkasut|x+":[700,2402,62,85,113.0,186.7],"rakkasut|y-":[700,2402,62,85,113.0,186.7],"rakkasut|x-":[700,2402,62,85,113.0,186.7],"mejasisi|y+":[764,2402,38,85,125.0,175.7],"mejasisi|x+":[764,2402,38,85,125.0,175.7],"mejasisi|y-":[764,2402,38,85,125.0,175.7],"mejasisi|x-":[764,2402,38,85,125.0,175.7],"pokokduit|y+":[804,2402,37,84,125.0,173.7],"pokokduit|x+":[804,2402,37,84,125.0,173.7],"pokokduit|y-":[804,2402,37,84,125.0,173.7],"pokokduit|x-":[804,2402,37,84,125.0,173.7],"tanglungkayu|y+":[1017,2402,46,81,121.0,184.7],"tanglungkayu|x+":[1017,2402,46,81,121.0,184.7],"tanglungkayu|y-":[1017,2402,46,81,121.0,184.7],"tanglungkayu|x-":[1017,2402,46,81,121.0,184.7],"pasuantik|y+":[1181,2402,38,79,125.0,180.7],"pasuantik|x+":[1181,2402,38,79,125.0,180.7],"pasuantik|y-":[1181,2402,38,79,125.0,180.7],"pasuantik|x-":[1181,2402,38,79,125.0,180.7],"sangkar|y+":[1221,2402,44,78,122.0,188.7],"sangkar|x+":[1221,2402,44,78,122.0,188.7],"sangkar|y-":[1221,2402,44,78,122.0,188.7],"sangkar|x-":[1221,2402,44,78,122.0,188.7],"paku|y+":[0,2496,33,75,127.0,182.7],"paku|x+":[0,2496,33,75,127.0,182.7],"paku|y-":[0,2496,33,75,127.0,182.7],"paku|x-":[0,2496,33,75,127.0,182.7],"lesung|y+":[385,2496,46,71,121.0,196.7],"lesung|x+":[385,2496,46,71,121.0,196.7],"lesung|y-":[385,2496,46,71,121.0,196.7],"lesung|x-":[385,2496,46,71,121.0,196.7],"anthurium|y+":[634,2496,30,70,129.0,189.7],"anthurium|x+":[634,2496,30,70,129.0,189.7],"anthurium|y-":[634,2496,30,70,129.0,189.7],"anthurium|x-":[634,2496,30,70,129.0,189.7],"babytoys|y+":[666,2496,92,70,98.0,212.7],"babytoys|x+":[666,2496,92,70,98.0,212.7],"babytoys|y-":[666,2496,92,70,98.0,212.7],"babytoys|x-":[666,2496,92,70,98.0,212.7],"pasubunga|y+":[760,2496,21,70,134.0,187.7],"pasubunga|x+":[760,2496,21,70,134.0,187.7],"pasubunga|y-":[760,2496,21,70,134.0,187.7],"pasubunga|x-":[760,2496,21,70,134.0,187.7],"rehal|y+":[988,2496,47,68,120.0,199.7],"rehal|x+":[988,2496,47,68,120.0,199.7],"rehal|y-":[988,2496,47,68,120.0,199.7],"rehal|x-":[988,2496,47,68,120.0,199.7],"bantalpanjang|y+":[1037,2496,72,67,108.0,207.7],"bantalpanjang|x+":[1037,2496,72,67,108.0,207.7],"bantalpanjang|y-":[1037,2496,72,67,108.0,207.7],"bantalpanjang|x-":[1037,2496,72,67,108.0,207.7],"boardgame|y+":[1111,2496,92,66,98.0,216.7],"boardgame|x+":[1111,2496,92,66,98.0,216.7],"boardgame|y-":[1111,2496,92,66,98.0,216.7],"boardgame|x-":[1111,2496,92,66,98.0,216.7],"rehalquran|y+":[1205,2496,47,66,120.0,201.7],"rehalquran|x+":[1205,2496,47,66,120.0,201.7],"rehalquran|y-":[1205,2496,47,66,120.0,201.7],"rehalquran|x-":[1205,2496,47,66,120.0,201.7],"kotaktanaman|y+":[0,2573,56,64,116.0,206.7],"kotaktanaman|x+":[0,2573,56,64,116.0,206.7],"kotaktanaman|y-":[0,2573,56,64,116.0,206.7],"kotaktanaman|x-":[0,2573,56,64,116.0,206.7],"bungapahar|y+":[58,2573,18,62,135.0,193.7],"bungapahar|x+":[58,2573,18,62,135.0,193.7],"bungapahar|y-":[58,2573,18,62,135.0,193.7],"bungapahar|x-":[58,2573,18,62,135.0,193.7],"bangku|y+":[78,2573,32,61,128.0,201.7],"bangku|x+":[78,2573,32,61,128.0,201.7],"bangku|y-":[78,2573,32,61,128.0,201.7],"bangku|x-":[78,2573,32,61,128.0,201.7],"tudungsaji|y+":[112,2573,50,61,119.0,207.7],"tudungsaji|x+":[112,2573,50,61,119.0,207.7],"tudungsaji|y-":[112,2573,50,61,119.0,207.7],"tudungsaji|x-":[112,2573,50,61,119.0,207.7],"cctv|y+":[164,2573,21,60,131.0,193.7],"cctv|x+":[164,2573,21,60,131.0,193.7],"cctv|y-":[164,2573,21,60,131.0,193.7],"cctv|x-":[164,2573,21,60,131.0,193.7],"kusyenlantai|y+":[187,2573,79,59,105.0,215.7],"kusyenlantai|x+":[187,2573,79,59,105.0,215.7],"kusyenlantai|y-":[187,2573,79,59,105.0,215.7],"kusyenlantai|x-":[187,2573,79,59,105.0,215.7],"sejadah|y+":[358,2573,82,58,103.0,221.7],"sejadah|x+":[358,2573,82,58,103.0,221.7],"sejadah|y-":[358,2573,82,58,103.0,221.7],"sejadah|x-":[358,2573,82,58,103.0,221.7],"periuknasi|y+":[642,2573,38,55,125.0,209.7],"periuknasi|x+":[642,2573,38,55,125.0,209.7],"periuknasi|y-":[642,2573,38,55,125.0,209.7],"periuknasi|x-":[642,2573,38,55,125.0,209.7],"kotakherba|y+":[682,2573,48,54,120.0,213.7],"kotakherba|x+":[682,2573,48,54,120.0,213.7],"kotakherba|y-":[682,2573,48,54,120.0,213.7],"kotakherba|x-":[682,2573,48,54,120.0,213.7],"pemadam|y+":[732,2573,18,54,136.0,203.7],"pemadam|x+":[732,2573,18,54,136.0,203.7],"pemadam|y-":[732,2573,18,54,136.0,203.7],"pemadam|x-":[732,2573,18,54,136.0,203.7],"bakul|y+":[752,2573,52,54,118.0,209.7],"bakul|x+":[752,2573,52,54,118.0,209.7],"bakul|y-":[752,2573,52,54,118.0,209.7],"bakul|x-":[752,2573,52,54,118.0,209.7],"pelita|y+":[806,2573,16,41,136.0,216.7],"pelita|x+":[806,2573,16,41,136.0,216.7],"pelita|y-":[806,2573,16,41,136.0,216.7],"pelita|x-":[806,2573,16,41,136.0,216.7]},"tvq":{},"ol":1}/*END:PB3D:a3db*/ };
+ if (D && D.PB) for (const g in B3) { D.PB.atlas[g] = B3[g].s; window.RK3D[g] = "b168"
   /* hf159: a piece in use keeps its sprite. drawItem (game.js) redraws a piece with the old code drawing while someone uses it unless its sprite key is in RKDal.TVQ, and it looks the key up in the atlas the sprite
      CAME FROM (after pbor the borrowed one: b3db / a3db). Every other atlas lists its keys in TVQ (sections 164, 165 and the model houses), these two did not: in use, a rak kasut, wood stove, food cover, twin-tub,
      reclining chair, ... of a model house or the Kampung 3D lost its sprite and the old drawing painted nothing there (the piece vanished while it was used; scene perabot3 "paintedInUse"). */
@@ -47737,7 +47858,7 @@ try { (() => {
   return m
  };
  /* ---- the save ---- */
- const sv = x => { let o = x && x.hfSS; if (!o || typeof o !== "object" || Array.isArray(o)) o = x.hfSS = {}; for (const k of ["u", "m", "ld", "fo", "fm", "n", "ln", "inc"]) if (o[k] != null && !(+o[k] >= 0)) delete o[k]; if (o.p != null && !KD[o.p]) delete o.p; if (o.k != null && !KD[o.k]) delete o.k; return o };
+ const sv = x => { let o = x && x.hfSS; if (!o || typeof o !== "object" || Array.isArray(o)) o = x.hfSS = {}; for (const k of ["u", "m", "ld", "fo", "fm", "n", "ln", "inc", "lr", "cu", "ci"]) if (o[k] != null && !(+o[k] >= 0)) delete o[k]; if (o.p != null && !KD[o.p]) delete o.p; if (o.k != null && !KD[o.k]) delete o.k; return o };
  const OLDF = ["lipstick", "lipColor", "liner", "cateye", "shadow", "blush", "mk"];
  /* a look on her: ap.mu (and the old fields in step); what she wore is kept to be given back */
  const wear = (x, k) => {
@@ -47834,6 +47955,7 @@ try { (() => {
 #hfsk .lm span{background:rgba(0,0,0,.25);border-radius:99px;padding:2px 8px}
 #hfsk .ls{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 #hfsk.lv .fb{box-shadow:0 0 0 3px rgba(255,214,150,.6),0 8px 28px rgba(0,0,0,.4)}
+#hfsk.lv .ls{overflow:hidden}#hfsk.lv .ls .fb{width:var(--LW,var(--L));height:var(--LH,var(--H))}#hfsk.lv .tip{height:4.2em;min-height:0;overflow:hidden}
 #hfsk .sd{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:10px;align-items:center}
 #hfsk .sd button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.32);color:#fff;font-size:20px;display:grid;place-items:center;line-height:1}
 #hfsk .sd small{display:block;font:800 10px system-ui;margin-top:-4px}
@@ -47854,6 +47976,39 @@ try { (() => {
 #hfsk .lc .chips button{padding:6px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;font:700 12px system-ui}
 #hfsk .lc .chips button[aria-pressed=true]{background:#f6a35a;color:#4a1a0a;border-color:#f6a35a}
 #hfsk .lc p{margin:4px 0;font:500 12.5px/1.35 system-ui;color:#ffe9cc}
+</style>`);
+ document.head.insertAdjacentHTML("beforeend", `<style>
+#hfsk .fb.hf{width:var(--LW);height:var(--LH);border-radius:20px;touch-action:none}
+#hfsk .fb,#hfsk .fb *{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#hfsk .fb.hf .vw{position:absolute;inset:0;transform-origin:0 0;transition:transform .55s ease}
+#hfsk .vw canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#hfsk.lv .cl{background:rgba(255,248,238,.96);color:#4a2c18}
+#hfsk.lv .pg{color:#ffd9a8}#hfsk.lv .pg i{background:rgba(0,0,0,.35)}
+#hfsk.lv .tip{height:2.8em;color:#ffe9cc;font-size:13.5px}
+#hfsk.lv .cm{height:62px}#hfsk.lv .cm p{font-size:12px;padding:2px 8px}
+#hfsk.lv .lm button{margin-left:auto;border:0;border-radius:99px;background:rgba(0,0,0,.3);color:#fff;font-size:14px;min-width:36px;min-height:24px;line-height:1}
+#hfsk.lv .lb{padding-top:4px}#hfsk.lv .lb button{min-height:42px}
+#hfsk.lv .ba figure{width:40%;color:#ffd9a8;font-size:13px}
+#hfsk .vw .zs{position:absolute;inset:0;pointer-events:none}
+#hfsk .zs .zn{position:absolute;border:2px dashed rgba(255,255,255,.95);border-radius:50%;box-shadow:0 0 0 1.5px rgba(196,80,27,.75);animation:hfskZ 1.2s ease-in-out infinite;background:rgba(255,230,200,.15)}
+@keyframes hfskZ{50%{background:rgba(255,200,150,.38)}}
+#hfsk .zs .tp{position:absolute;width:3.4%;aspect-ratio:1;margin:-1.7% 0 0 -1.7%;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #c4501b}
+#hfsk .zs .dt[data-r="1"]{background:rgba(255,190,90,.75)}
+#hfsk .ld{position:absolute;inset:0;display:grid;place-items:center;font:700 13px system-ui;color:#8a5a3a}
+#hfsk .fb .tl{position:absolute;font-size:30px;pointer-events:none;transform:translate(-30%,-85%);z-index:6;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+#hfsk .fb .pz{position:absolute;left:50%;top:12%;background:#fff;border-radius:99px;padding:6px 16px;font:800 17px system-ui;color:#c4501b;box-shadow:0 3px 10px rgba(80,40,10,.3);animation:hfskZp 1.4s ease-out forwards;z-index:7;white-space:nowrap}
+@keyframes hfskZp{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
+#hfsk .pal{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(255,248,238,.97);border-radius:16px;padding:8px 10px;z-index:8;box-shadow:0 4px 16px rgba(80,40,10,.35);text-align:center}
+#hfsk .pal b{display:block;font:800 12.5px system-ui;color:#7a4a2a;margin-bottom:6px}
+#hfsk .pal div{display:flex;gap:10px;justify-content:center}
+#hfsk .pal .sw{width:52px;height:52px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #c4501b;padding:0}
+#hfsk .pc{width:106px;padding:19px 4px 5px}
+#hfsk .pc .br{position:absolute;top:0;left:0;right:0;border-radius:10px 10px 0 0;font:800 9.5px/16px system-ui;color:#fff;text-align:center;white-space:nowrap;overflow:hidden}
+#hfsk .pc u{top:18px}#hfsk .pc em{height:38px;margin-top:6px}#hfsk .pc b{min-height:2.3em;display:flex;align-items:center}
+#hfsk .kc .br,#hfsk .by .br{display:inline-block;color:#fff;padding:1px 9px;border-radius:99px;font:800 11px system-ui}
+#hfsk .chs{display:flex;gap:5px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
+#hfsk .chs button{flex:none;min-height:30px;padding:0 10px;border-radius:99px;border:1px solid #e9c9a0;background:#fff;color:#7a4a2a;font:700 11.5px system-ui}
+#hfsk .chs button.on{background:#c4501b;color:#fff;border-color:#c4501b}#hfsk .chs button.dn{background:#ffe8cf}
 </style>`);
  document.body.insertAdjacentHTML("beforeend", `<div id="hfsk" hidden role="dialog" aria-modal="true" aria-label="Servis Solek Ratu Cantik"><div class="sk"></div></div>`);
  const box = () => document.getElementById("hfsk");
@@ -47879,7 +48034,7 @@ try { (() => {
  const holder = (fb, x) => { if (!fb || fb.querySelector(".im")) return; const sk = x && x.ap && /^#[0-9a-f]{6}$/i.test(x.ap.skin || "") ? x.ap.skin : "#e3b896", hc = x && x.ap && /^#[0-9a-f]{6}$/i.test(x.ap.hairColor || "") ? x.ap.hairColor : "#3a2418";
   const h = `<svg viewBox="0 0 100 120" style="width:100%;height:100%"><path d="M6 120C8 92 28 84 50 84s42 8 44 36z" fill="#d9a07a" opacity=".55"/><rect x="42" y="70" width="16" height="22" rx="6" fill="${sk}"/><ellipse cx="50" cy="44" rx="30" ry="34" fill="${hc}"/><ellipse cx="50" cy="50" rx="24" ry="29" fill="${sk}"/><path d="M36 47q5-4 10 0M54 47q5-4 10 0" stroke="#4a2a1a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M36 41q6-3 11-1M53 40q5-2 11 1" stroke="#4a2a1a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M43 64q7 5 14 0" stroke="#b5523b" stroke-width="3" fill="none" stroke-linecap="round"/></svg><b style="position:absolute;left:0;right:0;bottom:12%;text-align:center;font:700 12px system-ui;color:#8a5a3a">memuat lukisan…</b>`;
   const n = document.createElement("div"); n.className = "im cur ph"; n.style.cssText = "position:absolute;inset:0"; n.innerHTML = h; fb.insertBefore(n, fb.firstChild) };
- const FOC = { lembap: [1.15, 59], primer: [1.15, 59], foundation: [1.15, 59], concealer: [1.35, 48], bedak: [1.15, 59], kening: [1.55, 38], eyeshadow: [1.55, 40], eyeliner: [1.55, 40], maskara: [1.55, 40], kontur: [1.25, 58], blush: [1.25, 56], highlighter: [1.25, 52], bibir: [1.5, 66], lipstik: [1.5, 66], spray: [1.1, 59] };
+ const FOC = { lembap: [1.12, 59], primer: [1.12, 59], foundation: [1.12, 59], concealer: [1.2, 48], bedak: [1.12, 59], kening: [1.3, 40], eyeshadow: [1.3, 42], eyeliner: [1.3, 42], maskara: [1.3, 42], kontur: [1.15, 58], blush: [1.15, 56], highlighter: [1.15, 52], bibir: [1.3, 64], lipstik: [1.3, 64], spray: [1.1, 59] };   /* never zoomed past what the source picture can carry */
  /* frame the face: find the skin-coloured pixels, put the face's middle at 50% / 42% of the box, its width at 58% of the box */
  const frame = (fb, im, skin) => {
   try {
@@ -47906,55 +48061,44 @@ try { (() => {
   if (im && !im.complete) { im.onload = fin; im.onerror = fin } else requestAnimationFrame(() => requestAnimationFrame(fin));
   if (old) old.classList.remove("cur")
  };
- const fit = () => { const b = box(), fc = b && b.querySelector(".fc, .ls"); if (!fc) return; const r = fc.getBoundingClientRect(), L = Math.max(150, Math.floor(Math.min(r.width - 20, r.height - 16, 440))); const H = Math.max(150, Math.min(Math.floor(r.height - 16), Math.round(L * 1.7))); b.querySelectorAll(".fc,.ls").forEach(e => { e.style.setProperty("--L", L + "px"); e.style.setProperty("--H", H + "px") }) };
+ const fit = () => { const b = box(), fc = b && b.querySelector(".fc, .ls"); if (!fc) return; const r = fc.getBoundingClientRect(), L = Math.max(150, Math.floor(Math.min(r.width - 20, r.height - 16, 440))); const H = Math.max(150, Math.min(Math.floor(r.height - 16), Math.round(L * 1.7))); const Wl = Math.max(120, Math.min(L, Math.floor((r.height - 14) * 256 / 288))); b.querySelectorAll(".fc,.ls").forEach(e => { e.style.setProperty("--L", L + "px"); e.style.setProperty("--H", H + "px"); e.style.setProperty("--LW", Wl + "px"); e.style.setProperty("--LH", Math.round(Wl * 1.125) + "px") }) };
  const sparkle = (n, cls) => { const fb = box() && box().querySelector(".fb"); if (!fb) return; let sp = fb.querySelector(".sp"); if (!sp) { sp = document.createElement("div"); sp.className = "sp"; fb.appendChild(sp) } for (let i = 0; i < (n || 6); i++) { const s = document.createElement("span"); s.textContent = rp(["✨", "💫", "🌸"]); s.style.cssText = `position:absolute;left:${10 + R.rng() * 80}%;top:${8 + R.rng() * 70}%;transition:all .9s;opacity:1`; sp.appendChild(s); requestAnimationFrame(() => { s.style.opacity = "0"; s.style.transform = "translateY(-24px) scale(1.4)" }); setTimeout(() => { try { s.remove() } catch (e) { } }, 1000) } };
  /* ======== A. the service ======== */
  const menu = () => {
   const b = box(), x = G.s; G.ph = "menu"; b.classList.remove("lv");
   const card = k => { const K = KD[k]; return `<button type="button" class="kc" data-skk="${k}" ${S.money < K.cost ? "disabled" : ""}><span class="ic">${K.ic}</span><span><b>${K.nm}</b><small>${E(K.sub)} · ${stepsOf(k).length} langkah · ${K.min} min · tahan ${K.hrs} j · +${K.mood} mood</small></span><span class="rp">RM ${K.cost}</span></button>` };
   b.querySelector(".sk").innerHTML = `<div class="hd"><button type="button" class="x" data-skx aria-label="Tutup">✕</button><b>💄 Servis Solek — Ratu Cantik</b><span class="rm"></span></div>
-<div class="mn"><h4>Pilih solek untuk ${E(x.name)}</h4>${card("natural")}${card("harian")}${card("majlis")}${card("artis")}<h4>💍 Pengantin</h4>${card("tunang")}${card("nikah")}${card("sanding")}
+<div class="mn">${custMenu()}<h4>${G.q && G.q.length ? "💆 Atau solek diri sendiri (bayar ke salun)" : "Pilih solek untuk " + E(x.name)}</h4>${card("natural")}${card("harian")}${card("majlis")}${card("artis")}<h4>💍 Pengantin</h4>${card("tunang")}${card("nikah")}${card("sanding")}
 <p class="note">${S.money < 45 ? "💸 Duit tak cukup untuk servis hari ini. " : ""}Bayar bila pilih. Melur solekkan langkah demi langkah di muka ${E(nm1(x))}; boleh tengok, teruskan atau langkau. Solek tahan beberapa jam, kemudian pudar.</p>
-<button type="button" class="kc" data-skst><span class="ic">🎨</span><span><b>Studio Solek Saya</b><small>Bisnes sendiri: solekkan pelanggan, beli produk, naik tahap, dapat bayaran dan tip</small></span><span class="rp">Bisnes</span></button>
 <button type="button" class="kc" data-sklive><span class="ic">${SVG}</span><span><b>Kilau Live</b><small>Siaran langsung kecantikan: tunjuk solek pada penonton, dapat hadiah dan pengikut</small></span><span class="rp">percuma</span></button></div>
 <div class="ft"><button type="button" data-skx>Lain kali je</button></div>`;
-  money()
- };
- const choose = k => {
-  const K = KD[k], x = G.s; if (!K || S.money < K.cost) { toast("Duit tak cukup."); return false }
-  S.money -= K.cost; sv(x).p = k; G.k = k; G.L = stepsOf(k); G.i = -1; G.ph = "play"; G.n = (G.n || 0) + 1; G.skipped = 0;
-  try { sfx("buy") } catch (e) { }
-  const b = box(); b.querySelector(".sk").innerHTML = `<div class="hd"><button type="button" class="x" data-skx aria-label="Tutup">✕</button><b>${K.ic} ${K.nm}</b><span class="rm"></span></div>
-<div class="pg"><span data-skph></span><i><u></u></i></div><div class="fc"><div class="fb"></div></div><div class="tip" data-sktip aria-live="polite"></div>
-<div class="ft"><button type="button" data-skall>⏭ Langkau semua</button><button type="button" class="go" data-sknext>Mula ▶</button></div>`;
-  money(); fit(); stepTo(-1); return true
+  money(); custThumbs()
  };
  const tagHtml = (s, k) => { const M = finalMu(k), col = s.k === "blush" ? M.blCol : s.k === "eyeshadow" ? M.sh : (s.k === "lipstik" || s.k === "bibir") ? (M.lip || M.lipLine) : s.k === "foundation" ? null : null; return `<div class="tag"><span class="e">${s.ic}</span><span><b>${E(s.nm)}</b>${col ? `<i style="background:${col}"></i>` : ""}</span></div>` };
  const stepTo = i => {
   const b = box(), fb = b.querySelector(".fb"), L = G.L; G.i = i; G.sT = G.t || 0;
   const m = G.ph === "live" ? muS(G.k, G.L, G.ch, i + 1) : muAt(G.k, i), key = (G.ph === "live" ? "L" : "") + G.k + ":" + i;
   fb._foc = i >= 0 && L[i] && FOC[L[i].k] || [1.15, 59]; holder(fb, G.f || G.s);
-  facePic(G.f || G.s, m, h => { if (G && G.k) showO(fb, h, key, i + 1) });
+  if (!(G.ph === "live" && wkStep(fb, i))) facePic(G.f || G.s, m, h => { if (G && G.k) showO(fb, h, key, i + 1) });
   const old = fb.querySelector(".tag"); if (old) old.remove();
   if (i >= 0 && L[i]) fb.insertAdjacentHTML("beforeend", tagHtml(L[i], G.k));
   const q1 = (s, f) => { const e = b.querySelector(s); if (e) f(e) };
   q1("[data-skph]", e => { e.textContent = i < 0 ? "Muka bersih, bersedia" : `Langkah ${i + 1}/${L.length}` });
   q1(".pg u", e => { e.style.width = Math.round(100 * (i + 1) / L.length) + "%" });
   q1("[data-sktip]", e => { e.textContent = G.ph === "live" ? (i < 0 ? "Hai semua! Hari ini kita solek sama-sama." : `${L[i].nm}: ${L[i].tip}`) : i < 0 ? "Melur bersihkan muka dulu. Tekan Mula untuk langkah pertama." : `${L[i].nm}: ${L[i].tip}` });
-  if (i + 1 < L.length) setTimeout(() => { try { if (G && G.i === i) facePic(G.f || G.s, G.ph === "live" ? muS(G.k, G.L, G.ch, i + 2) : muAt(G.k, i + 1), () => { }) } catch (e) { } }, 250);   /* the next picture is cut while this one is looked at */
+  if (i + 1 < L.length && !(G.ph === "live" && wkAt(G.f))) setTimeout(() => { try { if (G && G.i === i) facePic(G.f || G.s, G.ph === "live" ? muS(G.k, G.L, G.ch, i + 2) : muAt(G.k, i + 1), () => { }) } catch (e) { } }, 250);   /* the next picture is cut while this one is looked at */
   const nx = b.querySelector("[data-sknext]"); if (nx) nx.textContent = i + 1 >= L.length ? "Siap ✨" : i < 0 ? "Mula ▶" : "Seterusnya ▶";
   if (i >= 0) sparkle(5)
  };
- const next = () => { if (!G || G.ph !== "play") return; if (G.i + 1 >= G.L.length) { result(); return } stepTo(G.i + 1) };
- const skipAll = () => { if (!G || G.ph !== "play") return; G.skipped++; result() };
  const result = () => {
-  if (!G || G.ph === "done") return; const x = G.s, k = G.k, K = KD[k], full = G.skipped === 0;
+  if (!G || G.ph === "done" || G.ph === "cres") return; if (G.cu) return custResult(); const x = G.s, k = G.k, K = KD[k], full = G.skipped === 0;
   give(x, k, full); G.ph = "done";
   const b = box(); b.querySelector(".sk").innerHTML = `<div class="hd"><button type="button" class="x" data-skx aria-label="Tutup">✕</button><b>${K.ic} ${K.nm}: siap</b><span class="rm"></span></div>
 <div class="ba"><figure><div class="fb" data-skb></div>⬅ Sebelum</figure><figure><div class="fb" data-ska></div>Selepas ✨</figure></div>
 <div class="res"><h3>Cantiknya ${E(nm1(x))}! 💗</h3><p>💄 Yakin &amp; berseri (+${K.mood} mood) · tahan ${K.hrs} jam · Karisma naik · 😊 Gembira${full ? " · ⭐ tengok semua langkah" : ""}</p></div>
 <div class="ft"><button type="button" data-skmenu>💄 Solek lain</button><button type="button" class="go" data-skdone>Selesai</button></div>`;
-  money(); for (const [sel, m2, kk] of [["[data-skb]", muAt(k, -1), "b"], ["[data-ska]", finalMu(k), "a"]]) { const e = box().querySelector(sel); e._foc = [1.25, 57]; holder(e, x); facePic(x, m2, h => { const e2 = box() && box().querySelector(sel); if (e2) show(e2, h, kk) }) }
+  money(); if (G.F && baCanvas("[data-skb]", G.F.bef) && baCanvas("[data-ska]", G.F.aft)) { try { toast(`💄 ${x.name}: ${K.nm} siap di Salun Ratu Cantik!`); sfx("promo") } catch (e) { } return }
+  for (const [sel, m2, kk] of [["[data-skb]", muAt(k, -1), "b"], ["[data-ska]", finalMu(k), "a"]]) { const e = box().querySelector(sel); e._foc = [1.25, 57]; holder(e, x); facePic(x, m2, h => { const e2 = box() && box().querySelector(sel); if (e2) show(e2, h, kk) }) }
   try { toast(`💄 ${x.name}: ${K.nm} siap di Salun Ratu Cantik!`); sfx("promo") } catch (e) { }
  };
  /* ======== B. Kilau Live ======== */
@@ -47970,38 +48114,89 @@ try { (() => {
  const liveHome = () => {
   const b = box(), x = G.s, o = sv(x), li = lvOf(o.fm || 0), nx = LV[li + 1], done = o.ld === dayN();
   G.ph = "lhome"; b.classList.add("lv"); G.dk = G.dk || "harian";
-  if (!G.cl2) { try { G.cl2 = newClient(lvB((S.hfSolek && S.hfSolek.xp) || 0)); facePic(G.cl2.p, null, () => { }) } catch (e) { fail(e) } }
+  if (!G.cl2) { try { G.cl2 = rosterClient(o.lr || 0, G.dk) || newClient(lvB((S.hfSolek && S.hfSolek.xp) || 0)); const w = wkAt(G.cl2.p); if (w) wkSheet(w[0], () => { }); const L = wkLook(G.cl2.p, G.dk); if (L) wkLookImg(L, () => { }) } catch (e) { fail(e) } }
   const pr = nx ? Math.round(100 * ((o.fm || 0) - LV[li][0]) / (nx[0] - LV[li][0])) : 100;
   b.querySelector(".sk").innerHTML = `<div class="lt"><span class="ho"><span class="av">${E(nm1(x).charAt(0))}</span>${E(nm1(x))}</span><span class="on" style="background:#8a4a2a">Kilau Live</span><button type="button" class="x" data-skx aria-label="Tutup" style="margin-left:auto">✕</button></div>
 <div class="lc"><div class="bg" data-skbg></div><h3>${LV[li][1]}</h3><div class="lvb"><u style="width:${pr}%"></u></div><p>${folOf(x)} pengikut · ${o.ln || 0} siaran · tahap ${li + 1}/${LV.length}${nx ? ` · ${Math.max(0, nx[0] - (o.fm || 0))} ketenaran lagi ke ${nx[1]}` : ""}</p>
-<p><b>Tunjuk solek apa?</b></p><div class="chips">${KEYS.map(k => `<button type="button" data-skd="${k}" aria-pressed="${G.dk === k}">${KD[k].ic} ${KD[k].nm.replace("Pengantin — ", "")}</button>`).join("")}</div>
+<p>Pelanggan seterusnya: <b>${E(G.cl2 ? G.cl2.p.name : "")}</b> (${E(G.cl2 ? GRP[G.cl2.grp].t : "")})</p><p><b>Tunjuk solek apa?</b></p><div class="chips">${KEYS.map(k => `<button type="button" data-skd="${k}" aria-pressed="${G.dk === k}">${KD[k].ic} ${KD[k].nm.replace("Pengantin — ", "")}</button>`).join("")}</div>
 <p>Solek langkah demi langkah di depan penonton. Dapat hadiah (RM kecil), pengikut, ketenaran dan Karisma. Sekali sehari, guna 15 tenaga.</p>${done ? `<p><b>🌙 Sudah bersiaran hari ini. Datang lagi esok.</b></p>` : (x.needs && x.needs.energy < 20 ? `<p><b>😴 ${E(nm1(x))} terlalu penat untuk bersiaran. Rehat dulu.</b></p>` : "")}</div>
 <div class="lb"><button type="button" data-skst>🎨 Studio</button><button type="button" class="go" data-sklgo ${done || (x.needs && x.needs.energy < 20) ? "disabled" : ""}>🔴 Mula Siaran</button></div>`;
   facePic(x, null, h => { const e = box() && box().querySelector("[data-skbg]"); if (e) { e.innerHTML = h; e.querySelectorAll("img").forEach(i => { i.style.transform = "scale(1.7)"; i.style.transformOrigin = "50% 22%" }) } })
  };
- const addCm = (u, t, g) => { const c = box() && box().querySelector(".cm"); if (!c) return; c.insertAdjacentHTML("beforeend", `<p${g ? ' class="g"' : ""}><b>${E(u)}</b> ${E(t)}</p>`); while (c.children.length > 6) c.firstChild.remove() };
+ const addCm = (u, t, g) => { const c = box() && box().querySelector(".cm"); if (!c) return; if (G) { (G.cmAll = G.cmAll || []).push(t); if (BRX.test(t)) G.bm = (G.bm || 0) + 1 } c.insertAdjacentHTML("beforeend", `<p${g ? ' class="g"' : ""}><b>${E(u)}</b> ${E(t)}</p>`); while (c.children.length > 6) c.firstChild.remove() };
+ /* Kilau Live runs on the same interactive engine as the salon and the studio (section 180's gestures, tabs, branded products, progress bar):
+    the player really rubs, pats and draws on the client's painted face while the audience reacts to the quality and the speed of each gesture and to the product chosen */
+ const liveLayout = () => {
+  const b = box(), x = G.s;
+  b.querySelector(".sk").innerHTML = `<div class="lt"><span class="ho"><span class="av">${E(nm1(x).charAt(0))}</span>${E(nm1(x))}</span><span class="on">LIVE</span><span class="vw" data-skvw>👁 0</span><button type="button" class="x" data-sklend aria-label="Tamatkan siaran">✕</button></div>
+<div class="lm"><span data-skfo></span><span data-skhr>❤ 0</span><span data-skgf>🎁 RM 0</span><button type="button" data-sklike aria-label="Hati">❤</button></div>
+<div class="cl" data-skcl></div><div class="pg"><span data-skph></span><i><u></u></i></div>
+<div class="ls"><div class="fb hf" data-g="1"></div></div>
+<div class="cm"></div><div class="tip" data-sktip aria-live="polite"></div><div class="pr" data-skpr></div><div class="tb" data-sktb></div>
+<div class="lb"><button type="button" data-sklend>Tamat</button><button type="button" data-sknext>⏭ Langkau</button></div>`
+ };
+ const liveGift = g => { G.gift++; G.inc += g[2]; addCm(rp(NM), `hantar ${g[0]} ${g[1]}`, true); const sc = box() && box().querySelector(".ls"); if (!sc) return; sc.insertAdjacentHTML("beforeend", `<span class="gf">${g[0]}</span>`); setTimeout(() => { try { sc.querySelector(".gf").remove() } catch (e) { } }, 1700) };
  const liveGo = () => {
   const x = G.s, o = sv(x); if (o.ld === dayN() || (x.needs && x.needs.energy < 20)) return;
-  const k = G.dk || "harian"; G.k = k; G.L = ordL(k); G.i = -1; G.ch = {}; for (const z of OD[k].nd) G.ch[z[1]] = z[2]; G.cl = G.cl2 || newClient(lvB((S.hfSolek && S.hfSolek.xp) || 0)); G.cl2 = null; G.cl.k = k; G.cl.p = G.cl.p || G.s; G.f = G.cl.p; if (!GRP[G.cl.grp] || !GRP[G.cl.grp].st) G.cl.st = OD[k].st; G.ph = "live"; G.t = 0; G.vw = 0; G.pk = 0; G.hr = 0; G.gift = 0; G.inc = 0; G.nf = 0; G.auto = 1; G.base = 6 + folOf(x) * .05 + lvOf(o.fm || 0) * 9 + lvB((S.hfSolek && S.hfSolek.xp) || 0) * 2;
-  const b = box(); b.classList.add("lv");
-  b.querySelector(".sk").innerHTML = `<div class="lt"><span class="ho"><span class="av">${E(nm1(x).charAt(0))}</span>${E(nm1(x))}</span><span class="on">LIVE</span><span class="vw" data-skvw>👁 0</span><button type="button" class="x" data-sklend aria-label="Tamatkan siaran">✕</button></div>
-<div class="lm"><span data-skfo></span><span data-skhr>❤ 0</span><span data-skgf>🎁 RM 0</span></div>
-<div class="ls"><div class="fb"></div><div class="sd"><button type="button" data-sklike aria-label="Hati">❤</button><small data-skhn>0</small><button type="button" data-skauto aria-label="Auto langkah">⏯</button><button type="button" data-skgift aria-label="Hadiah">🎁</button></div></div>
-<div class="cm"></div><div class="tip" data-sktip style="color:#ffe9cc"></div>
-<div class="lb"><button type="button" data-sklend>Tamat</button><button type="button" class="go" data-sknext>Langkah seterusnya ▶</button></div>`;
-  fit(); stepTo(-1); addCm("Kilau", `Siaran bermula! Pelanggan: ${G.cl.p.name}. “${G.cl.st}”`, true); liveTick(); clearInterval(tm); tm = setInterval(liveTick, 1000)
+  const k = G.dk || "harian"; G.k = k; G.cl = G.cl2 || rosterClient(o.lr || 0, k) || newClient(lvB((S.hfSolek && S.hfSolek.xp) || 0)); G.cl2 = null; G.cl.k = k; o.lr = (o.lr || 0) + 1; G.cl.p = G.cl.p || G.s; G.f = G.cl.p; if (!GRP[G.cl.grp] || !GRP[G.cl.grp].st) G.cl.st = storyOf(G.cl.grp, k);
+  G.L = iList(k); G.ph = "live"; G.t = 0; G.vw = 0; G.pk = 0; G.hr = 0; G.gift = 0; G.inc = 0; G.nf = 0; G.q = []; G.Q = 0; G.mt = 0; G.bm = 0; G.base = 6 + folOf(x) * .05 + lvOf(o.fm || 0) * 9 + lvB((S.hfSolek && S.hfSolek.xp) || 0) * 2;
+  box().classList.add("lv"); clearTimeout(G.nt);
+  iBegin(1);   /* the engine: the client's painted face, the 6 tabs, the products (on air they are the show's own stock) */
+  addCm("Kilau", `Siaran bermula! Pelanggan: ${G.cl.p.name}. “${G.cl.st}”`, true); liveTick(); clearInterval(tm); tm = setInterval(liveTick, 1000)
+ };
+ /* the viewers: they name a "Padan" product and its brand, and react to how well and how fast each gesture was done and to the product that was chosen */
+ const liveAsk = () => {
+  const s = G && G.ph === "live" && sOf(); if (!s) return; const nd = need0().find(z => z[1] === s.k); if (!nd) return;
+  const P = (CAT[s.k] || []).filter(p => p.t.includes(nd[2])); if (!P.length) return; const p = rp(P), nm = sn(G.cl.p.name);
+  addCm(rp(NM), rp([`Kak, cuba ${BR[p.b][0]} ${p.n}! Padan untuk ${nm} 💕`, `${nm} nak ${nd[0].toLowerCase()}. ${BR[p.b][0]} ada tanda ★ Padan tu!`, `${BR[p.b][0]} ${p.n} tu sesuai kak 👌`]))
+ };
+ const liveSee = (k, p) => {
+  if (!G || G.ph !== "live" || G.lps === k + p.id) return; G.lps = k + p.id; const nd = need0().find(z => z[1] === k), b = BR[p.b][0];
+  if (nd && p.t.includes(nd[2])) { G.hr += 4; addCm(rp(NM), rp([`Betul tu! ${b} ${p.n} memang padan 👍`, `${b}! Itu yang ${sn(G.cl.p.name)} mahu 😍`])) }
+  else if (nd) { const q = (CAT[k] || []).find(z => z.t.includes(nd[2])); addCm(rp(NM), `Hmm, ${b} tu bukan yang diminta${q ? ". Cuba " + BR[q.b][0] + " ★ Padan" : ""}`) }
+  else addCm(rp(NM), p.p >= 50 ? `${b} mewah tu 😍` : rp([`${b}, saya pun guna!`, `${p.n}, harga okey kak`]))
+ };
+ const liveScore = g => {
+  const n = (a, b) => b > 0 ? a / b : 1, tp = n(g.tp, g.tp + g.miss), ru = n(g.ti, g.tl);
+  const acc = c1(((g.t === "pat" ? tp : g.t === "hold" ? 1 : g.t === "dotrub" ? (tp + ru) / 2 : ru) - .35) / .5);
+  const dur = Math.max(.4, (performance.now() - g.ts) / 1000), par = 2 + (g.t === "pat" ? g.dots.length * (g.d.rep || 1) * .9 : g.t === "hold" ? g.d.ms / 1000 + 1 : g.t === "trace" ? 4 : g.z.length * 2.2 + (g.t === "dotrub" ? g.dots.length * .8 : 0)), sp = par / dur;
+  return { acc, sp, dur, sc: c1(.65 * acc + .35 * Math.min(1, sp)) }
+ };
+ const liveReact = (s, g) => {
+  const r = liveScore(g), p = prodOf(s.k, G.ch[s.k]), nd = need0().find(z => z[1] === s.k), mt = !!(p && nd && p.t.includes(nd[2])), nm = sn(G.cl.p.name), b = p ? BR[p.b][0] : "";
+  G.q.push(r.sc); G.Q = G.q.reduce((a, v) => a + v, 0) / G.q.length; if (mt) G.mt++;
+  if (r.sc >= .8) addCm(rp(NM), rp([`Kemas gila! ${CS[s.k] || ""}`.trim(), "Tangan kakak kemas, terbaik 👏", `${s.nm} tu licin ✨`]))
+  else if (r.acc < .45) addCm(rp(NM), rp(["Eh, terkeluar kawasan tu 😅", "Pelan-pelan kak, kemaskan sikit", "Alamak, sepah sikit 🙈"]))
+  if (r.sp > 1.15 && r.acc > .6) addCm(rp(NM), "Laju dan kemas, wow! ⚡"); else if (r.sp < .45) addCm(rp(NM), "Lambat sangat, jangan tidur kak 😴");
+  if (p && nd) { if (mt) addCm(rp(NM), `${b} memang padan untuk ${nm} 😍`, true); else addCm(rp(NM), `Bukan ${nd[2]} yang ${nm} mahu... ${b}?`) }
+  else if (p && s.k !== "cuci") addCm(rp(NM), `Suka ${b} tu`);
+  G.hr += Math.round(G.vw * (.05 + r.sc * .2)) + (mt ? 8 : 0); G.vw = Math.max(1, G.vw + Math.round((r.sc - .45) * 14)); G.pk = Math.max(G.pk, G.vw); if (r.sc > .7) G.nf++;
+  if (r.sc >= .78 && (mt || !nd)) liveGift(GF[r.sc > .9 ? 2 : 1]); else if (r.sc >= .65 && R.rng() < .5) liveGift(GF[0]);
+  liveHud()
+ };
+ const liveSkip = s => { G.q.push(0); G.Q = G.q.reduce((a, v) => a + v, 0) / G.q.length; G.hr = Math.max(0, G.hr - 4); addCm(rp(NM), rp(["Eh, kenapa langkau? 😮", "Alaa, tak buat langkah tu?"])); liveHud() };
+ const liveAllDone = () => {
+  const nm = sn(G.cl.p.name); addCm(rp(NM), `Siap! Cantiknya ${nm} 😍`, true); if ((G.Q || 0) > .6) liveGift(GF[3]); liveHud();
+  clearTimeout(G.nt); G.nt = setTimeout(() => { try { if (G && G.ph === "live" && G.i >= G.L.length) liveEnd() } catch (e) { fail(e) } }, 3200)
+ };
+ const GC = { jiran: ["Jiran kita ni cantik sungguh!", "Kak, kenalkan jiran tu pada kami 😄"], lagenda: ["Watak lagenda pun bersolek di Ratu Cantik!", "Zaman dahulu pun cantik begini ya 😍"], bunian: ["Orang bunian pun suka solek ✨", "Dari alam bunian, berseri sungguh!"], diraja: ["Anggun macam di istana 👑", "Daulat Tuanku! Cantik sangat"] };
+ const cmLine = () => {
+  const st = G.L[Math.min(G.L.length - 1, Math.max(0, G.i))], nm = sn(G.cl.p.name), K = KD[G.k].nm.replace("Pengantin — ", "").replace("Solek ", ""), r = R.rng();
+  if (r < .3 && G.i >= 0 && CS[st.k]) return CS[st.k];
+  if (r < .58) return rp([`Cantiknya ${nm} 😍`, `${nm} nampak ayu hari ni!`, `Suka ${K} untuk ${nm}`, `Nak ${K} macam ${nm} juga!`, `${K} ni sesuai sangat dengan ${nm}`, `Langkah ${st.nm.toLowerCase()} tu kemas, ${nm} pun suka tu`]);
+  if (r < .72 && GC[G.cl.grp]) return rp(GC[G.cl.grp]);
+  return rp(CM)
  };
  const liveTick = () => {
   try {
    if (!G || G.ph !== "live") { clearInterval(tm); return }
    const x = G.s; G.t++;
-   { const fb = box().querySelector(".fb"); if (G.auto && G.i < G.L.length - 1 && G.t - (G.sT || 0) >= 4 && fb && fb.dataset.k === "L" + G.k + ":" + G.i) stepTo(G.i + 1) }   /* the next step only once this step's face is on screen */
-   const q = (G.i + 1) / G.L.length, want = G.base * (.6 + q * .9) + (G.hr / 12);
+   const Qf = G.q && G.q.length ? G.Q : .5, q = Math.min(1, (G.i + (G.g ? G.g.prog : 0)) / G.L.length), want = G.base * (.6 + q * .9) * (.75 + .5 * Qf) + (G.hr / 12);   /* the audience grows with progress and with the quality of the gestures */
    G.vw = Math.max(1, Math.round(G.vw + (want - G.vw) * .35 + (R.rng() - .5) * 3)); G.pk = Math.max(G.pk, G.vw);
-   if (R.rng() < .75) { const st = G.L[Math.max(0, G.i)]; addCm(rp(NM), R.rng() < .45 && G.i >= 0 && CS[st.k] ? CS[st.k] : rp(CM)) }
-   if (R.rng() < .1 + G.vw / 500) { const g = rp(GF); G.gift++; G.inc += g[2]; addCm(rp(NM), `hantar ${g[0]} ${g[1]}`, true); const sc = box().querySelector(".ls"); sc.insertAdjacentHTML("beforeend", `<span class="gf">${g[0]}</span>`); setTimeout(() => { try { sc.querySelector(".gf").remove() } catch (e) { } }, 1700) }
-   if (R.rng() < .12 + G.vw / 600) G.nf++;
-   G.hr += Math.ceil(G.vw * .1 * R.rng());
+   if (R.rng() < .7) addCm(rp(NM), cmLine())
+   if (R.rng() < (.1 + G.vw / 500) * (.5 + Qf)) liveGift(rp(GF))
+   if (R.rng() < (.12 + G.vw / 600) * (.5 + Qf)) G.nf++;
+   G.hr += Math.ceil(G.vw * .1 * R.rng() * (.5 + Qf));
    liveHud()
   } catch (e) { fail(e) }
  };
@@ -48011,8 +48206,8 @@ try { (() => {
   t("[data-skvw]", "👁 " + G.vw); t("[data-skfo]", "👥 +" + G.nf + " pengikut"); t("[data-skhr]", "❤ " + G.hr); t("[data-skgf]", "🎁 RM " + G.inc); t("[data-skhn]", String(G.hr))
  };
  const liveEnd = () => {
-  if (!G || G.ph !== "live") return; clearInterval(tm); G.ph = "lend";
-  const x = G.s, o = sv(x), q = Math.max(0, G.i + 1) / G.L.length, li0 = lvOf(o.fm || 0);
+  if (!G || G.ph !== "live") return; clearInterval(tm); clearTimeout(G.nt); G.ph = "lend";
+  const x = G.s, o = sv(x), q = Math.min(1, Math.max(0, G.i) / G.L.length), li0 = lvOf(o.fm || 0);
   const gf = Math.round(G.inc * (.5 + q)), nf = Math.round(G.nf * (.4 + q)), fm = Math.round(6 + G.pk / 8 + G.gift * 2 + q * 10), kr = 4 + Math.round(q * 8);
   o.ld = dayN(); o.fo = folOf(x) + nf; o.fm = (o.fm || 0) + fm; o.ln = (o.ln || 0) + 1; o.inc = (o.inc || 0) + gf; S.money += gf;
   N2(x, "energy", -15); N2(x, "fun", 20);
@@ -48022,8 +48217,10 @@ try { (() => {
   const li1 = lvOf(o.fm), b = box();
   b.querySelector(".sk").innerHTML = `<div class="lt"><span class="ho"><span class="av">${E(nm1(x).charAt(0))}</span>${E(nm1(x))}</span><span class="on" style="background:#8a4a2a">Siaran tamat</span><button type="button" class="x" data-skx aria-label="Tutup" style="margin-left:auto">✕</button></div>
 <div class="lc"><h3>${li1 > li0 ? "🎉 Naik tahap: " + LV[li1][1] + "!" : "Terima kasih, penonton! 💗"}</h3>
-<p>👁 Puncak ${G.pk} penonton · ❤ ${G.hr} hati · ${G.gift} hadiah</p><p>🎁 Pendapatan <b>RM ${gf}</b> · 👥 +${nf} pengikut (jumlah ${o.fo}) · ⭐ +${fm} ketenaran · Karisma +${kr}</p><p>Tahap penyiar: ${LV[li1][1]}. Tenaga -15, hiburan naik.</p></div>
+<div class="ba"><figure><div class="fb" data-skb></div>⬅ Sebelum</figure><figure><div class="fb" data-ska></div>Selepas ✨</figure></div>
+<p>👁 Puncak ${G.pk} penonton · ❤ ${G.hr} hati · ${G.gift} hadiah</p><p>⭐ Mutu gestur ${Math.round((G.Q || 0) * 100)}% · produk padan ${G.mt}/${need0().length} · jenama disebut ${G.bm | 0}×</p><p>🎁 Pendapatan <b>RM ${gf}</b> · 👥 +${nf} pengikut (jumlah ${o.fo}) · ⭐ +${fm} ketenaran · Karisma +${kr}</p><p>Tahap penyiar: ${LV[li1][1]}. Tenaga -15, hiburan naik.</p></div>
 <div class="lb"><button type="button" data-skx>Tutup</button></div>`;
+  try { if (G.F) { baCanvas("[data-skb]", G.F.bef); baCanvas("[data-ska]", G.F.aft) } } catch (e) { fail(e) }   /* the finished look: the "after" is the painted picture blended in step by step */
   try { toast(`✨ Siaran ${x.name} tamat: RM ${gf}, +${nf} pengikut`); sfx("promo") } catch (e) { }
   G.sum = { pk: G.pk, hr: G.hr, gift: G.gift, inc: gf, nf, fm, up: li1 > li0 };
   try { renderAll() } catch (e) { }
@@ -48039,6 +48236,7 @@ try { (() => {
   kontur: { t: "rub", len: 2, tx: "Sapu bawah tulang pipi dari telinga ke arah bibir" }, blush: { t: "rub", len: 2, tx: "Sapu ke atas pada kedua-dua pipi" }, highlighter: { t: "tap", p: [[28, 42], [72, 42], [50, 46]], tx: "Sikit di pelipis, tulang pipi dan hidung" },
   bibir: { t: "rub", len: 1.4, tx: "Lukis garis bibir perlahan-lahan" }, lipstik: { t: "hold", ms: 1100, tx: "Mmm... rapatkan bibir (tekan lama)" }, spray: { t: "hold", ms: 1300, tx: "Tekan lama untuk sembur" } };
  const c1 = v => Math.max(0, Math.min(1, v));
+ const iph = () => !!G && (G.ph === "studio" || G.ph === "play" || G.ph === "live");   /* the interactive engine runs the salon, the studio and Kilau Live */
  /* products per step: [id, name, price, what it sets]; the first is free */
  const PR = {
   foundation: [["ringan", "Foundation Ringan", 0, M => { M.fd = c1(M.fd * .8) }], ["satin", "Foundation Satin", 25, M => { M.fd = c1(M.fd) }], ["matte", "Foundation Matte Tahan Lama", 45, M => { M.fd = c1(M.fd * 1.2) }]],
@@ -48051,7 +48249,7 @@ try { (() => {
  /* the painted product icons (img/solek/solek.webp, 5 x 4 of 96 px, painted by tools/hf/solek_lukis.py), fetched when the studio opens */
  const ICX = { lembap: 0, primer: 2, foundation: 3, concealer: 4, bedak: 5, kontur: 6, blush: 7, highlighter: 8, kening: 9, eyeshadow: 10, eyeliner: 11, maskara: 12, bibir: 13, lipstik: 13, spray: 16 };
  let ICON_OK = 0, icoP = 0;
- const loadIco = () => { if (icoP) return; icoP = 1; const im = new Image(); im.onload = () => { ICON_OK = 1; try { if (G && G.ph === "studio") studioUpd(true) } catch (e) { } }; im.onerror = () => { icoP = 0 }; im.src = "img/solek/solek.webp?v=hf160" };
+ const loadIco = () => { if (icoP) return; icoP = 1; const im = new Image(); im.onload = () => { ICON_OK = 1; try { if (G && iph()) studioUpd(true) } catch (e) { } }; im.onerror = () => { icoP = 0 }; im.src = "img/solek/solek.webp?v=hf160" };
  const ico = (k, px, fb) => ICON_OK && ICX[k] != null ? `<span class="ic2" style="width:${px}px;height:${px}px;background-image:url(img/solek/solek.webp?v=hf160);background-size:${5 * px}px ${4 * px}px;background-position:${-(ICX[k] % 5) * px}px ${-Math.floor(ICX[k] / 5) * px}px"></span>` : fb;
  const ordL = k => { const L = stepsOf(k); return SO.map(s => L.find(x => x.k === s)).filter(Boolean) };
  /* the face after n steps, with the products chosen */
@@ -48075,112 +48273,457 @@ try { (() => {
  const bz = () => { let o = S.hfSolek; if (!o || typeof o !== "object" || Array.isArray(o)) o = S.hfSolek = {}; for (const k of ["xp", "n", "inc", "rep"]) if (!(+o[k] >= 0)) o[k] = 0; if (!o.inv || typeof o.inv !== "object") o.inv = {}; return o };
  /* the clients: the game's own painted women and girls (neighbours and friends, legends, a bunian, the royal family), drawn from their own painting sheets (ap0 of the sheet, ap.pnt = whose); each group opens at a studio level */
  const CLT = [
-  ["aisyah", "Aisyah", "jiran", 1], ["kavitha", "Kavitha", "jiran", 1], ["sasha", "Sasha", "jiran", 1], ["nurul", "Nurul", "jiran", 1], ["kakros", "Kak Ros", "jiran", 1], ["meiling", "Mei Ling", "jiran", 1], ["priya", "Priya", "jiran", 1], ["dayang", "Dayang", "jiran", 1], ["makcik", "Bibik Lim", "jiran", 1], ["nenek", "Nenek", "jiran", 1], ["pk_serianggerik", "Seri Anggerik", "jiran", 1],
+  ["aisyah", "Aisyah", "jiran", 1], ["kavitha", "Kavitha", "jiran", 1], ["sasha", "Sasha", "jiran", 1], ["nurul", "Nurul", "jiran", 1], ["kakros", "Kak Ros", "jiran", 1], ["pk_melur", "Melur", "jiran", 1], ["meiling", "Mei Ling", "jiran", 1], ["priya", "Priya", "jiran", 1], ["dayang", "Dayang", "jiran", 1], ["makcik", "Bibik Lim", "jiran", 1], ["nenek", "Nenek", "jiran", 1], ["pk_serianggerik", "Seri Anggerik", "jiran", 1],
   ["lg_ledang", "Puteri Gunung Ledang", "lagenda", 2], ["lg_hanglipo", "Puteri Hang Li Po", "lagenda", 2], ["lg_santubong", "Puteri Santubong", "lagenda", 2], ["lg_wankembang", "Cik Siti Wan Kembang", "lagenda", 2], ["lg_mahsuri", "Mahsuri", "lagenda", 2], ["lg_tunteja", "Tun Teja", "lagenda", 2], ["lg_bawangputih", "Bawang Putih", "lagenda", 2], ["lg_puteribongsu", "Puteri Bongsu", "lagenda", 2], ["lg_senandung", "Dayang Senandung", "lagenda", 2], ["lg_anum", "Dayang Anum", "lagenda", 2], ["lg_buluh", "Puteri Buluh Betong", "lagenda", 2], ["lg_walinong", "Puteri Walinong Sari", "lagenda", 2], ["lg_ayumelur", "Ayu Melur", "lagenda", 2], ["lg_puspa", "Puspa Kirana", "lagenda", 2],
   ["lg_bunianf", "Puteri Kesuma Bunian", "bunian", 3],
   ["rj_chepuan", "Che Puan Besar Zarina", "diraja", 3], ["rj_permaisuri", "Tuanku Permaisuri Melati", "diraja", 3], ["rj_puanmahkota", "Tengku Puan Mahkota Nur Alia", "diraja", 3], ["rj_sofea", "Tengku Puteri Sofea", "diraja", 3], ["rj_kasih", "Tengku Puteri Nur Kasih", "diraja", 3]
  ];
  const GRP = {
   jiran: { t: "Jiran & teman", mul: 1, k: null },
-  lagenda: { t: "Watak lagenda", mul: 1.25, k: ["majlis", "tunang", "nikah", "artis"], st: ["Saya dijemput ke majlis besar di istana. Biar anggun seperti zaman dahulu.", "Dengar Ratu Cantik pandai menyolek. Tolong solekkan saya, biar berseri."] },
-  bunian: { t: "Tempahan khas: bunian", mul: 1.5, k: ["artis", "sanding", "nikah"], st: ["Kami jarang turun ke dunia manusia. Solek yang berseri seperti embun pagi, ya."] },
-  diraja: { t: "Tempahan khas: diraja", mul: 1.5, k: ["majlis", "nikah", "sanding", "tunang"], st: ["Ada istiadat di istana. Solek yang sopan, anggun dan tahan lama.", "Beta menjemput Ratu Cantik untuk majlis rasmi. Tolong siapkan dengan sempurna."] }
+  lagenda: { t: "Watak lagenda", mul: 1.25, k: ["majlis", "tunang", "nikah", "artis"], st: ["Saya dijemput ke majlis besar di istana. Biar anggun seperti zaman dahulu.", "Dengar Ratu Cantik pandai menyolek. Tolong solekkan saya, biar berseri.", "Kisah saya sudah diceritakan turun-temurun. Hari ini saya mahu nampak segar dan bercahaya.", "Ada tetamu dari negeri jauh datang berkunjung. Tolong siapkan saya dengan sopan."] },
+  bunian: { t: "Tempahan khas: bunian", mul: 1.5, k: ["artis", "sanding", "nikah"], st: ["Kami jarang turun ke dunia manusia. Solek yang berseri seperti embun pagi, ya.", "Ada pesta di alam bunian malam ini. Tolong buat saya berkilau seperti bintang.", "Manusia pandai bersolek, kata orang. Saya mahu cuba warna hangat dunia kamu."] },
+  diraja: { t: "Tempahan khas: diraja", mul: 1.5, k: ["majlis", "nikah", "sanding", "tunang"], st: ["Ada istiadat di istana. Solek yang sopan, anggun dan tahan lama.", "Beta menjemput Ratu Cantik untuk majlis rasmi. Tolong siapkan dengan sempurna.", "Ada tetamu kenamaan di balairong hari ini. Solek biar kemas dan tidak berlebihan.", "Majlis berangkat esok pagi. Tolong solek yang tahan lama dan berseri."] }
  };
+ const EX = { natural: ["Hari ni nak pergi pasar je, solek nipis-nipis ya.", "Kulit saya penat, tolong beri rupa yang segar."], harian: ["Nak keluar ngeteh dengan kawan-kawan petang ni.", "Ada mesyuarat pagi esok, nak nampak profesional."], majlis: ["Majlis aqiqah anak jiran, nak nampak meriah.", "Kenduri doa selamat di rumah, tolong ya."], artis: ["Ada sesi fotografi untuk majalah, nak glam penuh.", "Persembahan konsert hujung minggu ni."], tunang: ["Hari bertunang adik saya, nak peach lembut.", "Rombongan merisik datang petang ni, debar!"], nikah: ["Nikah anak saudara, nak anggun dan tenang.", "Akad nikah lepas Zuhur, solek biar tahan lama."], sanding: ["Pelamin sudah siap, tinggal saya nak berseri.", "Bersanding dua jam lagi, tolong cepat tapi cantik!"] };
+ const storyOf = (g, k) => GRP[g] && GRP[g].st ? rp(GRP[g].st) : rp([OD[k].st].concat(EX[k] || []));
+ const sn = n => { const w = String(n).split(" "); return n.length <= 14 ? n : w.slice(-2).join(" ") };
  const peopleOf = c => { const idx = (HF.PNT && HF.PNT.idx) || [], e = idx.find(x => x.pid === c[0] && (x.wear === "casual" || x.wear === "trad")); if (!e) return null; return { name: c[1], id: "cl_" + c[0], stage: e.stage || "adult", ap: Object.assign({}, e.ap0 || {}, { pnt: c[0], wear: e.wear }), grp: c[2] } };
  const peopleL = lv => { const L = []; for (const c of CLT) if (c[3] <= lv) { const p = peopleOf(c); if (p) L.push(p) } return L };
  let cn = 0;
  const newClient = lv => {
   let L = peopleL(lv); if (!L.length && G) L.push({ name: "Kak Ros", id: G.s.id, stage: G.s.stage, ap: G.s.ap, grp: "jiran" });
-  const w = { jiran: 6, lagenda: 3, bunian: 1, diraja: 2 }, pool = []; for (const p of L) for (let i = 0; i < (w[p.grp] || 1) * (wkAt(p) ? 3 : 2); i++) pool.push(p);
+  const w = { jiran: 42, lagenda: 18, bunian: 100, diraja: 30 }, pool = []; for (const p of L) for (let i = 0; i < Math.round((w[p.grp] || 20) / 6); i++) pool.push(p);   /* each group about as likely, one by one within it */
   const p = pool[(Math.floor(R.rng() * 997) + (cn++)) % pool.length], gr = GRP[p.grp], un = KEYS.filter(k => OD[k].ul <= lv), pref = gr.k ? un.filter(k => gr.k.includes(k)) : [], k = rp(pref.length ? pref : un);
-  return { p, k, name: nm1(p), st: gr.st ? rp(gr.st) : OD[k].st, mul: gr.mul, grp: p.grp }
+  return { p, k, name: nm1(p), st: storyOf(p.grp, k), mul: gr.mul, grp: p.grp }
  };
- const capLeft = () => { const o = bz(), d = dayN(); return o.cd && o.cd.d === d ? Math.max(0, 5 - o.cd.n) : 5 };
+ /* Kilau Live takes its clients in turn from the whole roster (all groups taken round and round) */
+ let ROS = null;
+ const roster = () => ROS || (ROS = (() => { const o = [], g = ["jiran", "lagenda", "diraja", "bunian"]; for (let r = 0; r < 20; r++) for (const k of g) if (WKO[k][r]) o.push(WKO[k][r]); return o })());
+ const rosterClient = (n, k) => { const R2 = roster(), pid = R2[n % R2.length], c = CLT.find(z => z[0] === pid), p = c && peopleOf(c); if (!p) return null; return { p, k, name: nm1(p), st: storyOf(p.grp, k), mul: GRP[p.grp].mul, grp: p.grp, ri: n % R2.length } };
+ const capLeft = () => { const o = S.hfSolek, d = dayN(); return o && o.cd && o.cd.d === d ? Math.max(0, 5 - o.cd.n) : 5 };   /* read only: opening the salon menu must not create S.hfSolek (an old save has none) */
  const stars = n => "★".repeat(n) + "☆".repeat(3 - n);
+ /* ======== hf166: interactive step-by-step engine (Salun Ratu Cantik + Studio Solek Saya) ========
+    Fictional brands only (no real, trademarked make-up brand is used): Gadis Pagi (kedai ubat), Dewi Murni (pertengahan), Nuri Glow (antarabangsa),
+    Kasih Dara (tempatan halal), Lumiere Ambre (mewah). Each step has 5-6 products of different brands and prices; "Padan" marks what the customer's order wants. */
+ const BR = { gp: ["Gadis Pagi", "Kedai ubat", "#d98b5a"], dm: ["Dewi Murni", "Pertengahan", "#c9684f"], ng: ["Nuri Glow", "Antarabangsa", "#b0705f"], kd: ["Kasih Dara", "Tempatan halal", "#7e9a5a"], la: ["Lumière Ambre", "Mewah", "#b8923c"] };
+ const BRX = new RegExp(Object.keys(BR).map(k => BR[k][0].replace(/[^A-Za-z ]/g, ".")).join("|"));
+ /* [brand, name, price RM, tags, colour (or a 4-shade palette for eyeshadow)] */
+ const CR = {
+  cuci: [["gp", "Pembersih Buih Lembut", 18, ["segar", "lembut"]], ["dm", "Pembersih Susu Beras", 26, ["lembut"]], ["ng", "Foam Teh Hijau Segar", 29, ["segar"]], ["kd", "Pembersih Madu Kelulut", 32, ["lembut", "halal"]], ["la", "Minyak Pembersih Orkid", 58, ["mewah"]]],
+  lembap: [["gp", "Gel Aloe Jernih", 18, ["segar"]], ["dm", "Krim Siang Berseri", 29, ["segar", "berseri"]], ["ng", "Gel Air Bubur Sutera", 34, ["segar"]], ["kd", "Pelembap Pandan Halal", 31, ["halal", "berseri"]], ["la", "Krim Mutiara Mewah", 64, ["berseri", "mewah"]]],
+  serum: [["gp", "Serum Vitamin Limau", 22, ["segar"]], ["dm", "Serum Berseri", 35, ["segar", "berseri"]], ["ng", "Esen Beras Kukus", 38, ["segar"]], ["kd", "Serum Kunyit Halal", 33, ["halal", "berseri"]], ["la", "Serum Emas Ambre", 68, ["berseri", "mewah"]]],
+  primer: [["gp", "Primer Licin Pori", 24, ["tahan"]], ["dm", "Primer Kilau Halus", 33, ["berseri"]], ["ng", "Primer Gel Bening", 36, ["segar"]], ["kd", "Primer Sirih Halal", 34, ["tahan", "halal"]], ["la", "Primer Sutera Ambre", 59, ["tahan", "matte"]]],
+  foundation: [["gp", "Foundation Ringan Harian", 20, ["segar"]], ["dm", "Foundation Satin Warna Kulit", 36, ["satin", "padan-kulit"]], ["ng", "Cushion Embun Seoul", 42, ["segar", "padan-kulit"]], ["kd", "Foundation Padan Kulit Halal", 38, ["satin", "padan-kulit", "halal"]], ["la", "Foundation Matte Tahan Lama", 55, ["matte", "tahan"]], ["la", "Foundation Matte Pentas", 62, ["matte", "tahan"]]],
+  concealer: [["gp", "Concealer Mata Panda", 19, ["segar"]], ["dm", "Concealer Krim Tahan", 30, ["tahan"]], ["ng", "Concealer Cecair Halus", 33, ["segar"]], ["kd", "Concealer Mutiara Halal", 31, ["halal"]], ["la", "Concealer Sutera Ambre", 52, ["tahan", "mewah"]]],
+  bedak: [["gp", "Bedak Tabur Lembut", 18, ["segar"]], ["dm", "Bedak Padat Satin", 28, ["satin"]], ["kd", "Bedak Beras Pandan", 30, ["halal"]], ["ng", "Bedak Lutsinar Seoul", 37, ["segar"]], ["la", "Bedak Lutsinar Ambre", 56, ["matte", "tahan"]]],
+  kening: [["gp", "Pensel Kening Coklat", 18, ["biasa"]], ["dm", "Pomade Kening Kemas", 28, ["tegas"]], ["ng", "Gel Kening Tegas", 30, ["tegas"]], ["kd", "Pensel Kening Halal", 27, ["halal"]], ["la", "Pen Kening Mikro Ambre", 49, ["tegas", "mewah"]]],
+  eyeshadow: [["gp", "Palet Mata Teh Tarik", 22, ["nude", "coklat"], ["#e2c3a4", "#c9a58a", "#a8805f", "#7a5640"]], ["dm", "Palet Mata Nude Sirih", 34, ["nude"], ["#ecd2b8", "#d6b69a", "#c09a82", "#9a7560"]], ["ng", "Palet Mata Rose Pagi", 38, ["rose"], ["#f0cfc4", "#e2a89a", "#d09a84", "#b07a6a"]], ["kd", "Palet Mata Emas Songket", 48, ["emas", "halal"], ["#f0d9a0", "#d9b45e", "#c9963c", "#9a6a2a"]], ["la", "Palet Mata Ambre Senja", 66, ["coklat", "emas", "mewah"], ["#d9b27a", "#a8743a", "#8a5a3a", "#5e3a26"]]],
+  eyeliner: [["gp", "Eyeliner Nipis Hitam", 18, ["nipis"], "#2e1a14"], ["dm", "Eyeliner Sayap Tegas", 29, ["sayap"], "#241410"], ["ng", "Pensel Kabur Coklat", 26, ["kabur"], "#5a3a2c"], ["kd", "Eyeliner Gel Halal", 30, ["nipis", "halal"], "#2e1a14"], ["la", "Eyeliner Sayap Ambre", 54, ["sayap", "mewah"], "#1c0e0a"]],
+  maskara: [["gp", "Maskara Harian", 18, ["biasa"], "#2a1a14"], ["dm", "Maskara Lentik", 28, ["lentik"], "#2a1a14"], ["ng", "Maskara Volum Mega", 35, ["volum"], "#1c100c"], ["kd", "Maskara Kalis Air Halal", 32, ["volum", "halal"], "#2a1a14"], ["la", "Maskara Serat Ambre", 52, ["volum", "mewah"], "#1c100c"]],
+  kontur: [["gp", "Kontur Palet Coklat", 20, ["biasa"], "#a8785a"], ["dm", "Contour Kopi Ais", 32, ["lembut"], "#9a6a4c"], ["ng", "Kontur Krim Seoul", 36, ["lembut"], "#a87a62"], ["kd", "Kontur Pulut Halal", 33, ["halal"], "#a0725a"], ["la", "Kontur Pahat Ambre", 58, ["tegas", "mewah"], "#8a5a40"]],
+  blush: [["gp", "Blusher Pink Peach", 19, ["peach"], "#f09a90"], ["dm", "Blusher Koral Senja", 29, ["koral"], "#e07a5c"], ["ng", "Cushion Blush Rose", 34, ["rose"], "#e4887a"], ["kd", "Blusher Delima Halal", 31, ["koral", "rose", "halal"], "#d9705e"], ["la", "Blusher Sutera Ambre", 54, ["rose", "mewah"], "#d9788a"]],
+  highlighter: [["gp", "Highlighter Kilau Embun", 20, ["segar"], "#fff0c8"], ["dm", "Highlighter Champagne", 30, ["berseri"], "#f6dfa6"], ["ng", "Stik Kilau Seoul", 35, ["segar"], "#fff3d6"], ["kd", "Highlighter Mutiara Halal", 32, ["halal"], "#fbe6bc"], ["la", "Highlighter Emas Ambre", 56, ["mewah"], "#f2d27a"]],
+  bibir: [["gp", "Pelembap Bibir Madu", 18, ["lembut"], "#d9a090"], ["dm", "Lip Liner Coklat", 24, ["tegas"], "#8a4a3a"], ["ng", "Lip Liner Nude", 27, ["nude"], "#b8806c"], ["kd", "Balm Kelapa Halal", 26, ["halal", "lembut"], "#e0a898"], ["la", "Liner Bibir Ambre", 46, ["tegas", "mewah"], "#7a3a30"]],
+  lipstik: [["gp", "Lipstik Nude Murah", 19, ["nude"], "#c98a78"], ["kd", "Lipstik Nude Sirih", 29, ["nude", "halal"], "#c4806e"], ["dm", "Lipstik Rose Pagi", 28, ["rose"], "#d47a78"], ["ng", "Tint Bibir Delima", 32, ["rose", "tint"], "#d4606a"], ["dm", "Lipstik Bata Majlis", 30, ["bata"], "#b5523b"], ["la", "Lipstik Merah Tua Ambre", 62, ["merah", "mewah"], "#a8403c"]],
+  spray: [["gp", "Setting Spray Embun", 20, ["tahan"]], ["dm", "Kabus Tahan Lama", 32, ["tahan"]], ["ng", "Mist Bunga Seoul", 36, ["segar"]], ["kd", "Setting Spray Halal", 33, ["tahan", "halal"]], ["la", "Spray Pengunci Ambre", 60, ["tahan", "mewah"]]]
+ };
+ const CAT = {}; for (const k in CR) CAT[k] = CR[k].map((r, i) => ({ id: r[0] + CR[k].slice(0, i).filter(z => z[0] === r[0]).length, b: r[0], n: r[1], p: r[2], t: r[3], c: r[4] || null, k }));
+ const SC = { cuci: "#ffffff", lembap: "#fff2dc", serum: "#ffe39a", primer: "#efe4ff", concealer: "#f6d8b8", bedak: "#fff0e0", spray: "#d6efff" };
+ const prodOf = (k, id) => (CAT[k] || []).find(p => p.id === id) || null;
+ const NDX = {
+  natural: [["Kulit nampak segar", "foundation", "segar"], ["Eyeshadow nude", "eyeshadow", "nude"], ["Lipstik nude", "lipstik", "nude"], ["Blusher peach", "blush", "peach"]],
+  harian: [["Foundation ikut warna kulit", "foundation", "padan-kulit"], ["Eyeshadow rose", "eyeshadow", "rose"], ["Lipstik rose", "lipstik", "rose"], ["Eyeliner nipis", "eyeliner", "nipis"]],
+  majlis: [["Foundation satin", "foundation", "satin"], ["Eyeshadow emas", "eyeshadow", "emas"], ["Lipstik bata", "lipstik", "bata"], ["Blusher koral", "blush", "koral"]],
+  artis: [["Foundation matte tahan lama", "foundation", "matte"], ["Eyeshadow coklat", "eyeshadow", "coklat"], ["Eyeliner sayap", "eyeliner", "sayap"], ["Lipstik merah tua", "lipstik", "merah"]],
+  tunang: [["Foundation satin", "foundation", "satin"], ["Eyeshadow rose", "eyeshadow", "rose"], ["Lipstik rose", "lipstik", "rose"], ["Bulu mata volum", "maskara", "volum"]],
+  nikah: [["Solekan tahan lama (matte)", "foundation", "matte"], ["Eyeshadow emas", "eyeshadow", "emas"], ["Lipstik nude", "lipstik", "nude"], ["Bulu mata volum", "maskara", "volum"]],
+  sanding: [["Solekan tahan lama (matte)", "foundation", "matte"], ["Eyeshadow emas", "eyeshadow", "emas"], ["Eyeliner sayap", "eyeliner", "sayap"], ["Lipstik bata", "lipstik", "bata"], ["Bulu mata volum", "maskara", "volum"]]
+ };
+ /* the interactive list of steps = the old list + a cleanser and a serum in Skin Care (the legacy list is left alone for Kilau Live) */
+ const XS = { cuci: { k: "cuci", ic: "🧼", nm: "Cuci muka", tip: "Gosok buih pembersih sampai merata." }, serum: { k: "serum", ic: "💧", nm: "Serum", tip: "Titik serum, kemudian urut sampai meresap." } };
+ const iList = k => { const L = ordL(k), o = [XS.cuci]; for (const s of L) { o.push(s); if (s.k === "lembap") o.push(XS.serum) } return o };
+ const TABX = [["Skin Care", "🧴", ["cuci", "lembap", "serum"]], ["Base", "🧪", ["primer", "foundation", "concealer", "bedak"]], ["Mata", "👁️", ["kening", "eyeshadow", "eyeliner", "maskara"]], ["Pipi", "🍑", ["kontur", "blush", "highlighter"]], ["Bibir", "💋", ["bibir", "lipstik"]], ["Finishing", "💦", ["spray"]]];
+ const tabX = k => TABX.findIndex(t => t[2].includes(k));
+ const ICY = { cuci: 1, lembap: 0, serum: 16, primer: 2, foundation: 3, concealer: 4, bedak: 5, kontur: 6, blush: 7, highlighter: 8, kening: 9, eyeshadow: 10, eyeliner: 11, maskara: 12, bibir: 13, lipstik: 13, spray: 15 };
+ const icx = (k, px, fb) => ICON_OK && ICY[k] != null ? `<span class="ic2" style="width:${px}px;height:${px}px;background-image:url(img/solek/solek.webp?v=hf160);background-size:${5 * px}px ${4 * px}px;background-position:${-(ICY[k] % 5) * px}px ${-Math.floor(ICY[k] / 5) * px}px"></span>` : fb;
+ /* ---- the face: a painted before / after pair (256 x 288) on two canvases; the after is blended in per area (skin, brows, eyes, cheeks, lips) as steps are done;
+    strokes of the gestures are painted over it in layers, then settle. Targets (eyes, cheeks, lips...) come from where the two pictures differ (works for every painted face). ---- */
+ const CW = 256, CH = 288;
+ HF.afterSheets = HF.afterSheets || {};   /* optional per kind painted afters: { "<group>:<kind>": "img/solek/xxx.webp" } with the same layout as wk-<group>.webp (the made-up picture in column 2) */
+ const cellOf = (im, row, col) => { const c = document.createElement("canvas"); c.width = CW; c.height = CH; const W = im.naturalWidth / 2, H = W * 1.125; c.getContext("2d").drawImage(im, col * W, row * H, W, H, 0, 0, CW, CH); return c };
+ const afterUrl = (w, kind) => { const u = HF.afterSheets && (HF.afterSheets[w[0] + ":" + kind] || HF.afterSheets[w[0]]); return typeof u === "string" ? u : null };
+ const calib = (bef, aft) => {
+  const gen = { ex1: .385, ex2: .615, ey: .31, lx: .5, ly: .455, ok: 0 };
+  try {
+   const a = bef.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, CW, CH).data, b = aft.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, CW, CH).data;
+   const cen = (f, y0, y1, x0, x1) => { let s = 0, sx = 0, sy = 0; for (let y = Math.floor(y0 * CH); y < Math.floor(y1 * CH); y++) for (let x = x0; x < x1; x++) { const i = (y * CW + x) * 4; if (a[i + 3] < 200 || b[i + 3] < 200) continue; const w = f(a, b, i); if (w > 0) { s += w; sx += w * x; sy += w * y } } return s > 50 ? [sx / s / CW, sy / s / CH] : null };
+   const dark = (a2, b2, i) => Math.max(0, a2[i] + a2[i + 1] + a2[i + 2] - b2[i] - b2[i + 1] - b2[i + 2]);
+   const lipf = (a2, b2, i) => { const rd = (b2[i] - b2[i + 2]) - (a2[i] - a2[i + 2]); return rd > 25 ? dark(a2, b2, i) : 0 };
+   const l = cen(lipf, .40, .62, 40, 216), e1 = cen(dark, .20, .40, 40, 128), e2 = cen(dark, .20, .40, 128, 216);
+   if (!l || !e1 || !e2) return gen;
+   const ey = (e1[1] + e2[1]) / 2, d = e2[0] - e1[0];
+   if (Math.abs(e1[1] - e2[1]) > .07 || d < .15 || d > .42 || l[1] < ey + .08 || l[1] > ey + .3) return gen;
+   return { ex1: e1[0], ex2: e2[0], ey, lx: l[0], ly: l[1], ok: 1 }
+  } catch (e) { return gen }
+ };
+ /* the targets, as a fraction of the cell (x of 256, y of 288) */
+ /* hf171: the forehead point is MEASURED on the bare face, not guessed: from just above the brows go up through the skin until the hair / tudung edge (an outline or a strong colour change from the cheek skin),
+    in three columns beside the middle; the point sits in the middle of the skin that really shows. A hair fringe / tudung that touches the brows leaves no forehead: the point goes between the brows (still skin). */
+ const foreFind = (bef, c) => {
+  try {
+   const d = bef.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, CW, CH).data, mx = (c.ex1 + c.ex2) / 2, dy = c.ly - c.ey;
+   const px = (x, y) => { const i = (Math.max(0, Math.min(CH - 1, Math.round(y * CH))) * CW + Math.max(0, Math.min(CW - 1, Math.round(x * CW)))) * 4; return d[i + 3] < 200 ? null : [d[i], d[i + 1], d[i + 2]] };
+   const pts = [[c.ex1, c.ey + dy * .5], [c.ex2, c.ey + dy * .5], [mx, c.ey + dy * .42], [c.ex1 + .03, c.ey + dy * .35], [c.ex2 - .03, c.ey + dy * .35]].map(q => px(q[0], q[1])).filter(Boolean);
+   if (pts.length < 3) return null;
+   pts.sort((u, v) => (v[0] + v[1] + v[2]) - (u[0] + u[1] + u[2])); const top3 = pts.slice(0, 3), ref = [0, 1, 2].map(i => top3.reduce((t, q) => t + q[i], 0) / top3.length), rm = (ref[0] + ref[1] + ref[2]) / 3;   /* the brightest samples = lit skin (a shadowed cheek or a strand does not skew it) */
+   const isk = p => !!p && Math.abs(p[0] - ref[0]) + Math.abs(p[1] - ref[1]) + Math.abs(p[2] - ref[2]) <= 60 && (p[0] + p[1] + p[2]) / 3 >= rm - 38;
+   const y0 = c.ey - .085, tops = [];   /* above the brows */
+   for (const dx of [-.03, 0, .03]) {
+    let y = y0; if (!isk(px(mx + dx, y))) { tops.push(y); continue }
+    let n = 0; while (y > .01) { if (isk(px(mx + dx, y))) n = 0; else if (++n >= 2) break; y -= 1 / CH }
+    tops.push(y + 2 / CH)
+   }
+   tops.sort((u, v) => u - v); const top = tops[1], h = y0 - top;
+   let y = h > .03 ? top + h * .6 : c.ey - .06, X = mx, found = false;
+   /* a parting line or a fringe strand must not be the target: look for a spot whose neighbours (left / right) are skin too, near the middle, then lower down */
+   const spot = yy => { for (const dx of [0, -.02, .02, -.04, .04]) { const x = mx + dx; if (isk(px(x, yy)) && isk(px(x - .012, yy)) && isk(px(x + .012, yy))) return x } return null };
+   for (let k = 0; k < 14 && !found; k++) { const yy = y + k * .008, x = spot(yy); if (x != null && yy < c.ey + .02) { X = x; y = yy; found = true } }   /* a fringe that covers the whole forehead: the nearest bare skin below it (between the brows / the nose bridge) */
+   if (!found) { let bd = 9; for (let yy = c.ey - .09; yy <= c.ey + .08; yy += .01) for (let dx = -.12; dx <= .121; dx += .02) { const x = mx + dx; if (isk(px(x, yy)) && isk(px(x - .008, yy)) && isk(px(x + .008, yy)) && isk(px(x, yy - .008)) && isk(px(x, yy + .008))) { const d = Math.abs(dx) + Math.abs(yy - (c.ey - .045)); if (d < bd) { bd = d; X = x; y = yy; found = true } } } if (!found) y = c.ey - .045 }   /* the skin nearest to the usual spot */
+   return { p: [X, y], top, h, ok: h > .03, hit: found, ref, y0, mx }
+  } catch (e) { return null }
+ };
+ const anchors = (c, f) => {
+  const mx = (c.ex1 + c.ex2) / 2, dy = c.ly - c.ey, ew = c.ex2 - c.ex1, cy = c.ey + dy * .72;
+  const Z = {
+   face: [mx, c.ey + dy * .42, Math.min(.3, ew * 1.2), Math.min(.31, Math.max(.22, dy * 1.9))],
+   cheekL: [c.ex1, cy, .11, .085], cheekR: [c.ex2, cy, .11, .085], boneL: [c.ex1 - .02, c.ey + dy * .55, .1, .055], boneR: [c.ex2 + .02, c.ey + dy * .55, .1, .055],
+   lidL: [c.ex1, c.ey - .012, ew * .44, .05], lidR: [c.ex2, c.ey - .012, ew * .44, .05], browL: [c.ex1, c.ey - .05, ew * .46, .03], browR: [c.ex2, c.ey - .05, ew * .46, .03], lip: [c.lx, c.ly, .085, .04]
+  };
+  const P = { fore: f && f.p ? f.p : [mx, c.ey - dy * .7], nose: [mx, c.ey + dy * .55], chin: [c.lx, c.ly + dy * .5], cheekL: [c.ex1, cy], cheekR: [c.ex2, cy], underL: [c.ex1, c.ey + dy * .2], underR: [c.ex2, c.ey + dy * .2], noseL: [mx - .05, c.ey + dy * .48], noseR: [mx + .05, c.ey + dy * .48], boneL: [c.ex1 - .03, c.ey + dy * .5], boneR: [c.ex2 + .03, c.ey + dy * .5], tempL: [c.ex1 - .09, c.ey - .02], tempR: [c.ex2 + .09, c.ey - .02] };
+  return { Z, P, c, f: f || null }
+ };
+ /* the gesture of each step: rub (a zone to rub), pat (dots to dab, rep times), dotrub (dots, then rub), trace (follow a line), hold (press and hold), pal (a palette pop-up first, then rub) */
+ const GX = {
+  cuci: { g: "rub", z: ["face"], k: 3, tool: "🧼", col: "rgba(255,255,255,.8)", r: .07, tx: "Gosok buih, pusing-pusing sampai merata" },
+  lembap: { g: "rub", z: ["face"], k: 2.8, tool: "🤚", col: "rgba(255,240,215,.55)", r: .08, tx: "Urut pelembap membulat sampai meresap" },
+  serum: { g: "dotrub", dots: ["fore", "cheekL", "cheekR"], z: ["face"], k: 2.2, tool: "💧", col: "rgba(255,226,140,.55)", r: .07, tx: "Titik serum di dahi dan pipi, kemudian urut" },
+  primer: { g: "pat", dots: ["fore", "nose", "chin"], rep: 1, tool: "🫳", col: "rgba(236,226,255,.75)", r: .05, tx: "Letak titik primer di dahi, hidung dan dagu" },
+  foundation: { g: "pat", dots: ["fore", "cheekL", "cheekR", "nose", "chin"], rep: 2, tool: "🧽", col: "skin", r: .075, tx: "Tepuk-tepuk dengan span (2 kali setiap titik)" },
+  concealer: { g: "pat", dots: ["underL", "underR", "noseL", "noseR"], rep: 1, tool: "🖌️", col: "rgba(246,214,180,.8)", r: .045, tx: "Calit concealer di bawah mata dan tepi hidung" },
+  bedak: { g: "pat", dots: ["fore", "cheekL", "cheekR", "nose", "chin"], rep: 1, tool: "🪮", col: "rgba(255,244,232,.6)", r: .07, tx: "Tekan bedak pada dahi, pipi, hidung dan dagu" },
+  kening: { g: "rub", z: ["browL", "browR"], k: 3, tool: "✏️", col: "prod", r: .02, a: .8, tx: "Isi kening dengan goresan halus" },
+  eyeshadow: { g: "pal", z: ["lidL", "lidR"], k: 3.2, tool: "🖌️", col: "pal", r: .04, a: .75, tx: "Pilih warna dari palet, sapu pada kelopak kiri dan kanan" },
+  eyeliner: { g: "trace", tr: "lid", tool: "🖋️", col: "prod", r: .012, a: .95, tx: "Lukis garis nipis ikut bulu mata atas" },
+  maskara: { g: "rub", z: ["lidL", "lidR"], k: 2.6, tool: "🪄", col: "prod", r: .014, a: .9, up: 1, tx: "Sapu dari akar ke hujung, melentik ke atas" },
+  kontur: { g: "rub", z: ["boneL", "boneR"], k: 3, tool: "🖌️", col: "prod", r: .035, a: .5, tx: "Sapu garis halus di bawah tulang pipi" },
+  blush: { g: "rub", z: ["cheekL", "cheekR"], k: 3, tool: "🖌️", col: "prod", r: .05, a: .55, up: 1, tx: "Sapu ke atas pada kedua-dua pipi" },
+  highlighter: { g: "pat", dots: ["boneL", "boneR", "nose", "fore"], rep: 1, tool: "✨", col: "prod", r: .045, a: .8, tx: "Calit highlighter di tulang pipi, hidung dan dahi" },
+  bibir: { g: "trace", tr: "lip", tool: "✏️", col: "prod", r: .014, a: .95, tx: "Lukis garis bibir perlahan-lahan" },
+  lipstik: { g: "rub", z: ["lip"], k: 5.5, tool: "💄", col: "prod", r: .03, a: .8, tx: "Isi bibir dengan lipstik, sapu rata" },
+  spray: { g: "hold", ms: 1300, tool: "💨", col: "rgba(214,239,255,.5)", r: .1, tx: "Tekan lama untuk sembur setting spray" }
+ };
+ /* the share of each area that a step brings */
+ const RW = { cuci: ["base", .08], lembap: ["base", .08], serum: ["base", .08], primer: ["base", .12], foundation: ["base", .4], concealer: ["base", .12], bedak: ["base", .12], kening: ["brow", 1], eyeshadow: ["eye", .4], eyeliner: ["eye", .3], maskara: ["eye", .3], kontur: ["cheek", .25], blush: ["cheek", .45], highlighter: ["cheek", .3], bibir: ["lip", .3], lipstik: ["lip", .7], spray: ["all", 1] };
+ const REST = { kening: .22, eyeshadow: .3, eyeliner: .45, maskara: .4, kontur: .22, blush: .22, highlighter: .2, bibir: .35, lipstik: .3 };
+ const FZ = { cuci: [.5, .45, 1], lembap: [.5, .45, 1], serum: [.5, .45, 1], primer: [.5, .42, 1.08], foundation: [.5, .42, 1.08], concealer: [.5, .38, 1.2], bedak: [.5, .42, 1.08], kening: [.5, .3, 1.3], eyeshadow: [.5, .3, 1.3], eyeliner: [.5, .3, 1.3], maskara: [.5, .3, 1.3], kontur: [.5, .4, 1.2], blush: [.5, .4, 1.2], highlighter: [.5, .38, 1.2], bibir: [.5, .45, 1.3], lipstik: [.5, .45, 1.3], spray: [.5, .45, 1] };   /* zoom never above 1.3 */
+ const ellp = (g, z, s) => { g.ellipse(z[0] * s[0], z[1] * s[1], z[2] * s[0], z[3] * s[1], 0, 0, Math.PI * 2) };
+ const blob = (g, z, a, rm) => { g.save(); g.translate(z[0] * CW, z[1] * CH); g.scale(z[2] * CW, z[3] * CH); const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(.58, `rgba(0,0,0,${a})`); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; if (rm) g.globalCompositeOperation = "destination-out"; g.fillRect(-1, -1, 2, 2); g.restore() };
+ const fDraw = F => {
+  F.raf = 0; const g = F.c0.getContext("2d"), Z = F.A.Z, M = F.M.getContext("2d"), T = F.T.getContext("2d");
+  g.clearRect(0, 0, CW, CH); g.drawImage(F.bef, 0, 0);
+  for (const r of ["base", "brow", "cheek", "eye", "lip"]) {
+   const a = Math.min(1, F.al[r] || 0); if (a < .004) continue;
+   M.globalCompositeOperation = "source-over"; M.clearRect(0, 0, CW, CH);
+   if (r === "base") { blob(M, Z.face, a); for (const n of ["lidL", "lidR", "lip", "cheekL", "cheekR", "browL", "browR"]) blob(M, Z[n].map((v, i) => i > 1 ? v * 1.05 : v), 1, 1) }
+   else if (r === "brow") { blob(M, Z.browL, a); blob(M, Z.browR, a) }
+   else if (r === "eye") { blob(M, Z.lidL.map((v, i) => i === 3 ? v * 1.25 : v), a); blob(M, Z.lidR.map((v, i) => i === 3 ? v * 1.25 : v), a) }
+   else if (r === "cheek") { blob(M, Z.cheekL, a); blob(M, Z.cheekR, a); blob(M, Z.boneL, a * .8); blob(M, Z.boneR, a * .8) }
+   else blob(M, Z.lip.map((v, i) => i > 1 ? v * 1.15 : v), a);
+   T.globalCompositeOperation = "source-over"; T.clearRect(0, 0, CW, CH); T.drawImage(F.aft, 0, 0); T.globalCompositeOperation = "destination-in"; T.drawImage(F.M, 0, 0); T.globalCompositeOperation = "source-over"; g.drawImage(F.T, 0, 0)
+  }
+  if (F.al.all > .004) { g.globalAlpha = Math.min(1, F.al.all); g.drawImage(F.aft, 0, 0); g.globalAlpha = 1 }
+  F.drawn = (F.drawn || 0) + 1
+ };
+ const fReq = F => { if (!F.raf) F.raf = requestAnimationFrame(() => fDraw(F)) };
+ /* the blend of every area from the steps done (+ the part of the step in hand) */
+ const fAlpha = () => {
+  const F = G && G.F; if (!F) return; const ws = {}, dn = {}, L = G.L; L.forEach((s, j) => { const r = RW[s.k]; if (!r) return; ws[r[0]] = (ws[r[0]] || 0) + r[1]; if (j < G.i) dn[r[0]] = (dn[r[0]] || 0) + r[1]; else if (j === G.i && G.g) dn[r[0]] = (dn[r[0]] || 0) + r[1] * G.g.prog });
+  for (const r of ["base", "brow", "eye", "cheek", "lip", "all"]) { const v = ws[r] ? Math.min(1, (dn[r] || 0) / ws[r]) : 0; F.al[r] = v * v * (3 - 2 * v) }
+  if (G.i >= L.length) for (const r in F.al) F.al[r] = 1;
+  fReq(F)
+ };
+ const lyr = key => { const F = G.F; let c = F.ly[key]; if (!c) { c = document.createElement("canvas"); c.width = CW * 2; c.height = CH * 2; c.dataset.ly = key; F.vw.insertBefore(c, F.zs); F.ly[key] = c } return c };
+ const settle = key => { const F = G && G.F; if (!F || !F.ly[key]) return; const c = F.ly[key], r = REST[key] || 0; c.style.transition = "opacity 1.1s"; requestAnimationFrame(() => { c.style.opacity = String(r) }); if (!r) setTimeout(() => { try { c.remove(); if (F.ly[key] === c) delete F.ly[key] } catch (e) { } }, 1300) };
+ const clipOf = (g, zs) => { g.beginPath(); for (const z of zs) ellp(g, [z[0], z[1], z[2] * 1.15, z[3] * 1.2], [CW * 2, CH * 2]); g.clip() };
+ const colNow = () => { const s = sOf(), d = s && GX[s.k]; if (!d) return "#000"; if (d.col === "skin") { const sk = G.f && G.f.ap && /^#[0-9a-f]{6}$/i.test(G.f.ap.skin || "") ? G.f.ap.skin : "#e3b896"; return sk }; if (d.col === "pal") return (G.g && G.g.pc) || "#c9a58a"; if (d.col === "prod") { const p = prodOf(s.k, G.ch[s.k]); return p && (typeof p.c === "string" ? p.c : (p.c && p.c[1])) || "#c9808a" } return d.col };
+ const strokeSeg = (p0, p1) => {
+  const s = sOf(), d = GX[s.k], g = G.g, c = lyr(s.k).getContext("2d"), S2 = [CW * 2, CH * 2], R = d.r * CW * 2;
+  c.save(); if (g.z && g.z.length) clipOf(c, g.z); else if (g.tzs) clipOf(c, g.tzs);
+  c.globalAlpha = d.a || .5; c.strokeStyle = colNow(); c.lineCap = "round"; c.lineJoin = "round"; c.lineWidth = R; c.shadowColor = colNow(); c.shadowBlur = R * .7;
+  c.beginPath(); c.moveTo(p0[0] * S2[0], p0[1] * S2[1]); c.lineTo(p1[0] * S2[0] + .01, p1[1] * S2[1]); c.stroke(); c.restore()
+ };
+ const dabAt = (p, big) => {
+  const s = sOf(), d = GX[s.k], c = lyr(s.k).getContext("2d"), R = d.r * CW * 2 * (big || 1), col = colNow();
+  c.save(); c.globalAlpha = d.a || .55; c.translate(p[0] * CW * 2, p[1] * CH * 2); const gr = c.createRadialGradient(0, 0, 0, 0, 0, R); gr.addColorStop(0, col); gr.addColorStop(.7, col); gr.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = gr; c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.fill(); c.restore()
+ };
+ /* trace lines: the lash line of each eye, the outline of the lips */
+ const tracePts = (kind, A) => {
+  const Z = A.Z, o = [];
+  if (kind === "lid") { for (const z of [Z.lidL, Z.lidR]) for (let i = 0; i < 7; i++) { const t = i / 6; o.push([z[0] - z[2] * .95 + z[2] * 1.9 * t, z[1] + z[3] * .15 - Math.sin(Math.PI * t) * z[3] * .5]) } }
+  else { const z = Z.lip; for (let i = 0; i < 14; i++) { const t = i / 14 * Math.PI * 2; o.push([z[0] + Math.cos(t) * z[2] * .95, z[1] + Math.sin(t) * z[3] * .85]) } }
+  return o
+ };
+ const gInit = () => {
+  const s = sOf(), F = G.F; G.g = null; if (!s || !F) return; const d = GX[s.k], A = F.A;
+  G.g = { k: s.k, t: d.g, d, prog: 0, acc: 0, z: (d.z || []).map(n => A.Z[n]), za: (d.z || []).map(() => 0), dots: (d.dots || []).map(n => ({ n, p: A.P[n] || (A.Z[n] || [.5, .5]).slice(0, 2), h: 0 })), ph: d.g === "dotrub" ? "dots" : d.g === "pal" ? "pick" : "go", pc: null, pts: d.tr ? tracePts(d.tr, A).map(p => ({ p, h: 0 })) : null, t0: 0, ts: performance.now(), tl: 0, ti: 0, tp: 0, miss: 0 };
+  if (d.g === "trace") G.g.tzs = d.tr === "lid" ? [A.Z.lidL, A.Z.lidR] : [A.Z.lip];
+  gView(); gGuides()
+ };
+ const gNeed = (g, i) => { const z = g.z[i]; return g.d.k * (z[2] + z[3]) };
+ const gProg = () => {
+  const g = G.g; if (!g) return 0; let v = 0;
+  const rub = () => g.z.length ? g.z.reduce((a, z, i) => a + Math.min(1, g.za[i] / gNeed(g, i)), 0) / g.z.length : 0;
+  if (g.t === "pat") v = g.dots.reduce((a, q) => a + Math.min(1, q.h / g.d.rep), 0) / g.dots.length;
+  else if (g.t === "rub") v = rub();
+  else if (g.t === "pal") v = g.ph === "pick" ? 0 : rub();
+  else if (g.t === "dotrub") v = .35 * g.dots.reduce((a, q) => a + q.h, 0) / g.dots.length + (g.ph === "rub" ? .65 * rub() : 0);
+  else if (g.t === "trace") v = Math.min(1, g.pts.reduce((a, q) => a + q.h, 0) / g.pts.length / .85);
+  else if (g.t === "hold") v = Math.min(1, g.acc / g.d.ms);
+  return Math.max(0, Math.min(1, v))
+ };
+ const gGuides = () => {
+  const F = G.F, g = G.g; if (!F) return; F.zs.innerHTML = ""; if (!g) return;
+  const add = (z, cls, extra) => F.zs.insertAdjacentHTML("beforeend", `<i class="${cls}" ${extra || ""} style="left:${z[0] * 100}%;top:${z[1] * 100}%;width:${z[2] * 200}%;height:${z[3] * 200}%;transform:translate(-50%,-50%)"></i>`);
+  if (g.ph === "pick") { palShow(); return }
+  if ((g.t === "pat" || (g.t === "dotrub" && g.ph === "dots"))) g.dots.forEach((q, i) => { if (q.h < (g.d.rep || 1)) F.zs.insertAdjacentHTML("beforeend", `<i class="dt" data-d="${i}" data-r="${q.h}" style="left:${q.p[0] * 100}%;top:${q.p[1] * 100}%"></i>`) });
+  if (g.t === "rub" || g.t === "pal" || (g.t === "dotrub" && g.ph === "rub")) g.z.forEach((z, i) => add(z, "zn", `data-z="${i}"`));
+  if (g.t === "trace") g.pts.forEach((q, i) => { if (!q.h && i % 2 === 0) F.zs.insertAdjacentHTML("beforeend", `<i class="tp" data-t="${i}" style="left:${q.p[0] * 100}%;top:${q.p[1] * 100}%"></i>`) })
+ };
+ const gView = () => {
+  const F = G.F, s = sOf(); if (!F) return; const f = FZ[s ? s.k : "cuci"] || [.5, .45, 1], z = f[2], A = F.A;
+  let fx = f[0], fy = f[1]; if (s && (GX[s.k].z || GX[s.k].tr)) { const zz = GX[s.k].z ? A.Z[GX[s.k].z[0]] : A.Z.lidL; if (GX[s.k].z && GX[s.k].z.length > 1) { fx = (A.Z[GX[s.k].z[0]][0] + A.Z[GX[s.k].z[1]][0]) / 2; fy = (A.Z[GX[s.k].z[0]][1] + A.Z[GX[s.k].z[1]][1]) / 2 } else { fx = zz[0]; fy = zz[1] } } else if (s) { fx = A.c.lx; fy = (A.c.ey + A.c.ly) / 2 }
+  if (s && (s.k === "lipstik" || s.k === "bibir")) { fx = A.c.lx; fy = A.c.ly - .03 } else if (s && (s.k === "eyeliner")) { fx = (A.c.ex1 + A.c.ex2) / 2; fy = A.c.ey }
+  const W = F.fb.clientWidth || 300, H = F.fb.clientHeight || 340; let tx = W / 2 - fx * W * z, ty = H / 2 - fy * H * z; tx = Math.max(W * (1 - z), Math.min(0, tx)); ty = Math.max(H * (1 - z), Math.min(0, ty));
+  F.vw.style.transform = z === 1 ? "none" : `translate(${tx}px,${ty}px) scale(${z})`
+ };
+ const toCell = ev => { const F = G.F, r = F.vw.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height] };
+ const inZ = (p, z, m) => { const dx = (p[0] - z[0]) / (z[2] * m), dy = (p[1] - z[1]) / (z[3] * m); return dx * dx + dy * dy <= 1 };
+ const praise = t => { const fb = box() && box().querySelector(".fb"); if (!fb) return; const e = document.createElement("div"); e.className = "pz"; e.textContent = t; fb.appendChild(e); setTimeout(() => { try { e.remove() } catch (x) { } }, 1400) };
+ const tool = (on, ev) => { const F = G.F; if (!F) return; let t = F.fb.querySelector(".tl"); if (!on) { if (t) t.remove(); return } const s = sOf(); if (!t) { t = document.createElement("div"); t.className = "tl"; t.textContent = GX[s.k].tool; F.fb.appendChild(t) } const r = F.fb.getBoundingClientRect(); t.style.left = (ev.clientX - r.left) + "px"; t.style.top = (ev.clientY - r.top) + "px" };
+ const gDoneStep = () => {
+  const g = G.g; if (!g || g.done) return; g.done = 1; g.prog = 1; const s = sOf(); settle(s.k); if (G.ph === "live") { try { liveReact(s, g) } catch (e) { fail(e) } } tool(false); praise(rp(["Cantik! 💗", "Cantik sangat!", "Bagus! ✨", "Kemas! 👏"]));
+  try { sfx("tap") } catch (e) { } fAlpha(); iUpd(); const ph = G.ph, i0 = G.i; clearTimeout(G.nt); G.nt = setTimeout(() => { try { if (G && G.ph === ph && G.i === i0) stepOk() } catch (e) { fail(e) } }, 520)
+ };
+ const gUpd = () => { const g = G.g; if (!g || g.done) return; g.prog = gProg(); fAlpha(); gProgUI(); if (g.prog >= .999) gDoneStep() };
+ const tapAt = p => {
+  const g = G.g; if (!g || g.done) return false; const arr = g.t === "trace" ? null : g.dots; if (!arr) return false;
+  let bi = -1, bd = 1e9; arr.forEach((q, i) => { if (q.h >= (g.d.rep || 1)) return; const d = Math.hypot((q.p[0] - p[0]) * CW, (q.p[1] - p[1]) * CH); if (d < bd) { bd = d; bi = i } });
+  if (bi < 0 || bd > CW * .16) { g.miss++; return false }
+  const q = arr[bi]; q.h++; g.tp++; dabAt(q.p, g.t === "dotrub" ? 1 : q.h); sparkle(2); const e = G.F.zs.querySelector(`.dt[data-d="${bi}"]`); if (e) { if (q.h >= (g.d.rep || 1)) e.remove(); else e.dataset.r = q.h }
+  if (g.t === "dotrub" && g.dots.every(z => z.h >= 1)) { g.ph = "rub"; gGuides() }
+  gUpd(); return true
+ };
+ const palShow = () => {
+  const F = G.F, g = G.g, s = sOf(), p = prodOf(s.k, G.ch[s.k]); if (!g || g.ph !== "pick" || !F) return; const old = F.fb.querySelector(".pal"); if (old) old.remove();
+  const cols = (p && Array.isArray(p.c) ? p.c : ["#e2c3a4", "#c9a58a", "#a8805f", "#7a5640"]);
+  F.fb.insertAdjacentHTML("beforeend", `<div class="pal" data-pal><b>🎨 ${E(p ? p.n : "Palet")}: pilih satu warna</b><div>${cols.map((c, i) => `<button type="button" class="sw" data-skpal="${i}" aria-label="Warna ${i + 1}" style="background:${c}"></button>`).join("")}</div></div>`)
+ };
+ const palPick = i => { const g = G.g, s = sOf(), p = prodOf(s.k, G.ch[s.k]); if (!g || g.ph !== "pick") return; const cols = p && Array.isArray(p.c) ? p.c : ["#e2c3a4", "#c9a58a", "#a8805f", "#7a5640"]; g.pc = cols[i] || cols[0]; g.ph = "go"; g.ts = performance.now(); const e = G.F.fb.querySelector(".pal"); if (e) e.remove(); G.msg = ""; gGuides(); iUpd() };
+ const ptr = (ev, kind) => {
+  try {
+   if (!G || !iph() || !G.g || !G.F || G.i >= G.L.length) return; const g = G.g; const fb = ev.target.closest && ev.target.closest(".fb[data-g]");
+   if (kind === "down" && !fb) return; if (g.done) return; if (g.ph === "pick") return;
+   const p = toCell(ev);
+   if (kind === "down") {
+    G.dn = 1; G.last = p; try { fb.setPointerCapture(ev.pointerId) } catch (e) { } G.msg = ""; tool(true, ev);
+    if (g.t === "pat" || (g.t === "dotrub" && g.ph === "dots")) { tapAt(p); G.dn = 0; setTimeout(() => tool(false), 160) }
+    else if (g.t === "hold") { g.t0 = performance.now(); fb.classList.add("hold"); const loop = () => { if (!G || !G.dn || !G.g || G.g !== g || g.done) return; const n = performance.now(); g.acc += n - g.t0; g.t0 = n; for (let k = 0; k < 2; k++) { const q = [.2 + Math.random() * .6, .15 + Math.random() * .55]; dabAt(q, .5) } gUpd(); requestAnimationFrame(loop) }; requestAnimationFrame(loop) }
+    else if (g.t === "rub" || g.t === "pal" || g.t === "dotrub" || g.t === "trace") { if (g.z.length ? g.z.some(z => inZ(p, z, 1.3)) : 1) { strokeSeg(p, p) } if (g.t === "trace") traceHit(p) }
+   } else if (kind === "move") {
+    if (!G.dn) return; tool(true, ev); const l = G.last || p;
+    if (g.t === "rub" || g.t === "pal" || (g.t === "dotrub" && g.ph === "rub")) {
+     const len = Math.hypot(p[0] - l[0], (p[1] - l[1]) * CH / CW); let hit = 0;
+     g.z.forEach((z, i) => { if (inZ(p, z, 1.3)) { g.za[i] += len; hit = 1 } }); g.tl += len; if (hit) { g.ti += len; strokeSeg(l, p) } G.last = p; gUpd()
+    } else if (g.t === "trace") { const ln = Math.hypot(p[0] - l[0], (p[1] - l[1]) * CH / CW); g.tl += ln; if (g.pts.some(q => Math.hypot((q.p[0] - p[0]) * CW, (q.p[1] - p[1]) * CH) < CW * .1)) g.ti += ln; strokeSeg(l, p); traceHit(p); G.last = p; gUpd() }
+   } else { G.dn = 0; tool(false); const f = G.F.fb; f.classList.remove("hold") }
+  } catch (e) { fail(e) }
+ };
+ const traceHit = p => { const g = G.g; g.pts.forEach((q, i) => { if (!q.h && Math.hypot((q.p[0] - p[0]) * CW, (q.p[1] - p[1]) * CH) < CW * .055) { q.h = 1; const e = G.F.zs.querySelector(`.tp[data-t="${i}"]`); if (e) e.remove() } }) };
+ /* ---- build the face for the client (the painted pair) ---- */
+ const portrait = (x, mu, cb) => facePic(x, mu, h => { const m = /src="([^"]+)"/.exec(h || ""); if (!m) { cb(null); return } const im = new Image(); im.onload = () => cb(im); im.onerror = () => cb(null); im.src = m[1] });
+ const skinFit = (im, skin) => {
+  const nw = im.naturalWidth, nh = im.naturalHeight, d0 = { w: CW * 1.5, h: CW * 1.5 * nh / nw, lf: -CW * .25, tp: -CW * .06 }; if (!nw) return d0;
+  try {
+   const c = document.createElement("canvas"); c.width = 72; c.height = Math.max(8, Math.round(72 * nh / nw)); const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, c.width, c.height);
+   const d = g.getImageData(0, 0, c.width, c.height).data, sk = /^#[0-9a-f]{6}$/i.test(skin || "") ? [1, 3, 5].map(i => parseInt(skin.slice(i, i + 2), 16)) : null; if (!sk) return d0;
+   const X = [], Y = []; for (let y = 0; y < c.height * .62; y++) for (let x = 0; x < c.width; x++) { const j = (y * c.width + x) * 4; if (d[j + 3] < 200) continue; if (Math.abs(d[j] - sk[0]) + Math.abs(d[j + 1] - sk[1]) + Math.abs(d[j + 2] - sk[2]) < 120) { X.push(x); Y.push(y) } }
+   if (X.length < 60) return d0; X.sort((a, b) => a - b); Y.sort((a, b) => a - b); const q = (A, p) => A[Math.min(A.length - 1, Math.floor(A.length * p))];
+   const fx = (q(X, .08) + q(X, .92)) / 2 / c.width, fy = q(Y, .3) / c.height, fw = Math.max(.34, (q(X, .92) - q(X, .08)) / c.width), w = CW * .5 / fw, h = w * nh / nw;
+   return { w, h, lf: CW * .5 - fx * w, tp: CH * .36 - fy * h }
+  } catch (e) { return d0 }
+ };
+ /* hf171: the made-up face of THIS kind of make-up (hf165: img/solek/wk-<group>-<kind>.webp, one column, a row per client) when that sheet is present; the provider is hf165's own wkLook / wkLookImg when its code is in the build
+    (or HF.solekLooks = { look(p, kind) -> { g, k, row, n } | null, img(L, cb) } set by a test); no provider, a kind without a painted look, a sheet that fails or is slow (3.5 s) = the generic made-up face, never an empty card */
+ const lookProv = () => HF.solekLooks || (typeof wkLook === "function" && typeof wkLookImg === "function" ? { look: wkLook, img: wkLookImg } : null);
+ const lookCell = (x, kind, cb) => {
+  let fin = 0; const one = r => { if (fin) return; fin = 1; cb(r) };
+  try {
+   const P = lookProv(), L = P && P.look(x, kind); if (!L) { one(null); return }
+   setTimeout(() => one(null), 3500);
+   P.img(L, im => { try { const W = im.naturalWidth, H = W * 1.125, c = document.createElement("canvas"); c.width = CW; c.height = CH; c.getContext("2d").drawImage(im, 0, L.row * H, W, H, 0, 0, CW, CH); one(c) } catch (e) { one(null) } })
+  } catch (e) { one(null) }
+ };
+ const loadFace = (x, kind, cb) => {
+  const w = wkAt(x);
+  if (w) { wkSheet(w[0], im => { try { const bef = cellOf(im, w[1], 0); let aft = cellOf(im, w[1], 1); const aft0 = aft; const u = afterUrl(w, kind); const go = (src) => { const c0 = calib(bef, aft0); cb({ bef, aft, A: anchors(c0, foreFind(bef, c0)), src: src || (u ? "kind" : "wk") }) }; const look = () => lookCell(x, kind, lc => { if (lc) aft = lc; go(lc ? "look" : null) }); if (!u) { look(); return } const v = new Image(); v.onload = () => { try { aft = cellOf(v, w[1], 1) } catch (e) { } go() }; v.onerror = look; v.src = u } catch (e) { fail(e) } }); return }
+  let bi = null, ai = null, n = 0; const fin = () => { if (++n < 2) return; const cv = im2 => { const c = document.createElement("canvas"); c.width = CW; c.height = CH; if (im2) { const f = skinFit(bi || im2, x.ap && x.ap.skin); c.getContext("2d").drawImage(im2, f.lf, f.tp, f.w, f.h) } return c }, bef = cv(bi), aft = cv(ai || bi), c0 = calib(bef, aft); cb({ bef, aft, A: anchors(c0, foreFind(bef, c0)), src: "pt" }) };
+  portrait(x, null, im => { bi = im; fin() }); portrait(x, finalMu(kind), im => { ai = im; fin() })
+ };
+ const buildFace = (fb, x, kind, cb) => {
+  fb.innerHTML = `<div class="ld">memuat lukisan…</div>`;
+  loadFace(x, kind, R2 => {
+   if (!G || !fb.isConnected) return;
+   fb.innerHTML = `<div class="vw"><canvas class="c0" width="${CW}" height="${CH}"></canvas><div class="zs"></div></div>`;
+   const F = { fb, vw: fb.querySelector(".vw"), c0: fb.querySelector(".c0"), zs: fb.querySelector(".zs"), bef: R2.bef, aft: R2.aft, A: R2.A, al: {}, ly: {}, src: R2.src, M: document.createElement("canvas"), T: document.createElement("canvas") };
+   F.M.width = F.T.width = CW; F.M.height = F.T.height = CH; G.F = F; fDraw(F); fb.dataset.rdy = "1"; cb(F)
+  })
+ };
+ /* ---- the screen of the interactive engine ---- */
+ const sOf = () => G.L[G.i];
+ const ownP = (k, p) => !!G.svc || p.id === CAT[k][0].id || !!bz().inv[k + ":" + p.id];
+ const kitDef = k => { const nd = (NDX[G.k] || []).find(z => z[1] === k), P = CAT[k]; if (!P) return null; const pd = G.ph !== "live" && nd && P.find(p => p.t.includes(nd[2]) && ownP(k, p));   /* on air she has to choose; the cheapest is on the table first */ return (pd || P.find(p => ownP(k, p)) || P[0]).id };
+ const need0 = () => NDX[G.k] || [];
+ const needOk = nd => { const j = G.L.findIndex(z => z.k === nd[1]); return j >= 0 && j < G.i && !(G.sk && G.sk[nd[1]]) && tagOk(nd[1], G.ch[nd[1]], nd[2]) };
+ const tagOk = (k, id, tag) => { const p = prodOf(k, id); return !!p && p.t.includes(tag) };
+ const brandTag = b => `<span class="br" style="background:${BR[b][2]}">${E(BR[b][0])}</span>`;
+ const gTipTxt = () => { const s = sOf(), g = G.g; if (!s) return G.svc ? "Semua langkah siap!" : "Semua langkah siap! Tekan Siapkan Makeup."; if (G.msg) return G.msg; const d = GX[s.k]; let t = `${s.nm}: ${d.tx}`; if (g && g.ph === "pick") t = `${s.nm}: pilih warna dari palet dahulu`; else if (g && g.ph === "rub" && g.t === "dotrub") t = `${s.nm}: sekarang urut sampai meresap`; if (g && g.prog > 0 && g.prog < 1) t += ` (${Math.round(g.prog * 100)}%)`; return t };
+ const gProgUI = () => { const b = box(); if (!b || !G) return; const n = G.L.length, pr = G.g ? G.g.prog : 0, pct = Math.min(100, Math.round(100 * (G.i + pr) / n)); const a = b.querySelector("[data-skph]"), u = b.querySelector(".pg u"), t = b.querySelector("[data-sktip]"); if (a) a.textContent = `Progress Makeup ${pct}%`; if (u) u.style.width = pct + "%"; if (t) t.textContent = gTipTxt() };
+ const iUpd = first => {
+  const b = box(), L = G.L, n = L.length, s = sOf(), o = G.svc ? { xp: 0, inv: {} } : bz(), cl = G.cl;
+  const q = (sel, f) => { const e = b.querySelector(sel); if (e) f(e) };
+  q("[data-sklv]", e => { e.textContent = "Lv." + lvB(o.xp) });
+  q("[data-skcl]", e => {
+   const nd = need0().map(z => [z[0], needOk(z)]);
+   e.innerHTML = G.svc && G.ph !== "live" ? `<b>${E(G.cu ? sn(G.f.name) : nm1(G.f || G.s))}</b> · ${KD[G.k].ic} ${E(KD[G.k].nm)}${G.cu ? ` <span>RM ${Math.round(OD[G.k].pay * G.cl.mul)}</span>` : ""}<div>${nd.map(z => `<i>${z[1] ? "☑" : "☐"} ${E(z[0])}</i>`).join("")}</div>` : `<b>${E(cl.p.name)}</b> “${E(cl.st)}” ${G.ph === "live" ? `<span>🔴 ${KD[cl.k].nm.replace("Pengantin — ", "")}</span>` : `<span>RM ${Math.round(OD[cl.k].pay * cl.mul)}</span>`}<div>${nd.map(z => `<i>${z[1] ? "☑" : "☐"} ${E(z[0])}</i>`).join("")}</div>`
+  });
+  gProgUI();
+  q("[data-skfin]", e => { e.disabled = G.i < n });
+  const vk = (G.vk && L.some(z => z.k === G.vk)) ? G.vk : (s ? s.k : null), tb = vk ? tabX(vk) : 6, cur = s ? tabX(s.k) : 6;
+  q("[data-sktb]", e => { e.innerHTML = TABX.map((t, i) => { const has = L.some(z => t[2].includes(z.k)), dn = !s || cur > i; return has ? `<button type="button" data-sktab="${i}" class="${tb === i ? "on" : ""}${dn ? " dn" : ""}"><span>${t[1]}</span>${t[0]}${dn ? " ✓" : ""}</button>` : "" }).join("") });
+  q("[data-skpr]", e => {
+   if (!s || !vk) { e.innerHTML = `<p class="note" style="text-align:center">✨ Cantik! ${G.svc ? "Solek" : "Muka " + E(cl.p.name)} dah siap.</p>`; return }
+   if (G.buy) { const p = prodOf(vk, G.buy); e.innerHTML = `<div class="by"><b>Beli ${E(p.n)} (${E(BR[p.b][0])}) RM ${p.p}?</b><button type="button" data-skbuy="${p.id}" class="go" ${S.money < p.p ? "disabled" : ""}>Beli</button><button type="button" data-skbuy="">Lain kali</button></div>`; return }
+   const chips = L.filter(z => TABX[tb] && TABX[tb][2].includes(z.k)), nd = need0().find(z => z[1] === vk), j0 = L.findIndex(z => z.k === vk);
+   e.innerHTML = `<div class="chs">${chips.map(z => { const j = L.indexOf(z); return `<button type="button" data-skchip="${z.k}" class="${z.k === vk ? "on" : ""}${j < G.i ? " dn" : ""}">${z.nm}${j < G.i ? " ✓" : ""}</button>` }).join("")}</div>
+<div class="pcs">${CAT[vk].map(p => { const own = ownP(vk, p); return `<button type="button" class="pc${G.ch[vk] === p.id ? " sel" : ""}" data-skpc="${p.id}" data-pid="${vk}:${p.id}">${brandTag(p.b)}${nd && p.t.includes(nd[2]) ? "<u>★ Padan</u>" : ""}<em>${icx(vk, 40, L[j0].ic)}</em><b>${E(p.n)}</b><small>${G.svc ? "RM " + p.p + (G.ph === "live" ? " · stok siaran" : " · stok salun") : own ? (p.id === CAT[vk][0].id ? "Kit asas" : "Dimiliki") + " · RM " + p.p : "Beli RM " + p.p}</small></button>` }).join("")}</div>`
+  });
+  const fb = b.querySelector(".fb"); if (fb && G.F && fb.dataset.rdy) fb.dataset.k = G.svc ? G.k + ":" + G.i : "s" + cl.k + ":" + G.i + ":" + JSON.stringify(G.ch);
+  requestAnimationFrame(() => { try { fit(); if (G && G.F) gView() } catch (e) { } })
+ };
+ const studioUpd = iUpd;
+ const iLayout = svc => {
+  if (G.ph === "live") { liveLayout(); fit(); loadIco(); return }
+  const b = box(), K = KD[G.k];
+  b.querySelector(".sk").innerHTML = `<div class="hd"><button type="button" class="x" data-skx aria-label="Tutup">✕</button><b>${svc ? K.ic + " " + K.nm : "Studio Solek"}</b><span class="rm"></span>${svc ? "" : `<span class="rm" data-sklv></span>`}</div>
+<div class="cl" data-skcl></div><div class="pg"><span data-skph></span><i><u></u></i></div>
+<div class="fc"><div class="fb hf" data-g="1"></div></div>
+<div class="tip" data-sktip aria-live="polite"></div><div class="pr" data-skpr></div><div class="tb" data-sktb></div>
+<div class="ft"><button type="button" data-skskip>⏭ Langkau langkah</button><button type="button" data-${svc ? "skall" : "skst2x"}>⏭⏭ Semua</button>${svc ? "" : `<button type="button" class="go" data-skfin disabled>Siapkan Makeup</button>`}</div>`;
+  money(); fit(); loadIco()
+ };
+ const iBegin = svc => {
+  G.i = 0; G.g = null; G.F = null; G.buy = null; G.vk = null; G.msg = ""; G.skipped = 0; G.sk = {}; G.ch = {}; G.svc = svc ? 1 : 0;
+  for (const s of G.L) if (CAT[s.k]) G.ch[s.k] = G.cu ? CAT[s.k][0].id : kitDef(s.k);
+  iLayout(svc); const fb = box().querySelector(".fb"); iUpd(true);
+  buildFace(fb, G.f, G.k, () => { gInit(); fAlpha(); iUpd(true); try { gView() } catch (e) { } try { liveAsk() } catch (e) { } })
+ };
+ const studioGo = () => { const cl = G.cl; G.f = cl.p; G.k = cl.k; G.L = iList(cl.k); G.ph = "studio"; G.own = bz().inv; iBegin(0) };
+ const stepOk = () => {
+  const s = sOf(); if (!s) return; const o = G.svc ? null : bz(), p = prodOf(s.k, G.ch[s.k]);
+  if (p && !ownP(s.k, p)) { G.msg = "Beli produk ini dulu atau pilih yang ada."; iUpd(); return false }
+  if (p && !G.svc) { const key = s.k + ":" + p.id; if (p.id !== CAT[s.k][0].id) o.inv[key] = Math.max(1, +o.inv[key] || 1) }
+  const t0 = tabX(s.k); G.i++; G.vk = null; G.dn = 0; const nx = sOf(), tn = nx && tabX(nx.k) !== t0;
+  G.msg = nx ? (tn ? `Cantik! Sekarang: ${TABX[tabX(nx.k)][0]}` : "Cantik! Sambung langkah seterusnya") : "Cantik! Semua langkah siap.";
+  try { sfx("tap") } catch (e) { }
+  G.g = null; if (G.F) { gInit(); fAlpha() } iUpd();
+  if (G.ph === "live") { if (nx) liveAsk(); else liveAllDone() }
+  if (!nx && G.svc && G.ph === "play") { clearTimeout(G.nt); G.nt = setTimeout(() => { try { if (G && G.ph === "play" && G.i >= G.L.length) result() } catch (e) { fail(e) } }, 900) }
+  return true
+ };
+ const skipStep = () => { if (!G || !iph() || G.i >= G.L.length) return; const s = sOf(); clearTimeout(G.nt); if (G.g) G.g.done = 1; settle(s.k); G.sk[s.k] = 1; G.skipped++; if (G.ph === "live") liveSkip(s); stepOk() };
+ const gDone = () => { if (G && G.g && !G.g.done) { G.g.prog = 1; gDoneStep() } };
+ /* ---- Studio Solek Saya: order card, with the collection of products ---- */
+ const invHtml = () => { const o = bz(), rows = Object.keys(o.inv).filter(k => { const [s, id] = k.split(":"); return prodOf(s, id) }); const by = {}; for (const k of rows) { const [s, id] = k.split(":"), p = prodOf(s, id); (by[p.b] = by[p.b] || []).push(p) }
+  return `<h4>🎒 Koleksi produk (${rows.length} dibeli)</h4>${rows.length ? Object.keys(by).map(b => `<div class="kc" style="display:block;cursor:default;margin-bottom:6px">${brandTag(b)} <small>${BR[b][1]}</small>${by[b].map(p => `<small>• ${E(p.n)} <b>RM ${p.p}</b> (${p.k})</small>`).join("")}</div>`).join("") : `<p class="note">Belum beli apa-apa lagi. Produk kit asas Gadis Pagi sedia ada percuma. Beli produk berjenama di setiap tab semasa menyolek.</p>`}` };
  const studioCard = (again) => {
   const b = box(), x = G.s, o = bz(), lv = lvB(o.xp); G.ph = "order"; b.classList.remove("lv");
   if (!G.cl || again) G.cl = newClient(lv);
-  const cl = G.cl, D = OD[cl.k], K = KD[cl.k], left = capLeft(), tired = x.needs && x.needs.energy < 20;
+  const cl = G.cl, D = OD[cl.k], K = KD[cl.k], left = capLeft(), tired = x.needs && x.needs.energy < 20, nde = NDX[cl.k];
   b.querySelector(".sk").innerHTML = `<div class="hd"><button type="button" class="x" data-skx aria-label="Tutup">✕</button><b>🎨 Studio Solek Saya</b><span class="rm"></span></div>
 <div class="mn"><div class="res" style="margin:4px 0"><p><b>Tahap ${lv}</b> · ${o.n} pelanggan · reputasi ${Math.round(o.rep)} · pendapatan RM ${Math.round(o.inc)}</p><p>Hari ini tinggal ${left} tempahan${tired ? " · 😴 terlalu penat, rehat dulu" : ""}.</p></div>
 <h4>Tempahan Pelanggan</h4><div class="kc" style="display:block;cursor:default"><b>${K.ic} ${K.nm}</b><small>${cl.mul > 1 ? "⭐ " + E(GRP[cl.grp].t) + " · " : ""}<b>${E(cl.p.name)}</b>: “${E(cl.st)}”</small>
-<small style="margin-top:6px"><b>Keperluan</b></small>${D.nd.map(n => `<small>☐ ${E(n[0])}</small>`).join("")}<small style="margin-top:6px"><b>Bayaran RM ${Math.round(D.pay * cl.mul)}</b> + tip · ${ordL(cl.k).length} langkah</small></div>
-<p class="note">Terima tempahan, solek ikut tab (Skin Care, Base, Mata, Pipi, Bibir, Finishing), pilih produk yang padan dengan keperluan. Produk berbayar dibeli sekali. Naik tahap membuka tempahan baharu.</p></div>
+<small style="margin-top:6px"><b>Keperluan</b></small>${nde.map(n => `<small>☐ ${E(n[0])}</small>`).join("")}<small style="margin-top:6px"><b>Bayaran RM ${Math.round(D.pay * cl.mul)}</b> + tip · ${iList(cl.k).length} langkah</small></div>
+<p class="note">Terima tempahan, solek ikut tab (Skin Care, Base, Mata, Pipi, Bibir, Finishing): gosok, tepuk, calit, sapu dan lukis terus pada muka pelanggan. Pilih produk berjenama yang bertanda ★ Padan; produk berbayar dibeli sekali dan masuk koleksi. Naik tahap membuka tempahan baharu.</p>
+<button type="button" class="kc" data-skinv><span class="ic">🎒</span><span><b>Koleksi produk</b><small>${Object.keys(o.inv).length} produk dibeli · 5 jenama</small></span><span class="rp">${G.inv ? "Tutup" : "Lihat"}</span></button>${G.inv ? invHtml() : ""}</div>
 <div class="ft"><button type="button" data-skst2 ${left < 1 ? "disabled" : ""}>🔄 Pelanggan lain</button><button type="button" class="go" data-skacc ${left < 1 || tired ? "disabled" : ""}>Terima ✓</button></div>`;
-  money(); try { facePic(cl.p, null, () => { }) } catch (e) { }   /* the painting starts loading while the order is read */
+  money(); try { loadFace(cl.p, cl.k, () => { }) } catch (e) { }   /* the painting starts loading while the order is read */
+  try { const L = wkLook(cl.p, cl.k); if (L) wkLookImg(L, () => { }) } catch (e) { fail(e) }
  };
- const studioGo = () => {
-  const cl = G.cl, L = ordL(cl.k); G.f = cl.p; G.k = cl.k; G.L = L; G.i = 0; G.ph = "studio"; G.ch = {}; G.own = bz().inv; G.msg = ""; G.buy = null; G.g = null; G.skipped = 0;
-  for (const s of L) if (PR[s.k]) G.ch[s.k] = PR[s.k][0][0];
-  const b = box();
-  b.querySelector(".sk").innerHTML = `<div class="hd"><button type="button" class="x" data-skx aria-label="Tutup">✕</button><b>Studio Solek</b><span class="rm"></span><span class="rm" data-sklv></span></div>
-<div class="cl" data-skcl></div><div class="pg"><span data-skph></span><i><u></u></i></div>
-<div class="fc"><div class="fb" data-g="1"><div class="gz"></div></div></div>
-<div class="tip" data-sktip aria-live="polite"></div><div class="pr" data-skpr></div><div class="tb" data-sktb></div>
-<div class="ft"><button type="button" data-skst2x>⏭ Langkau semua</button><button type="button" class="go" data-skfin disabled>Siapkan Makeup</button></div>`;
-  money(); fit(); loadIco(); studioUpd(true)
+ /* the old play screen + the kind's own service: the same gestures on her own painted face */
+ const choose = k => {
+  const K = KD[k], x = G.s; if (!K || S.money < K.cost) { toast("Duit tak cukup."); return false }
+  S.money -= K.cost; sv(x).p = k; G.cu = 0; G.k = k; G.L = iList(k); G.ph = "play"; G.n = (G.n || 0) + 1; G.f = x; G.cl = { p: x, k, name: nm1(x), st: "", mul: 1, grp: "svc" };
+  try { sfx("buy") } catch (e) { }
+  iBegin(1); return true
  };
- const sOf = () => G.L[G.i];
- const studioUpd = first => {
-  const b = box(), L = G.L, n = L.length, pct = Math.round(100 * G.i / n), s = sOf(), cl = G.cl, D = OD[cl.k], o = bz();
-  const q = (sel, f) => { const e = b.querySelector(sel); if (e) f(e) };
-  q("[data-sklv]", e => { e.textContent = "Lv." + lvB(o.xp) });
-  const ok = D.nd.map(nd => { const st = L.findIndex(z => z.k === nd[1]); return [nd[0], st >= 0 && st < G.i && G.ch[nd[1]] === nd[2]] });
-  q("[data-skcl]", e => { e.innerHTML = `<b>${E(cl.p.name)}</b> “${E(cl.st)}” <span>RM ${Math.round(D.pay * cl.mul)}</span><div>${ok.map(z => `<i>${z[1] ? "☑" : "☐"} ${E(z[0])}</i>`).join("")}</div>` });
-  q("[data-skph]", e => { e.textContent = `Progress Makeup ${pct}%` }); q(".pg u", e => { e.style.width = pct + "%" });
-  q("[data-skfin]", e => { e.disabled = G.i < n });
-  q("[data-sktb]", e => { const cur = s ? tabOf(s.k) : 6; e.innerHTML = TABS.map((t, i) => { const dn = !s || tabOf(s.k) > i; return `<button type="button" data-sktab="${i}" class="${cur === i ? "on" : ""}${dn ? " dn" : ""}"><span>${t[1]}</span>${t[0]}${dn ? " ✓" : ""}</button>` }).join("") });
-  q("[data-sktip]", e => { e.textContent = G.msg ? G.msg : s ? `${s.nm}: ${GZ[s.k].tx}` : "Semua langkah siap! Tekan Siapkan Makeup." });
-  q("[data-skpr]", e => {
-   if (!s) { e.innerHTML = `<p class="note" style="text-align:center">✨ Cantik! Muka ${E(cl.p.name)} dah siap.</p>`; return }
-   if (G.buy) { const p = PR[s.k].find(z => z[0] === G.buy); e.innerHTML = `<div class="by"><b>Beli ${E(p[1])} RM ${p[2]}?</b><button type="button" data-skbuy="${p[0]}" class="go" ${S.money < p[2] ? "disabled" : ""}>Beli</button><button type="button" data-skbuy="">Lain kali</button></div>`; return }
-   const P = PR[s.k]; if (!P) { e.innerHTML = `<div class="pcs"><span class="pc sel"><em>${ico(s.k, 40, s.ic)}</em><b>${E(s.nm)}</b><small>alat sedia ada</small></span></div>`; return }
-   const need = D.nd.find(z => z[1] === s.k);
-   e.innerHTML = `<div class="pcs">${P.map(p => { const own = p[2] === 0 || o.inv[s.k + ":" + p[0]]; return `<button type="button" class="pc${G.ch[s.k] === p[0] ? " sel" : ""}" data-skpc="${p[0]}">${need && need[2] === p[0] ? "<u>★ Padan</u>" : ""}<em>${ico(s.k, 40, s.ic)}</em><b>${E(p[1])}</b><small>${p[2] === 0 ? "Percuma" : own ? "Dimiliki" : "RM " + p[2]}</small></button>` }).join("")}</div>`
-  });
-  G.g = null; const fb = b.querySelector(".fb"); if (fb) fb.querySelectorAll(".dt").forEach(d => d.remove());
-  if (s) { const g = GZ[s.k]; G.g = { t: g.t, n: 0, need: g.t === "tap" ? g.p.length : g.t === "rub" ? g.len : g.ms, dn: g.t === "tap" ? new Set() : null, acc: 0 };
-   if (g.t === "tap" && fb) g.p.forEach((p, i) => { const q = fpos(p); fb.insertAdjacentHTML("beforeend", `<i class="dt" data-d="${i}" data-p="${p[0]},${p[1]}" style="left:${q[0]}%;top:${q[1]}%"></i>`) }) }
-  const key = "s" + cl.k + ":" + G.i + ":" + JSON.stringify(G.ch);
-  if (fb) { fb._foc = s && FOC[s.k] || [1.15, 59]; holder(fb, G.f); facePic(G.f, muS(G.k, G.L, G.ch, G.i), h => { if (G && G.ph === "studio") showO(fb, h, key, G.i) }) }
-  if (!first) sparkle(4);
-  requestAnimationFrame(() => { try { fit() } catch (e) { } })
- };
- const fpos = p => { const f = (G && sOf() && FOC[sOf().k]) || [1, 59]; return [50 + (p[0] - 50) * .62 * f[0], 50 + (p[1] - f[1]) * .64 * f[0]] };
- const stepOk = () => {
-  const s = sOf(); if (!s) return; const o = bz();
-  const p = PR[s.k] && PR[s.k].find(z => z[0] === G.ch[s.k]);
-  if (p && p[2] > 0 && !o.inv[s.k + ":" + p[0]]) { G.msg = "Beli produk ini dulu atau pilih yang percuma."; studioUpd(); return false }
-  G.i++; const nx = sOf(), tn = nx && tabOf(nx.k) !== tabOf(s.k);
-  G.msg = nx ? (tn ? `Cantik! Sekarang: ${TABS[tabOf(nx.k)][0]}` : "Cantik! Sambung langkah seterusnya") : "Cantik! Semua langkah siap.";
-  try { sfx("tap") } catch (e) { }
-  studioUpd(); return true
- };
- const gTap = (x, y) => { const g = G.g, s = sOf(); if (!g || g.t !== "tap") return; const P = GZ[s.k].p; let bi = -1, bd = 1e9; P.forEach((p0, i) => { if (g.dn.has(i)) return; const de = box().querySelector(`.dt[data-d="${i}"]`), p = de ? [parseFloat(de.style.left), parseFloat(de.style.top)] : fpos(p0), d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; bi = i } }); if (bi < 0 || bd > 16) return; g.dn.add(bi); const d = box().querySelector(`.dt[data-d="${bi}"]`); if (d) d.remove(); sparkle(2); if (g.dn.size >= P.length) stepOk() };
- const gDone = () => { const g = G && G.g; if (g && G.ph === "studio") { G.msg = ""; stepOk() } };
- const ptr = (ev, kind) => {
-  try {
-   if (!G || G.ph !== "studio" || !G.g) return; const fb = ev.target.closest && ev.target.closest(".fb[data-g]"); if (kind === "down" && !fb) return;
-   const r = box().querySelector(".fb").getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 100, y = (ev.clientY - r.top) / r.height * 100, g = G.g;
-   if (kind === "down") { G.dn = 1; G.last = [ev.clientX, ev.clientY]; try { fb.setPointerCapture(ev.pointerId) } catch (e) { } G.msg = ""; if (g.t === "tap") gTap(x, y); else if (g.t === "hold") { clearTimeout(G.ht); G.ht = setTimeout(() => { G.dn = 0; gDone() }, g.need); fb.classList.add("hold") } }
-   else if (kind === "move") { if (!G.dn || g.t !== "rub") return; g.acc += Math.hypot(ev.clientX - G.last[0], ev.clientY - G.last[1]) / r.width; G.last = [ev.clientX, ev.clientY]; const e = box().querySelector(".pg u"); if (g.acc >= g.need) { G.dn = 0; gDone() } else { const t = box().querySelector("[data-sktip]"); if (t) t.textContent = `${sOf().nm}: ${GZ[sOf().k].tx} (${Math.round(100 * g.acc / g.need)}%)` } }
-   else { G.dn = 0; clearTimeout(G.ht); const f = box().querySelector(".fb"); if (f) f.classList.remove("hold") }
-  } catch (e) { fail(e) }
- };
+ const next = () => { if (!G || G.ph !== "play") return; skipStep() };
+ const skipAll = () => { if (!G || G.ph !== "play") return; G.skipped++; result() };
  /* the painted before / after faces (tools/hf/solek_watak.py): one webp per group, a row per client, bare | made-up; fetched when a client of that group is served */
- const WKO = { jiran: ["nurul", "kavitha"], lagenda: ["lg_ledang", "lg_mahsuri", "lg_tunteja"], bunian: ["lg_bunianf"], diraja: ["rj_permaisuri", "rj_sofea", "rj_kasih"] };
+ const WKO = { jiran: ["nurul", "kavitha", "aisyah", "sasha", "kakros", "meiling", "priya", "dayang", "makcik", "nenek", "pk_serianggerik", "pk_melur"], lagenda: ["lg_ledang", "lg_mahsuri", "lg_tunteja", "lg_hanglipo", "lg_santubong", "lg_wankembang", "lg_bawangputih", "lg_puteribongsu", "lg_senandung", "lg_anum", "lg_buluh", "lg_walinong", "lg_ayumelur", "lg_puspa"], bunian: ["lg_bunianf"], diraja: ["rj_permaisuri", "rj_sofea", "rj_kasih", "rj_chepuan", "rj_puanmahkota"] };
+ /* hf165: a made-up face per kind of make-up (tools/hf/solek_watak.py looks / packlooks): img/solek/wk-<group>-<kind>.webp, ONE column, a row per client painted for that kind (WKK = the pids of the rows). Fetched only when a client is served that kind; a kind or a client without a painted look, or a file that does not load, keeps the generic made-up face (column 2 of wk-<group>.webp) */
+ const WKK = {"jiran":{"harian":["nurul","kavitha","aisyah","sasha","kakros","meiling","priya","dayang","makcik","nenek","pk_serianggerik","pk_melur"],"majlis":["nurul","kavitha","aisyah","sasha","kakros","meiling","priya","dayang","makcik","nenek","pk_serianggerik","pk_melur"],"nikah":["nurul","kavitha","aisyah","sasha","kakros","meiling","priya","dayang","makcik","nenek","pk_serianggerik","pk_melur"],"sanding":["nurul","kavitha","aisyah","sasha","kakros","meiling","priya","dayang","makcik","nenek","pk_serianggerik","pk_melur"]},"lagenda":{"harian":["lg_ledang","lg_mahsuri","lg_tunteja","lg_hanglipo","lg_santubong","lg_wankembang","lg_bawangputih","lg_puteribongsu","lg_senandung","lg_anum","lg_buluh","lg_walinong","lg_ayumelur","lg_puspa"],"majlis":["lg_ledang","lg_mahsuri","lg_tunteja","lg_hanglipo","lg_santubong","lg_wankembang","lg_bawangputih","lg_puteribongsu","lg_senandung","lg_anum","lg_buluh","lg_walinong","lg_ayumelur","lg_puspa"],"nikah":["lg_ledang","lg_mahsuri","lg_tunteja","lg_hanglipo","lg_santubong","lg_wankembang","lg_bawangputih","lg_puteribongsu","lg_senandung","lg_anum","lg_buluh","lg_walinong","lg_ayumelur","lg_puspa"],"sanding":["lg_ledang","lg_mahsuri","lg_tunteja","lg_hanglipo","lg_santubong","lg_wankembang","lg_bawangputih","lg_puteribongsu","lg_senandung","lg_anum","lg_buluh","lg_walinong","lg_ayumelur","lg_puspa"]},"bunian":{"harian":["lg_bunianf"],"majlis":["lg_bunianf"],"nikah":["lg_bunianf"],"sanding":["lg_bunianf"]},"diraja":{"harian":["rj_permaisuri","rj_sofea","rj_kasih","rj_chepuan","rj_puanmahkota"],"majlis":["rj_permaisuri","rj_sofea","rj_kasih","rj_chepuan","rj_puanmahkota"],"nikah":["rj_permaisuri","rj_sofea","rj_kasih","rj_chepuan","rj_puanmahkota"],"sanding":["rj_permaisuri","rj_sofea","rj_kasih","rj_chepuan","rj_puanmahkota"]}};
+ const WKKI = {};
+ const wkLook = (p, k) => { try { const pid = String(p && p.id || "").replace(/^cl_/, ""), g = Object.keys(WKO).find(z => WKO[z].includes(pid)), r = g && WKK[g] && WKK[g][k], i = r ? r.indexOf(pid) : -1; return i >= 0 ? { g, k, row: i, n: r.length } : null } catch (e) { return null } };
+ const wkLookImg = (L, cb) => { try { const key = L.g + "-" + L.k; let e = WKKI[key]; if (e === 0) return; if (!e) { e = WKKI[key] = new Image(); e.onerror = () => { WKKI[key] = 0 }; e.src = `img/solek/wk-${key}.webp?v=hf165` } if (e.complete && e.naturalWidth) cb(e); else e.addEventListener("load", () => cb(e), { once: true }) } catch (e2) { fail(e2) } };
  const wkAt = p => { const pid = String(p && p.id || "").replace(/^cl_/, ""), g = Object.keys(WKO).find(k => WKO[k].includes(pid)); return g ? [g, WKO[g].indexOf(pid), WKO[g].length] : null };
- const wkFill = (p, sels) => {
+ const wkFill = (p, sels, kind) => {
   const w = wkAt(p); if (!w) return false;
-  const im = new Image(); im.onload = () => { try { sels.forEach((sel, c) => { const e = box() && box().querySelector(sel); if (!e) return; const W = e.clientWidth; e.style.aspectRatio = "1"; e.querySelectorAll(".im").forEach(z => z.remove()); const d = document.createElement("div"); d.className = "im cur"; d.style.cssText = `position:absolute;inset:0;background:url(${im.src}) no-repeat;background-size:${2 * W}px ${w[2] * W}px;background-position:${-c * W}px ${-w[1] * W}px`; e.insertBefore(d, e.firstChild); e.dataset.k = "wk" }) } catch (e) { fail(e) } };
-  im.src = `img/solek/wk-${w[0]}.webp?v=hf160`; return true
+  let gen = 0, lk = null; const L = wkLook(p, kind);
+  const ap = () => { try { if (!gen || !lk) return; const e = box() && box().querySelector(sels[1]), d = e && e.querySelector(".im.cur"); if (!d) return; const W = e.clientWidth; d.style.backgroundImage = `url(${lk.src})`; d.style.backgroundSize = `${W}px ${L.n * W * 1.125}px`; d.style.backgroundPosition = `0px ${-L.row * W * 1.125}px`; e.dataset.k = "wk" + kind } catch (e2) { fail(e2) } };
+  if (L) wkLookImg(L, e => { lk = e; ap() });
+  const im = new Image(); im.onload = () => { try { sels.forEach((sel, c) => { const e = box() && box().querySelector(sel); if (!e) return; const W = e.clientWidth; e.style.aspectRatio = "256/288"; e.style.height = "auto"; e.querySelectorAll(".im").forEach(z => z.remove()); const d = document.createElement("div"); d.className = "im cur"; d.style.cssText = `position:absolute;inset:0;background:url(${im.src}) no-repeat;background-size:${2 * W}px ${w[2] * W * 1.125}px;background-position:${-c * W}px ${-w[1] * W * 1.125}px`; e.insertBefore(d, e.firstChild); e.dataset.k = "wk" }); gen = 1; ap() } catch (e) { fail(e) } };
+  im.src = `img/solek/wk-${w[0]}.webp?v=hf162`; return true
  };
+ /* Kilau Live shows a client's painted before and after faces and blends them step by step: the picture stays sharp, the label says which step it is */
+ const WKI = {};
+ const wkSheet = (g, cb) => { let im = WKI[g]; if (!im) { im = WKI[g] = new Image(); im.src = `img/solek/wk-${g}.webp?v=hf162` } if (im.complete && im.naturalWidth) cb(im); else im.addEventListener("load", () => cb(im), { once: true }) };
+ const WF = { kening: [1.3, .38], eyeshadow: [1.3, .4], eyeliner: [1.3, .4], maskara: [1.3, .4], bibir: [1.3, .64], lipstik: [1.3, .64], concealer: [1.15, .45] };
+ const wkStep = (fb, i) => {
+  const w = wkAt(G.f); if (!w) return false;
+  wkSheet(w[0], im => {
+   try {
+    if (!G || G.ph !== "live" || !fb.isConnected) return;
+    const W = fb.clientWidth, H = fb.clientHeight, L = G.L, st = i >= 0 && L[i], f = (st && WF[st.k]) || [1, .45], cw = W * f[0], ch = cw * 1.125, ox = (cw - W) / 2, oy = Math.max(0, Math.min(ch - H, f[1] * ch - H / 2));
+    let a = fb.querySelector(".wkb"), b = fb.querySelector(".wka");
+    if (!a) { fb.querySelectorAll(".im").forEach(z => z.remove()); const mk = cls => { const d = document.createElement("div"); d.className = cls + " im cur"; d.style.cssText = `position:absolute;inset:0;background:url(${im.src}) no-repeat;transition:opacity .8s,background-position .8s,background-size .8s`; return d }; a = mk("wkb"); b = mk("wka"); b.style.opacity = "0"; fb.insertBefore(b, fb.firstChild); fb.insertBefore(a, b) }
+    const pos = c => `${-(c * cw + ox)}px ${-(w[1] * ch + oy)}px`, sz = `${2 * cw}px ${w[2] * ch}px`, p = (i + 1) / L.length;
+    for (const [d, c] of [[a, 0], [b, 1]]) { d.style.backgroundSize = sz; d.style.backgroundPosition = pos(c) }
+    { const L = wkLook(G.f, G.k), le = L && WKKI[L.g + "-" + L.k];   /* the made-up face of THIS kind, when painted and loaded */
+     if (le && le.complete && le.naturalWidth) { b.style.backgroundImage = `url(${le.src})`; b.style.backgroundSize = `${cw}px ${L.n * ch}px`; b.style.backgroundPosition = `${-ox}px ${-(L.row * ch + oy)}px` }
+     else { b.style.backgroundImage = `url(${im.src})`; if (L) { const k0 = G.k, i0 = i; wkLookImg(L, () => { try { if (G && G.ph === "live" && G.k === k0 && G.i === i0 && fb.isConnected) wkStep(fb, i0) } catch (e) { } }) } } }
+    b.style.opacity = String(i < 0 ? 0 : Math.min(1, Math.sin(p * Math.PI / 2) * 1.02));
+    fb.dataset.k = "L" + G.k + ":" + i
+   } catch (e) { fail(e) }
+  });
+  return true
+ };
+ const baCanvas = (sel, src) => { const e = box() && box().querySelector(sel); if (!e || !src) return false; e.style.aspectRatio = "256/288"; e.style.height = "auto"; e.querySelectorAll(".im,canvas").forEach(z => z.remove()); const c = document.createElement("canvas"); c.width = CW; c.height = CH; c.style.cssText = "width:100%;height:100%;display:block"; c.getContext("2d").drawImage(src, 0, 0); e.insertBefore(c, e.firstChild); e.dataset.k = "wk"; return true };
  const studioFin = () => {
   if (!G || G.ph !== "studio" || G.i < G.L.length) return;
-  const x = G.s, cl = G.cl, D = OD[cl.k], K = KD[cl.k], o = bz(), lv0 = lvB(o.xp);
-  const ok = D.nd.map(nd => [nd[0], G.L.some(z => z.k === nd[1]) && G.ch[nd[1]] === nd[2]]), hit = ok.filter(z => z[1]).length, st = hit === ok.length ? 3 : hit * 2 >= ok.length ? 2 : 1;
-  const paid = G.L.reduce((a, s) => { const p = PR[s.k] && PR[s.k].find(z => z[0] === G.ch[s.k]); return a + (p ? p[2] : 0) }, 0);
-  const pay0 = Math.round(D.pay * cl.mul), tip = Math.round(pay0 * (st - 1) * .1 * (.6 + R.rng() * .8)), bonus = Math.round(paid * .3), tot = pay0 + tip + bonus, used = (.26 + paid * .012).toFixed(2), net = (tot - used).toFixed(2);
+  clearTimeout(G.nt); const x = G.s, cl = G.cl, D = OD[cl.k], K = KD[cl.k], o = bz(), lv0 = lvB(o.xp);
+  const ok = need0().map(nd => [nd[0], needOk(nd)]), hit = ok.filter(z => z[1]).length, st = hit === ok.length ? 3 : hit * 2 >= ok.length ? 2 : 1;
+  const paid = G.L.reduce((a, s) => { const p = prodOf(s.k, G.ch[s.k]); return a + (p && !G.sk[s.k] && p.id !== CAT[s.k][0].id ? p.p : 0) }, 0), kit = G.L.reduce((a, s) => { const p = prodOf(s.k, G.ch[s.k]); return a + (p && !G.sk[s.k] ? p.p : 0) }, 0);
+  const pay0 = Math.round(D.pay * cl.mul), tip = Math.round(pay0 * (st - 1) * .1 * (.6 + R.rng() * .8)), bonus = Math.round(paid * .2), tot = pay0 + tip + bonus, used = (.26 + kit * .012).toFixed(2), net = (tot - used).toFixed(2);
   S.money += tot; o.inc += tot; o.n++; o.xp += 6 + 4 * st; o.rep = Math.min(100, o.rep + (st - 1.5) * 2 + 1); o.cd = { d: dayN(), n: (o.cd && o.cd.d === dayN() ? o.cd.n : 0) + 1 };
   N2(x, "energy", -6); N2(x, "fun", 8); try { setEmo(x, "gembira", 2, "menyolek pelanggan di studio") } catch (e) { }
   try { HF.skFix && HF.skFix(x); if (x.skills) x.skills.charisma = (x.skills.charisma || 0) + 3 } catch (e) { }
@@ -48188,42 +48731,102 @@ try { (() => {
   const lv1 = lvB(o.xp), unl = lv1 > lv0 ? KEYS.filter(k => OD[k].ul === lv1).map(k => KD[k].nm).join(", ") : "";
   G.ph = "sres"; G.res = { st, tot, tip, bonus, hit, n: ok.length, lv1, up: lv1 > lv0 };
   const quote = st === 3 ? "Wah, nampak macam orang lain! Best!" : st === 2 ? "Cantik, terima kasih!" : "Okey lah... boleh tahan.";
+  const used2 = G.L.map(s => prodOf(s.k, G.ch[s.k])).filter((p, i) => p && !G.sk[G.L[i].k]), brs = [...new Set(used2.map(p => p.b))];
+  box().querySelector(".sk").innerHTML = `<div class="hd"><button type="button" class="x" data-skx aria-label="Tutup">✕</button><b>${K.ic} ${K.nm} siap!</b><span class="rm"></span></div>
+<div class="mn"><div class="ba"><figure><div class="fb" data-skb></div>⬅ Sebelum</figure><figure><div class="fb" data-ska></div>Selepas ✨</figure></div>
+<div class="res"><h3>${stars(st)} ${E(cl.p.name)}</h3><p>“${quote}”</p><p>${ok.map(z => `${z[1] ? "☑" : "☐"} ${E(z[0])}`).join("<br>")}</p><p style="color:#8a6a50">Jenama dipakai: ${brs.map(b => E(BR[b][0])).join(", ") || "-"}</p></div>
+<div class="res"><p>Bayaran RM ${pay0}<br>Tip pelanggan RM ${tip}<br>Sentuhan produk premium RM ${bonus}<br><b>Masuk akaun: RM ${tot}</b></p><p style="color:#8a6a50">Barang terpakai lebih kurang RM ${used}. Untung bersih RM ${net}.</p>${G.res.up ? `<p><b>🎉 Naik Tahap ${lv1}!</b> ${unl ? "Tempahan baharu dibuka: " + E(unl) + "." : ""}</p>` : ""}</div></div>
+<div class="ft"><button type="button" data-sklive>🔴 Kilau Live</button><button type="button" class="go" data-sknx>Pelanggan seterusnya ▶</button></div>`;
+  money(); let did = false; if (G.F) { did = baCanvas("[data-skb]", G.F.bef); did = baCanvas("[data-ska]", G.F.aft) && did }
+  if (!did) { for (const [sel, n, kk] of [["[data-skb]", 0, "b"], ["[data-ska]", G.L.length, "a"]]) { const e = box().querySelector(sel); e._foc = [1.25, 57]; holder(e, G.f); if (wkAt(G.f)) continue; facePic(G.f, muAt(G.k, n ? G.L.length : -1), h => { const e2 = box() && box().querySelector(sel); if (e2) show(e2, h, kk) }) } try { wkFill(G.f, ["[data-skb]", "[data-ska]"], G.k) } catch (e) { fail(e) } }
+  try { toast(`🎨 ${cl.p.name}: ${stars(st)} · +RM ${tot}`); sfx("promo") } catch (e) { }
+  try { renderAll() } catch (e) { }
+ };
+ /* ======== hf171: Salun Ratu Cantik — the clients are the painted HF women (owner: "Muka Sim di Salun bukan wajah Hugging Face"; "pelanggan yang datang") ========
+    The salon menu lists 3 waiting customers (booking cards like the Studio's: name, group, what she asks for, the pay) taken in turn from the whole painted roster (32: jiran, lagenda, bunian, diraja).
+    The Sim is the stylist: she does the SAME interactive engine on the customer's painted face (the salon's stock is free: every product is hers to pick, the ★ Padan ones are what the customer asks for),
+    is paid like the Studio (the kind's Studio pay x the group's multiplier, a tip by the stars; no cost for stock) and the day's 5 bookings are shared with the Studio. Her own face is the old way, below the cards.
+    Save: only the Sim's own s2.hfSS gets optional counters cu (customers) / ci (income); S.hfSolek.cd (the day's bookings) is the one the Studio already keeps. */
+ document.head.insertAdjacentHTML("beforeend", `<style>
+#hfsk .kc.cu{padding:6px 10px 6px 6px}#hfsk .kc .th{flex:none;width:56px;height:56px;border-radius:14px;background:#f5e6cf center/cover no-repeat;border:2px solid #efd3ae;overflow:hidden}
+#hfsk .kc.cu .sp2{display:block;font:700 10.5px system-ui;color:#a3411f}#hfsk .cqh{display:flex;align-items:center;gap:8px;margin:8px 2px 6px}#hfsk .cqh h4{margin:0;flex:1}
+#hfsk .cqh button{border:1px solid #efd3ae;background:#fff;border-radius:99px;padding:5px 10px;font:800 12px system-ui;color:#8a4a2a}
+</style>`);
+ const salonQ = n => {
+  const R2 = roster(), o = [], off = Math.floor(R.rng() * R2.length), seen = {};
+  for (let j = 0; j < R2.length && o.length < (n || 3); j++) {
+   const idx = (off + j) % R2.length, c = CLT.find(z => z[0] === R2[idx]), g = c && c[2]; if (!c || seen[g] > 1) continue;
+   const gr = GRP[g], k = rp(gr.k || KEYS), q = rosterClient(idx, k); if (!q) continue; seen[g] = (seen[g] || 0) + 1; o.push(q)
+  }
+  return o
+ };
+ const custPay = q => Math.round(OD[q.k].pay * q.mul);
+ const custMenu = () => {
+  const x = G.s; if (!G.q) { try { G.q = salonQ(3) } catch (e) { fail(e); G.q = [] } }
+  const left = capLeft(), tired = x.needs && x.needs.energy < 20; if (!G.q.length) return "";
+  return `<div class="cqh"><h4>👩 Pelanggan menunggu</h4><button type="button" data-skcu2>🔄 Lain</button></div>${G.q.map((q, i) => { const K = KD[q.k]; return `<button type="button" class="kc cu" data-skcu="${i}" ${left < 1 || tired ? "disabled" : ""}><span class="th" data-th="${i}"></span><span><b>${E(sn(q.p.name))} · ${K.ic} ${E(K.nm)}</b><small>${q.mul > 1 ? "⭐ " + E(GRP[q.grp].t) + " · " : ""}“${E(q.st)}”</small><small class="sp2">${iList(q.k).length} langkah · bayaran + tip</small></span><span class="rp">RM ${custPay(q)}</span></button>` }).join("")}<p class="note">${tired ? "😴 Terlalu penat, rehat dulu. " : left < 1 ? "Tempahan hari ini sudah penuh (dikongsi dengan Studio). " : ""}Pelanggan datang ke salun: pilih seorang, solek dia langkah demi langkah dengan stok salun (pilih produk bertanda ★ Padan). Bayaran masuk kepada anda; tempahan hari ini tinggal ${left}.</p>`
+ };
+ const custThumbs = () => {
+  try { (G.q || []).forEach((q, i) => { const w = wkAt(q.p); if (!w) return; wkSheet(w[0], im => { try { const e = box() && box().querySelector(`[data-th="${i}"]`); if (!e) return; const W = 92; e.style.backgroundImage = `url(${im.src})`; e.style.backgroundSize = `${2 * W}px ${w[2] * W * 1.125}px`; e.style.backgroundPosition = `${-18}px ${-w[1] * W * 1.125 - 2}px` } catch (e2) { } }) }) } catch (e) { fail(e) }
+ };
+ const custGo = i => {
+  const q = G.q && G.q[i], x = G.s; if (!q || !G || G.ph !== "menu") return false;
+  if (capLeft() < 1) { toast("Tempahan hari ini sudah penuh."); return false }
+  if (x.needs && x.needs.energy < 20) { toast("Terlalu penat, rehat dulu."); return false }
+  G.cu = 1; G.cl = q; G.f = q.p; G.k = q.k; G.L = iList(q.k); G.ph = "play"; G.n = (G.n || 0) + 1;
+  try { sfx("buy") } catch (e) { }
+  iBegin(1); return true
+ };
+ const custResult = () => {
+  if (!G || G.ph === "cres") return; clearTimeout(G.nt); const x = G.s, cl = G.cl, K = KD[cl.k], D = OD[cl.k], o = bz(), so = sv(x);
+  const ok = need0().map(nd => [nd[0], needOk(nd)]), hit = ok.filter(z => z[1]).length, st = hit === ok.length ? 3 : hit * 2 >= ok.length ? 2 : 1;
+  const pay0 = custPay(cl), tip = Math.round(pay0 * (st - 1) * .1 * (.6 + R.rng() * .8)), tot = pay0 + tip;
+  S.money += tot; so.cu = (so.cu || 0) + 1; so.ci = (so.ci || 0) + tot; o.cd = { d: dayN(), n: (o.cd && o.cd.d === dayN() ? o.cd.n : 0) + 1 };
+  N2(x, "energy", -6); N2(x, "fun", 8); try { setEmo(x, "gembira", 2, "menyolek pelanggan di Salun Ratu Cantik") } catch (e) { }
+  try { HF.skFix && HF.skFix(x); if (x.skills) x.skills.charisma = (x.skills.charisma || 0) + 3 } catch (e) { }
+  try { diary(`💄 ${x.name} solekkan ${cl.p.name} (${K.nm}) di Salun Ratu Cantik: ${stars(st)}, RM ${tot}.`) } catch (e) { }
+  G.ph = "cres"; G.res = { st, tot, tip, hit, n: ok.length, cu: 1 };
+  const quote = st === 3 ? "Wah, cantiknya! Terima kasih banyak!" : st === 2 ? "Cantik, terima kasih!" : "Okey lah... boleh tahan.";
   box().querySelector(".sk").innerHTML = `<div class="hd"><button type="button" class="x" data-skx aria-label="Tutup">✕</button><b>${K.ic} ${K.nm} siap!</b><span class="rm"></span></div>
 <div class="mn"><div class="ba"><figure><div class="fb" data-skb></div>⬅ Sebelum</figure><figure><div class="fb" data-ska></div>Selepas ✨</figure></div>
 <div class="res"><h3>${stars(st)} ${E(cl.p.name)}</h3><p>“${quote}”</p><p>${ok.map(z => `${z[1] ? "☑" : "☐"} ${E(z[0])}`).join("<br>")}</p></div>
-<div class="res"><p>Bayaran RM ${pay0}<br>Tip pelanggan RM ${tip}<br>Sentuhan tambahan RM ${bonus}<br><b>Masuk akaun: RM ${tot}</b></p><p style="color:#8a6a50">Barang terpakai lebih kurang RM ${used}. Untung bersih RM ${net}.</p>${G.res.up ? `<p><b>🎉 Naik Tahap ${lv1}!</b> ${unl ? "Tempahan baharu dibuka: " + E(unl) + "." : ""}</p>` : ""}</div></div>
-<div class="ft"><button type="button" data-sklive>🔴 Kilau Live</button><button type="button" class="go" data-sknx>Pelanggan seterusnya ▶</button></div>`;
-  money(); for (const [sel, n, kk] of [["[data-skb]", 0, "b"], ["[data-ska]", G.L.length, "a"]]) { const e = box().querySelector(sel); e._foc = [1.25, 57]; holder(e, G.f); if (wkAt(G.f)) continue; facePic(G.f, muS(G.k, G.L, G.ch, n), h => { const e2 = box() && box().querySelector(sel); if (e2) show(e2, h, kk) }) }
-  try { wkFill(G.f, ["[data-skb]", "[data-ska]"]) } catch (e) { fail(e) }
-  try { toast(`🎨 ${cl.p.name}: ${stars(st)} · +RM ${tot}`); sfx("promo") } catch (e) { }
+<div class="res"><p>Bayaran RM ${pay0}<br>Tip pelanggan RM ${tip}<br><b>Masuk akaun: RM ${tot}</b></p><p style="color:#8a6a50">Stok salun, tiada kos barang. Tempahan hari ini tinggal ${capLeft()}.</p></div></div>
+<div class="ft"><button type="button" data-skmenu>👩 Pelanggan seterusnya</button><button type="button" class="go" data-skdone>Selesai</button></div>`;
+  G.q = null; money(); let did = false; if (G.F) { did = baCanvas("[data-skb]", G.F.bef); did = baCanvas("[data-ska]", G.F.aft) && did }
+  if (!did) { try { wkFill(G.f, ["[data-skb]", "[data-ska]"]) } catch (e) { fail(e) } }
+  try { toast(`💄 ${cl.p.name}: ${stars(st)} · +RM ${tot}`); sfx("promo") } catch (e) { }
   try { renderAll() } catch (e) { }
  };
  /* ---- events ---- */
  const onClick = ev => {
   try {
    const t = ev.target.closest && ev.target.closest("button"); if (!t || !G) return;
-   if (t.hasAttribute("data-skx")) { if (G.ph === "play") { skipAll(); return } close(); return }
+   if (t.hasAttribute("data-skx")) { if (G.ph === "play" && !G.cu) { skipAll(); return } close(); return }
    if (t.dataset.skk) { choose(t.dataset.skk); return }
-   if (t.hasAttribute("data-sknext")) { if (G.ph === "live") { if (G.i < G.L.length - 1) stepTo(G.i + 1); return } next(); return }
+   if (t.dataset.skcu !== undefined && G.ph === "menu") { custGo(+t.dataset.skcu); return }
+   if (t.hasAttribute("data-skcu2") && G.ph === "menu") { G.q = null; menu(); return }
+   if (t.hasAttribute("data-sknext")) { if (G.ph === "live") { skipStep(); return } next(); return }
    if (t.hasAttribute("data-skall")) { skipAll(); return }
+   if (t.hasAttribute("data-skskip")) { skipStep(); return }
+   if (t.hasAttribute("data-skpal")) { palPick(+t.dataset.skpal); return }
+   if (t.hasAttribute("data-skinv")) { G.inv = !G.inv; studioCard(); return }
+   if (t.dataset.skchip && iph()) { G.vk = t.dataset.skchip; G.buy = null; iUpd(); return }
    if (t.hasAttribute("data-skmenu")) { menu(); return }
    if (t.hasAttribute("data-skdone")) { close(); return }
    if (t.hasAttribute("data-skst")) { studioCard(); return }
    if (t.hasAttribute("data-skst2")) { studioCard(true); return }
    if (t.hasAttribute("data-skacc")) { studioGo(); return }
    if (t.hasAttribute("data-sknx")) { G.cl = null; studioCard(); return }
-   if (t.dataset.sktab !== undefined && G.ph === "studio") { const s = sOf(); if (!s || tabOf(s.k) !== +t.dataset.sktab) { G.msg = s ? `Selesaikan langkah ${TABS[tabOf(s.k)][0]} dulu.` : ""; studioUpd() } return }
-   if (t.dataset.skpc && G.ph === "studio") { const s = sOf(), P = PR[s.k], p = P && P.find(z => z[0] === t.dataset.skpc), o = bz(); if (!p) return; if (p[2] > 0 && !o.inv[s.k + ":" + p[0]]) { G.buy = p[0]; studioUpd(); return } G.ch[s.k] = p[0]; G.msg = ""; studioUpd(); return }
-   if (t.hasAttribute("data-skbuy") && G.ph === "studio") { const s = sOf(), id = t.dataset.skbuy, p = id && PR[s.k].find(z => z[0] === id), o = bz(); if (p && S.money >= p[2]) { S.money -= p[2]; o.inv[s.k + ":" + p[0]] = 1; G.ch[s.k] = p[0]; try { sfx("buy") } catch (e) { } } G.buy = null; G.msg = ""; studioUpd(); money(); return }
+   if (t.dataset.sktab !== undefined && iph()) { const ti = +t.dataset.sktab, s = sOf(), inT = G.L.filter(z => TABX[ti][2].includes(z.k)); G.vk = s && inT.includes(s) ? s.k : (inT.find(z => G.L.indexOf(z) >= G.i) || inT[inT.length - 1] || {}).k || null; G.buy = null; G.msg = s && tabX(s.k) !== ti ? `Lihat produk ${TABX[ti][0]}. Langkah sekarang: ${s.nm}.` : ""; iUpd(); return }
+   if (t.dataset.skpc && iph()) { const s = sOf(), vk = (G.vk && G.L.some(z => z.k === G.vk)) ? G.vk : (s && s.k), p = vk && prodOf(vk, t.dataset.skpc); if (!p) return; if (!ownP(vk, p)) { G.buy = p.id; iUpd(); return } if (G.L.findIndex(z => z.k === vk) < G.i) { G.msg = "Langkah itu sudah siap."; iUpd(); return } G.ch[vk] = p.id; G.msg = ""; iUpd(); if (G.ph === "live") liveSee(vk, p); return }
+   if (t.hasAttribute("data-skbuy") && iph()) { const s = sOf(), vk = (G.vk && G.L.some(z => z.k === G.vk)) ? G.vk : (s && s.k), id = t.dataset.skbuy, p = id && vk && prodOf(vk, id), o = bz(); if (p && S.money >= p.p) { S.money -= p.p; o.inv[vk + ":" + p.id] = 1; G.ch[vk] = p.id; try { sfx("buy") } catch (e) { } } G.buy = null; G.msg = ""; iUpd(); money(); return }
    if (t.hasAttribute("data-skfin")) { studioFin(); return }
-   if (t.hasAttribute("data-skst2x") && G.ph === "studio") { G.skipped++; G.i = G.L.length; G.msg = "Dilangkau: produk percuma dipakai."; studioUpd(); return }
+   if (t.hasAttribute("data-skst2x") && G.ph === "studio") { clearTimeout(G.nt); G.skipped++; for (const z of G.L.slice(G.i)) G.sk[z.k] = 1; G.i = G.L.length; G.g = null; G.vk = null; G.msg = "Dilangkau: produk yang dipilih terus dipakai."; if (G.F) fAlpha(); iUpd(); return }
    if (t.hasAttribute("data-sklive")) { liveHome(); return }
    if (t.dataset.skd) { G.dk = t.dataset.skd; liveHome(); return }
    if (t.hasAttribute("data-sklgo")) { liveGo(); return }
    if (t.hasAttribute("data-sklend")) { liveEnd(); return }
    if (t.hasAttribute("data-sklike")) { G.hr += 3; liveHud(); return }
-   if (t.hasAttribute("data-skauto")) { G.auto = G.auto ? 0 : 1; toast(G.auto ? "Langkah automatik: hidup" : "Langkah automatik: mati"); return }
-   if (t.hasAttribute("data-skgift")) { toast("Penonton hantar hadiah sendiri. Teruskan solek! 🎁"); return }
   } catch (e) { fail(e) }
  };
  let wired = 0;
@@ -48232,13 +48835,13 @@ try { (() => {
   const b = box(); HF.skOn = true; G = { s: s2, ph: "load", n: 0 };
   try { closeMenu() } catch (e) { }
   b.hidden = false;
-  if (!wired) { wired = 1; b.addEventListener("click", onClick); b.addEventListener("pointerdown", e => ptr(e, "down")); b.addEventListener("pointermove", e => ptr(e, "move")); for (const t of ["pointerup", "pointercancel"]) b.addEventListener(t, e => ptr(e, "up")); document.addEventListener("keydown", ev => { try { if (G && !box().hidden && ev.key === "Escape") { ev.preventDefault(); if (G.ph === "play") skipAll(); else if (G.ph === "live") liveEnd(); else close() } } catch (e) { fail(e) } }); addEventListener("resize", () => { try { if (G) fit() } catch (e) { } }) }
+  if (!wired) { wired = 1; b.addEventListener("click", onClick); b.addEventListener("pointerdown", e => ptr(e, "down")); b.addEventListener("pointermove", e => ptr(e, "move")); for (const t of ["pointerup", "pointercancel"]) b.addEventListener(t, e => ptr(e, "up")); document.addEventListener("keydown", ev => { try { if (G && !box().hidden && ev.key === "Escape") { ev.preventDefault(); if (G.ph === "play" && !G.cu) skipAll(); else if (G.ph === "live") liveEnd(); else close() } } catch (e) { fail(e) } }); addEventListener("resize", () => { try { if (G) fit() } catch (e) { } }) }
   if (mode === "live") liveHome(); else if (mode === "studio") studioCard(); else menu();
   fit(); return true
  };
  const close = () => {
   const b = box(), x = G && G.s;
-  if (G && G.ph === "play") { try { result() } catch (e) { fail(e) } }
+  if (G && G.ph === "play" && !G.cu) { try { result() } catch (e) { fail(e) } }   /* a customer left half way: no pay, no booking used (like the Studio) */
   if (G && G.ph === "live") { try { liveEnd() } catch (e) { fail(e) } }
   clearInterval(tm); G = null; HF.skOn = false;
   if (b) { b.hidden = true; b.classList.remove("lv"); b.querySelector(".sk").innerHTML = "" }
@@ -48257,9 +48860,239 @@ try { (() => {
   return r } }
  /* the phone's app: Kilau Live (the icon and the tap are added in section 179's home screen) */
  const live = s2 => { s2 = s2 || (typeof act === "function" ? act() : null); if (!okLive(s2)) { toast("Kilau Live untuk remaja ke atas."); return false } return open(s2, "live") };
- HF.solek = { open: s2 => open(s2 || act(), "svc"), studio: s2 => open(s2 || act(), "studio"), gest: gDone, OD, PR, TABS, GZ, bz, lvB, live, close, KD, KEYS, ST, stepsOf, muAt, finalMu, give, sv, unwear, okSvc, okLive, LV, rng: f => { if (f) R.rng = f; return R },
-  st: () => G ? { pic: (box() && box().querySelector('.fb') ? box().querySelector('.fb').dataset.k : null) || null, ph: G.ph, k: G.k || null, i: G.i, of: G.L ? G.L.length : 0, vw: G.vw | 0, pk: G.pk | 0, hr: G.hr | 0, inc: G.inc | 0, si: G.ph === 'studio' ? G.i : -1, res: G.res || null, cl: G.cl ? { k: G.cl.k, n: G.cl.p && G.cl.p.name, g: G.cl.grp } : null, g: G.g ? { t: G.g.t, acc: G.g.acc } : null, ch: G.ch || null, nf: G.nf | 0, sum: G.sum || null, dk: G.dk || null } : null,
-  on: () => !!HF.skOn, liveTick, liveEnd, liveGo }
+ /* hf163: the Studio is reached from Kerjaya (Bisnes sendiri), not from the salon menu */
+ { const rc = renderCareer; renderCareer = function () {
+   const r = rc.apply(this, arguments);
+   try {
+    const el = $("#p-career"), me = act(); if (!el || !me || isBaby(me) || !okSvc(me)) return r;
+    const old = el.querySelector(".hfskc"); if (old) old.remove();
+    const o = bz(), lv = lvB(o.xp), n = o.n | 0;
+    const h = `<div class="hfskc"><p class="cap">💼 Bisnes sendiri</p><div class="jobtitle">🎨 Studio Solek Saya</div><p class="hint" style="margin:2px 0 6px">${E(String(me.name||"").split(" ")[0])} boleh membuka studio solek: solekkan pelanggan ikut tempahan, beli produk, naik tahap, dapat bayaran dan tip. ${n ? `Tahap ${lv} · ${n} pelanggan.` : "Belum ada pelanggan lagi."}</p><div class="acts"><button class="btn pri" data-hfskcar="1">🎨 ${n ? "Buka Studio Solek Saya" : "Mulakan Studio Solek Saya"}</button></div></div>`;
+    const k = el.querySelector(".hfgbc") || el.querySelector(".hfkdc"); if (k) k.insertAdjacentHTML("afterend", h); else el.insertAdjacentHTML("afterbegin", h)
+   } catch (e) { fail(e) }
+   return r
+  } }
+ document.addEventListener("click", ev => { try { const b = ev.target && ev.target.closest && ev.target.closest("[data-hfskcar]"); if (!b) return; ev.stopPropagation(); const me = act(); if (!okSvc(me)) { toast("Studio Solek Saya untuk wanita dan remaja perempuan."); return } if (me.away || me.visitFrom) { toast(`${String(me.name||"").split(" ")[0]} sedang di luar. Cuba bila dia di rumah.`); return } setTimeout(() => { try { if (!HF.solek.studio(me)) toast("Cuba sebentar lagi.") } catch (e) { fail(e) } }, 0) } catch (e) { fail(e) } }, true);
+ const cp = (u, v) => { const r = G.F.vw.getBoundingClientRect(); return [r.left + u * r.width, r.top + v * r.height] };
+ HF.solekTg = () => { if (!G || !G.g || !G.F) return null; const g = G.g, r = G.F.vw.getBoundingClientRect(); return { t: g.t, ph: g.ph, prog: g.prog, k: g.k, rep: g.d.rep || 1, dots: g.dots.map(q => ({ h: q.h, xy: cp(q.p[0], q.p[1]) })), zones: g.z.map(z => ({ c: cp(z[0], z[1]), rx: z[2] * r.width, ry: z[3] * r.height })), pts: g.pts ? g.pts.map(q => ({ h: q.h, xy: cp(q.p[0], q.p[1]) })) : null, ms: g.d.ms || 0 } };
+ HF.solekAnc = () => G && G.F ? { A: G.F.A, src: G.F.src, anc: Object.fromEntries(Object.entries(G.F.A.P).map(([k, v]) => [k, cp(v[0], v[1])])), zn: Object.fromEntries(Object.entries(G.F.A.Z).map(([k, v]) => [k, cp(v[0], v[1])])) } : null;
+ HF.solekDbg = {};
+ const dbgA = on => { const F = G && G.F; if (!F) return; F.fb.querySelectorAll(".dbg").forEach(e => e.remove()); if (!on) return; const A = F.A; const mk = (p, c) => F.zs.insertAdjacentHTML("beforeend", `<i class="dbg" style="position:absolute;left:${p[0] * 100}%;top:${p[1] * 100}%;width:3%;aspect-ratio:1;margin:-1.5% 0 0 -1.5%;border-radius:50%;background:${c};box-shadow:0 0 0 1.5px #fff"></i>`); for (const k in A.P) mk(A.P[k], "#e0293f"); for (const k of ["lidL", "lidR", "lip", "browL", "browR"]) mk(A.Z[k], "#2060ff") };
+ HF.solekPx = (which, u, v) => { const F = G && G.F, c = F && F[which || "bef"]; if (!c) return null; const d = c.getContext("2d").getImageData(Math.max(0, Math.min(CW - 1, Math.round(u * CW))), Math.max(0, Math.min(CH - 1, Math.round(v * CH))), 1, 1).data; return [d[0], d[1], d[2], d[3]] };
+ HF.solek = { forceQ: (pids, kind) => { if (!G || G.ph !== "menu") return null; G.q = pids.map(pid => { const c = CLT.find(z => z[0] === pid), p = c && peopleOf(c); if (!p) return null; const k = kind || rp(GRP[p.grp].k || KEYS); return { p, k, name: nm1(p), st: storyOf(p.grp, k), mul: GRP[p.grp].mul, grp: p.grp } }).filter(Boolean); menu(); return G.q.length }, salonQ, custGo, custPay, foreFind, lookCell, dbgAnchors: dbgA, forceClient: pid => { const c = CLT.find(z => z[0] === pid), p = c && peopleOf(c); if (!p) return null; const k = G.cl ? G.cl.k : "harian"; G.cl = { p, k, name: nm1(p), st: storyOf(p.grp, k), mul: GRP[p.grp].mul, grp: p.grp }; return pid }, CAT, BR, NDX, TABX, GX, iList, prodOf, picks: () => G && G.ch, open: s2 => open(s2 || act(), "svc"), studio: s2 => open(s2 || act(), "studio"), gest: gDone, OD, PR, TABS, GZ, bz, lvB, live, close, KD, KEYS, ST, stepsOf, muAt, finalMu, give, sv, unwear, okSvc, okLive, LV, rng: f => { if (f) R.rng = f; return R },
+  st: () => G ? { pic: (box() && box().querySelector('.fb') ? box().querySelector('.fb').dataset.k : null) || null, ph: G.ph, k: G.k || null, i: G.i, of: G.L ? G.L.length : 0, vw: G.vw | 0, pk: G.pk | 0, hr: G.hr | 0, inc: G.inc | 0, si: G.ph === 'studio' ? G.i : -1, res: G.res || null, cl: G.cl ? { k: G.cl.k, n: G.cl.p && G.cl.p.name, g: G.cl.grp, id: G.cl.p && G.cl.p.id } : null, cm: G.cmAll ? G.cmAll.length : 0, cmn: G.cmAll && G.cl ? G.cmAll.filter(t => t.includes(sn(G.cl.p.name)) || t.includes(KD[G.k].nm.replace('Pengantin — ', '').replace('Solek ', ''))).length : 0, g: G.g ? { t: G.g.t, acc: G.g.acc, p: +(G.g.prog || 0).toFixed(3), ph: G.g.ph, k: G.g.k } : null, al: G.F ? G.F.al : null, ready: !!(G.F), src: G.F ? G.F.src : null, sk: G.sk || null, ch: G.ch || null, nf: G.nf | 0, sum: G.sum || null, dk: G.dk || null, q: G.q ? +(G.Q || 0).toFixed(2) : null, qs: G.q || null, mt: G.mt | 0, bm: G.bm | 0, cmt: G.cmAll ? G.cmAll.slice(-14) : null } : null,
+  on: () => !!HF.skOn, liveTick, liveEnd, liveGo, WKK, wkLook, pick: (pid, k) => { const c = CLT.find(z => z[0] === pid), p = c && peopleOf(c); if (!p || !G || !OD[k]) return false; G.cl = { p, k, name: nm1(p), st: storyOf(p.grp, k), mul: GRP[p.grp].mul, grp: p.grp }; studioCard(); return true } }
 })() } catch (e) { try { console.warn("RKHF §180b", e); window.RKHF && (RKHF.err = (RKHF.err || 0) + 1) } catch (e2) { } }
+/* ---------- §181. 🛍️ Niaga Mak — semua bisnes kecil di bawah satu blok di Kerjaya > Bisnes sendiri (hf167, 29 Nov 2026; owner: "semua bisnes kecil di bawah SATU tab Kerjaya, bukan di bawah Salun Ratu Cantik").
+   14 kad. SAMBUNG ke sistem yang sudah ada (tiada yang diubah): 🎨 Studio Solek Saya (§180) · 🛒 BeliLah = Kedai Kecil "online", 🥟 Dapur Kuih Mak = "kuih dari rumah", 🍞 Roti Rindu = "kedai kek & roti", 🛖 Warung Hujung Minggu = "gerai harian",
+   🍦 Ais Krim Mak = "aiskrim batang" (§106, S.hfKedai) · 💐 Gubahan Hantaran (§162, S.hfGubah) · 🌳 Kebun Mak = Kebun Buah (HF.kebun) · 🧵 Jahit & Alter = Niaga dari rumah "jahitan" (§74, perlu mesin jahit).
+   RINGKAS (tiada sistem sebelum ini): 🌶️ Sambal Garang Mak, 🧕 Live Jual Tudung, 💄 Live Jual Kosmetik, 🐟 Live Jual Ikan Segar, 👗 Live Bundle Preloved: terima tempahan (Terima) → siapkan (bahan + masa berlalu) → bayaran + tip kalau
+   sempat sebelum masa. Bintang & tahap naik. Simpan: S.hfNm = { s: { id: { on, xp, n, rep, tip, ord:[{c,q,rm,kos,mn,due,hh,st}], od, wk:{w,inc,kos}, lw:{inc,kos} } } } (pilihan, setiap rumah; simpanan lama tiada; nilai rosak dibetulkan). ---------- */
+try {
+ (() => {
+ const HF = window.RKHF; if (!HF || !HF.muPreset || !HF.solek || !HF.kedai || !HF.gubah || !HF.kebun || !HF.niaga) throw new Error("RKHF");
+ const fail = e => { try { HF.err = (HF.err || 0) + 1; console.warn("RKHF §181", e) } catch (e2) { } };
+ const E = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+ const T3 = ["teen", "adult", "elder"];
+ if (typeof HOMEF !== "undefined" && !HOMEF.includes("hfNm")) HOMEF.push("hfNm");
+ const fin = v => typeof v === "number" && isFinite(v);
+ const num = (v, lo, hi, d) => fin(v) ? Math.max(lo, Math.min(hi, v)) : (d == null ? lo : d);
+ const rm = v => "RM " + (Math.round(Math.abs(v) * 100) / 100).toLocaleString("en-MY", { maximumFractionDigits: 2 });
+ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+ const day = () => dayIdx(), hr = () => Math.floor((((S.t % 1440) + 1440) % 1440) / 60);
+ const f1 = x => String(x && x.name || "").split(" ")[0];
+ const star = n => "★".repeat(n) + "☆".repeat(5 - n);
+ const NAMES = ["Kak Ros", "Puan Salmah", "Abang Jai", "Cik Aina", "Kak Long", "Makcik Nab", "Pak Cik Rahim", "Cik Nurul", "Kak Hasnah", "Abang Azlan", "Puan Zaharah", "Cik Farah"];
+ const nbNames = () => { try { const k = HF.kedai; return k && k.nbs ? k.nbs().map(k.nmOf) : [] } catch (e) { return [] } };
+ /* the simple shops: every one a small order desk */
+ const RS = {
+  sambal: { i: "🌶️", nm: "Sambal Garang Mak", u: "botol", p: [9, 14], q: [2, 6], mn: 35, mq: 4, sk: "cooking", sub: "Sambal tumbuk ikut tempahan jiran", rew: "RM 9–14 sebotol + tip", who: "Tempahan", what: ["untuk nasi lemak", "bekal kerja", "majlis kenduri", "kenduri doa selamat"], verb: "Tumbuk" },
+  tudung: { i: "🧕", nm: "Live Jual Tudung", u: "helai", p: [28, 45], q: [1, 3], mn: 30, mq: 8, sk: "charisma", sub: "Siaran langsung: tudung bawal & instant", rew: "RM 28–45 sehelai + tip", who: "Pesanan penonton", what: ["warna dusty pink", "warna sage", "untuk hadiah", "untuk ke pejabat"], verb: "Bungkus", live: 1 },
+  kosmetik: { i: "💄", nm: "Live Jual Kosmetik", u: "set", p: [22, 40], q: [1, 3], mn: 30, mq: 8, sk: "charisma", sub: "Siaran langsung: set penjagaan kulit & solek", rew: "RM 22–40 sesetel + tip", who: "Pesanan penonton", what: ["kulit sensitif", "untuk hadiah", "set perjalanan", "set harian"], verb: "Bungkus", live: 1 },
+  ikan: { i: "🐟", nm: "Live Jual Ikan Segar", u: "kg", p: [14, 28], q: [2, 5], mn: 35, mq: 5, sk: "cooking", sub: "Siaran langsung: ikan segar dari pasar pagi", rew: "RM 14–28 sekilo + tip", who: "Pesanan penonton", what: ["ikan kembung", "ikan selar", "ikan tenggiri", "sotong"], verb: "Timbang", live: 1 },
+  bundle: { i: "👗", nm: "Live Bundle Preloved", u: "bundle", p: [30, 60], q: [1, 2], mn: 40, mq: 10, sk: "charisma", sub: "Siaran langsung: pakaian terpakai dalam satu bundle", rew: "RM 30–60 sebundle + tip", who: "Pesanan penonton", what: ["baju kurung", "pakaian budak", "baju kemeja", "kain tudung"], verb: "Lipat", live: 1 }
+ };
+ const KDK = { beli: "online", kuih: "kuihrumah", roti: "kedaikek", warung: "gerai", aisk: "aiskrim" };
+ /* the cards, in the owner's order. k: s = studio, d = Kedai Kecil, g = gubah, b = kebun, j = jahit (Niaga dari rumah), r = ringkas */
+ const CARDS = [
+  { id: "studio", k: "s", i: "🎨", nm: "Studio Solek Saya", sub: "Solekkan pelanggan ikut tempahan, naik tahap", rew: "Bayaran solek + tip", who: "Wanita & remaja perempuan" },
+  { id: "beli", k: "d", i: "🛒", nm: "BeliLah (jual online)", sub: "Tempahan online: kek, kuih, roti, gubahan", rew: "Untung ikut mutu + tempahan", who: "Dewasa tanpa kerja tetap" },
+  { id: "kuih", k: "d", i: "🥟", nm: "Dapur Kuih Mak", sub: "Karipap, kuih lapis, pau: jual pagi & tempahan", rew: "Untung ikut mutu + tempahan", who: "Dewasa tanpa kerja tetap" },
+  { id: "roti", k: "d", i: "🍞", nm: "Roti Rindu", sub: "Roti kaya, kek mentega, cupcake", rew: "Untung ikut mutu + tempahan", who: "Dewasa tanpa kerja tetap" },
+  { id: "warung", k: "d", i: "🛖", nm: "Warung Hujung Minggu", sub: "Gerai petang: kuih, roti, aiskrim", rew: "Untung ikut mutu", who: "Dewasa tanpa kerja tetap" },
+  { id: "gubah", k: "g", i: "💐", nm: "Gubahan Hantaran", sub: "Dulang hantaran ikut tema pelanggan", rew: "Upah sedulang + tip", who: "Remaja ke atas" },
+  { id: "kebun", k: "b", i: "🌳", nm: "Kebun Mak", sub: "Petik buah, siram, jual hasil kebun", rew: "Hasil jualan + kemahiran berkebun", who: "Remaja ke atas" },
+  { id: "jahit", k: "j", i: "🧵", nm: "Jahit & Alter", sub: "Upah jahit baju & alter ikut tempahan", rew: "Upah tempahan, perlu mesin jahit", who: "Remaja ke atas" },
+  { id: "sambal", k: "r" },
+  { id: "aisk", k: "d", i: "🍦", nm: "Ais Krim Mak", sub: "Aiskrim batang kacang merah, laris bila panas", rew: "Untung ikut mutu", who: "Dewasa tanpa kerja tetap" },
+  { id: "tudung", k: "r" }, { id: "kosmetik", k: "r" }, { id: "ikan", k: "r" }, { id: "bundle", k: "r" }
+ ].map(c => c.k === "r" ? Object.assign({ id: c.id, k: "r", i: RS[c.id].i, nm: RS[c.id].nm, sub: RS[c.id].sub, rew: RS[c.id].rew, who: "Remaja ke atas" }) : c);
+ /* ---- the simple orders ---- */
+ const nm0 = () => { let N = S.hfNm; if (!N || typeof N !== "object" || Array.isArray(N)) N = S.hfNm = {}; if (!N.s || typeof N.s !== "object" || Array.isArray(N.s)) N.s = {}; return N };
+ const cur = id => {
+  const N = nm0(); let Q = N.s[id]; if (!Q || typeof Q !== "object" || Array.isArray(Q)) Q = N.s[id] = {};
+  Q.on = Q.on ? 1 : 0; Q.xp = num(Q.xp, 0, 1e6); Q.n = num(Q.n, 0, 1e6); Q.rep = num(Q.rep, 0, 100, 40); Q.tip = num(Q.tip, 0, 1e7); Q.od = fin(Q.od) ? Q.od : -1;
+  const w = Math.floor(day() / 7);
+  if (!Array.isArray(Q.ord)) Q.ord = [];
+  Q.ord = Q.ord.filter(o => o && typeof o === "object" && fin(o.rm) && fin(o.q) && fin(o.due) && fin(o.hh)).slice(0, 8).map(o => { o.c = String(o.c || "Pelanggan"); o.q = num(o.q, 1, 99); o.rm = num(o.rm, 1, 99999); o.kos = num(o.kos, 0, 99999); o.mn = num(o.mn, 5, 600, 30); o.hh = num(o.hh, 0, 23); o.st = o.st ? 1 : 0; o.w = String(o.w || ""); return o });
+  if (!Q.wk || typeof Q.wk !== "object" || Q.wk.w !== w) { const old = Q.wk; Q.lw = old && old.w === w - 1 ? { inc: num(old.inc, 0, 1e9), kos: num(old.kos, 0, 1e9) } : { inc: 0, kos: 0 }; Q.wk = { w, inc: 0, kos: 0 } }
+  Q.wk.inc = num(Q.wk.inc, 0, 1e9); Q.wk.kos = num(Q.wk.kos, 0, 1e9);
+  if (!Q.lw || typeof Q.lw !== "object") Q.lw = { inc: 0, kos: 0 }; Q.lw.inc = num(Q.lw.inc, 0, 1e9); Q.lw.kos = num(Q.lw.kos, 0, 1e9);
+  return Q
+ };
+ const lv = Q => Math.min(5, 1 + Math.floor(Q.n / 5)), stars = Q => Math.max(1, Math.min(5, Math.ceil(Q.rep / 20))), slots = Q => Math.min(5, 2 + lv(Q) - 1 + (stars(Q) >= 4 ? 1 : 0));
+ const mkOrder = (id, Q) => {
+  const D = RS[id], d = day(), h = hr(), q = rnd(D.q[0], D.q[1]), up = rnd(D.p[0], D.p[1]) * (1 + .05 * (lv(Q) - 1)), pay = Math.round(q * up);
+  const nbn = nbNames(), c = nbn.length && Math.random() < .5 ? nbn[rnd(0, nbn.length - 1)] : NAMES[rnd(0, NAMES.length - 1)];
+  const today = h < 17, hh = today ? Math.min(21, h + rnd(3, 6)) : rnd(10, 19);
+  return { c, q, rm: pay, kos: Math.round(pay * .35), mn: D.mn + q * D.mq, due: today ? d : d + 1, hh, st: 0, w: D.what[rnd(0, D.what.length - 1)] }
+ };
+ const gen = (id, force) => {
+  const Q = cur(id); if (!Q.on) return;
+  const d = day(), h = hr(), cap = slots(Q);
+  if (Q.od !== d && h >= 7) { Q.od = d; const k = rnd(2, 3); for (let i = 0; i < k && Q.ord.length < cap; i++) Q.ord.push(mkOrder(id, Q)) }
+  else if (force === "hr" && h >= 8 && h <= 20 && Q.ord.length < cap && Math.random() < .3) Q.ord.push(mkOrder(id, Q));
+  else if (force === "open" && !Q.ord.length && h >= 7 && h <= 20) Q.ord.push(mkOrder(id, Q))
+ };
+ const expire = id => {
+  const Q = cur(id), d = day(), h = hr(), keep = [];
+  for (const o of Q.ord) { const gone = d > o.due || (d === o.due && h >= o.hh + 1); if (!gone) { keep.push(o); continue } if (o.st) { Q.rep = Math.max(0, Q.rep - 6); try { toast(`${RS[id].i} Tempahan ${o.c} terlepas masa. Bintang turun sedikit.`) } catch (e) { } } }
+  Q.ord = keep
+ };
+ const onTime = o => { const d = day(), h = hr(); return d < o.due || (d === o.due && h <= o.hh) };
+ const busy = () => { try { return !!(S.pendingEvent || S.over) } catch (e) { return false } };
+ const lvTx = Q => `Tahap ${lv(Q)}`;
+ const dueTx = o => `${o.due === day() ? "hari ini" : o.due === day() + 1 ? "esok" : (o.due - day()) + " hari lagi"} sebelum ${String(o.hh).padStart(2, "0")}:00`;
+ let G = null;
+ const box = () => document.getElementById("hfnm");
+ const sheet = () => {
+  const b = box(); if (!b || !G) return;
+  const id = G.id, D = RS[id], Q = cur(id); try { expire(id); gen(id, "open") } catch (e) { fail(e) }
+  const s = stars(Q), d = day(), h = hr();
+  const rows = Q.ord.map((o, i) => `<div class="nmo${o.st ? " on" : ""}"><div class="t"><b>${E(o.c)}</b> · ${o.q} ${E(D.u)} <span>${E(o.w)}</span><small>${dueTx(o)} · ${o.mn} minit${o.st ? " · bahan sudah disiapkan" : ""}</small></div><div class="p"><b>${rm(o.rm)}</b><small>bahan ${rm(o.kos)}</small></div><button type="button" class="nmb" data-nmo="${i}">${o.st ? "Siapkan" : "Terima"}</button></div>`).join("");
+  const W = Q.wk, L = Q.lw;
+  b.innerHTML = `<div class="nmx"><div class="hd"><button type="button" class="x" data-nmx="1" aria-label="Tutup">✕</button><h2>${D.i} ${E(D.nm)}</h2></div>
+<div class="sc"><div class="nmt"><span class="nsr" aria-label="${s} bintang">${star(s)}</span><span>${lvTx(Q)} · ${Q.n} ${E(D.u)} dihantar</span><span>Jam ${String(h).padStart(2, "0")}:00</span></div>
+<p class="nmh">${E(D.sub)}. ${D.live ? "Penonton buat pesanan semasa siaran." : "Jiran buat tempahan setiap pagi."} Ketik <b>Terima</b>, kemudian <b>Siapkan</b>: bahan dibeli, masa berlalu, lalu dihantar. Siap sebelum waktu tamat untuk dapat bayaran penuh dan tip.</p>
+<p class="cap2">${E(D.who)} (${Q.ord.length}/${slots(Q)})</p>${rows || `<p class="nmh">Belum ada ${D.live ? "pesanan" : "tempahan"} sekarang. Cuba lagi sebentar atau esok pagi.</p>`}
+<p class="cap2">Buku akaun minggu ini</p><div class="nmk"><span>Masuk<b>${rm(W.inc)}</b></span><span>Bahan<b>− ${rm(W.kos)}</b></span><span class="${W.inc - W.kos < 0 ? "neg" : ""}">Untung<b>${rm(W.inc - W.kos)}</b></span></div>
+<p class="nmh">Minggu lepas untung ${rm(L.inc - L.kos)} · jumlah tip ${rm(Q.tip)}</p></div></div>`
+ };
+ const redraw = () => { try { if (G) sheet() } catch (e) { fail(e) } };
+ const adv = m => { try { if (HF.kedai && HF.kedai.adv) return HF.kedai.adv(m) } catch (e) { fail(e) } S.t += m; return m };
+ const act1 = i => {
+  if (!G) return; const id = G.id, D = RS[id], Q = cur(id), o = Q.ord[i]; if (!o) return;
+  if (busy()) { toast("Selesaikan perkara yang sedang berlaku dahulu."); return }
+  if (!o.st) { o.st = 1; toast(`${D.i} Tempahan ${o.c} diterima. Hantar sebelum ${String(o.hh).padStart(2, "0")}:00.`); redraw(); return }
+  /* make it: pay the materials, time passes, then paid (+ tip when on time) */
+  if (S.money < o.kos) { toast(`👛 Bahan ${rm(o.kos)} tak cukup.`); return }
+  S.money -= o.kos; Q.wk.kos += o.kos;
+  const who = G.s, i0 = adv(o.mn);
+  try { if (who && typeof skillGain === "function") skillGain(who, D.sk, 2 + o.q) } catch (e) { }
+  const ok = onTime(o); let pay = ok ? o.rm : Math.round(o.rm * .8), tip = 0;
+  if (ok && Math.random() < .3 + stars(Q) * .08) tip = Math.max(1, Math.round(o.rm * (.08 + Math.random() * .12)));
+  S.money += pay + tip; Q.wk.inc += pay + tip; Q.tip += tip; Q.n += o.q > 0 ? 1 : 0; Q.xp += o.q;
+  Q.rep = Math.max(0, Math.min(100, Q.rep + (ok ? 4 : -3)));
+  Q.ord.splice(i, 1);
+  try { sfx("coin") } catch (e) { }
+  toast(`${D.i} ${o.c}: ${o.q} ${D.u} dihantar${ok ? "" : " (lewat, bayaran 80%)"}. +${rm(pay)}${tip ? ` + tip ${rm(tip)}` : ""}.`);
+  try { diary(`${f1(who)} hantar ${o.q} ${D.u} untuk ${o.c} (${D.nm}).`) } catch (e) { }
+  try { renderAll() } catch (e) { }
+  redraw()
+ };
+ const openShop = (id, s2) => {
+  try {
+   const Q = cur(id), D = RS[id]; if (!D) return false;
+   if (HF.kedaiOn || HF.gubahOn || HF.kebunOn || HF.sambalOn || HF.rakOn || HF.skOn) return false;
+   if (!Q.on) { Q.on = 1; Q.od = -1; toast(`${D.i} ${D.nm} dibuka! ${D.live ? "Penonton" : "Jiran"} mula buat ${D.live ? "pesanan" : "tempahan"}.`) }
+   const ch = document.getElementById("choice"); if (ch) ch.hidden = true; try { closeMenu() } catch (e) { }
+   G = { id, s: s2 }; HF.nmOn = true; box().hidden = false; sheet(); return true
+  } catch (e) { fail(e); return false }
+ };
+ const close = () => { G = null; HF.nmOn = false; const b = box(); if (b) { b.hidden = true; b.innerHTML = "" } try { renderAll() } catch (e) { } };
+ { const tk = tick; tick = function (dt) { return tk.call(this, HF.nmOn ? 0 : dt) } }
+ { const oh = onHour; onHour = function () { const r = oh.apply(this, arguments); try { const N = S.hfNm; if (N && N.s) for (const id in RS) if (N.s[id] && N.s[id].on) { expire(id); gen(id, "hr") } if (G) sheet() } catch (e) { fail(e) } return r } }
+ /* 👛 Dompet: one row per open shop */
+ try { const T = HF.stkTabs.find(t => t[0] === "dompet"); if (T) { const f = T[2]; T[2] = function () { const h = f.apply(this, arguments); try { const N = S.hfNm; if (!N || !N.s) return h; let x = ""; for (const id in RS) { if (!N.s[id] || !N.s[id].on) continue; const W = cur(id).wk; x += `<div class="row"><span class="ic">${RS[id].i}</span><span class="nm">${E(RS[id].nm)}<small>masuk ${rm(W.inc)} − bahan ${rm(W.kos)}</small></span><span class="v">untung ${rm(W.inc - W.kos)}</span></div>` } return h + x } catch (e) { fail(e); return h } } } } catch (e) { fail(e) }
+ /* ---- Kerjaya: the Niaga Mak block ---- */
+ const dewasaBebas = me => me && !isBaby(me) && !me.job && (me.stage === "adult" || (me.stage === "elder" && !me.pension));
+ const sewing = () => { try { return !!(S.objs || []).find(o => o && o.type === "mesinjahit") } catch (e) { return false } };
+ const stat = (c, me) => {
+  try {
+   if (c.k === "s") { const o = HF.solek.bz(), n = o.n | 0; return { on: n > 0, tx: n ? `Tahap ${HF.solek.lvB(o.xp)} · ${n} pelanggan` : "Belum dibuka", btn: n ? "Buka" : "Mulakan" } }
+   if (c.k === "d") { const K = HF.kedai, B = K.cur(), T = K.TYPES[KDK[c.id]]; if (B.type === KDK[c.id]) return { on: 1, tx: `Dibuka · ${K.stars(B)} bintang`, btn: "Buka" }; return { on: 0, tx: `Modal ${rm(T.modal)}${B.type ? " · tukar daripada " + K.TYPES[B.type].nm : ""}`, btn: "Mulakan" } }
+   if (c.k === "g") { const B = HF.gubah.cur(); return { on: !!B.on, tx: B.on ? `Dibuka · ${(B.ord || []).length} tempahan` : "Belum dibuka", btn: B.on ? "Buka" : "Mulakan" } }
+   if (c.k === "b") return { on: 0, tx: "Sentiasa dibuka", btn: "Buka" };
+   if (c.k === "j") { const P = HF.niaga.cur(); return P.line === "jahit" ? { on: 1, tx: `Dibuka · ${P.ord.length} tempahan`, btn: "Buka" } : { on: 0, tx: sewing() ? "Belum dibuka" : "Perlu mesin jahit", btn: "Mulakan" } }
+   const Q = cur(c.id); return { on: !!Q.on, tx: Q.on ? `${star(stars(Q))} · ${lvTx(Q)} · ${Q.ord.length} ${RS[c.id].live ? "pesanan" : "tempahan"}` : "Belum dibuka", btn: Q.on ? "Buka" : "Mulakan" }
+  } catch (e) { fail(e); return { on: 0, tx: "", btn: "Buka" } }
+ };
+ { const rc = renderCareer; renderCareer = function () {
+   const r = rc.apply(this, arguments);
+   try {
+    const el = document.getElementById("p-career"), me = act(); if (!el || !me || isBaby(me) || !T3.includes(me.stage)) return r;
+    for (const q of el.querySelectorAll(".hfnm,.hfskc,.hfgbc")) q.remove();
+    const cs = CARDS.filter(c => c.k !== "s" || (HF.solek && HF.solek.okSvc && HF.solek.okSvc(me)));
+    const h = `<div class="hfnm"><p class="cap">💼 Bisnes sendiri</p><div class="jobtitle">🛍️ Niaga Mak</div><p class="hint" style="margin:2px 0 8px">${E(f1(me))} boleh buka bisnes kecil: ketik Mulakan atau Buka. Semua niaga ada di sini.</p>${cs.map(c => { const s = stat(c, me); return `<div class="nmc${s.on ? " on" : ""}" data-nmcard="${c.id}"><span class="ic">${c.i}</span><span class="nm"><b>${E(c.nm)}</b><small>${E(c.sub)}</small><small class="rw">${E(c.rew)} · ${E(s.tx)}</small><small class="wh">Layak: ${E(c.who)}</small></span><button type="button" class="nmb"${c.k === "s" ? ' data-hfskcar="1"' : ""} data-nmgo="${c.id}">${E(s.btn)}</button></div>` }).join("")}</div>`;
+    const k = el.querySelector(".hfkdc"); if (k) k.insertAdjacentHTML("afterend", h); else el.insertAdjacentHTML("afterbegin", h)
+   } catch (e) { fail(e) }
+   return r
+  } }
+ const go = id => {
+  const me = act(), c = CARDS.find(x => x.id === id); if (!me || !c) return;
+  if (isBaby(me) || !T3.includes(me.stage)) { toast("Niaga Mak untuk remaja ke atas."); return }
+  if (c.k === "s") return;   /* the Studio button keeps §180's own handler */
+  if (me.away || me.visitFrom) { toast(`${f1(me)} sedang di luar. Cuba bila dia di rumah.`); return }
+  if (c.k === "d") {
+   const K = HF.kedai, k = KDK[id], B = K.cur();
+   if (B.type === k) { HF.stkOpen("kedai"); return }
+   if (!dewasaBebas(me)) { toast(`${c.nm}: untuk dewasa yang belum bekerja. Berhenti kerja di Kerjaya dahulu, atau pilih Teman lain.`); return }
+   if (K.startBiz(k, me)) HF.stkOpen("kedai"); return
+  }
+  if (c.k === "g") { if (!HF.gubah.open(me)) toast("Cuba sebentar lagi."); return }
+  if (c.k === "b") { if (HF.kebun.open(me) === false) toast("Cuba sebentar lagi."); return }
+  if (c.k === "j") {
+   const P = HF.niaga.cur();
+   if (P.line === "jahit") { HF.stkOpen("niaga"); return }
+   if (P.line) { toast(`Sedang niaga ${HF.niaga.LINE[P.line].nm.toLowerCase()}. Tukar jenis niaga di tab Niaga untuk jahit.`); HF.stkOpen("niaga"); return }
+   if (!sewing()) { toast("Perlu 🧵 mesin jahit di rumah (mod Beli)."); return }
+   HF.niaga.pick("jahit"); toast("🧵 Jahit & Alter dibuka! Tempahan jiran datang setiap pagi."); HF.stkOpen("niaga"); return
+  }
+  if (!openShop(id, me)) toast("Cuba sebentar lagi.")
+ };
+ document.body.insertAdjacentHTML("beforeend", `<div id="hfnm" hidden role="dialog" aria-label="Niaga Mak"></div>`);
+ document.addEventListener("click", ev => { try {
+   const t = ev.target; if (!t || !t.closest) return;
+   const g = t.closest("#p-career [data-nmgo]"); if (g) { if (g.hasAttribute("data-hfskcar")) return; ev.stopPropagation(); const id = g.dataset.nmgo; setTimeout(() => { try { go(id) } catch (e) { fail(e) } }, 0); return }
+   if (!t.closest("#hfnm")) return; ev.stopPropagation();
+   if (t.closest("[data-nmx]")) { close(); return }
+   const o = t.closest("[data-nmo]"); if (o) act1(+o.dataset.nmo)
+  } catch (e) { fail(e) } }, true);
+ document.addEventListener("keydown", ev => { try { if (HF.nmOn && ev.key === "Escape") { ev.stopPropagation(); close() } } catch (e) { fail(e) } }, true);
+ document.head.insertAdjacentHTML("beforeend", `<style>
+.hfnm{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:#eef3ef;border:1px solid #b9cdbf}
+.hfnm .nmc{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:4px 8px;padding:8px 0;border-top:1px dashed rgba(59,42,32,.18)}
+.hfnm .nmc .ic{font-size:1.6rem;text-align:center}.hfnm .nmc .nm{min-width:0;font:700 .84rem system-ui;color:#3b2a20}
+.hfnm .nmc .nm small{display:block;font:500 .7rem system-ui;color:#6f5f4a;line-height:1.3}.hfnm .nmc .nm .rw{color:#2f4b5a;font-weight:700}.hfnm .nmc .nm .wh{opacity:.8}
+.hfnm .nmc.on .nm b::after{content:" ●";color:#2f9a5c;font-size:.7em}
+.hfnm .nmb,#hfnm .nmb{min-height:44px;min-width:76px;padding:4px 12px;border:0;border-radius:12px;background:#2f4b5a;color:#fff;font:800 .78rem system-ui;cursor:pointer}
+#hfnm{position:fixed;inset:0;z-index:70;display:flex;justify-content:center;background:rgba(40,28,20,.55);font-family:system-ui,sans-serif;color:#3a2a1f}
+#hfnm[hidden]{display:none}
+#hfnm .nmx{width:100%;max-width:460px;height:100%;display:flex;flex-direction:column;background:linear-gradient(#f2f6f1,#efe6d2)}
+#hfnm .hd{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 6px}
+#hfnm .x{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid #3a2a1f;font:800 18px system-ui;cursor:pointer;color:#3a2a1f}
+#hfnm .hd h2{flex:1;margin:0;font:800 20px var(--font-display,Georgia,serif);color:#2f4b5a;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hfnm .sc{flex:1;min-height:0;overflow-y:auto;padding:4px 14px calc(env(safe-area-inset-bottom,0px) + 18px);-webkit-overflow-scrolling:touch}
+#hfnm .nmt{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font:700 .76rem system-ui;color:#6f5f4a}#hfnm .nmt .nsr{color:#d99a1e;letter-spacing:1px;font-size:.95rem}
+#hfnm .nmh{margin:6px 0;font:500 .76rem/1.4 system-ui;color:#6f5f4a}
+#hfnm .cap2{font:700 .68rem system-ui;letter-spacing:.06em;text-transform:uppercase;color:#6f5f4a;margin:12px 0 4px}
+#hfnm .nmo{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:6px 10px;padding:9px 10px;margin:0 0 6px;background:#fffaf0;border:1px solid #d8c9ad;border-radius:14px}
+#hfnm .nmo.on{border-color:#2f4b5a}#hfnm .nmo .t{min-width:0;font:600 .82rem system-ui}#hfnm .nmo .t span{color:#6f5f4a;font-weight:500}
+#hfnm .nmo small{display:block;font:500 .68rem system-ui;color:#6f5f4a}#hfnm .nmo .p{text-align:right;font:800 .86rem system-ui;color:#2f4b5a}
+#hfnm .nmk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#hfnm .nmk span{background:#fffaf0;border:1px solid #d8c9ad;border-radius:12px;padding:6px 4px;text-align:center;font:600 .7rem system-ui;color:#6f5f4a}
+#hfnm .nmk b{display:block;font:800 .9rem system-ui;color:#2f4b5a}#hfnm .nmk .neg b{color:#c8453a}
+</style>`);
+ HF.niagaMak = { CARDS, RS, KDK, cur, gen, expire, openShop, close, go, stat, slots, stars, lv, mkOrder, act: act1, st: () => G ? { id: G.id, n: cur(G.id).ord.length } : null, on: () => !!HF.nmOn };
+ })() } catch (e) { try { console.warn("RKHF §181", e); window.RKHF && (RKHF.err = (RKHF.err || 0) + 1) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
