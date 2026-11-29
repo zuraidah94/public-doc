@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#2c6b5a">
 <meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Rumah Kita — Edisi Lukisan Tangan (HF)</title>
-<link rel="preload" href="game.js?v=hf148" as="script">
+<link rel="preload" href="game.js?v=hf149" as="script">
 <script>/* rk-ringan (laju): the two lists the game asks for first, fetched while game.js still downloads (same URLs, ?v= from the line above) */(function(){try{var v=(/game\.js\?v=([\w.-]+)/.exec(document.querySelector('link[rel=preload][as=script]').getAttribute('href'))||[])[1];if(!v)return;['img/orang-hf/index.json?v='+v,'img/orang/atlas.json'].forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u;document.head.appendChild(l)})}catch(e){}})()</script>
 <div id="rkload" aria-live="polite" style="position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#efe5cf radial-gradient(120% 80% at 50% 30%,#fbf3df 0%,#efe2c4 55%,#dcc9a0 100%);color:#2e2418;font:600 16px system-ui,sans-serif;transition:opacity .35s">
 <div style="width:min(260px,70vw);animation:rkb 3.2s ease-in-out infinite"><svg viewBox="0 0 260 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:block;width:100%;height:auto">
@@ -44,6 +44,48 @@ window.rkLoaded=function(){var ok=0,go=function(){if(!ok){ok=1;hide()}};last=Dat
  var s=setInterval(function(){if(ok||hid){clearInterval(s);return}if(Date.now()-last>20000){clearInterval(s);go()}},1000);
  try{if(window.rkPrep){window.rkPrep(go);return}}catch(e){}go()};
 window.addEventListener('error',function(e){var m=E('rkmsg');if(m&&E('rkload')&&!hid)m.textContent='Ralat memuat — cuba muat semula halaman.'})})();</script>
+
+<script>(function(){
+/* the intro music of the loading screen (hf156, owner's own track, img/audio/intro-rk.m4a, 0.54 MB): fetched only AFTER the first paint (the game's own download is not delayed),
+   tries to play at once, and when the browser blocks it (iOS Safari, Chrome) starts at the first tap on the screen or on the small sound button; fades out and stops when the loading screen goes;
+   once per browser session; a muted choice (rkhf_intro_mute) is remembered and then nothing is fetched; silent when the file is missing. window.RKINTRO is for tests. */
+var E=function(i){return document.getElementById(i)},R=window.RKINTRO={state:'idle',au:null,played:0,done:0,muted:0};
+try{if(sessionStorage.getItem('rk_intro')==='1'){R.state='skip';return}}catch(e){}
+try{R.muted=localStorage.getItem('rkhf_intro_mute')==='1'?1:0}catch(e){}
+var l=E('rkload');if(!l){R.state='noload';return}
+var b=document.createElement('button');b.id='rkmute';b.type='button';b.setAttribute('aria-label','Bunyi');
+b.style.cssText='position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:rgba(61,44,26,.82);color:#fff;font:700 21px/1 system-ui,sans-serif;padding:0;cursor:pointer;touch-action:manipulation;z-index:2';
+l.appendChild(b);
+var au=null,ac=null,gn=null,playing=0,fading=0,loaded=0,vol=1,tm=0;
+function ui(){b.textContent=(R.muted||!playing)?'🔇':'🔊';b.setAttribute('aria-pressed',String(!(R.muted||!playing)))}
+function tryPlay(){if(R.done||R.muted||!au||playing)return;try{if(ac&&ac.state==='suspended')ac.resume()}catch(e){}
+ try{var p=au.play();if(p&&p.then)p.then(function(){if(R.done){try{au.pause()}catch(e){}return}playing=1;R.played=1;R.state='playing';ui()},function(){R.state='blocked';ui()});else{playing=1;R.played=1;R.state='playing';ui()}}catch(e){R.state='blocked';ui()}}
+function init(){if(R.done||R.muted||au)return;
+ try{au=new Audio();R.au=au;au.preload='auto';au.setAttribute('playsinline','');au.loop=false;
+  au.addEventListener('error',function(){R.state='error';if(b.parentNode)b.parentNode.removeChild(b);au=null});
+  au.addEventListener('canplay',function(){loaded=1;tryPlay()},{once:true});
+  au.volume=.5;vol=au.volume===.5;au.volume=1;
+  if(!vol){try{var C=window.AudioContext||window.webkitAudioContext;ac=new C();var s=ac.createMediaElementSource(au);gn=ac.createGain();s.connect(gn);gn.connect(ac.destination)}catch(e){ac=null;gn=null}}
+  au.src='img/audio/intro-rk.m4a';R.state='loading'}catch(e){R.state='error'}}
+function gesture(){if(R.done)return;if(!au&&!R.muted)init();tryPlay()}
+['pointerdown','touchend','keydown','click'].forEach(function(n){document.addEventListener(n,gesture,{capture:true,passive:true})});
+b.addEventListener('click',function(e){e.stopPropagation();R.muted=R.muted?0:1;try{localStorage.setItem('rkhf_intro_mute',R.muted?'1':'0')}catch(x){}
+ if(R.muted){try{if(au)au.pause()}catch(x){}playing=0;ui()}else{if(!au)init();tryPlay();ui()}});
+ui();
+function stop(){if(R.done)return;R.done=1;R.state='fading';try{sessionStorage.setItem('rk_intro','1')}catch(e){}
+ ['pointerdown','touchend','keydown','click'].forEach(function(n){document.removeEventListener(n,gesture,true)});
+ if(!au||!playing){fin();return}
+ var t0=Date.now(),D=1500;
+ try{if(gn&&ac){gn.gain.cancelScheduledValues(ac.currentTime);gn.gain.setValueAtTime(gn.gain.value,ac.currentTime);gn.gain.linearRampToValueAtTime(0,ac.currentTime+D/1000)}}catch(e){}
+ tm=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/D);try{if(vol)au.volume=1-k}catch(e){}if(k>=1)fin()},100)}
+function fin(){clearInterval(tm);try{if(au){au.pause();au.removeAttribute('src');au.load()}}catch(e){}try{if(ac)ac.close()}catch(e){}R.state='done';if(b.parentNode)b.parentNode.removeChild(b)}
+/* the loading screen goes: its style turns to opacity 0 / display none */
+function gone(){return l.style.display==='none'||l.style.opacity==='0'}
+try{new MutationObserver(function(){if(gone())stop()}).observe(l,{attributes:true,attributeFilter:['style']})}catch(e){}
+/* after the first paint, off the critical path */
+function start(){setTimeout(function(){if(!R.done&&!gone())init();else if(gone())stop()},R.muted?1e9:400)}
+if(window.requestAnimationFrame)requestAnimationFrame(function(){requestAnimationFrame(start)});else start();
+})();</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -557,5 +599,5 @@ html:not([data-theme="dark"]) body #tree .ftband:nth-child(odd){background:rgba(
 <div id="cac" class="cac" hidden></div>
 <div id="tree" class="cac" hidden></div>
 
-<script src="game.js?v=hf148"></script>
+<script src="game.js?v=hf149"></script>
 </body></html>
