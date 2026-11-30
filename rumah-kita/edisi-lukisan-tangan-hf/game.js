@@ -22670,6 +22670,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf152", "1 Dis 2026", ["🐔 Reban Ayam: taburkan dedak supaya setiap ayam ada longgoknya, kutip telur ke dalam raga sebelum musang tiba (selepas beri ayam makan atau kutip telur)", "🧹 Sapu dan Kemas Halaman: sapu daun ke penyodok dan buang ke tong, atau susun selipar dan bola ke tempatnya (selepas Kemas rumah dan gotong-royong Sabtu)", "✏️ Kerja Rumah (PR): tiga soalan pendek di meja belajar, sifir, ejaan Bahasa Melayu dan susun nombor, untuk anak dan keluarga", "🧽 Basuh Kereta dan Basikal: sabun, gosok dan bilas tompok kotor sebelum sabun kering", "🏃 Errand padang lama (galah panjang, congkak, wau dan kejohanan congkak) kini membuka dioramanya sendiri sekali sehari", "🎨 Masak di dapur kayu, Gerai depan rumah dan Syif Kilang kini berlatar lukisan tangan (halaman, dapur kayu, meja, gerai, tali sawat dan botol sos), permainan sama seperti biasa"]],
    ["hf151", "30 Nov 2026", ["🎨 Rupa solek baharu berlukisan: Natural, Artis dan Bertunang, kini lengkap untuk 32 watak di Studio Solek, Salun dan Kilau Live", "🌱 Kebun Rumah kini satu diorama yang menatal, penuh petak sayur dan bunga lukisan tangan: tanam, siram dan tuai", "🍎 Kebun Buah Harmoni baharu dengan 16 pokok buah dan 12 petak, guna kebun yang sama dengan Kebun Rumah", "🛠️ Kad Niaga Mak dan Studio di Kerjaya tidak lagi kadang-kadang hilang", "💼 Panel Kerjaya lebih ringan dan lebih laju dibuka"]],
    ["hf150", "29 Nov 2026", ["🎨 32 muka watak solek lukisan Hugging Face, dengan rupa solek berbeza: harian, majlis, nikah dan bersanding (natural, artis dan bertunang menyusul dalam hf151)", "💄 Solek langkah demi langkah yang interaktif (urut, tepuk, calit, sapu, lukis, tekan) di Studio Solek, Salun Ratu Cantik (pelanggan watak HF) dan Kilau Live; produk berjenama fiktif", "🛍️ Studio Solek dan Niaga Mak (14 kad bisnes) kini di Kerjaya > Bisnes sendiri", "👕 Ampaian di semua rumah dan diorama sidai baju lukisan Hugging Face", "🛋️ Kedai Hiasan dan gaya perabot 3D baharu (fail 1 MB lebih kecil)", "🎵 Lagu intro bersambung ke skrin tajuk", "🛠️ Pembetulan Live, zum dan kulit"]],
    ["hf149", "29 Nov 2026", ["🎵 Muzik intro bila permainan dibuka", "🏛️ Lukisan istana lama dipadam; Makam Diraja kuning di lot kubur dengan Riwayat Almarhum", "🐔 Ayam, kebun dan kelapa kini dalam rumah Kampung 3D", "🖼️ Hiasan dinding 3D", "🧱 Dinding extra dan perabot terkeluar di Kampung 3D dibaiki (simpanan lama turut dibaiki)", "🛋️ Perabot 3D tidak lagi hilang bila digunakan", "💄 Servis Solek Ratu Cantik (7 jenis), Studio Solek Saya (pelanggan jiran, lagenda, bunian, diraja) dan app Kilau Live", "🧹 Kod estet lama dibuang"]],
@@ -34638,8 +34639,6 @@ try {
    if (t.closest("#hfstk [data-kbro]")) { ev.stopPropagation(); open() }
   } catch (e) { fail(e) }
  }, true);
- /* the old name of the 55 s diorama: it opens the one kebun now */
- HF.kebunDio = { open: s2 => open(s2), close: () => close(), on: RM.on, state: RM.fresh };
  HF.kebunRumah = Object.assign({}, RM, { base: BASE_R, maxx: MAXX, grp: KG_R, migOld: () => KR(), tab: () => TAB });
  /* ---------- hf174: Kebun Buah Harmoni = the same kebun, with fruit trees (pemilik, 30 Nov: "Kebun Buah Harmoni gagal ... Betulkan kebun buah -- buat sama macam kebun rumah") ----------
    The old orchard of §108 (a fixed picture with nine tap-to-pick sprites, S.hfKebun {c, b, n, sold}) is the same scrolling diorama as the home kebun now: the painted header of a dusun (img/kebun-satu/latar-buah.webp: wakaf, gerai, pagar buluh),
@@ -38700,18 +38699,9 @@ try {
    still, ⏭ Langkau / ‹ Keluar / Esc at any moment, the result card and its small mood reward, once a day from the game's own activity,
    the painted figures (img/diorama/<set>.webp from tools/hf/diorama_harian.py, plus §117's sidai.webp where a pose fits), a bobbing
    pointer, and test hooks (HF.<id>Dio: open, close, freeze, warp, state, perf).
-   - (hf173: the Kebun diorama below is RETIRED: the garden diorama is now the one kebun screen of §110, with its painted plants; masak, kerja and bisnes stay as they were. What follows about Kebun is history.)
-   - Kebun: after the player has watered (💧) or harvested (🧺) in 🌱 Kebun rumah (§110), when the kebun closes, the first time that day a
-     small diorama opens (Mula / Langkau). Also from the kebun's own top bar ("🎮 Main"). The scene: the halaman of the house with eight
-     batas in two columns — cili, terung, timun, kacang panjang, serai, pandan, sawi, kangkung — a lorong between them and a bakul rotan
-     at the front; the camera close, so the kebun fills a phone's screen down to the bottom bar.
-   - ~40 s: tap a dry batas and the Sim (painted: Mak in tudung and baju kurung, or Ayah in t-shirt and kain pelekat, by the Sim's sex)
-     waters it with the gembor; tap a fresh batas to pick (petik), each piece flies into the bakul. Burung pipit land on ripe batas and
-     peck; a biawak crawls in from the semak at the side (drawn large, pale throat and spots) and tramples a batas: tap them and the
-     Sim shoos them off ("Hus!", the penyapu lidi raised, the pose held at least 0.7 s). Keyboard: ← → ↑ ↓ choose a batas, Space waters
-     or picks, H shoos. At the end the Sim carries the full bakul home; a card with the hasil.
-   - The kebun's own reward (§110: harvest, Berkebun XP, seronok) is untouched (given when the kebun closes, before the diorama).
-     Finishing gives seronok + up to 12; once a day with at least 70% of the hasil in the bakul: gembira 2 jam, +5 mata hidup.
+   - (hf173: the Kebun diorama that used to be here is RETIRED: the garden is the one kebun screen of §110, which keeps the painted Mak / Ayah of img/diorama/kebun.webp via HF.harian.ATL.kebun; hf177 removed the dead
+     code of that diorama, HF.kebunDio and its notes. The kit below is what Masak, Kerja and Bisnes share, and the four Gelombang 1 dioramas of §182–§185 too: C.child lets a child play, C.paint draws the scene on a 2D canvas
+     of its own instead of the isometric one, C.reward gives a task's own extras once a day, T.redraw redraws when the pictures arrive.)
    Look: the camera, depth buffer, ramps, shadows and edges of §115; the plants sway in whole steps at 8 fps and the pointer is Pixel
    Plays' bobbing arrow with its white halo (engine.js: drawLeaves / drawArrow, adapted; no music from that repo, synthesised sounds):
     Copyright (c) 2026 Amir Mushich
@@ -38724,8 +38714,8 @@ try {
     SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT
     OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    Changed here: soft ramps instead of dither, a painted pointer size, Malaysian plants and visitors.
-   Save: S.hfHarian = {kebun|masak|kerja|bisnes: {best, by, n, auto, bonus}} per house (HOMEF); optional, bad values heal.
-   Tests: HF.kebunDio, tools/qa/scenes/kebundio.mjs. ---------- */
+   Save: S.hfHarian = {masak|kerja|bisnes|reban|halaman|pr|cuci: {best, by, n, auto, bonus, xd}} per house (HOMEF); optional, bad values heal.
+   Tests: HF.masakDio, HF.kerjaDio, HF.bisnesDio and the scenes of §182–§185. ---------- */
 try {
  const DIO = HF.Diorama; if (!DIO || typeof tick !== "function" || typeof HOMEF === "undefined") throw new Error("§119: HFDiorama tiada");
  if (!HOMEF.includes("hfHarian")) HOMEF.push("hfHarian");
@@ -38829,15 +38819,20 @@ try {
    else D2.person(M.x, M.y, M.flip ? -Math.PI / 4 : Math.PI * .75, o.cap || { ph: .9, bd: 1.2, phL: .9, bdL: 1.2 }, G.pal, G.sz, D2.dM)
   };
   const walk = (M, u, v, dt, sp) => { const [x, y] = W2(u, v), dx = x - M.x, dy = y - M.y, d = Math.hypot(dx, dy); if (d < .02) return true; const m = Math.min(d, sp * dt); M.x += dx / d * m; M.y += dy / d * m; const du = (dx - dy) / R2; if (Math.abs(du) > .01) M.flip = du > 0; return d - m < .02 };
-  const toCanvas = ev => { const r = cv.getBoundingClientRect(); return { x: (ev.clientX - r.left) * cv.width / r.width, y: (ev.clientY - r.top) * cv.height / r.height } };
-  const screenOf = (x, y, z) => { const p = D.prj(x, y, z), r = cv.getBoundingClientRect(); return { x: r.left + p[0] * r.width / cv.width, y: r.top + p[1] * r.height / cv.height } };
+  const gwW = () => C.gw && D ? [D.GW, D.GH] : [cv.width, cv.height];   /* hf178: C.gw = the hotspots of the diorama are in the engine's own pixels (D.prj) even when its painted scene is on a larger canvas (§187) */
+  const toCanvas = ev => { const r = cv.getBoundingClientRect(), [W, H] = gwW(); return { x: (ev.clientX - r.left) * W / r.width, y: (ev.clientY - r.top) * H / r.height } };
+  const screenOf = (x, y, z) => { const p = D.prj(x, y, z), r = cv.getBoundingClientRect(), [W, H] = gwW(); return { x: r.left + p[0] * r.width / W, y: r.top + p[1] * r.height / H } };
   const api = { say, hud, snd, loopSnd, person, walk, arrow, W2, UV, esc, fig, kb, screenOf, get D() { return D }, get cv() { return cv }, box, end: () => end() };
   const update = dt => {
    G.time += dt;
    if (G.phase === "play") { G.t += dt; C.update(G, dt, api); if (G && G.phase === "play" && (G.t >= C.len || (C.done && C.done(G)))) end() }
    else if (G.phase === "over") { G.overT += dt; C.update(G, dt, api); if (G && G.overT > (C.overT || 2.6) && !G.carded) resultCard() }
   };
-  const draw = () => { D.frame(D2 => C.draw(G, D2, api), D2 => { if (C.overlay) C.overlay(G, D2, api) }); if (C.after) C.after(G, api) };
+  const draw = () => {
+   if (C.paint) C.paint(G, D, api);
+   else if (!(C.paintHF && C.paintHF(G, D, api))) { if (cv && D.GW && cv.width !== D.GW) { cv.width = D.GW; cv.height = D.GH } D.frame(D2 => C.draw(G, D2, api), D2 => { if (C.overlay) C.overlay(G, D2, api) }) }   /* hf178: C.paintHF = the painted scene of §187 when its pictures are there (it returns true), else the code scene */
+   if (C.after) C.after(G, api)
+  };   /* hf177: C.paint = a 2D painter of its own (the Gelombang 1 dioramas, §182) instead of the isometric scene */
   const step = (now, dt) => { if (!G || !cv) return false; try { if (!G.freeze) update(dt) } catch (e) { fail(e) } if (!G) return false; try { draw(); hud() } catch (e) { fail(e) } return !!G && G.phase !== "intro" && !G.stopped };
   const kick = () => { if (G && cv) D.loop(step) };
   const card = html => DIO.card(box(), html);
@@ -38850,6 +38845,7 @@ try {
    if (rec) { Q.best = O.score; Q.by = String(s2.name || "") } Q.n++;
    const fun = Math.round(4 + 8 * share), f0 = s2.needs && s2.needs.fun; try { s2.needs.fun = clamp(s2.needs.fun + fun, 0, 100) } catch (e) { T.lastFun = { f0, fun, err: String(e) } } T.lastFun = Object.assign(T.lastFun || {}, { f0, fun, f1: s2.needs && s2.needs.fun }); R.push(`😊 Seronok +${fun} untuk ${esc(s2.name)}`);
    if (share >= .7 && Q.bonus !== d) { Q.bonus = d; S.lp = (S.lp || 0) + 5; try { const e = emoOf(s2); if (!e || !["sedih", "marah"].includes(e.k)) setEmo(s2, "gembira", 2, O.why || "puas hati") } catch (e) { } R.push(`✨ +5 mata hidup · gembira: ${esc(O.why || "puas hati")}`) }
+   try { if (C.reward) C.reward(G, O, s2, R, Q, d) } catch (e) { fail(e) }   /* hf177: the task's own extras (wang, skill, kebersihan), once a day */
    try { if (O.diary) diary(O.diary) } catch (e) { }
    card(`<h3>${O.h3}</h3><p class="big">${O.big} <span style="font-size:16px">${O.unit || "mata"}</span></p><p>${rec ? "🏆 Rekod keluarga baru!" : `Rekod keluarga: ${Q.best} (${esc(Q.by)})`}</p>
 <ul>${(O.lines || []).map(x => `<li>${x}</li>`).join("")}</ul><ul>${R.map(x => `<li>${x}</li>`).join("")}</ul>
@@ -38865,7 +38861,7 @@ try {
   };
   const open = (s2, opt) => {
    try {
-    opt = opt || {}; s2 = s2 || act(); const why = !s2 || isBaby(s2) || s2.stage === "toddler" || s2.stage === "child" ? "umur" : anyOn() ? "ada diorama" : busyOther() ? "sibuk" : "";
+    opt = opt || {}; s2 = s2 || act(); const why = !s2 || isBaby(s2) || s2.stage === "toddler" || (s2.stage === "child" && !C.child) ? "umur" : anyOn() ? "ada diorama" : busyOther() ? "sibuk" : "";
     T.last = { why, busy: T.busy(), at: Date.now() }; if (why) return false;
     const ch = $("#choice"); if (ch) ch.hidden = true; try { closeMenu() } catch (e) { }
     const kind = C.kindOf ? C.kindOf(s2, opt) : Object.keys(C.scene)[0];
@@ -38928,6 +38924,7 @@ try {
   T.perf = n => { if (!G) return 0; const t0 = performance.now(); for (let k = 0; k < (n || 20); k++) draw(); return (performance.now() - t0) / (n || 20) };
   T.at = (x, y, z) => { try { return screenOf(x, y, z) } catch (e) { return null } };
   T.g = () => G;
+  T.redraw = () => { try { if (G && cv && !D.running) draw() } catch (e) { fail(e) } };   /* hf177: the pictures of a painted diorama have arrived */
   return T
  };
  { const tk = tick; tick = function (dt) { return tk.call(this, anyOn() ? 0 : dt) } }
@@ -38937,6 +38934,83 @@ try {
  /* ================= Kebun: retired in hf173 (one kebun, §110); only the painted Mak / Ayah of kebun.webp is kept and drawn by §110 ================= */
  atlas("kebun", /*KEBUN:diorama*/ {"mak-siram":[0,0,88,230,62.5,229],"mak-petik":[90,0,130,232,80.5,231],"mak-halau":[222,0,122,236,62.0,235],"mak-bakul":[346,0,100,228,44.0,227],"ayah-siram":[448,0,93,230,63.5,229],"ayah-petik":[543,0,119,195,72.5,194],"ayah-halau":[664,0,122,245,65.0,244],"ayah-bakul":[788,0,108,220,44.0,219]} /*END:kebun*/, "siram", "1");
 } catch (e) { fail(e) }
+
+/* ---------- §187. Fasa 1 latar HF (hf178, 1 Dis; owner: "Buat fasa 1 latar HF": the scene of the isometric dioramas painted on Hugging Face, the people were already painted):
+   the scene of Masak (§120), Kerja kilang sos cili (§121) and Gerai depan rumah (§122) - the ground, the house or the wall, and the props (the dapur kayu and meja, the conveyor and the filling machine,
+   the gerai, the payung, the bottles, the cartons ...) - is painted: one backdrop (img/diorama/latar-<dio>.webp) and one small prop atlas (img/diorama/lt-<dio>.webp), made by tools/hf/latar_fasa1.py (art only,
+   FLUX.2-klein-4B on a free Space, cut with BiRefNet). The camera is the §115 one (a front view tilted 30 degrees: world u runs straight across the screen, v down it), so the painted props are placed with the
+   engine's own D.prj and the hotspots, the Sim, the children and the queue of the game stay exactly where they were; only the picture changes. The moving parts (the bahan in the kuali, the fire, the smoke, the belt, the
+   bottles, the order of the customers) are drawn on top by the three painters (HF.latar.go) on a plain 2D canvas in "design units" (the §115 canvas at RF 1: 300 x 190), the way hf164 draws the Sidai.
+   Until the pictures are there, or if one cannot be loaded, the diorama is drawn in code as before (the kit's C.paintHF returns false); RKHF.latarHF = false turns the paintings off (a test and a comparison). ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };
+try {
+ const DIO = HF.Diorama, HD = HF.harian; if (!DIO || !HD) throw new Error("§187: §115 / §119 tiada");
+ const { cl } = DIO;
+ const TAB = { masak: /*LT:masak*/ {"dapur":[0,0,126,124],"mejam":[128,0,239,92],"tempayan":[369,0,62,66],"kayu":[433,0,48,34],"mangkuk":[483,0,37,24],"pinggan":[522,0,20,20],"bg":[0,0,720,450]} /*END:ltmasak*/, gerai: /*LT:gerai*/ {"mejag":[162,0,180,100],"payung":[0,0,160,150],"papan":[344,0,67,66],"nasi":[473,0,57,30],"kuih":[532,0,55,30],"teh":[413,0,58,46],"tin":[589,0,32,24],"bg":[0,0,720,450]} /*END:ltgerai*/, kerja: /*LT:kerja*/ {"tali":[64,0,343,100],"mesin":[0,0,62,150],"tong":[0,152,44,52],"tindan":[409,0,74,100],"karton":[46,152,60,44],"karung":[577,0,43,54],"botol":[485,0,20,64],"tanpatutup":[507,0,23,64],"tanpalabel":[532,0,21,64],"kurang":[555,0,20,64],"bg":[0,0,860,535]} /*END:ltkerja*/ };
+ const BGP = { masak: [0, 0, 300], gerai: [0, 0, 300], kerja: [-70, -66, 405] };   /* the backdrop in design units: x, y, width */
+ const FADE = { kerja: [0, 16, 30, 16] };   /* top, right, bottom, left (design units) */
+ const V = "1", IM = {};
+ const have = dn => HF.latarHF !== false && !!TAB[dn] && Object.keys(TAB[dn]).length > 1;
+ const imOf = dn => IM[dn] || (IM[dn] = { a: null, b: null, bad: false });
+ const ok = im => !!(im && im.complete && im.naturalWidth);
+ const load = (dn, redraw) => {
+  const I = imOf(dn); if (!have(dn) || I.bad) return;
+  const mk = src => { const im = new Image(); im.decoding = "async"; im.onload = () => { try { redraw && redraw() } catch (e) { } }; im.onerror = () => { I.bad = true; try { redraw && redraw() } catch (e) { } }; im.src = src; return im };
+  if (!I.a) I.a = mk(`img/diorama/lt-${dn}.webp?v=${V}`); if (!I.b) I.b = mk(`img/diorama/latar-${dn}.webp?v=${V}`)
+ };
+ const mode = dn => { if (!have(dn)) return "code"; const I = imOf(dn); return I.bad ? "code" : ok(I.a) && ok(I.b) ? "paint" : "wait" };
+ /* the painted frame: the canvas as the kit's stage wants it (like hf164), a transform in design units; fn(F) paints; returns true when painted, false when the code must draw */
+ const go = (dn, redraw, D, A, fn) => {
+  if (!have(dn)) return false; load(dn, redraw); if (mode(dn) !== "paint") return false;
+  const cv = A.cv; if (!cv) return false;
+  const W0 = D.GW, H0 = D.GH, Kc = Math.max(1, Math.min(2.6, 1100 / W0)), cw = Math.round(W0 * Kc), ch = Math.round(H0 * Kc);
+  if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch }
+  const g = cv.getContext("2d"), Q = cw / D.opt.w, RF = D.RF, I = imOf(dn);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, cw, ch);
+  g.setTransform(Q, 0, 0, Q, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  const F = { g, Q, Kc, RF, D, dn, I, A, P: (x, y, z) => { const p = D.prj(x, y, z || 0); return [p[0] / RF, p[1] / RF] } };
+  const B = BGP[dn], b = I.b; g.drawImage(b, B[0], B[1], B[2], B[2] * b.naturalHeight / b.naturalWidth);
+  if (FADE[dn]) {   /* an interior fills the stage: its rim melts into the page (the backdrop only; the props are drawn after) */
+   const [ft, fr, fb, fl] = FADE[dn], W = D.opt.w, H = D.opt.h, edge = (x0, y0, x1, y1, rx, ry, rw, rh) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,1)"); g.fillStyle = gr; g.fillRect(rx, ry, rw, rh) };
+   g.save(); g.globalCompositeOperation = "destination-out";
+   if (fb) edge(0, H - fb, 0, H, 0, H - fb, W, fb); if (fl) edge(fl, 0, 0, 0, 0, 0, fl, H); if (fr) edge(W - fr, 0, W, 0, W - fr, 0, fr, H); if (ft) edge(0, ft, 0, 0, 0, 0, W, ft);
+   g.restore()
+  }
+  fn(F); return true
+ };
+ /* a prop: its feet (bottom centre; ay .5 = its centre) at (x, y) design units, h tall (or w wide when o.w); returns the rectangle drawn */
+ const spr = (F, nm, x, y, h, o) => {
+  o = o || {}; const T = TAB[F.dn][nm], I = F.I; if (!T || !ok(I.a)) return { x: x, y: y, w: 0, h: 0 };
+  const g = F.g, w = o.w ? o.w : h * T[2] / T[3], hh = o.h2 ? o.h2 : o.w ? w * T[3] / T[2] : h, ay = o.ay == null ? 1 : o.ay;
+  g.save(); g.globalAlpha = o.a == null ? 1 : o.a; g.translate(x, y); if (o.rot) g.rotate(o.rot); if (o.flip) g.scale(-1, 1); if (o.sx || o.sy) g.scale(o.sx || 1, o.sy || 1);
+  g.drawImage(I.a, T[0], T[1], T[2], T[3], -w / 2, -hh * ay, w, hh); g.restore();
+  return { x: x - w / 2, y: y - hh * ay, w, h: hh }
+ };
+ const shadow = (F, x, y, rx, a) => { const g = F.g; g.save(); g.translate(x + rx * .12, y); g.scale(1, .32); const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, `rgba(64,48,30,${a == null ? .3 : a})`); gr.addColorStop(1, "rgba(64,48,30,0)"); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, 6.2832); g.fill(); g.restore() };
+ /* a small painted blob: fill and a thin soft brown rim, like the painting's own outline */
+ const blob = (F, x, y, rx, ry, col, a, rim) => { const g = F.g; g.save(); g.globalAlpha = a == null ? 1 : a; g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.2832); g.fill(); if (rim !== false) { g.lineWidth = .45; g.strokeStyle = "rgba(92,62,44,.6)"; g.stroke() } g.restore() };
+ const soft = (F, x, y, r, rgb, a) => { const g = F.g, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill() };
+ const FIGC = new WeakMap();
+ /* a painted figure S ({data, w, h, fx, fy} in canvas px, made by HD.fig / HFDiorama.anak at BODY_H x size x people x COS x GS x Kc), feet at (x, y) design units */
+ const fig = (F, S, x, y, flip) => {
+  if (!S) return false; let c = FIGC.get(S); if (!c) { c = document.createElement("canvas"); c.width = S.w; c.height = S.h; c.getContext("2d").putImageData(new ImageData(S.data, S.w, S.h), 0, 0); FIGC.set(S, c) }
+  const g = F.g; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const px = x * F.Q, py = y * F.Q, y0 = py - S.fy;
+  if (flip) { const x0 = px - (S.w - S.fx); g.translate(x0 + S.w, y0); g.scale(-1, 1); g.drawImage(c, 0, 0) } else g.drawImage(c, px - S.fx, y0);
+  g.restore(); return true
+ };
+ /* the height in canvas px of a figure that is h world units tall (BODY_H x size ...) */
+ const px = (F, h) => h * DIO.COS * F.D.GS * F.Kc;
+ const capsule = (F, x, y, h, pal) => {   /* while a painted sheet loads */
+  const g = F.g; pal = pal || {}; const c = a => `rgb(${(a || [0, 0, 0]).join(",")})`; g.save(); g.translate(x, y); g.fillStyle = c(pal.bot || [46, 58, 79]); g.fillRect(-h * .1, -h * .42, h * .2, h * .42); g.fillStyle = c(pal.top || [35, 116, 79]);
+  g.beginPath(); g.ellipse(0, -h * .6, h * .17, h * .2, 0, 0, 6.2832); g.fill(); g.fillStyle = c(pal.skin || [196, 141, 104]); g.beginPath(); g.arc(0, -h * .86, h * .1, 0, 6.2832); g.fill(); g.restore()
+ };
+ /* Pixel Plays' bobbing arrow, drawn on the 2D canvas (the engine's own sits in its pixel buffer) */
+ const arrow = (F, x, y, t, col) => {
+  const g = F.g; let still = false; try { still = matchMedia("(prefers-reduced-motion: reduce)").matches } catch (e) { } const b = still ? 0 : Math.sin(t * 6) * 2; g.save(); g.translate(x, y - 3 + b); g.beginPath(); g.moveTo(0, 0); g.lineTo(-5, -8); g.lineTo(-2, -8); g.lineTo(-2, -15); g.lineTo(2, -15); g.lineTo(2, -8); g.lineTo(5, -8); g.closePath();
+  g.fillStyle = col ? `rgb(${col.join(",")})` : "#ffd60a"; g.fill(); g.lineWidth = 1.4; g.strokeStyle = "#1c1b19"; g.stroke(); g.restore()
+ };
+ HF.latar = { go, spr, shadow, blob, soft, fig, px, capsule, arrow, mode, have, load, TAB, BGP, imOf, ok };
+} catch (e) { fail(e) } }
 
 /* ---------- §120. Masak diorama — tumis, masukkan bahan, kacau sebelum hangus, at a dapur kayu (rk-harian, 16 Nov; owner: "diorama baru:
    ... masak"; on HFDiorama §115 and the daily kit of §119).
@@ -39002,10 +39076,80 @@ try {
  };
  const curStep = G => G.rc.st[G.si];
  const nextName = G => { const k = curStep(G); return k === "~" ? "🥄 Kacau!" : k === "!" ? "🍽️ Angkat & hidang" : k ? `${BH[k][0]} ${BH[k][1]}` : "" };
+ /* hf178 (§187): the painted scene: the yard (backdrop), the dapur kayu with its kuali, the meja, the mangkuk, the tempayan and the firewood (atlas); the fire, the bahan, the smoke and the Sim on top.
+    Same world, same hotspots: every place is the engine's own D.prj of the same (u, v, z) as the code scene. */
+ const LT = HF.latar;
+ const MSP = { stove: 66, dy: 9, mejaW: 104, mejaDy: 4, bowl: 9, jar: 25, wood: 13, wok: [.56, .095, .26, .062], fire: [.39, .64, .085, .16] };
+ const msPaint = (F, G) => {
+  (G.painted = G.painted || {}).latar = 1;
+  const g = F.g, P = F.P, D = F.D, M = G.sim, L = [], [cx, cy] = W2(STOVE.u, STOVE.v), Z = STOVE.h, wd = DIO.COS;
+  const unit = D.opt.gs;   /* design px per world unit */
+  let wok = null;          /* the wok's opening (design units), once the stove is drawn */
+  { const [x, y] = W2(-2.2, -1.2), p = P(x, y, 0); L.push({ k: -1.2, f: () => { LT.shadow(F, p[0], p[1], 15, .3); LT.spr(F, "kayu", p[0], p[1] + 1.5, MSP.wood) } }) }
+  { const [x, y] = W2(2.7, -1.6), p = P(x, y, 0); L.push({ k: -1.6, f: () => { LT.shadow(F, p[0], p[1], 12, .32); LT.spr(F, "tempayan", p[0], p[1] + 1.5, MSP.jar) } }) }
+  /* the dapur kayu */
+  L.push({ k: -1, f: () => {
+   const p = P(cx, cy, 0); LT.shadow(F, p[0] + 3, p[1] + 9, 36, .32);
+   const r = LT.spr(F, "dapur", p[0], p[1] + MSP.dy, MSP.stove);
+   if (G.fireOn) {   /* flames in the arch of the fire mouth */
+    const fx = r.x + r.w * MSP.fire[0], fy = r.y + r.h * MSP.fire[1], fw = r.w * MSP.fire[2], fh = r.h * MSP.fire[3], tk = Math.floor(G.time * 12);
+    LT.soft(F, fx, fy - fh * .2, fw * 2.4, "255,170,60", .35 + G.heat * .2);
+    for (let k = 0; k < 4; k++) { const f = hsh(k, tk), x = fx + (k - 1.5) * fw * .55, hh = fh * (.5 + f * .45) * (.6 + G.heat * .4);
+     for (const [sc, c] of [[1, k % 2 ? "#ff9a2e" : "#ff7a1f"], [.55, "#ffe27a"]]) { const w = fw * .3 * sc, h = hh * (.7 + .3 * sc), y0 = fy + fh * .45, tx = x + (f - .5) * fw * .3 * sc;
+      g.fillStyle = c; g.beginPath(); g.moveTo(x - w, y0); g.bezierCurveTo(x - w * 1.25, y0 - h * .5, tx - w * .3, y0 - h * .7, tx, y0 - h); g.bezierCurveTo(tx + w * .35, y0 - h * .65, x + w * 1.25, y0 - h * .45, x + w, y0); g.closePath(); g.fill() } }
+   }
+   wok = { x: r.x + r.w * MSP.wok[0], y: r.y + r.h * MSP.wok[1], rx: r.w * MSP.wok[2], ry: r.h * MSP.wok[3] };
+   /* what is in the kuali: the oil, then the bahan, moving as it is stirred */
+   const n = G.inK.length;
+   if (n) {
+    const burnt = G.burn > .6, items = G.inK.filter(k => k !== "minyak");
+    if (G.inK[0] === "minyak") { g.save(); g.fillStyle = `rgba(214,168,60,${.5 + G.heat * .2})`; g.beginPath(); g.ellipse(wok.x, wok.y + wok.ry * .1, wok.rx * .86, wok.ry * .8, 0, 0, 6.2832); g.fill(); g.restore() }
+    items.slice(-14).forEach((k, j) => { for (let m = 0; m < 3; m++) { const a = hsh(j, m) * 6.28 + G.stirA * (.6 + hsh(m, j) * .5), d = (.12 + hsh(m * 3, j) * .62), c = BH[k][2], col = burnt ? c.map(v => v * .5 | 0) : c;
+      LT.blob(F, wok.x + Math.cos(a) * d * wok.rx * .9, wok.y + Math.sin(a) * d * wok.ry * .8 + .3, k === "nasi" ? 2.4 : k === "kangkung" ? 2.6 : 1.9, (k === "nasi" ? 2.4 : k === "kangkung" ? 2.6 : 1.9) * .6, `rgb(${col.join(",")})`) } });
+    if (G.hold && G.phase === "play") { const a = G.stirA * 1.3, sx = wok.x + Math.cos(a) * wok.rx * .35, sy = wok.y + Math.sin(a) * wok.ry * .35; g.save(); g.lineCap = "round"; g.strokeStyle = "#8a5f38"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + 8, sy - 15); g.stroke(); g.restore() }
+   }
+  } });
+  /* the meja, the mangkuk (their bahan), the pinggan */
+  { const [x0, y0] = W2(0, MEJA.v), p = P(x0, y0, 0), p1 = P(...W2(0, MEJA.v + .45), 0);
+   L.push({ k: MEJA.v, f: () => {
+    LT.shadow(F, p1[0] + 6, p1[1] - 1, 56, .3);
+    LT.spr(F, "mejam", p1[0], p1[1] + MSP.mejaDy, 0, { w: MSP.mejaW });
+    G.slots.forEach((k, j) => {
+     const [bx, by] = W2(SLOT(j), MEJA.v), q = P(bx, by, MEJA.z), used = G.inK.includes(k) && k !== "minyak";
+     if (k === "minyak") { g.save(); g.fillStyle = "#e6c25c"; g.strokeStyle = "rgba(92,62,44,.7)"; g.lineWidth = .45; g.beginPath(); g.roundRect ? g.roundRect(q[0] - 2.4, q[1] - 10, 4.8, 10, 1.4) : g.rect(q[0] - 2.4, q[1] - 10, 4.8, 10); g.fill(); g.stroke(); g.fillStyle = "#c8403a"; g.fillRect(q[0] - 1.1, q[1] - 12.4, 2.2, 2.4); g.restore() }
+     else { LT.shadow(F, q[0], q[1] + .5, 6, .25); const r = LT.spr(F, "mangkuk", q[0], q[1] + .8, MSP.bowl);
+      if (!used) { const c = BH[k][2]; for (let m = 0; m < 5; m++) LT.blob(F, q[0] + Math.cos(m * 1.3) * 2.6, r.y + r.h * .27 + Math.sin(m * 1.3) * .7, 1.9, 1.2, `rgb(${c.join(",")})`) } }
+    });
+    { const [px_, py_] = W2(SLOT(6), MEJA.v - .05), q = P(px_, py_, MEJA.z); if (G.phase !== "over" || G.sim.poseT > 0) LT.spr(F, "pinggan", q[0], q[1] + .5, 0, { w: 14, ay: .5, sy: .5 }) }
+   } }) }
+  /* the Sim */
+  L.push({ k: UV(M.x, M.y)[1] + .01, f: () => {
+   const lift = G.phase === "over" && M.pose === "hidang" ? Math.abs(Math.sin(M.t * 9)) * .06 : 0, key = "masak:" + M.pose, Sp = HD.fig(key, G.who, DIO.BODY_H * G.sz * D.opt.people * wd * D.GS * F.Kc), p = P(M.x, M.y, lift), p0 = P(M.x, M.y, 0);
+   (G.painted = G.painted || {})[key] = !!Sp; LT.shadow(F, p0[0], p0[1], 9, .34);
+   if (!LT.fig(F, Sp, p[0], p[1], M.flip)) LT.capsule(F, p[0], p[1], 44, G.pal)
+  } });
+  /* the bahan on their way to the kuali */
+  L.push({ k: 99, f: () => { for (const d of G.drops) { const [bx, by] = W2(SLOT(d.j), MEJA.v), t = d.t, q = P(lerp(bx, cx, t), lerp(by, cy, t), lerp(MEJA.z + .4, Z + .2, t) + Math.sin(t * Math.PI) * 1.2); LT.blob(F, q[0], q[1], 2.4, 2.4, `rgb(${BH[d.k][2].join(",")})`) } } });
+  L.sort((a, b) => a.k - b.k); for (const e of L) e.f();
+  /* smoke and steam, the burn ring, the pointer */
+  if (wok) {
+   for (const p of G.puff) { const t = p.t, c = p.k === 2 ? "40,36,34" : p.k === 1 ? "120,116,112" : "248,248,246", x = wok.x + Math.cos(p.a) * wok.rx * .4 + Math.sin(t * 4 + p.a) * 3, y = wok.y - 4 - t * 2.2 * unit * wd * .55; LT.soft(F, x, y, (2.2 + t * 4) * (p.k === 2 ? 1.4 : 1), c, Math.max(0, (1 - t / 1.6)) * (p.k === 0 ? .8 : .9)) }
+   if (G.phase === "play") {
+    const k = curStep(G);
+    if (k && k !== "~" && k !== "!" && (G.t < 6 || F.A.kb())) { const j = G.slots.indexOf(k), [bx, by] = W2(SLOT(j), MEJA.v), q = P(bx, by, MEJA.z + .9); LT.arrow(F, q[0], q[1], G.time) }
+    else if (k === "~" && !G.hold) LT.arrow(F, wok.x, wok.y - 12, G.time, [255, 150, 70]);
+    else if (k === "!") { const [px_, py_] = W2(SLOT(6), MEJA.v), q = P(px_, py_, MEJA.z + .8); LT.arrow(F, q[0], q[1], G.time, [140, 220, 140]) }
+    if (G.inK.some(x => x !== "minyak")) {   /* the burn ring round the kuali: green, orange, red */
+     const b = G.burn, col = b < .4 ? "120,200,110" : b < .7 ? "240,170,60" : "220,60,40"; g.save(); g.strokeStyle = `rgba(${col},.95)`; g.lineWidth = 1.5; g.lineCap = "round"; g.beginPath(); g.ellipse(wok.x, wok.y + 1, wok.rx * 1.28, wok.ry * 1.28, 0, -Math.PI / 2, -Math.PI / 2 + 6.2832 * Math.max(.02, Math.min(1, b)), false); g.stroke(); g.restore() }
+   }
+  }
+ };
  const MS = HD.make({
   id: "masak", title: "🍳 Masak", aria: "Dapur kayu di belakang rumah kampung, kuali di atas api, meja dengan mangkuk bahan", len: LEN, overT: 2.8,
   dopt: { w: 300, h: 190, gs: 19, oy: 126, cy: 0, portrait: 3.0, people: 1.32 },
   scene: { dapur: msScene },
+  gw: true,
+  paintHF: (G, D, A) => LT.go("masak", () => HF.masakDio.redraw(), D, A, F => msPaint(F, G)),
   bot: `<div class="chips" data-mkchips="1"></div><button type="button" class="hold" data-mkhold="1">🥄 Tahan: kacau</button>`,
   init: (s2, opt) => {
    const id = opt.recipe && RC[opt.recipe] ? opt.recipe : recipeOf(s2), rc = RC[id];
@@ -39197,10 +39341,61 @@ try {
   { const [x, y] = W2(QC.u1 - .3, BELT.v - .1); D.tube([x, y, BELT.z + 3.3], [x, y, 6], .03, .03, STEEL); D.tube([x - .25, y + .25, BELT.z + 3.25], [x + .25, y - .25, BELT.z + 3.25], .12, .12, lut([90, 96, 104])) }
  };
  const pos = (u, z) => { const [x, y] = W2(u, BELT.v); return [x, y, z] };
+ /* hf178 (§187): the painted bangsal: the wall and the floor (backdrop), the conveyor, the filling machine, the cartons, the sacks, the tong, the bottles (atlas); the moving belt, the bottles, the QC light and the Sim on top. */
+ const LT = HF.latar;
+ const KJP = { beltW: 108, beltBand: [.05, .1, .95, .3], mesin: 62, tong: 24, tindan: 30, karung: 19, karton: 15, botol: 21 };
+ const BOT = { null: "botol", tutup: "tanpatutup", label: "tanpalabel", kurang: "kurang" };
+ const kjPaint = (F, G) => {
+  (G.painted = G.painted || {}).latar = 1;
+  const g = F.g, P = F.P, D = F.D, M = G.sim, L = [], wd = DIO.COS, unit = D.opt.gs;
+  const at = (u, v, z) => P(...W2(u, v), z);
+  /* the QC lamp hangs over the right of the QC zone */
+  { const a = at(QC.u1 - .3, BELT.v - .1, 6.4), b = at(QC.u1 - .3, BELT.v - .1, BELT.z + 3.3); L.push({ k: -9, f: () => {
+   g.save(); g.strokeStyle = "#8d96a0"; g.lineWidth = .9; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.fillStyle = "#6f7782"; g.strokeStyle = "rgba(60,44,36,.7)"; g.lineWidth = .5;
+   g.beginPath(); g.moveTo(b[0] - 5, b[1] + 3); g.lineTo(b[0] - 2.5, b[1]); g.lineTo(b[0] + 2.5, b[1]); g.lineTo(b[0] + 5, b[1] + 3); g.closePath(); g.fill(); g.stroke(); g.restore(); LT.soft(F, b[0], b[1] + 4, 9, "255,236,150", .5) } }) }
+  for (const [u, v] of [[-2.4, -2.4], [-1.75, -2.6]]) { const p = at(u, v, 0); L.push({ k: v, f: () => { LT.shadow(F, p[0], p[1], 9, .3); LT.spr(F, "karung", p[0], p[1] + 1, KJP.karung) } }) }
+  for (const [j, fl] of [[0, 0], [1, 1]]) { const p = at(STACK.u - .5 + j * .9, STACK.v, 0); L.push({ k: STACK.v + j * .01, f: () => { LT.shadow(F, p[0], p[1], 13, .3); LT.spr(F, "tindan", p[0], p[1] + 1, KJP.tindan * (j ? .9 : 1), { flip: !!fl }) } }) }
+  { const p = at(BELT.u0 - .2, BELT.v, 0); L.push({ k: BELT.v - .02, f: () => { LT.shadow(F, p[0], p[1], 14, .3); LT.spr(F, "mesin", p[0], p[1] + 8, KJP.mesin) } }) }
+  /* the conveyor: the painted frame and rubber, then the slats moving on it */
+  { const c = at((BELT.u0 + BELT.u1) / 2, BELT.v, BELT.z), foot = at(0, BELT.v + .45, 0)[1] + 2; L.push({ k: BELT.v, f: () => {
+   LT.shadow(F, c[0], foot - 2, 50, .26);
+   const T = LT.TAB.kerja.tali, w = KJP.beltW, hn = w * T[3] / T[2], bt = KJP.beltBand, top = c[1] - (bt[1] + bt[3]) / 2 * hn, hh = Math.max(hn, foot - top);   /* the rubber's band on the belt's height z, the legs reach the floor */
+   const r = LT.spr(F, "tali", c[0], top + hh, 0, { w, h2: hh });
+   /* slats: lighter bars sliding along the band (a moving rubber) */
+   g.save(); g.beginPath(); g.rect(r.x + r.w * bt[0], r.y + r.h * bt[1], r.w * (bt[2] - bt[0]), r.h * (bt[3] - bt[1])); g.clip();
+   const x0 = at(BELT.u0, BELT.v, BELT.z)[0], x1 = at(BELT.u1 + .3, BELT.v, BELT.z)[0], yb = r.y + r.h * bt[1], hb = r.h * (bt[3] - bt[1]);
+   for (let u = BELT.u0 - 1; u <= BELT.u1 + 1; u += .4) { const uu = u + (G.belt * 2.5 % 1) / 2.5 * 0, x = x0 + (((u - BELT.u0) + (G.belt % .4)) % ((BELT.u1 - BELT.u0) + 1)) * unit; if (x < x0 - 2 || x > x1 + 2) continue; g.fillStyle = "rgba(190,194,204,.28)"; g.fillRect(x, yb, .9, hb); void uu }
+   g.restore();
+   /* the pool of the QC lamp on the belt */
+   { const qa = at(QC.u0, BELT.v, BELT.z), qb = at(QC.u1, BELT.v, BELT.z); g.save(); g.translate((qa[0] + qb[0]) / 2, (qa[1] + qb[1]) / 2); g.scale(Math.max(1, (qb[0] - qa[0]) / 6), 1); const gr = g.createRadialGradient(0, 0, 0, 0, 0, 5); gr.addColorStop(0, "rgba(255,232,130,.5)"); gr.addColorStop(1, "rgba(255,232,130,0)"); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 5, 0, 6.2832); g.fill(); g.restore() }
+  } }) }
+  /* the open carton at the end on its post, the packed caps, the tong */
+  { const p = at(CART.u, CART.v, 0), q = at(CART.u, CART.v, 1.0); L.push({ k: CART.v + .05, f: () => {
+   g.save(); g.strokeStyle = "#9aa3ad"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1] + 1); g.stroke(); g.restore(); LT.shadow(F, p[0], p[1], 7, .26);
+   const r = LT.spr(F, "karton", q[0], q[1] + 1.5, KJP.karton);
+   for (let k = 0; k < G.cart; k++) { const c = at(CART.u - .25 + (k % 3) * .25, CART.v - .15 + Math.floor(k / 3) * .3, BELT.z - .05); LT.blob(F, c[0], c[1], 1.5, 1.2, "#d6281f") } void r } }) }
+  { const p = at(TONG.u, TONG.v, 0); L.push({ k: TONG.v, f: () => { LT.shadow(F, p[0], p[1], 10, .3); LT.spr(F, "tong", p[0], p[1] + 1, KJP.tong) } }) }
+  /* the bottles on the belt and in the air */
+  const bottle = (x, y, z, d) => { const p = P(x, y, z); LT.spr(F, BOT[d], p[0], p[1] + .6, KJP.botol) };
+  L.push({ k: BELT.v + .1, f: () => {
+   for (const b of G.bottles.slice().sort((a, c) => a.u - c.u)) { const [x, y] = W2(b.u, BELT.v); const q = P(x, y, BELT.z + b.drop * 1.2); if (b.drop <= 0) LT.shadow(F, q[0], q[1], 3.6, .3); bottle(x, y, BELT.z + b.drop * 1.2, b.d) }
+   for (const f of G.fly) { const b = f.from, [x0, y0] = W2(b.u, BELT.v), [x1, y1] = f.to === "cart" ? W2(CART.u, CART.v) : W2(TONG.u, TONG.v), t = f.t; bottle(lerp(x0, x1, t), lerp(y0, y1, t), lerp(BELT.z, f.to === "cart" ? BELT.z - .6 : 1.0, t) + Math.sin(t * Math.PI) * (f.to === "cart" ? .3 : 1.6), b.d) }
+  } });
+  /* the Sim */
+  L.push({ k: UV(M.x, M.y)[1] + .01, f: () => {
+   const lift = M.pose === "angkat" ? Math.abs(Math.sin(M.t * 9)) * .06 : 0, key = "kerja:" + M.pose, Sp = HD.fig(key, G.who, DIO.BODY_H * G.sz * D.opt.people * wd * D.GS * F.Kc), p = P(M.x, M.y, lift), p0 = P(M.x, M.y, 0);
+   (G.painted = G.painted || {})[key] = !!Sp; LT.shadow(F, p0[0], p0[1], 9, .34);
+   if (!LT.fig(F, Sp, p[0], p[1], M.flip)) LT.capsule(F, p[0], p[1], 44, G.pal)
+  } });
+  L.sort((a, b) => a.k - b.k); for (const e of L) e.f();
+  if (G.phase === "play") { const bad = G.bottles.find(b => b.d && b.u > QC.u0 - .4 && b.u < QC.u1 + .3); if (bad && (G.t < 10 || F.A.kb())) { const [x, y] = W2(bad.u, BELT.v), p = P(x, y, BELT.z + 1.4); LT.arrow(F, p[0], p[1], G.time, [240, 90, 70]) } }
+ };
  const KJ = HD.make({
   id: "kerja", title: "🏭 Syif Kilang", aria: "Bangsal kilang sos cili, tali sawat botol, lampu QC dan karton", len: LEN,
   dopt: { w: 300, h: 190, gs: 19, oy: 108, cy: 0, portrait: 3.0, people: 1.32 },
   scene: { kilang: kjScene },
+  gw: true,
+  paintHF: (G, D, A) => LT.go("kerja", () => HF.kerjaDio.redraw(), D, A, F => kjPaint(F, G)),
   init: (s2, opt) => { const [sx, sy] = W2(.2, -1.05); return { bottles: [], nextIn: .4, id: 0, packed: 0, rej: 0, wrong: 0, miss: 0, cart: 0, cartons: 0, fly: [], belt: 0, carry: 0, sim: { x: sx, y: sy, t: 0, pose: "berdiri", flip: false, poseT: 0 }, careerN: opt.career ? (CAREERS[opt.career] || {}).name : "" } },
   intro: G => `<h3>🏭 Syif Kilang</h3><p>${esc(G.s.name)} di barisan pengeluaran kilang sos cili kampung${G.careerN ? ` (${esc(G.careerN)})` : ""}. Botol makin laju!</p>
 <ul><li>🔍 <b>Ketik botol rosak</b> sebelum masuk karton: tiada penutup, tiada label, atau tak penuh.</li><li>✅ Botol elok biarkan — masuk karton. 6 sekarton.</li><li>❌ Botol elok dibuang atau botol rosak masuk karton = tolak mata.</li></ul>`,
@@ -39346,10 +39541,52 @@ try {
  const sum = o => Object.keys(o).reduce((s, k) => s + o[k] * MENU[k][2], 0);
  const need = c => Object.keys(c.o).reduce((s, k) => s + c.o[k], 0), got = c => Object.keys(c.g).reduce((s, k) => s + c.g[k], 0);
  const newCust = G => { const k = G.cn++ % 4, who = k === 3 ? { sp: G.who === "mak" ? "ayah" : "mak" } : { kid: KIDS[(k + G.k0) % 3][0], pose: KIDS[(k + G.k0) % 3][1] }; return Object.assign(who, { o: order(G), g: {}, st: "queue", pat: 1, patMax: lerp(16, 10, Math.min(1, G.t / LEN)), x: W2(-6.6, 2.4)[0], y: W2(-6.6, 2.4)[1], flip: true, t: 0, id: G.cn }) };
+ /* hf178 (§187): the painted gerai: the yard and the house (backdrop), the meja with its cloth, the trays, the payung and the papan tanda (atlas); the bag, the duit, the children, the queue and the Sim on top. */
+ const LT = HF.latar;
+ const BZP = { mejaW: 84, mejaDy: 4, payungW: 70, papan: 27, nasiW: 17, kuihW: 17, tehH: 13, tinW: 8 };
+ const bzPaint = (F, G) => {
+  (G.painted = G.painted || {}).latar = 1;
+  const g = F.g, P = F.P, D = F.D, M = G.sim, L = [], wd = DIO.COS, at = (u, v, z) => P(...W2(u, v), z);
+  { const p = at(2.75, -1.05, 0); L.push({ k: -1.05, f: () => { LT.shadow(F, p[0] + 4, p[1], 18, .3); LT.spr(F, "payung", p[0], p[1] + 1, 0, { w: BZP.payungW }) } }) }
+  { const p = at(-1.0, 2.15, 0); L.push({ k: 2.15, f: () => { LT.shadow(F, p[0], p[1], 11, .3); LT.spr(F, "papan", p[0], p[1] + 1, BZP.papan) } }) }
+  /* the meja of the gerai and what is on it */
+  { const c = at(0, MEJA.v + MEJA.d / 2, 0); L.push({ k: MEJA.v, f: () => {
+   LT.shadow(F, c[0] + 4, c[1] - 1, 44, .3); LT.spr(F, "mejag", c[0], c[1] + BZP.mejaDy, 0, { w: BZP.mejaW });
+   const tr = (k, nm, o) => { const q = at(TRAY[k], MEJA.v, MEJA.z); LT.shadow(F, q[0], q[1], 6, .2); LT.spr(F, nm, q[0], q[1] + 1.2, o.h || 0, o) };
+   tr("nasi", "nasi", { w: BZP.nasiW }); tr("kuih", "kuih", { w: BZP.kuihW }); tr("teh", "teh", { h: BZP.tehH });
+   { const q = at(TIN, MEJA.v + .1, MEJA.z); LT.spr(F, "tin", q[0], q[1] + 1, 0, { w: BZP.tinW }) }
+   if (G.bag.length) {   /* the bag being filled at the left end of the meja */
+    const q = at(MEJA.u0 + .2, MEJA.v + .2, MEJA.z), hb = 5 + G.bag.length * 1.6; g.save(); g.fillStyle = "rgba(240,244,248,.82)"; g.strokeStyle = "rgba(92,62,44,.55)"; g.lineWidth = .45; g.beginPath(); g.ellipse(q[0], q[1] - hb * .5, 4.2, hb * .55, 0, 0, 6.2832); g.fill(); g.stroke(); g.restore();
+    G.bag.forEach((k, j) => LT.blob(F, q[0] + ((j % 2) - .5) * 3, q[1] - 2 - j * 1.3, 2, 1.7, k === "nasi" ? "#d2b07e" : k === "kuih" ? ["#e2506e", "#5aaa5a", "#fadc78"][j % 3] : "#d6965a"))
+   }
+  } }) }
+  /* the Sim behind the meja, the customers in front */
+  const kid = (c, k0) => { if (c.sp) return HD.fig("bisnes:berdiri", c.sp, DIO.BODY_H * 1 * D.opt.people * wd * D.GS * F.Kc); const pose = c.st === "leave" && !c.sad && DIO.anakReady() ? "sorak" : c.pose; return DIO.anak(c.kid, pose, k0) };
+  { const k0 = DIO.BODY_H * .8 * D.opt.people * wd * D.GS * F.Kc;
+   if (!DIO.anakReady()) DIO.anakLoad();
+   L.push({ k: UV(M.x, M.y)[1] + .01, f: () => {
+    const key = "bisnes:" + M.pose, Sp = HD.fig(key, G.who, DIO.BODY_H * G.sz * D.opt.people * wd * D.GS * F.Kc), p = P(M.x, M.y, 0);
+    (G.painted = G.painted || {})[key] = !!Sp; LT.shadow(F, p[0], p[1], 9, .34); if (!LT.fig(F, Sp, p[0], p[1], M.flip)) LT.capsule(F, p[0], p[1], 44, G.pal)
+   } });
+   for (const c of G.cust) L.push({ k: UV(c.x, c.y)[1], f: () => {
+    const Sp = kid(c, k0), lift = c.st === "walk" || c.st === "leave" ? Math.abs(Math.sin(c.t * 9)) * .06 : 0, p = P(c.x, c.y, lift), p0 = P(c.x, c.y, 0); LT.shadow(F, p0[0], p0[1], c.sp ? 9 : 7, .32);
+    if (!LT.fig(F, Sp, p[0], p[1], c.flip)) LT.capsule(F, p[0], p[1], c.sp ? 44 : 32, { top: [[200, 80, 80], [80, 120, 200], [230, 190, 80]][c.id % 3], bot: [60, 70, 90] })
+   } });
+  }
+  { const c = front(G); if (G.cash && c) L.push({ k: UV(c.x, c.y)[1] + .02, f: () => { const lift = Math.min(1, G.cash.t * 3), q = P(c.x + .45, c.y - .45, 1.9 + lift * .3); g.save(); g.translate(q[0], q[1]); g.rotate(-.25); g.fillStyle = "#6a9fd6"; g.strokeStyle = "rgba(40,60,90,.8)"; g.lineWidth = .5; g.fillRect(-3.2, -2, 6.4, 4); g.strokeRect(-3.2, -2, 6.4, 4); g.restore() } }) }
+  L.sort((a, b) => a.k - b.k); for (const e of L) e.f();
+  if (G.phase === "play") { const c = front(G); if (c && c.st === "order") {
+   if (G.cash) { const p = P(c.x + .45, c.y - .45, 2.9); LT.arrow(F, p[0], p[1], G.time, [140, 220, 140]) }
+   else if (got(c) >= need(c)) { const p = P(c.x, c.y, 5.0); LT.arrow(F, p[0], p[1], G.time, [140, 220, 140]) }
+   else if (G.t < 6 || F.A.kb()) { const k = Object.keys(c.o).find(x => (c.g[x] || 0) < c.o[x]); if (k) { const q = at(TRAY[k], MEJA.v, MEJA.z + .9); LT.arrow(F, q[0], q[1], G.time) } }
+  } }
+ };
  const BZ = HD.make({
   id: "bisnes", title: "🏪 Gerai Depan Rumah", aria: "Gerai nasi lemak di halaman rumah kampung, budak-budak beratur", len: LEN, overT: 2.6,
   dopt: { w: 300, h: 190, gs: 19, oy: 110, cy: 0, portrait: 3.0, people: 1.32 },
   scene: { gerai: bzScene },
+  gw: true,
+  paintHF: (G, D, A) => LT.go("gerai", () => HF.bisnesDio.redraw(), D, A, F => bzPaint(F, G)),
   bot: `<div class="chips" data-bzchips="1">${KEYS.map((k, j) => `<button type="button" data-bzk="${k}">${MENU[k][0]} ${MENU[k][1]}</button>`).join("")}<button type="button" data-bzgo="1">🤝 Serah</button></div>`,
   sky: `<div class="sky sksun"></div><div class="bub" data-bzbub="1" hidden></div>`,
   init: (s2, opt) => { const [sx, sy] = W2(-.2, -1.0); const G = { cust: [], cn: 0, k0: Math.floor(Math.random() * 3), served: 0, happy: 0, sad: 0, rm: 0, wrong: 0, bag: [], cash: null, line: opt.line || "nasi", sim: { x: sx, y: sy, t: 0, pose: "berdiri", flip: false, poseT: 0, p2: "berdiri" } }; return G },
@@ -48987,5 +49224,743 @@ try {
 </style>`);
  HF.niagaMak = { CARDS, RS, KDK, cur, gen, expire, openShop, close, go, stat, slots, stars, lv, mkOrder, act: act1, st: () => G ? { id: G.id, n: cur(G.id).ord.length } : null, on: () => !!HF.nmOn };
  })() } catch (e) { try { console.warn("RKHF §181", e); window.RKHF && (RKHF.err = (RKHF.err || 0) + 1) } catch (e2) { } }
+
+/* ---------- §182. Gelombang 1 (hf177): four daily dioramas painted on Hugging Face, on the kit of §119 (HD.make) — shared painter and Reban Ayam
+   (owner approved "GELOMBANG 1": Reban Ayam dan Kutip Telur, Sapu dan Kemas Halaman, Kerja Rumah Anak (PR), Basuh Kereta dan Basikal; "latar/prop/aksara dilukis di Hugging Face seperti Sidai hf164").
+   The shared part (HF.g1): the pictures of a diorama = one small sprite atlas (img/diorama/g1-<dio>.webp, tools/hf/gelombang1.py) and one backdrop (img/diorama/latar-<dio>.webp), loaded when the
+   diorama opens; the Sim is the house's own painted Sim (HFDiorama.simFrame, any age) and never the old Mak / Ayah sheets. The scene is drawn on a plain 2D canvas in "design units" (250 x 300), the
+   way hf164 draws the Sidai; the kit (HD.make) gives the overlay, Mula / Langkau, the result card with the small mood reward, once a day from the game's own activity and the test hooks. Until the pictures
+   are there (3.5 s) or if they cannot be loaded, the same game is drawn in code (emoji props on a colour wash); RKHF.g1Paint = false turns the paintings off (a test).
+   Reban Ayam: scatter grain (tap the yard) so that every hungry hen has her own heap, or the hens squabble (berebut); a fed hen lays an egg: tap it to put it in the raga before the musang comes (tap the
+   musang to shoo it). Linked to the hen chores: "Beri ayam makan" (YARD.chickens), "Kutip telur" (YARD.telur, the estate's telur, the Laman's kp_ayam / kp_telur) and the Ayam kampung menu of §180.
+   Save: S.hfHarian.reban (best, by, n, auto, bonus, xd) as the other dioramas of §119. Tests: HF.rebanDio, tools/qa/scenes/reban177.mjs. ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };   /* (outside the first block of the layer: HF and fail are made here) */
+try {
+ const HD = HF.harian, DIO = HF.Diorama; if (!HD || !DIO || typeof skillGain !== "function" || typeof finish !== "function") throw new Error("§182: kit §119 tiada");
+ const { cl, lerp, hsh } = DIO, { esc } = HD;
+ const TAB = {
+  reban: /*G1:reban*/ {"ayam1":[0,0,73,84],"ayam2":[75,0,77,84],"jantan":[154,0,87,96],"anak":[243,0,28,44],"telur":[273,0,29,36],"raga":[304,0,61,70],"musang":[0,98,150,70],"makan":[152,98,54,40],"bg":[0,0,520,624]} /*END:g1reban*/,
+  sapu: /*G1:sapu*/ {"penyapu":[0,0,59,120],"penyodok":[61,0,50,52],"tong":[113,0,69,96],"daun":[184,0,20,36],"selipar":[206,0,57,36],"bola":[265,0,41,40],"rak":[308,0,97,90],"bakul":[0,122,93,72],"bg":[0,0,520,624]} /*END:g1sapu*/,
+  pr: /*G1:pr*/ {"pensel":[0,0,115,60],"tangan1":[117,0,250,368],"tangan2":[369,0,184,369],"tangan3":[555,0,236,356],"kiri1":[0,371,392,174],"kiri2":[394,371,392,175],"kiri3":[0,548,392,174],"tangan1_k":[0.044,0.299,0.844,0.985],"tangan2_k":[0.005,0.358,0.666,0.985],"tangan3_k":[0.093,0.388,0.232,0.985],"kiri1_k":[0.0,0.0,0.109,0.598],"kiri2_k":[0.0,0.0,0.11,0.6],"kiri3_k":[0.0,0.0,0.111,0.598],"bg":[0,0,600,720]} /*END:g1pr*/,
+  cuci: /*G1:cuci*/ {"kereta":[0,0,292,140],"basikal":[0,142,185,120],"baldi":[187,142,63,62],"span":[252,142,44,34],"buih":[298,142,75,54],"pili":[0,264,49,48],"bg":[0,0,520,624]} /*END:g1cuci*/
+ };
+ const BGN = { reban: "latar-reban", sapu: "latar-sapu", pr: "latar-pr", cuci: "latar-cuci" }, V = "1", IM = {};
+ const EMO = { ayam1: "🐔", ayam2: "🐔", jantan: "🐓", anak: "🐥", telur: "🥚", raga: "🧺", musang: "🦊", makan: "🌾", penyapu: "🧹", penyodok: "🗑️", tong: "🗑️", daun: "🍂", selipar: "🩴", bola: "⚽", rak: "🗄️", bakul: "🧺",
+  buku: "📘", pensel: "✏️", kertas: "📄", kerusi: "🪑", kereta: "🚗", basikal: "🚲", baldi: "🪣", span: "🧽", buih: "🫧", pili: "🚿" };
+ const have = dn => HF.g1Paint !== false && Object.keys(TAB[dn]).length > 1;
+ const imOf = dn => IM[dn] || (IM[dn] = { a: null, b: null, bad: false });
+ const ok = im => !!(im && im.complete && im.naturalWidth);
+ const load = (dn, redraw) => {
+  const I = imOf(dn); if (!have(dn) || I.bad) return;
+  const mk = src => { const im = new Image(); im.decoding = "async"; im.onload = () => { try { redraw && redraw() } catch (e) { } }; im.onerror = () => { I.bad = true; try { redraw && redraw() } catch (e) { } }; im.src = src; return im };
+  if (!I.a) I.a = mk(`img/diorama/g1-${dn}.webp?v=${V}`); if (!I.b && TAB[dn].bg) I.b = mk(`img/diorama/${BGN[dn]}.webp?v=${V}`)
+ };
+ /* "paint" when both pictures are there, "wait" for the first 3.5 s, then "code" (the fallback) */
+ const modeOf = (dn, G) => { if (!have(dn)) return "code"; const I = imOf(dn); if (I.bad) return "code"; if (ok(I.a) && ok(I.b)) return "paint"; return performance.now() - (G.t0 || 0) > 3500 ? "code" : "wait" };
+ /* the frame: the canvas sized as the kit's stage wants (like hf164), the transform in design units; returns { g, Q, mode } */
+ const setup = (G, D, A, dn) => {
+  const cv = A.cv; if (!cv) return null;
+  const W0 = D.GW, H0 = D.GH, Kc = Math.max(1, Math.min(2.6, 1100 / W0)), cw = Math.round(W0 * Kc), ch = Math.round(H0 * Kc);
+  if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch }
+  const g = cv.getContext("2d"), Q = cw / D.opt.w; G.Q = Q; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, cw, ch);
+  g.setTransform(Q, 0, 0, Q, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  const mode = modeOf(dn, G); G.pm = mode; return mode === "wait" ? null : { g, Q, mode, dn, W: D.opt.w, H: D.opt.h }
+ };
+ const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+ const bg = (F, code) => {   /* the backdrop (design size) or the colour wash of the code fallback */
+  const { g, dn, W, H } = F;
+  if (F.mode === "paint") { const b = imOf(dn).b; g.drawImage(b, 0, 0, W, W * b.naturalHeight / b.naturalWidth); return }
+  code(g, W, H)
+ };
+ const blob = (g, x, y, rx, ry, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.2832); g.fill() };
+ /* a prop: feet (or centre, ay .5) at (x, y), h design units tall; the painted sprite or its emoji; returns the width drawn */
+ const spr = (F, nm, x, y, h, o) => {
+  o = o || {}; const { g, dn } = F, T = TAB[dn][nm], I = imOf(dn), pa = F.mode === "paint" && T && ok(I.a), ay = o.ay == null ? 1 : o.ay;
+  g.save(); g.globalAlpha = o.a == null ? 1 : o.a; g.translate(x, y); if (o.rot) g.rotate(o.rot); if (o.flip) g.scale(-1, 1); if (o.sx || o.sy) g.scale(o.sx || 1, o.sy || 1);
+  let w = h; if (pa) { w = h * T[2] / T[3]; g.drawImage(I.a, T[0], T[1], T[2], T[3], -w / 2, -h * ay, w, h) }
+  else { g.font = `${Math.round(h * .85)}px serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#000"; g.fillText(EMO[nm] || "•", 0, -h * ay + h / 2); w = h }
+  g.restore(); return w
+ };
+ const sprW = (F, nm, h) => { const T = TAB[F.dn][nm]; return T && F.mode === "paint" ? h * T[2] / T[3] : h };
+ const shadow = (F, x, y, rx, a) => { const g = F.g; g.save(); g.translate(x + rx * .12, y); g.scale(1, .32); const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, `rgba(64,48,30,${a == null ? .3 : a})`); gr.addColorStop(1, "rgba(64,48,30,0)"); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, 6.2832); g.fill(); g.restore() };
+ /* the Sim: its own painted sheet (state idle / walk / talk / sit; direction 0 front … 4 back), feet at (x, y), h design units tall (× the age's size); a plain capsule while the sheet loads */
+ const FIGC = new WeakMap();
+ const fig = (F, G, st, di, fi, x, y, h, flip) => {
+  const { g, Q } = F, hh = h * DIO.scOf(G.s), S2 = DIO.simFrame(G.s, di, st, fi, hh * Q);
+  (G.painted = G.painted || {}).sim = !!S2;
+  if (S2) {
+   let c = FIGC.get(S2); if (!c) { c = document.createElement("canvas"); c.width = S2.w; c.height = S2.h; c.getContext("2d").putImageData(new ImageData(S2.data, S2.w, S2.h), 0, 0); FIGC.set(S2, c) }
+   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const px = x * Q, py = y * Q, y0 = py - S2.fy;
+   if (flip) { const x0 = px - (S2.w - S2.fx); g.translate(x0 + S2.w, y0); g.scale(-1, 1); g.drawImage(c, 0, 0) } else g.drawImage(c, px - S2.fx, y0);
+   g.restore(); return
+  }
+  const P = G.pal || {}; g.save(); g.translate(x, y); g.fillStyle = rgb(P.bot || [46, 58, 79]); g.fillRect(-hh * .13, -hh * .42, hh * .26, hh * .42); g.fillStyle = rgb(P.top || [35, 116, 79]);
+  g.beginPath(); g.ellipse(0, -hh * .6, hh * .2, hh * .22, 0, 0, 6.2832); g.fill(); g.fillStyle = rgb(P.skin || [196, 141, 104]); g.beginPath(); g.arc(0, -hh * .88, hh * .12, 0, 6.2832); g.fill();
+  g.fillStyle = rgb(P.hij || P.hair || [58, 34, 22]); g.beginPath(); g.arc(0, -hh * .91, hh * .125, 3.14, 6.2832); g.fill(); g.restore()
+ };
+ /* floating words and small particles */
+ const pop = (G, x, y, txt, col) => { (G.pops = G.pops || []).push({ x, y, t: 0, txt, col: col || "#4a3524" }); if (G.pops.length > 8) G.pops.shift() };
+ const pt = (G, o) => { (G.pts = G.pts || []).push(Object.assign({ t: 0, life: .8, vx: 0, vy: 0, g: 0, r: 1.2, c: "#fff", k: "d" }, o)); if (G.pts.length > 90) G.pts.shift() };
+ const step = (G, dt) => {
+  for (const p of G.pops || []) { p.t += dt; p.y -= dt * 14 } G.pops = (G.pops || []).filter(p => p.t < 1.1);
+  for (const p of G.pts || []) { p.t += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt } G.pts = (G.pts || []).filter(p => p.t < p.life)
+ };
+ const fx = F => {
+  const g = F.g, G = F.G;
+  for (const p of G.pts || []) { const a = 1 - p.t / p.life; g.globalAlpha = Math.max(0, a); g.fillStyle = p.c; g.beginPath(); if (p.k === "f") g.ellipse(p.x, p.y, p.r * 1.7, p.r * .7, p.t * 5, 0, 6.2832); else g.arc(p.x, p.y, p.r, 0, 6.2832); g.fill() }
+  g.globalAlpha = 1;
+  for (const p of G.pops || []) { const a = p.t < .12 ? p.t / .12 : 1 - Math.max(0, (p.t - .6) / .5); g.save(); g.globalAlpha = cl(a, 0, 1); g.font = "800 9.5px system-ui"; g.textAlign = "center"; g.lineJoin = "round"; g.lineWidth = 3; g.strokeStyle = "rgba(255,250,236,.95)"; g.strokeText(p.txt, p.x, p.y); g.fillStyle = p.col; g.fillText(p.txt, p.x, p.y); g.restore() }
+ };
+ /* a bobbing pointer (the hint) and the keyboard cursor */
+ const arrow = (F, x, y, t, col) => { const g = F.g, b = Math.sin(t * 6) * 2; g.save(); g.translate(x, y - 3 + b); g.beginPath(); g.moveTo(0, 0); g.lineTo(-5, -8); g.lineTo(-2, -8); g.lineTo(-2, -15); g.lineTo(2, -15); g.lineTo(2, -8); g.lineTo(5, -8); g.closePath(); g.fillStyle = col || "#ffd60a"; g.fill(); g.lineWidth = 1.4; g.strokeStyle = "#1c1b19"; g.stroke(); g.restore() };
+ const ring = (F, x, y, r, col) => { const g = F.g; g.save(); g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.lineWidth = 1.6; g.strokeStyle = "rgba(255,255,255,.9)"; g.stroke(); g.lineWidth = .9; g.strokeStyle = col || "#4a3524"; g.stroke(); g.restore() };
+ const toD = (G, p) => ({ x: p.x / (G.Q || 1), y: p.y / (G.Q || 1) });
+ /* the keyboard cursor: arrows move it, Space / Enter acts where it is */
+ const kbMove = (G, k, W, H, st) => {
+  const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k]; if (!m) return false;
+  G.cur = G.cur || { x: W / 2, y: H / 2 }; G.kbd = true; G.cur.x = cl(G.cur.x + m[0] * (st || 8), 4, W - 4); G.cur.y = cl(G.cur.y + m[1] * (st || 8), 4, H - 4); return true
+ };
+ /* the day's extras of a task, once per diorama and day (the kit gives seronok and the mood reward) */
+ const once = (Q, d) => { if (Q.xd === d) return false; Q.xd = d; return true };
+ const stars = q => q >= 85 ? 3 : q >= 60 ? 2 : 1;
+ const G1 = HF.g1 = { acts: [], TAB, load, ok, imOf, modeOf, setup, bg, spr, sprW, shadow, fig, pop, pt, step, fx, arrow, ring, toD, kbMove, once, stars, blob, rgb, EMO, BGN, have };
+ /* the one hook for "an errand or a yard chore has just finished" (its own reward given): each diorama listens for its own acts (G1.acts) */
+ { const em = emit; emit = function (s2, ev, data) { const r = em.apply(this, arguments); try { if (data && data.act && (ev === "errand" || ev === "yard") && s2 && !s2.visitFrom) for (const f of G1.acts) f(s2, ev, data.act) } catch (e) { fail(e) } return r } }
+
+ /* ================= Reban Ayam ================= */
+ const RB = { W: 250, H: 300, X0: 56, X1: 204, Y0: 150, Y1: 258, RAGA: [208, 290], SIM: [64, 296], FEN: [262, 196] }, LEN = 50;
+ const hit = (a, b, r) => Math.hypot(a.x - b.x, a.y - b.y) <= r;
+ const rbMake = s2 => {
+  const hens = [["ayam1", 80, 196, 0], ["ayam2", 140, 222, 1], ["ayam1", 170, 176, 1], ["ayam2", 100, 240, 0], ["jantan", 150, 190, 0]].map((a, i) => ({ id: i + 1, k: a[0], x: a[1], y: a[2], tx: a[1], ty: a[2], st: "idle", tt: Math.random() * 2, fed: false, laid: false, flip: !!a[3], seekT: 0, pile: 0, T: 0, bob: Math.random() * 6 }));
+  const chicks = [[110, 214], [186, 228]].map((a, i) => ({ id: 20 + i, x: a[0], y: a[1], tx: a[0], ty: a[1], tt: Math.random() * 2, flip: !!i }));
+  return { hens, chicks, piles: [], eggs: [], nid: 1, raga: 0, fights: 0, stolen: 0, shooed: 0, scattered: 0, laidN: 0, M: { st: "away", x: 270, y: 200, t: 0, wake: 7 + Math.random() * 2, n: 0, egg: false, lurk: 0 }, sim: { st: "idle", t: 0, tt: 0 }, cur: { x: 130, y: 210 } }
+ };
+ const nLay = G => G.hens.filter(h => h.k !== "jantan").length;
+ const rbScatter = (G, x, y, A) => {
+  if (G.piles.length >= 5) { A.say("Dedak masih banyak di padang — tunggu ayam makan."); return false }
+  if (G.piles.some(p => Math.hypot(p.x - x, p.y - y) < 14)) { A.say("Taburkan di tempat lain — beri jarak antara longgok."); return false }
+  x = cl(x, RB.X0 - 6, RB.X1 + 6); y = cl(y, RB.Y0, RB.Y1 + 8);
+  G.piles.push({ x, y, t: 0, hen: 0, id: G.nid++ }); G.scattered++; G.sim.st = "talk"; G.sim.tt = .45; A.snd("rustle");
+  for (let k = 0; k < 9; k++) pt(G, { x: RB.SIM[0] + 8, y: RB.SIM[1] - 36, vx: (x - RB.SIM[0]) * .9 + (Math.random() - .5) * 20, vy: -26 - Math.random() * 20, g: 90, life: .7, r: 1, c: ["#e8c24a", "#f0d878", "#d4a73a"][k % 3] });
+  return true
+ };
+ const rbTap = (G, d, A) => {
+  if (G.phase !== "play") return false;
+  const M = G.M; if ((M.st === "come" || M.st === "lurk") && hit(d, { x: M.x, y: M.y - 8 }, 30)) { M.st = "flee"; M.egg = false; G.shooed++; A.snd("hus"); pop(G, M.x, M.y - 24, "Hus!", "#b43c2a"); A.say("🦊 Hus! Musang lari."); return true }
+  let best = null, bd = 1e9; for (const e of G.eggs) if (e.st === "ground") { const dd = Math.hypot(e.x - d.x, e.y - 6 - d.y); if (dd < 20 && dd < bd) { bd = dd; best = e } }
+  if (best) { best.st = "fly"; best.t = 0; best.x0 = best.x; best.y0 = best.y; A.snd("pop"); return true }
+  if (d.y > RB.Y0 - 14 && d.y < RB.Y1 + 22 && d.x > RB.X0 - 14 && d.x < RB.X1 + 14) return rbScatter(G, d.x, d.y, A) || true;
+  return false
+ };
+ const rbUpdate = (G, dt, A) => {
+  step(G, dt); const S3 = G.sim; S3.t += dt; if (S3.tt > 0) { S3.tt -= dt; if (S3.tt <= 0) S3.st = "idle" }
+  if (G.phase === "play") for (const p of G.piles) { p.t += dt; if (p.t > 16 && !p.hen) p.dead = true }
+  G.piles = G.piles.filter(p => !p.dead);
+  /* the hens */
+  for (const h of G.hens) {
+   h.T += dt; h.tt -= dt; const sp = 15;
+   const go = () => { const dx = h.tx - h.x, dy = h.ty - h.y, d = Math.hypot(dx, dy); if (d < .6) return true; const m = Math.min(d, sp * dt); h.x += dx / d * m; h.y += dy / d * m; if (Math.abs(dx) > .8) h.flip = dx < 0; return d - m < .6 };
+   if (G.phase !== "play") { if (h.st === "eat" || h.st === "seek") h.st = "idle"; if (h.tt < 0) { h.tx = cl(h.x + (Math.random() - .5) * 30, RB.X0, RB.X1); h.ty = cl(h.y + (Math.random() - .5) * 18, RB.Y0, RB.Y1); h.tt = 2 + Math.random() * 2 } go(); continue }
+   if (h.st === "idle" || h.st === "done") {
+    if (h.tt < 0) { h.tx = cl(h.x + (Math.random() - .5) * 46, RB.X0, RB.X1); h.ty = cl(h.y + (Math.random() - .5) * 26, RB.Y0, RB.Y1); h.tt = 1.6 + Math.random() * 2.2 } go();
+    if (!h.fed) {
+     const free = G.piles.filter(p => !p.hen).sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y))[0];
+     if (free) { free.hen = h.id; h.pile = free.id; h.st = "seek"; h.tx = free.x; h.ty = free.y; h.seekT = 0 }
+     else if (G.piles.length) { h.seekT += dt; if (h.seekT > 1.8 && Math.random() < dt * 1.0) { const q = G.piles.slice().sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y))[0]; h.pile = q.id; h.st = "seek"; h.tx = q.x; h.ty = q.y; h.contest = true } }
+    }
+   } else if (h.st === "seek") {
+    const q = G.piles.find(p => p.id === h.pile); if (!q) { h.st = "idle"; h.contest = false; continue }
+    h.tx = q.x; h.ty = q.y; if (go()) {
+     const other = q.hen && q.hen !== h.id ? G.hens.find(o => o.id === q.hen) : null;
+     if (other && (other.st === "eat" || (other.st === "seek" && Math.hypot(other.x - q.x, other.y - q.y) < 16))) { h.st = other.st = "fight"; h.T = other.T = 0; h.fo = other.id; other.fo = h.id; h.contest = false; G.fights++; q.hen = 0; A.snd("chirp"); A.say("🐔 Berebut! Taburkan dedak di tempat lain."); pop(G, (h.x + other.x) / 2, h.y - 26, "Berebut!", "#b43c2a"); for (let k = 0; k < 10; k++) pt(G, { x: (h.x + other.x) / 2, y: h.y - 14, vx: (Math.random() - .5) * 60, vy: -18 - Math.random() * 26, g: 60, life: 1, r: 1.1, c: ["#fff", "#e9d8b0", "#b4895a"][k % 3], k: "f" }) }
+     else { if (!q.hen) q.hen = h.id; h.st = "eat"; h.T = 0 }
+    }
+   } else if (h.st === "eat") {
+    if (h.T > 2.4) { const q = G.piles.find(p => p.id === h.pile); if (q) q.dead = true; h.fed = true; h.pile = 0; if (h.k === "jantan") { h.st = "done"; A.snd("chirp"); pop(G, h.x, h.y - 40, "Kukuruyuk!", "#8a4a1a") } else { h.st = "lay"; h.T = 0 } }
+    else if (Math.random() < dt * 9) pt(G, { x: h.x + (h.flip ? -8 : 8), y: h.y - 3, vx: (Math.random() - .5) * 12, vy: -10, g: 60, life: .3, r: .7, c: "#e8c24a" })
+   } else if (h.st === "fight") { h.x += Math.sin(h.T * 30) * dt * 10; if (h.T > 1.4) { h.st = "idle"; h.tt = 1; h.seekT = -3; const q = G.piles.find(p => p.id === h.pile); if (q && q.hen === h.id) q.hen = 0; h.pile = 0 } }
+   else if (h.st === "lay") { if (h.T > 1.25) { h.st = "done"; h.laid = true; G.laidN++; G.eggs.push({ id: G.nid++, x: h.x + (h.flip ? 7 : -7), y: h.y + 3, st: "ground", t: 0 }); A.snd("pop"); pop(G, h.x, h.y - 36, "🥚", "#8a4a1a") } }
+  }
+  for (const c of G.chicks) { c.tt -= dt; if (c.tt < 0) { c.tx = cl(c.x + (Math.random() - .5) * 40, RB.X0 - 4, RB.X1 + 4); c.ty = cl(c.y + (Math.random() - .5) * 22, RB.Y0, RB.Y1 + 6); c.tt = 1 + Math.random() * 2 } const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy); if (d > .6) { const m = Math.min(d, 22 * dt); c.x += dx / d * m; c.y += dy / d * m; if (Math.abs(dx) > .8) c.flip = dx < 0 } }
+  /* the eggs: waiting, or flying into the raga */
+  for (const e of G.eggs) { e.t += dt; if (e.st === "fly") { const k = e.t / .55; if (k >= 1) { e.st = "raga"; G.raga++; A.snd("drop"); pop(G, RB.RAGA[0], RB.RAGA[1] - 34, "+1", "#2f6a4e"); A.say(`🥚 ${G.raga} telur dalam raga`) } } }
+  G.eggs = G.eggs.filter(e => e.st !== "gone");
+  /* the musang */
+  const M = G.M, eggs = G.eggs.filter(e => e.st === "ground");
+  if (G.phase === "play") {
+   if (M.st === "away") { M.wake -= dt; if (M.wake <= 0 && G.t < LEN - 6) { M.st = "come"; M.x = RB.FEN[0] + 10; M.y = RB.FEN[1] + (Math.random() - .5) * 30; M.lurk = 0; M.n++; A.say("🦊 Musang datang! Kutip telur cepat atau halau dia."); A.snd("rustle") } }
+   else if (M.st === "come") {
+    const tg = eggs.sort((a, b) => Math.hypot(a.x - M.x, a.y - M.y) - Math.hypot(b.x - M.x, b.y - M.y))[0];
+    if (!tg) { M.lurk += dt; M.x = lerp(M.x, RB.FEN[0] - 4, Math.min(1, dt * 2)); if (M.lurk > 9) { M.st = "flee" } }
+    else { M.lurk = 0; const dx = tg.x - M.x, dy = tg.y - M.y, d = Math.hypot(dx, dy), m = Math.min(d, 21 * dt); M.x += dx / d * m; M.y += dy / d * m; M.flip = dx > 0; if (d < 7) { tg.st = "gone"; G.stolen++; M.egg = true; M.st = "flee"; A.snd("bad"); pop(G, M.x, M.y - 24, "Telur dicuri!", "#b43c2a"); A.say("🦊 Musang curi satu telur!") } }
+   } else if (M.st === "flee") { M.x += 46 * dt; M.flip = true; if (M.x > RB.FEN[0] + 30) { M.st = "away"; M.egg = false; M.wake = 7 + Math.random() * 3 } }
+  } else if (M.st !== "away") { M.x += 46 * dt; M.flip = true; if (M.x > 290) M.st = "away" }
+ }
+ const rbDone = G => G.t > 9 && G.hens.every(h => h.fed && (h.st === "done")) && G.eggs.every(e => e.st !== "ground" && e.st !== "fly") && G.M.st !== "come" && G.piles.length === 0;
+ const rbEnd = G => {
+  const n = nLay(G), q = G.laidN ? cl(Math.round(G.raga / n * 100 - G.fights * 8 - G.stolen * 4), 15, 100) : 15, st = stars(q);
+  return { score: q, share: q / 100, big: "⭐".repeat(st), unit: `${q} mata`, why: "telur dikutip", h3: G.raga >= n ? "Semua telur selamat! 🥚" : G.raga ? "Ada telur dalam raga! 🧺" : "Belum ada telur… 🐔", eggs: G.raga,
+   lines: [`🥚 Telur dalam raga: ${G.raga}/${n}`, `🐔 Berebut ${G.fights} · 🦊 Dicuri ${G.stolen} · Dihalau ${G.shooed}`, `⏱ ${Math.round(G.t)} s`],
+   diary: `${G.s.name} bagi ayam makan dan kutip ${G.raga} telur di reban: ${"⭐".repeat(st)}.` }
+ };
+ const rbPaint = (G, D, A) => {
+  const F = setup(G, D, A, "reban"); if (!F) return; F.G = G; const g = F.g;
+  bg(F, (g2, W, H) => { const gr = g2.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#cfe6ee"); gr.addColorStop(.25, "#bcd98f"); gr.addColorStop(1, "#9fc476"); g2.fillStyle = gr; g2.fillRect(0, 0, W, H); blob(g2, 130, 205, 84, 58, "rgba(226,204,160,.7)"); g2.fillStyle = "#8a6a44"; g2.fillRect(18, 60, 58, 44); g2.fillStyle = "#b9c0c4"; g2.beginPath(); g2.moveTo(10, 62); g2.lineTo(47, 40); g2.lineTo(84, 62); g2.fill() });
+  const L = [];
+  for (const p of G.piles) L.push({ y: p.y - 1, f: () => { const a = p.t > 12 ? .5 + .5 * Math.sin(p.t * 14) : 1; g.globalAlpha = a; for (let k = 0; k < 9; k++) blob(g, p.x + Math.cos(k * 2.1) * 4.5 * (.5 + hsh(k, p.id) * .6), p.y + Math.sin(k * 2.1) * 2.2, 1.3, .9, ["#e8c24a", "#f0d878", "#d4a73a"][k % 3]); g.globalAlpha = 1 } });
+  for (const e of G.eggs) {
+   if (e.st === "ground") L.push({ y: e.y, f: () => { shadow(F, e.x, e.y, 5, .28); const b = e.t < .5 ? Math.abs(Math.sin(e.t * 9)) * 3 : 0; spr(F, "telur", e.x, e.y - b, 10); if (G.phase === "play" && (G.t < 8 || A.kb())) { /* the hint is drawn below */ } } });
+   else if (e.st === "fly") { const k = cl(e.t / .55, 0, 1), x = lerp(e.x0, RB.RAGA[0], k), y = lerp(e.y0, RB.RAGA[1] - 12, k) - Math.sin(k * Math.PI) * 26; L.push({ y: 999, f: () => spr(F, "telur", x, y, 10, { rot: k * 5 }) }) }
+  }
+  for (const c of G.chicks) L.push({ y: c.y, f: () => { shadow(F, c.x, c.y, 5, .26); spr(F, "anak", c.x, c.y - Math.abs(Math.sin(G.time * 8 + c.id)) * 1.4, 16, { flip: c.flip }) } });
+  for (const h of G.hens) L.push({ y: h.y, f: () => {
+   const big = h.k === "jantan" ? 42 : 36, pk = h.st === "eat" ? Math.abs(Math.sin(h.T * 9)) : 0, wob = h.st === "fight" ? Math.sin(h.T * 40) * .18 : 0, hop = h.st === "fight" ? -Math.abs(Math.sin(h.T * 16)) * 5 : h.st === "lay" ? Math.sin(h.T * 18) * 1.2 : (h.st === "seek" || h.st === "idle") && Math.hypot(h.tx - h.x, h.ty - h.y) > 1 ? -Math.abs(Math.sin(h.T * 11 + h.bob)) * 1.5 : 0;
+   shadow(F, h.x, h.y, 11, .3); spr(F, h.k, h.x, h.y + hop + pk * 2, big, { flip: h.k === "ayam1" ? !h.flip : h.flip, rot: wob + pk * (h.flip ? -.06 : .06) })
+  } });
+  { const M = G.M; if (M.st !== "away") L.push({ y: M.y, f: () => { shadow(F, M.x, M.y, 11, .3); spr(F, "musang", M.x, M.y, 24, { flip: !M.flip }); if (M.egg) spr(F, "telur", M.x + (M.flip ? 9 : -9), M.y - 8, 8) } }) }
+  L.push({ y: RB.RAGA[1], f: () => { shadow(F, RB.RAGA[0], RB.RAGA[1], 15, .3); spr(F, "raga", RB.RAGA[0], RB.RAGA[1], 30); const n = Math.min(G.raga, 6); for (let k = 0; k < n; k++) spr(F, "telur", RB.RAGA[0] - 9 + (k % 3) * 9, RB.RAGA[1] - 19 + (k > 2 ? 3 : 0) - (k > 2 ? 3 : 0), 8, { rot: (k - 2) * .3 }) } });
+  L.push({ y: RB.SIM[1], f: () => { const S3 = G.sim; shadow(F, RB.SIM[0], RB.SIM[1], 13, .32); fig(F, G, S3.st === "talk" ? "talk" : "idle", 0, S3.st === "talk" ? Math.floor(S3.t * 6) % 2 : 0, RB.SIM[0], RB.SIM[1], 66, false); if (G.phase === "play") spr(F, "makan", RB.SIM[0] + 15, RB.SIM[1] - 18, 11) } });
+  L.sort((a, b) => a.y - b.y); for (const l of L) l.f();
+  fx(F);
+  if (G.phase === "play") {
+   const e0 = G.eggs.find(e => e.st === "ground"), M = G.M;
+   if ((M.st === "come" || M.st === "lurk") && (G.t - (M.seen = M.seen || G.t) < 6 || A.kb())) arrow(F, M.x, M.y - 24, G.time, [255, 120, 80]);
+   else if (e0) arrow(F, e0.x, e0.y - 12, G.time, [120, 220, 130]);
+   else if (G.t < 7 && !G.scattered) arrow(F, 130, 205, G.time);
+   if (G.kbd) ring(F, G.cur.x, G.cur.y, 7)
+  }
+ };
+ const RBD = HD.make({
+  id: "reban", title: "🐔 Reban Ayam", aria: "Halaman reban ayam: taburkan dedak, kutip telur ke dalam raga, halau musang", len: LEN, overT: 2.4, child: true, sky: " ",
+  dopt: { w: 250, h: 300, gs: 19, oy: 150, portrait: 1.0, wide: 1.0, cy: 0, people: 1 },
+  scene: { reban: () => { } },
+  init: s2 => { load("reban", () => HF.rebanDio.redraw()); return Object.assign(rbMake(s2), { t0: performance.now() }) },
+  intro: G => `<h3>🐔 Reban Ayam</h3><p>${esc(G.s.name)} bagi ayam makan dan kutip telur di reban.</p><ul><li>👆 <b>Ketik padang</b> untuk taburkan dedak: satu longgok untuk seekor ayam.</li><li>🐔 Kalau longgok tak cukup, ayam <b>berebut</b>!</li><li>🥚 <b>Ketik telur</b> untuk masukkan ke dalam raga. 🦊 <b>Ketik musang</b> untuk halau.</li></ul>`,
+  keys: "anak panah gerak · Ruang tabur / kutip / halau",
+  tip: (G, kb) => G.phase === "play" ? (G.eggs.some(e => e.st === "ground") ? `Ketik telur untuk kutip${kb ? " (Ruang)" : ""}` : G.hens.some(h => !h.fed) ? `Ketik padang untuk taburkan dedak${kb ? " (Ruang)" : ""}` : "Tunggu telur…") : "",
+  score: G => `🥚 ${G.raga}/${nLay(G)} · ⏱ ${Math.max(0, Math.ceil(LEN - G.t))}`,
+  begin: (G, A) => { A.say("🐔 Taburkan dedak — satu longgok seekor ayam!") },
+  progress: G => G.scattered > 0,
+  done: rbDone,
+  update: (G, dt, A) => rbUpdate(G, dt, A),
+  end: rbEnd,
+  paint: rbPaint,
+  down: (G, p, ev, A) => rbTap(G, toD(G, p), A),
+  key: (G, ev, down, A) => { const k = ev.key; if (!down) return false; if (kbMove(G, k, RB.W, RB.H, 9)) return true; if ((k === " " || k === "Enter") && !ev.repeat) { G.kbd = true; return rbTap(G, G.cur, A) } return false },
+  reward: (G, O, s2, R, Q, d) => { if (!G.raga || !once(Q, d)) return; S.eggs = (S.eggs || 0) + G.raga; S.money = (S.money || 0) + G.raga; R.push(`🥚 +${G.raga} telur masuk stok gerai · 💰 +RM ${G.raga}`); try { toast(`🥚 ${s2.name} kutip ${G.raga} telur kampung dalam raga.`) } catch (e) { } },
+  state: G => ({ eggs: G.raga, laid: G.laidN, fights: G.fights, stolen: G.stolen, shooed: G.shooed, scattered: G.scattered, piles: G.piles.length, hens: G.hens.map(h => ({ id: h.id, k: h.k, st: h.st, fed: h.fed })), ground: G.eggs.filter(e => e.st === "ground").map(e => ({ id: e.id, x: Math.round(e.x), y: Math.round(e.y) })), musang: G.M.st, mx: Math.round(G.M.x), my: Math.round(G.M.y), pm: G.pm })
+ });
+ /* tests: design coordinates to the screen; the same taps as a finger */
+ const scr = (idn, x, y) => { const b = document.querySelector(`#${idn} canvas`), T0 = HF[idn.slice(3) + "Dio"], G = T0 && T0.g(); if (!b || !G || !G.Q) return null; const r = b.getBoundingClientRect(); return { x: r.left + x * G.Q * r.width / b.width, y: r.top + y * G.Q * r.height / b.height } };
+ HF.g1.scr = scr;
+ RBD.scr = (x, y) => scr("hfdreban", x, y);
+ RBD.tap = (x, y) => { const G = RBD.g(); if (G) rbTap(G, { x, y }, { say: () => { }, snd: () => { } }) };
+ RBD.RB = RB;
+ /* ---- the links: the hen chores (their reward given first), and the menus ---- */
+ const linkRb = s2 => { try { if (s2 && !s2.visitFrom && !isBaby(s2) && (S.sims || []).includes(s2) && !HF.rebanOff) RBD.daily(s2) } catch (e) { fail(e) } };
+ G1.acts.push((s2, ev, act) => { if ((ev === "yard" && (act === "chickens" || act === "telur")) || (ev === "errand" && (act === "telur" || act === "kp_ayam" || act === "kp_telur"))) linkRb(s2) });
+ { const om = openMenu; openMenu = function (sx, sy, title, sub, items) {
+   try { if (Array.isArray(items) && sub !== "Mod bina" && items.some(i => i && /^(Beri ayam makan|Kutip telur|Beri makan ayam)/.test(String(i.label || ""))) && !items.some(i => i && i.__g1reban)) items.push({ label: "🐔 Main: Reban Ayam", sub: "permainan kecil · diorama", dis: false, __g1reban: true, __go: true, fn: () => { const go = n => { try { if (!RBD.open(act()) && n < 8) setTimeout(() => go(n + 1), 300) } catch (e) { fail(e) } }; setTimeout(() => go(0), 0) } }) } catch (e) { fail(e) }
+   return om.apply(this, arguments)
+  } }
+} catch (e) { fail(e) }
+}
+
+/* ---------- §183. Sapu dan Kemas Halaman — sweep the leaves into the penyodok and tip them into the tong, or put things back where they belong (hf177, on the kit of §119 and the painter of §182).
+   - ~55 s, mode "sapu": drag the penyapu lidi over the daun on the halaman to push them toward the penyodok (bottom left); a leaf that gets into the penyodok stays there (it holds five): when it is full, tap the tong to tip it in.
+     New leaves fall from the tree at 18 s and 30 s. Mode "susun": three selipar and three bola lie about the halaman; drag each to its place: the selipar to the rak, the bola to the bakul mainan (a wrong place: it springs back).
+     Keyboard: arrows move the broom / the hand, Space or Enter tips the penyodok into the tong (sapu) or picks up / puts down (susun).
+   - Linked to ACT.tidy ("Kemas rumah": susun, after its own reward), the Saturday gotong-royong (ERR.hf_gotong at the Balai Raya: sapu, after gotongDone) and the menu of the Kemas rumah / hotspots; once a day from the task; skippable.
+   - Gives seronok and the mood reward (the kit), plus once a day a cleaner house (S.mess) and, for gotong-royong, a little social. Save: S.hfHarian.halaman. Tests: HF.halamanDio, tools/qa/scenes/halaman177.mjs. ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };   /* (outside the first block of the layer: HF and fail are made here) */
+try {
+ const HD = HF.harian, G1 = HF.g1; if (!HD || !G1) throw new Error("§183: §182 tiada");
+ const { setup, bg, spr, shadow, fig, pop, pt, step, fx, arrow, ring, toD, kbMove, once, stars, blob } = G1, { cl, hsh } = HF.Diorama, { esc } = HD;
+ const SW = { W: 250, H: 300, X0: 84, X1: 214, Y0: 122, Y1: 236, PAN: [88, 226], BIN: [204, 224], SIM: [40, 288], RAK: [80, 146], BAK: [196, 232], R: 18, CAP: 5 }, LEN = 55;
+ const swMake = (s2, opt) => {
+  const mode = opt && opt.mode ? opt.mode : (typeof dayIdx === "function" ? dayIdx() : 0) % 2 ? "susun" : "sapu", leaves = [], items = [];
+  if (mode === "sapu") { for (let i = 0; i < 10; i++) { let x, y, n = 0; do { x = SW.X0 + 8 + Math.random() * (SW.X1 - SW.X0 - 16); y = SW.Y0 + 10 + Math.random() * (SW.Y1 - SW.Y0 - 24); n++ } while (n < 40 && (leaves.some(l => Math.hypot(l.x - x, l.y - y) < 14) || (x < 114 && y < 152))); leaves.push({ id: i + 1, x, y, st: "ground", rot: Math.random() * 6.28, fl: Math.random() < .5, v: 0, t: 0, hue: Math.random() }) } }
+  else { const K = ["selipar", "selipar", "selipar", "bola", "bola", "bola"]; K.forEach((k, i) => { let x, y, n = 0; do { x = 86 + Math.random() * 100; y = 172 + Math.random() * 58; n++ } while (n < 40 && items.some(l => Math.hypot(l.x - x, l.y - y) < 24)); items.push({ id: i + 1, k, x, y, x0: x, y0: y, st: "ground", t: 0, drag: false }) }) }
+  return { mode, leaves, items, pan: 0, bin: 0, total: mode === "sapu" ? 12 : 6, falls: 0, wrong: 0, placed: 0, B: { x: 140, y: 200, px: 140, py: 200, vx: 0, vy: 0, on: false }, cur: { x: 140, y: 200 }, sim: { t: 0 }, kind: opt && opt.kind || "" }
+ };
+ const swBroom = (G, x, y) => { const B = G.B; B.px = B.x; B.py = B.y; B.x = cl(x, 8, SW.W - 8); B.y = cl(y, 20, SW.H - 6); B.vx = B.x - B.px; B.vy = B.y - B.py; B.on = true };
+ const swSweep = (G, A) => {
+  const B = G.B; if (!B.on) return; const sp = Math.hypot(B.vx, B.vy);
+  for (const l of G.leaves) {
+   if (l.st !== "ground") continue; const dx = l.x - B.x, dy = l.y - B.y - 2, d = Math.hypot(dx, dy);
+   if (d < SW.R && sp > .15) { const k = (1 - d / SW.R * .4) * .95; l.x = cl(l.x + B.vx * k, 10, SW.W - 10); l.y = cl(l.y + B.vy * k, SW.Y0 - 4, SW.H - 14); l.rot += B.vx * .05; if (Math.random() < .12) A.snd("rustle") }
+   else if (d < 7 && sp <= .15) { l.x += (dx / (d || 1)) * .4; l.y += (dy / (d || 1)) * .4 }
+   const [px, py] = SW.PAN;
+   if (G.pan < SW.CAP && Math.abs(l.x - px) < 15 && l.y > py - 15 && l.y < py + 7) { l.st = "pan"; G.pan++; A.snd("pop"); pop(G, px, py - 20, `${G.pan}/${SW.CAP}`, "#2f6a4e"); if (G.pan >= SW.CAP) A.say("🗑️ Penyodok penuh — ketik tong untuk buang."); }
+  }
+  /* the leaves of the penyodok are shown in it; keep the other leaves out of its box */
+  for (const l of G.leaves) if (l.st === "ground" && G.pan >= SW.CAP && Math.abs(l.x - SW.PAN[0]) < 16 && Math.abs(l.y - SW.PAN[1] + 4) < 11) l.x = SW.PAN[0] + 17 * (l.x >= SW.PAN[0] ? 1 : -1)
+ };
+ const swBuang = (G, A) => {
+  if (G.phase !== "play" || G.mode !== "sapu" || G.pan <= 0) { if (G.mode === "sapu" && G.phase === "play") A.say("Sapu daun ke dalam penyodok dahulu."); return false }
+  const n = G.pan; G.pan = 0; G.bin += n; for (const l of G.leaves) if (l.st === "pan") l.st = "bin"; A.snd("drop"); pop(G, SW.BIN[0], SW.BIN[1] - 44, `+${n}`, "#2f6a4e"); A.say(`🗑️ ${G.bin}/${G.total} daun dibuang`);
+  for (let k = 0; k < n * 2; k++) pt(G, { x: SW.PAN[0], y: SW.PAN[1] - 8, vx: (SW.BIN[0] - SW.PAN[0]) * (.6 + Math.random() * .5), vy: -50 - Math.random() * 30, g: 120, life: .9, r: 1.3, c: ["#c8a24a", "#a8742a", "#d8b45a"][k % 3], k: "f" });
+  return true
+ };
+ const swDown = (G, d, A) => {
+  if (G.phase !== "play") return false;
+  if (G.mode === "sapu") { if (Math.hypot(d.x - SW.BIN[0], d.y - SW.BIN[1] + 18) < 26) { swBuang(G, A); return true } swBroom(G, d.x, d.y); G.B.vx = G.B.vy = 0; G.drag = true; return true }
+  let best = null, bd = 1e9; for (const it of G.items) if (it.st === "ground") { const dd = Math.hypot(it.x - d.x, it.y - 6 - d.y); if (dd < 24 && dd < bd) { bd = dd; best = it } }
+  if (best) { best.drag = true; best.ox = best.x - d.x; best.oy = best.y - d.y; G.held = best; A.snd("pop"); return true }
+  return false
+ };
+ const swMove = (G, p, A) => {
+  const d = toD(G, p);
+  if (G.mode === "sapu") { if (G.drag) { swBroom(G, d.x, d.y); swSweep(G, A) } }
+  else if (G.held) { G.held.x = cl(d.x + G.held.ox, 10, SW.W - 10); G.held.y = cl(d.y + G.held.oy, 20, SW.H - 6) }
+ };
+ const swPlace = (G, it, A) => {
+  const rk = Math.abs(it.x - SW.RAK[0]) < 28 && Math.abs(it.y - SW.RAK[1]) < 26, bk = Math.abs(it.x - SW.BAK[0]) < 24 && Math.abs(it.y - SW.BAK[1]) < 22, want = it.k === "selipar" ? "rak" : "bakul";
+  it.drag = false; if (G.held === it) G.held = null;
+  if ((rk && want === "rak") || (bk && want === "bakul")) { it.st = "placed"; G.placed++; A.snd("drop"); pop(G, it.x, it.y - 18, "Betul!", "#2f6a4e"); A.say(`✅ ${G.placed}/${G.total} barang di tempatnya`); for (let k = 0; k < 6; k++) pt(G, { x: it.x, y: it.y - 8, vx: (Math.random() - .5) * 40, vy: -30 * Math.random(), g: 80, life: .5, r: 1, c: "#ffd60a" }) }
+  else if (rk || bk) { G.wrong++; A.snd("bad"); pop(G, it.x, it.y - 18, it.k === "selipar" ? "Selipar ke rak!" : "Bola ke bakul!", "#b43c2a"); A.say(it.k === "selipar" ? "Bukan situ — selipar dimasukkan ke rak kasut." : "Bukan situ — bola dimasukkan ke bakul mainan."); it.st = "back"; it.t = 0 }
+ };
+ const swUp = (G, ev, A) => { if (G.mode === "sapu") { G.drag = false; G.B.vx = G.B.vy = 0; return } if (G.held) swPlace(G, G.held, A) };
+ const swUpdate = (G, dt, A) => {
+  step(G, dt); G.sim.t += dt;
+  if (G.phase === "play") {
+   if (G.mode === "sapu") {
+    if (G.falls < 2 && G.t > 14 + G.falls * 10) { G.falls++; const x = SW.X0 + 20 + Math.random() * (SW.X1 - SW.X0 - 40), y = SW.Y0 + 20 + Math.random() * 60; G.leaves.push({ id: G.leaves.length + 1, x, y, st: "ground", rot: 1, fl: false, v: 0, t: 0, fall: 1, hue: Math.random() }); A.snd("rustle"); A.say("🍂 Daun gugur lagi dari pokok!") }
+    for (const l of G.leaves) if (l.fall > 0) l.fall = Math.max(0, l.fall - dt * 1.6)
+    if (G.B.on && !G.drag) { G.B.vx *= .5; G.B.vy *= .5 }
+   }
+   for (const it of G.items) if (it.st === "back") { it.t += dt; const k = Math.min(1, it.t / .35); it.x += (it.x0 - it.x) * k * .3; it.y += (it.y0 - it.y) * k * .3; if (it.t > .4) { it.x = it.x0; it.y = it.y0; it.st = "ground" } }
+  }
+ };
+ const swDone = G => G.mode === "sapu" ? G.falls >= 2 && G.leaves.every(l => l.st === "bin") : G.placed >= G.total;
+ const swEnd = G => {
+  const base = G.mode === "sapu" ? (G.bin + G.pan * .5) / Math.max(1, G.leaves.length) : G.placed / G.total, late = Math.max(0, G.t - 38) * .5, q = base > 0 ? cl(Math.round(base * 100 - G.wrong * 6 - late), 15, 100) : 15, st = stars(q);
+  const go = G.kind === "gotong";
+  return { score: q, share: q / 100, big: "⭐".repeat(st), unit: `${q} mata`, why: go ? "halaman bersih" : "rumah kemas", h3: base >= .99 ? (go ? "Halaman berkilat! 🧹" : "Semua kemas! 🏡") : base > .5 ? "Hampir bersih! ✨" : "Boleh kemas lagi… 🧹",
+   lines: G.mode === "sapu" ? [`🍂 Daun dibuang: ${G.bin}/${G.leaves.length}`, `⏱ ${Math.round(G.t)} s`] : [`🏡 Barang di tempatnya: ${G.placed}/${G.total}`, `❌ Salah tempat ${G.wrong} · ⏱ ${Math.round(G.t)} s`],
+   diary: G.mode === "sapu" ? `${G.s.name} sapu halaman${go ? " semasa gotong-royong" : ""}: ${"⭐".repeat(st)}.` : `${G.s.name} kemaskan barang di halaman: ${"⭐".repeat(st)}.` }
+ };
+ const swPaint = (G, D, A) => {
+  const F = setup(G, D, A, "sapu"); if (!F) return; F.G = G; const g = F.g;
+  bg(F, (g2, W, H) => { const gr = g2.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#d3e6ee"); gr.addColorStop(.3, "#bfdc95"); gr.addColorStop(1, "#a4c87a"); g2.fillStyle = gr; g2.fillRect(0, 0, W, H); blob(g2, 140, 190, 90, 62, "rgba(226,204,160,.55)"); g2.fillStyle = "#8a6a44"; g2.fillRect(16, 40, 62, 48); g2.fillStyle = "#b9c0c4"; g2.beginPath(); g2.moveTo(8, 42); g2.lineTo(47, 20); g2.lineTo(86, 42); g2.fill() });
+  const L = [];
+  if (G.mode === "sapu") {
+   L.push({ y: SW.BIN[1], f: () => { shadow(F, SW.BIN[0], SW.BIN[1], 15, .3); spr(F, "tong", SW.BIN[0], SW.BIN[1], 40); if (G.bin) { g.font = "800 8px system-ui"; g.textAlign = "center"; g.fillStyle = "#fff"; g.fillText(String(G.bin), SW.BIN[0], SW.BIN[1] - 14) } } });
+   L.push({ y: SW.PAN[1] + 2, f: () => { shadow(F, SW.PAN[0], SW.PAN[1] + 2, 14, .28); spr(F, "penyodok", SW.PAN[0], SW.PAN[1] + 4, 22, { rot: -.15 }); for (let k = 0; k < G.pan; k++) spr(F, "daun", SW.PAN[0] - 8 + k * 4, SW.PAN[1] - 4 - (k % 2) * 2, 8, { rot: k * 1.3 + .5 }) } });
+   for (const l of G.leaves) if (l.st === "ground") L.push({ y: l.y, f: () => { const fl = l.fall || 0; shadow(F, l.x, l.y, 5, .16); spr(F, "daun", l.x, l.y - fl * 70, 15, { rot: l.rot + fl * 3, flip: l.fl, ay: .5, sy: .72, a: 1 - fl * .3 }) } });
+   const B = G.B; L.push({ y: 999, f: () => { if (!B.on && G.phase !== "play") return; const bx = B.on ? B.x : 140, by = B.on ? B.y : 200; g.save(); g.translate(bx, by); g.rotate(Math.PI + .38 + Math.sin(G.time * 12) * (G.drag ? Math.min(.2, Math.hypot(B.vx, B.vy) * .03) : 0)); spr(F, "penyapu", 0, 0, 56, { ay: 0 }); g.restore() } });
+  } else {
+   L.push({ y: SW.RAK[1], f: () => { shadow(F, SW.RAK[0], SW.RAK[1], 20, .3); spr(F, "rak", SW.RAK[0], SW.RAK[1] + 12, 38); let n = 0; for (const it of G.items) if (it.st === "placed" && it.k === "selipar") { spr(F, "selipar", SW.RAK[0] - 8 + (n % 2) * 14, SW.RAK[1] - 4 + Math.floor(n / 2) * 9, 11); n++ } } });
+   L.push({ y: SW.BAK[1], f: () => { shadow(F, SW.BAK[0], SW.BAK[1], 18, .3); spr(F, "bakul", SW.BAK[0], SW.BAK[1] + 2, 30); let n = 0; for (const it of G.items) if (it.st === "placed" && it.k === "bola") { spr(F, "bola", SW.BAK[0] - 8 + n * 7, SW.BAK[1] - 10 - (n % 2) * 2, 10); n++ } } });
+   for (const it of G.items) if (it.st !== "placed") L.push({ y: it.drag ? 998 : it.y, f: () => { shadow(F, it.x, it.y, it.k === "bola" ? 6 : 8, it.drag ? .18 : .28); const h = it.k === "bola" ? 13 : 13; spr(F, it.k, it.x, it.y - (it.drag ? 5 : 0), h, { sx: it.drag ? 1.18 : 1, sy: it.drag ? 1.18 : 1 }) } });
+  }
+  L.push({ y: SW.SIM[1], f: () => { shadow(F, SW.SIM[0], SW.SIM[1], 13, .3); fig(F, G, "idle", 1, 0, SW.SIM[0], SW.SIM[1], 66, false) } });
+  L.sort((a, b) => a.y - b.y); for (const l of L) l.f();
+  fx(F);
+  if (G.phase === "play") {
+   if (G.mode === "sapu") { if (G.pan >= SW.CAP) arrow(F, SW.BIN[0], SW.BIN[1] - 42, G.time, [140, 220, 140]); else if (G.t < 6 && !G.B.on) arrow(F, 130, 180, G.time); if (G.kbd) ring(F, G.cur.x, G.cur.y, 5) }
+   else { if (G.t < 6 && !G.placed) { const it = G.items.find(i => i.st === "ground"); if (it) arrow(F, it.x, it.y - 12, G.time) } if (G.kbd) ring(F, G.cur.x, G.cur.y, 6) }
+  }
+ };
+ const SD = HD.make({
+  id: "halaman", title: "🧹 Kemas Halaman", aria: "Halaman rumah: sapu daun ke penyodok dan buang ke tong, atau susun barang ke tempatnya", len: LEN, overT: 2.4, child: true, sky: " ",
+  dopt: { w: 250, h: 300, gs: 19, oy: 150, portrait: 1.0, wide: 1.0, cy: 0, people: 1 },
+  scene: { halaman: () => { } },
+  init: (s2, opt) => { G1.load("sapu", () => HF.halamanDio.redraw()); return Object.assign(swMake(s2, opt), { t0: performance.now() }) },
+  intro: G => G.mode === "sapu"
+   ? `<h3>🧹 ${G.kind === "gotong" ? "Gotong-royong: sapu halaman" : "Sapu halaman"}</h3><p>${esc(G.s.name)} sapu daun yang gugur di halaman.</p><ul><li>🧹 <b>Seret</b> penyapu untuk tolak daun ke <b>penyodok</b> (kiri bawah).</li><li>🗑️ Bila penyodok penuh, <b>ketik tong</b> untuk buang.</li></ul>`
+   : `<h3>🏡 Kemas halaman</h3><p>${esc(G.s.name)} kemaskan barang yang bersepah di halaman.</p><ul><li>🩴 <b>Seret selipar</b> ke rak kasut.</li><li>⚽ <b>Seret bola</b> ke bakul mainan.</li></ul>`,
+  keys: "anak panah gerak · Ruang buang / angkat / letak",
+  tip: (G, kb) => G.phase === "play" ? (G.mode === "sapu" ? (G.pan >= SW.CAP ? `Ketik tong untuk buang${kb ? " (Ruang)" : ""}` : "Seret penyapu: tolak daun ke penyodok") : "Seret barang ke tempat yang betul") : "",
+  score: G => (G.mode === "sapu" ? `🍂 ${G.bin}/${G.leaves.length}` : `🏡 ${G.placed}/${G.total}`) + ` · ⏱ ${Math.max(0, Math.ceil(LEN - G.t))}`,
+  begin: (G, A) => { A.say(G.mode === "sapu" ? "🧹 Tolak daun ke penyodok!" : "🏡 Letak setiap barang di tempatnya!") },
+  progress: G => G.bin > 0 || G.pan > 0 || G.placed > 0,
+  done: swDone,
+  update: swUpdate,
+  end: swEnd,
+  paint: swPaint,
+  down: (G, p, ev, A) => swDown(G, toD(G, p), A),
+  move: (G, p, ev, A) => swMove(G, p, A),
+  up: (G, ev, A) => { swUp(G, ev, A) },
+  key: (G, ev, down, A) => {
+   const k = ev.key; if (!down) return false;
+   if (kbMove(G, k, SW.W, SW.H, 8)) { if (G.mode === "sapu") { swBroom(G, G.cur.x, G.cur.y); swSweep(G, A) } else if (G.held) { G.held.x = G.cur.x; G.held.y = G.cur.y } return true }
+   if ((k === " " || k === "Enter") && !ev.repeat) {
+    G.kbd = true; if (G.mode === "sapu") return swBuang(G, A);
+    if (G.held) { swPlace(G, G.held, A); return true }
+    let best = null, bd = 1e9; for (const it of G.items) if (it.st === "ground") { const dd = Math.hypot(it.x - G.cur.x, it.y - G.cur.y); if (dd < bd) { bd = dd; best = it } } if (best) { best.drag = true; best.ox = 0; best.oy = 0; G.held = best; G.cur.x = best.x; G.cur.y = best.y; return true }
+   }
+   return false
+  },
+  reward: (G, O, s2, R, Q, d) => {
+   if (O.share < .5 || !once(Q, d)) return; try { S.mess = Math.max(0, (S.mess || 0) - 2 * O.share) } catch (e) { }
+   if (G.kind === "gotong") { try { s2.needs.social = clamp(s2.needs.social + 6, 0, 100) } catch (e) { } R.push("🤝 Sosial +6 · halaman kampung bersih"); try { toast(`🧹 ${s2.name} sapu halaman bersama jiran.`) } catch (e) { } }
+   else { R.push("🏡 Rumah lebih kemas"); try { toast(`🧹 ${s2.name} kemas halaman. Cantik!`) } catch (e) { } }
+  },
+  state: G => ({ mode: G.mode, pan: G.pan, bin: G.bin, total: G.total, wrong: G.wrong, placed: G.placed, leaves: G.leaves.map(l => ({ id: l.id, x: Math.round(l.x), y: Math.round(l.y), st: l.st })), items: G.items.map(i => ({ id: i.id, k: i.k, x: Math.round(i.x), y: Math.round(i.y), st: i.st })), kind: G.kind, pm: G.pm })
+ });
+ SD.scr = (x, y) => HF.g1.scr("hfdhalaman", x, y);
+ SD.SW = SW;
+ SD.drag = (a, b, n) => { const G = SD.g(); if (!G) return; const A = { say: () => { }, snd: () => { } }; swDown(G, { x: a[0], y: a[1] }, A); const N = n || 12; for (let k = 1; k <= N; k++) { swMove(G, { x: (a[0] + (b[0] - a[0]) * k / N) * G.Q, y: (a[1] + (b[1] - a[1]) * k / N) * G.Q }, A); swUpdate(G, .02, A) } swUp(G, null, A) };
+ SD.buang = () => { const G = SD.g(); return G ? swBuang(G, { say: () => { }, snd: () => { } }) : false };
+ /* ---- the links ---- */
+ const linkSw = (s2, o) => { try { if (s2 && !s2.visitFrom && !isBaby(s2) && (S.sims || []).includes(s2) && !HF.halamanOff) SD.daily(s2, o) } catch (e) { fail(e) } };
+ { const fi = finish; finish = function (s2, c2) { const r = fi.apply(this, arguments); try { if (c2 && c2.act === "tidy") linkSw(s2, { mode: "susun" }) } catch (e) { fail(e) } return r } }
+ G1.acts.push((s2, ev, act) => { if (ev === "errand" && act === "hf_gotong") linkSw(s2, { mode: "sapu", kind: "gotong" }) });   /* the Saturday gotong-royong, after gotongDone */
+ { const om = openMenu; openMenu = function (sx, sy, title, sub, items) {
+   try { if (Array.isArray(items) && sub !== "Mod bina" && items.some(i => i && /^Kemas rumah/.test(String(i.label || ""))) && !items.some(i => i && i.__g1sapu)) items.push({ label: "🧹 Main: Kemas Halaman", sub: "permainan kecil · diorama", dis: false, __g1sapu: true, __go: true, fn: () => { const go = n => { try { if (!SD.open(act(), { mode: Math.random() < .5 ? "sapu" : "susun" }) && n < 8) setTimeout(() => go(n + 1), 300) } catch (e) { fail(e) } }; setTimeout(() => go(0), 0) } }) } catch (e) { fail(e) }
+   return om.apply(this, arguments)
+  } }
+} catch (e) { fail(e) }
+}
+
+/* ---------- §184. Kerja Rumah Anak (PR) — three short questions at the study desk: a sifir, a Bahasa Melayu spelling, and numbers in order (hf177, on the kit of §119 and the painter of §182).
+   - ~60 s: seen from above like the writer (hf182, the owner's picture): a wooden desk with an open notebook in the middle, a window and a bookshelf behind it, a pencil on the desk; the RIGHT hand holds a pencil and writes on the right page, the LEFT hand lies flat on the left page
+     (one painted backdrop and the hands as separate layers, all painted on Hugging Face, tools/hf/gelombang1.py keys latar-pr, pr-pensel, pr-kanan1-3, pr-kiri1-3; the skin is the one nearest to the Sim's own, the sleeve is cream; the pencil tip draws small pencil lines on the page while a question is open,
+     the lines stay until the next question). No Sim, no chair, no room. Three questions, one of each kind in a random order: "7 × 6 = ?" (pick the answer of four),
+     "🐱 KU_CING" (pick the missing letter of four), "put 4 numbers in order" (tap them from the smallest). Short and clear: the question and the answers are big buttons under the picture (1–4 on a keyboard).
+     A first right answer is 10, a right answer on the second try 5, a wrong second try or 25 s gone shows the answer and gives 0. A child gets the easier numbers (sifir up to 9 × 9; a teen or a grown-up up to 12 × 12).
+   - Linked to "Buat kerja rumah" (ACT.homework, the want hw "Siapkan kerja rumah": after its own reward) and the menu of that act on the komputer and the rak buku; once a day from the task; skippable.
+   - Gives seronok and the mood reward (the kit), plus once a day Logik (skill) and a little gred (s2.grade); the homework counts as done (s2.hwToday). Save: S.hfHarian.pr. Tests: HF.prDio, tools/qa/scenes/pr177.mjs. ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };   /* (outside the first block of the layer: HF and fail are made here) */
+try {
+ const HD = HF.harian, G1 = HF.g1; if (!HD || !G1) throw new Error("§184: §182 tiada");
+ const { setup, bg, spr, sprW, shadow, pop, pt, step, fx, once, stars, blob, TAB, rgb, imOf, ok } = G1, { cl } = HF.Diorama, { esc } = HD;
+ const PRD = { W: 250, H: 300, TQ: 25, PAGE: [131, 163, 209, 266], PAPER: [169, 190], PEN: [64, 156, 24], RW: 80, LS: .5, LP: [-66, 226], WR: { x0: 134, x1: 170, y0: 186, dy: 7, n: 4, T: 2.5, W: 2.1 } }, LEN = 85;   /* hf182: PAGE = the right page of the painted notebook (x0, y0, x1, y1), PAPER = where the answer marks pop, PEN = the pencil on the desk (x, y, height), RW = how far the right hand reaches to the right of its pencil tip (design units; its picture is scaled to it), LS = design units per picture pixel of the left hand, LP = where the left hand's arm leaves the frame, WR = the lines the pencil writes on the page */
+ const WORDS = [["kucing", "🐱"], ["buku", "📕"], ["rumah", "🏠"], ["ayam", "🐔"], ["bunga", "🌸"], ["kereta", "🚗"], ["mangga", "🥭"], ["pisang", "🍌"], ["sekolah", "🏫"], ["nasi", "🍚"], ["ikan", "🐟"], ["basikal", "🚲"],
+  ["pensel", "✏️"], ["kasut", "👟"], ["bulan", "🌙"], ["bintang", "⭐"], ["kelapa", "🥥"], ["topi", "🧢"], ["payung", "☂️"], ["bola", "⚽"]];
+ const shuf = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+ const genQ = (kind, lv) => {
+  if (kind === "sifir") {
+   const m = lv > 1 ? 12 : 9, a = rnd(2, m), b = rnd(2, m), ans = a * b, set = new Set([ans]);
+   for (const c of shuf([ans + a, ans - a, ans + b, ans - b, ans + 1, ans - 1, ans + 2, ans + 10, ans - 10, ans + 4])) { if (set.size >= 4) break; if (c > 0) set.add(c) }
+   return { kind, sub: "Sifir", text: `${a} × ${b} = ?`, ch: shuf([...set]).map(String), ans: String(ans) }
+  }
+  if (kind === "eja") {
+   const [w, e] = WORDS[rnd(0, WORDS.length - 1)], i = rnd(1, w.length - 2), c0 = w[i], set = new Set([c0]), L = "abcdefghijklmnoprstuwy";
+   for (const c of shuf([...L])) { if (set.size >= 4) break; set.add(c) }
+   return { kind, sub: "Eja perkataan", text: `${e}  ${w.slice(0, i).toUpperCase()}_${w.slice(i + 1).toUpperCase()}`, ch: shuf([...set]).map(c => c.toUpperCase()), ans: c0.toUpperCase() }
+  }
+  const set = new Set(); while (set.size < 4) set.add(lv > 1 ? rnd(8, 99) : rnd(1, 30));
+  const nums = [...set], sorted = nums.slice().sort((a, b) => a - b).map(String);
+  return { kind: "susun", sub: "Susun nombor", text: "Ketik nombor dari yang paling kecil", ch: shuf(nums.map(String)), ans: sorted.join(","), sorted }
+ };
+ const prMake = (s2, opt) => {
+  const lv = s2.stage === "child" ? 1 : 2, kinds = shuf(["sifir", "eja", "susun"]), qs = kinds.map(k => genQ(k, lv));
+  if (opt && opt.kinds) { qs.length = 0; for (const k of opt.kinds) qs.push(genQ(k, lv)) }
+  return { qs, qi: 0, tq: 0, tries: 0, sc: [], picked: [], dead: [], lock: 0, fb: null, sim: { t: 0, wr: 0 }, wt: 0, ink: [], lift: 1, lv }
+ };
+ const cur = G => G.qs[G.qi];
+ const nextQ = (G, A) => { G.qi++; G.tq = 0; G.tries = 0; G.picked = []; G.dead = []; G.fb = null; G.ink = []; G.wt = 0; if (G.qi < G.qs.length) A.say(`✏️ Soalan ${G.qi + 1} daripada ${G.qs.length}: ${G.qs[G.qi].sub}`) };
+ const resolve = (G, A, pts, good) => {
+  G.sc[G.qi] = pts; G.lock = 1.05; G.fb = { ok: good, t: 0, pts };
+  const q = cur(G); A.snd(good ? "ding" : "bad");
+  if (good) { pop(G, PRD.PAPER[0], PRD.PAPER[1] - 24, pts === 10 ? "Betul! ⭐" : "Betul!", "#2f6a4e"); for (let k = 0; k < 12; k++) pt(G, { x: PRD.PAPER[0], y: PRD.PAPER[1] - 16, vx: (Math.random() - .5) * 90, vy: -30 - Math.random() * 50, g: 100, life: .8, r: 1.3, c: ["#ffd60a", "#fff", "#9fd8a0"][k % 3] }) }
+  else { pop(G, PRD.PAPER[0], PRD.PAPER[1] - 24, "Jawapan: " + (q.kind === "susun" ? q.sorted.join(" < ") : q.ans), "#b43c2a") }
+  A.say(good ? (pts === 10 ? "✅ Betul sekali!" : "✅ Betul, kali kedua!") : `❎ Jawapannya: ${q.kind === "susun" ? q.sorted.join(" → ") : q.ans}`)
+ };
+ const answer = (G, v, A) => {
+  if (G.phase !== "play" || G.lock > 0 || G.qi >= G.qs.length) return false;
+  const q = cur(G); if (G.dead.includes(v) || G.picked.includes(v)) return false;
+  if (q.kind === "susun") {
+   const want = q.sorted[G.picked.length];
+   if (v === want) { G.picked.push(v); A.snd("pop"); if (G.picked.length === q.sorted.length) resolve(G, A, G.tries ? 5 : 10, true) }
+   else { G.tries++; A.snd("bad"); G.shake = .4; if (G.tries >= 2) resolve(G, A, 0, false); else { pop(G, PRD.PAPER[0], PRD.PAPER[1] - 24, "Cuba lagi", "#b43c2a"); A.say("Bukan yang itu — cari nombor paling kecil yang tinggal.") } }
+   return true
+  }
+  if (v === q.ans) { resolve(G, A, G.tries ? 5 : 10, true); return true }
+  G.tries++; G.dead.push(v); A.snd("bad"); G.shake = .4;
+  if (G.tries >= 2) resolve(G, A, 0, false); else { pop(G, PRD.PAPER[0], PRD.PAPER[1] - 24, "Cuba lagi", "#b43c2a"); A.say("Bukan itu — cuba sekali lagi.") }
+  return true
+ };
+ const prUpdate = (G, dt, A) => {
+  step(G, dt); G.sim.t += dt; if (G.shake > 0) G.shake -= dt;
+  { const wr = G.phase === "play" && !(G.lock > 0) && G.qi < G.qs.length; G.lift += ((wr ? 0 : 1) - G.lift) * Math.min(1, dt * 7); if (wr) { G.wt += dt; inkAdd(G) } }
+  if (G.phase !== "play") return;
+  if (G.lock > 0) { G.lock -= dt; if (G.fb) G.fb.t += dt; if (G.lock <= 0) nextQ(G, A); return }
+  if (G.qi >= G.qs.length) return;
+  G.tq += dt; if (G.tq > PRD.TQ) { G.tries = 2; resolve(G, A, 0, false) }
+ };
+ const prEnd = G => {
+  const tot = G.sc.reduce((s, v) => s + (v || 0), 0), q = Math.max(15, Math.round(tot / (G.qs.length * 10) * 100)), st = stars(q), ok = G.sc.filter(v => v > 0).length;
+  return { score: q, share: q / 100, big: "⭐".repeat(st), unit: `${q} mata`, why: "siap kerja rumah", h3: ok === G.qs.length ? (st === 3 ? "PR siap, semua betul! 📚" : "PR siap! ✏️") : ok ? "PR hampir siap… 📖" : "Belajar lagi, ya… 📖", ok, tot,
+   lines: [`✏️ Betul: ${ok}/${G.qs.length} soalan`, `📊 Markah: ${tot}/${G.qs.length * 10}`, `⏱ ${Math.round(G.t)} s`], diary: `${G.s.name} siapkan kerja rumah (${ok}/${G.qs.length} betul): ${"⭐".repeat(st)}.` }
+ };
+ /* hf180: the pencil tip writes on the right page of the open book: lines of small up-and-down strokes left to right (WR), a short lift to the start of the next line; the strokes stay on the page until the next question */
+ const wrAt = t => {
+  const W = PRD.WR, c = Math.floor(t / W.T), w = t - c * W.T, ln = c % W.n, wr = w < W.W, f = wr ? w / W.W : 1 - (w - W.W) / (W.T - W.W), e = wr ? f : f * f * (3 - 2 * f), amp = .5 + .5 * Math.sin(t * 5.3);
+  return { x: W.x0 + (W.x1 - W.x0) * (wr ? e : 1 - e) + (wr ? Math.sin(t * 17) * .9 : 0), y: W.y0 + ln * W.dy + (wr ? Math.sin(t * 31) * 1.15 * amp : -1.6 * Math.sin(f * 3.14159)), ln, wr }
+ };
+ const inkAdd = G => {
+  const q = wrAt(G.wt), I = G.ink, l = I[I.length - 1];
+  if (!q.wr) { if (l && !l.end) l.end = 1; return }
+  if (!l || l.end || l.ln !== q.ln) I.push({ ln: q.ln, p: [[q.x, q.y]] }); else l.p.push([q.x, q.y]);
+  if (I.length > 12) I.shift()
+ };
+ const SKIN = [[175, 1], [115, 2], [0, 3]];
+ const skinIx = s2 => { try { const k = HF.Diorama.palOf(s2).skin, L = k ? .299 * k[0] + .587 * k[1] + .114 * k[2] : 140; return SKIN.find(a => L >= a[0])[1] } catch (e) { return 2 } };
+ const handOf = s2 => "tangan" + skinIx(s2), leftOf = s2 => "kiri" + skinIx(s2);
+ const handAt = G => { const q = wrAt(G.wt), lf = G.lift * 3.2; return { x: q.x, y: q.y - lf, tip: [q.x, q.y - lf], q } };
+ const prInk = (g, G) => {
+  g.save(); g.lineJoin = g.lineCap = "round"; g.strokeStyle = "rgba(62,64,86,.8)"; g.lineWidth = .7;
+  for (const s3 of G.ink) { if (s3.p.length < 2) continue; g.beginPath(); g.moveTo(s3.p[0][0], s3.p[0][1]); for (let i = 1; i < s3.p.length; i++) g.lineTo(s3.p[i][0], s3.p[i][1]); g.stroke() }
+  g.restore()
+ };
+ /* the painted right hand: its arm comes from beyond the frame (bottom right), so the sprite turns about the end of the arm and the pencil tip follows the writing point exactly */
+ const rHand = (F, G, nm, H) => {
+  const g = F.g, T = TAB.pr[nm], K = TAB.pr[nm + "_k"]; if (!T || !K) return null;
+  const rs = PRD.RW / ((1 - K[0]) * T[2]), sw = T[2] * rs, sh = T[3] * rs, W = PRD.WR, Q0 = [W.x0, W.y0], d = [(K[2] - K[0]) * sw, (K[3] - K[1]) * sh], P = [Q0[0] + d[0], Q0[1] + d[1]];
+  const r1 = [H.tip[0] - P[0], H.tip[1] - P[1]], th = Math.atan2(r1[1], r1[0]) - Math.atan2(-d[1], -d[0]), c = Math.cos(th), sn = Math.sin(th);
+  const tx = P[0] + c * -d[0] - sn * -d[1], ty = P[1] + sn * -d[0] + c * -d[1], P2 = [P[0] + H.tip[0] - tx, P[1] + H.tip[1] - ty];
+  g.save(); g.translate(P2[0], P2[1]); g.rotate(th); const I = imOf("pr").a; g.drawImage(I, T[0], T[1], T[2], T[3], -K[2] * sw, -K[3] * sh, sw, sh); g.restore(); return { w: sw, h: sh }
+ };
+ const lHand = (F, G, nm) => {
+  const g = F.g, T = TAB.pr[nm], K = TAB.pr[nm + "_k"]; if (!T || !K) return null;
+  const sw = T[2] * PRD.LS, sh = T[3] * PRD.LS, t = G.sim.t, hold = G.lock > 0 || G.wt < .5 ? 1 : 0; G.lh = (G.lh || 0) + (hold - (G.lh || 0)) * .12;
+  const ox = Math.sin(t * 1.1) * .35 + G.lh * 2.4, oy = Math.sin(t * .8 + 1) * .3 - G.lh * 1.2, th = Math.sin(t * .9) * .008 + G.lh * .02, I = imOf("pr").a;
+  g.save(); g.translate(PRD.LP[0] + ox, PRD.LP[1] + oy); g.rotate(th); g.drawImage(I, T[0], T[1], T[2], T[3], -K[2] * sw, -K[3] * sh, sw, sh); g.restore(); return { w: sw, h: sh }
+ };
+ const prHand = (F, G) => {   /* both hands: the right one writing, the left one on the page; a soft shadow on the page under each; the code fallback is two plain hands and a pencil */
+  const g = F.g, H = handAt(G), nm = G.hnd || (G.hnd = handOf(G.s)), nl = G.hndL || (G.hndL = leftOf(G.s)), pa = F.mode === "paint" && TAB.pr[nm] && TAB.pr[nm + "_k"];
+  const shad = (x, y, rx, ry, a) => { g.save(); g.translate(x, y); g.scale(1, ry / rx); const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, `rgba(70,50,30,${a})`); gr.addColorStop(1, "rgba(70,50,30,0)"); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, 6.2832); g.fill(); g.restore() };
+  if (pa) {
+   shad(H.tip[0] + 10, H.tip[1] + 8, 18, 7, .22 * (1 - G.lift * .6)); shad(78, 222, 30, 7, .14);
+   (G.painted = G.painted || {}).hand = nm; G.painted.left = nl; lHand(F, G, nl); rHand(F, G, nm, H); return { nm }
+  }
+  const pal = HF.Diorama.palOf(G.s), sk = rgb(pal.skin), sl = "#e9dcc0"; shad(H.tip[0] + 10, H.tip[1] + 6, 20, 8, .2);
+  const tx = H.tip[0], ty = H.tip[1], poly = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach((p2, i) => i ? g.lineTo(p2[0], p2[1]) : g.moveTo(p2[0], p2[1])); g.closePath(); g.fill() }, el = (x, y, rx, ry, rot) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, 6.2832); g.fill() };
+  poly([[0, 226], [0, 262], [66, 250], [66, 222]], sl); g.fillStyle = sk; el(80, 236, 14, 10, -.2); for (let k = 0; k < 4; k++) el(100 + k * 2, 226 + k * 6.5 - 2, 14, 2.6, -.25 + k * .08);   /* the left hand: sleeve from the left edge, palm and four fingers */
+  poly([[tx + 28, ty - 8], [tx + 48, ty - 16], [PRD.W, PRD.H], [PRD.W - 40, PRD.H]], sl);   /* the right arm from the lower right */
+  g.save(); g.lineCap = "round"; g.strokeStyle = "#e8b923"; g.lineWidth = 3.2; g.beginPath(); g.moveTo(tx + 3, ty - 2); g.lineTo(tx + 52, ty - 38); g.stroke(); g.strokeStyle = "#d96a7a"; g.beginPath(); g.moveTo(tx + 52, ty - 38); g.lineTo(tx + 56, ty - 41); g.stroke(); g.restore();
+  g.fillStyle = sk; el(tx + 36, ty - 12, 14, 10, -.5); el(tx + 26, ty - 22, 8, 4, -.7);
+  (G.painted = G.painted || {}).hand = null; G.painted.left = null; return { nm: null }
+ };
+ const prPaint = (G, D, A) => {
+  const F = setup(G, D, A, "pr"); if (!F) return; F.G = G; const g = F.g;
+  const sh = G.shake > 0 ? Math.sin(G.shake * 60) * 1.4 : 0, pn = PRD.PEN;
+  if (F.mode === "paint") {
+   bg(F, () => { });
+   spr(F, "pensel", pn[0], pn[1], pn[2], { ay: .5 });
+  } else {
+   bg(F, (g2, W, H) => { g2.fillStyle = "#f4ead2"; g2.fillRect(0, 0, W, H); g2.fillStyle = "#cfe3ee"; g2.fillRect(14, 20, 70, 56); g2.fillStyle = "#c99a62"; g2.fillRect(142, 36, 88, 66); g2.fillStyle = "#e6c48f"; g2.fillRect(0, 148, W, H - 148) });
+   g.fillStyle = "#fffdf4"; g.strokeStyle = "#8a7a60"; g.lineWidth = .8; g.beginPath(); g.moveTo(70 + sh, 172); g.lineTo(130 + sh, 164); g.lineTo(210 + sh, 172); g.lineTo(214 + sh, 262); g.lineTo(130 + sh, 270); g.lineTo(66 + sh, 262); g.closePath(); g.fill(); g.stroke();
+   g.beginPath(); g.moveTo(130 + sh, 164); g.lineTo(130 + sh, 270); g.stroke();
+   g.save(); g.translate(pn[0], pn[1]); g.rotate(-.45); g.fillStyle = "#e8b923"; g.fillRect(-14, -1.6, 28, 3.2); g.fillStyle = "#d96a7a"; g.fillRect(14, -1.6, 4, 3.2); g.restore()
+  }
+  prInk(g, G); prHand(F, G);
+  { g.save(); g.globalCompositeOperation = "destination-out"; const fe = (x, y, w, h, x0, y0, x1, y1, a0, a1) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, `rgba(0,0,0,${a0})`); gr.addColorStop(1, `rgba(0,0,0,${a1})`); g.fillStyle = gr; g.fillRect(x, y, w, h) };
+   fe(0, 0, 26, PRD.H, 0, 0, 26, 0, 1, 0); fe(PRD.W - 26, 0, 26, PRD.H, PRD.W - 26, 0, PRD.W, 0, 0, 1); fe(0, PRD.H - 34, PRD.W, 34, 0, PRD.H - 34, 0, PRD.H, 0, 1); g.restore() }   /* (the arms leave the frame: they dissolve into the paper at its left, right and lower edge) */
+  /* the marks of the three questions: a star each, grey until done */
+  for (let k = 0; k < G.qs.length; k++) { const x = 26 + k * 17, y = 22, v = G.sc[k]; g.save(); g.translate(x, y); g.font = "15px serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.globalAlpha = v == null ? .35 : 1; g.fillText(v == null ? (k === G.qi ? "✏️" : "☆") : v > 0 ? "⭐" : "✖️", 0, 0); g.restore() }
+  fx(F)
+ };
+ const prCss = () => { if (document.getElementById("hfprcss")) return; document.head.insertAdjacentHTML("beforeend", `<style id="hfprcss">
+.hfdh .prq{width:min(360px,94%);background:#fffaf0;border:2px solid #e3d5bd;border-radius:16px;padding:8px 12px 10px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.hfdh .prq small{display:block;font:700 11px system-ui;color:#7a6650;letter-spacing:.04em;text-transform:uppercase}
+.hfdh .prq b{display:block;font:800 26px/1.2 system-ui;color:#4a3524;margin:2px 0;letter-spacing:.02em}
+.hfdh .prq .pt{display:block;height:5px;border-radius:3px;background:#e3d5bd;overflow:hidden}.hfdh .prq .pt i{display:block;height:100%;background:#5aa860}
+.hfdh .prq .seq{font:700 14px system-ui;color:#5a3a1e;min-height:18px}
+.hfdh .chips.pr button{min-width:70px;min-height:52px;font-size:22px}.hfdh .chips.pr button.no{opacity:.35;border-color:#d0603a}
+.hfdh .chips.pr button small{font:600 10px system-ui;opacity:.5;margin-right:3px}
+</style>`) };
+ prCss();
+ const PD = HD.make({
+  id: "pr", title: "✏️ Kerja Rumah", aria: "Meja belajar: tiga soalan pendek, sifir, ejaan Bahasa Melayu dan susun nombor", len: LEN, overT: 2.4, child: true, sky: " ",
+  dopt: { w: 250, h: 300, gs: 19, oy: 150, portrait: 1.0, wide: 1.0, cy: 0, people: 1 },
+  scene: { pr: () => { } },
+  bot: `<div class="prq" data-prq="1"></div><div class="chips pr" data-prch="1"></div>`,
+  init: (s2, opt) => { G1.load("pr", () => HF.prDio.redraw()); return Object.assign(prMake(s2, opt), { t0: performance.now() }) },
+  intro: G => `<h3>✏️ Kerja rumah</h3><p>${esc(G.s.name)} menulis di meja belajar. Tiga soalan pendek:</p><ul><li>✖️ <b>Sifir</b>: pilih jawapan yang betul.</li><li>🔤 <b>Eja</b>: pilih huruf yang hilang.</li><li>🔢 <b>Susun nombor</b>: ketik dari yang paling kecil.</li></ul>`,
+  keys: "1–4 pilih jawapan",
+  tip: () => "",
+  score: G => `✏️ ${Math.min(G.qi + 1, G.qs.length)}/${G.qs.length} · ⭐ ${G.sc.reduce((s, v) => s + (v || 0), 0)}`,
+  begin: (G, A) => { A.say(`✏️ Soalan 1 daripada ${G.qs.length}: ${G.qs[0].sub}`) },
+  progress: G => G.qi > 0,
+  done: G => G.qi >= G.qs.length,
+  update: prUpdate,
+  end: prEnd,
+  paint: prPaint,
+  hud: (G, b, A) => {
+   const qd = b.querySelector("[data-prq]"), ch = b.querySelector("[data-prch]"); if (!qd || !ch) return;
+   const q = G.qi < G.qs.length ? cur(G) : null, play = G.phase === "play" && q, sig = [G.qi, G.phase, G.picked.join(), G.dead.join(), G.lock > 0 ? 1 : 0].join("|");
+   if (qd.dataset.s !== sig) {
+    qd.dataset.s = sig; qd.hidden = ch.hidden = !play;
+    if (play) {
+     qd.innerHTML = `<small>Soalan ${G.qi + 1} / ${G.qs.length} · ${esc(q.sub)}</small><b>${esc(q.text)}</b>${q.kind === "susun" ? `<span class="seq">${G.picked.length ? esc(G.picked.join(" → ")) : "&nbsp;"}</span>` : ""}<span class="pt"><i data-prtm="1" style="width:100%"></i></span>`;
+     const kb = A.kb(); ch.innerHTML = q.ch.map((c, j) => `<button type="button" data-prk="${esc(c)}" class="${G.dead.includes(c) ? "no" : ""}${G.picked.includes(c) ? " ok" : ""}"${G.lock > 0 || G.picked.includes(c) ? " disabled" : ""}>${kb ? `<small>${j + 1}</small>` : ""}${esc(c)}</button>`).join("")
+    }
+   }
+   const tm = qd.querySelector("[data-prtm]"); if (tm && q) { const w = Math.round(cl(1 - G.tq / PRD.TQ, 0, 1) * 100) + "%"; if (tm.style.width !== w) tm.style.width = w; tm.style.background = G.tq > PRD.TQ * .72 ? "#d0603a" : "#5aa860" }
+  },
+  click: (G, t, A) => { const b = t.closest("[data-prk]"); if (b) answer(G, b.dataset.prk, A) },
+  key: (G, ev, down, A) => { if (!down || ev.repeat) return false; const q = G.qi < G.qs.length ? cur(G) : null; if (q && /^[1-4]$/.test(ev.key)) { const v = q.ch[+ev.key - 1]; if (v != null) answer(G, v, A); return true } return false },
+  reward: (G, O, s2, R, Q, d) => {
+   if (!O.ok || !once(Q, d)) return; try { skillGain(s2, "logic", .6 + O.share) } catch (e) { }
+   try { if (typeof s2.grade === "number") s2.grade = clamp(s2.grade + (O.share >= .7 ? 3 : 1), 0, 100) } catch (e) { } s2.hwToday = true;
+   R.push(`🧠 Logik naik${typeof s2.grade === "number" ? " · gred +" + (O.share >= .7 ? 3 : 1) : ""} · kerja rumah siap`); try { toast(`✏️ ${s2.name} siap buat kerja rumah (${O.ok}/3 betul).`) } catch (e) { }
+  },
+  state: G => ({ qi: G.qi, q: G.qi < G.qs.length ? { kind: cur(G).kind, text: cur(G).text, ch: cur(G).ch, ans: cur(G).ans, sorted: cur(G).sorted || null } : null, pts: G.sc.slice(), tries: G.tries, picked: G.picked.slice(), lv: G.lv, kinds: G.qs.map(q => q.kind), pm: G.pm })
+ });
+ PD.PRD = PRD;
+ PD.geo = () => { const G = PD.g(); if (!G) return null; const H = handAt(G), P = PRD.PAGE, dx = Math.max(P[0] - H.tip[0], 0, H.tip[0] - P[2]), dy = Math.max(P[1] - H.tip[1], 0, H.tip[1] - P[3]);
+  return { sim: !!(G.painted && G.painted.sim), hand: G.painted && G.painted.hand || null, want: G.hnd || handOf(G.s), left: G.painted && G.painted.left || null, wantL: G.hndL || leftOf(G.s), tip: H.tip.map(v => Math.round(v * 10) / 10), wr: PRD.WR, page: P, pen: PRD.PEN, ink: G.ink.reduce((n, p) => n + p.p.length, 0), lift: Math.round(G.lift * 100) / 100, dPage: Math.round(Math.hypot(dx, dy)), stage: G.s.stage } };
+   /* (the layout numbers, for the test and for tuning) */
+ PD.answer = v => { const G = PD.g(); return G ? answer(G, String(v), { say: () => { }, snd: () => { } }) : false };
+ PD.solve = () => { const G = PD.g(), q = G && G.qi < G.qs.length && cur(G); if (!q) return false; if (q.kind === "susun") { for (const v of q.sorted) answer(G, v, { say: () => { }, snd: () => { } }); return true } return answer(G, q.ans, { say: () => { }, snd: () => { } }) };
+ PD.next = () => { const G = PD.g(); if (G && G.lock > 0) { G.lock = .01; return true } return false };
+ PD.scr = (x, y) => HF.g1.scr("hfdpr", x, y);
+ const linkPr = s2 => { try { if (s2 && !s2.visitFrom && !isBaby(s2) && (S.sims || []).includes(s2) && !HF.prOff) PD.daily(s2) } catch (e) { fail(e) } };
+ { const fi = finish; finish = function (s2, c2) { const r = fi.apply(this, arguments); try { if (c2 && c2.act === "homework") linkPr(s2) } catch (e) { fail(e) } return r } }
+ { const om = openMenu; openMenu = function (sx, sy, title, sub, items) {
+   try { if (Array.isArray(items) && sub !== "Mod bina" && items.some(i => i && /^Buat kerja rumah/.test(String(i.label || ""))) && !items.some(i => i && i.__g1pr)) items.push({ label: "✏️ Main: Kerja Rumah (PR)", sub: "permainan kecil · diorama", dis: false, __g1pr: true, __go: true, fn: () => { const go = n => { try { if (!PD.open(act()) && n < 8) setTimeout(() => go(n + 1), 300) } catch (e) { fail(e) } }; setTimeout(() => go(0), 0) } }) } catch (e) { fail(e) }
+   return om.apply(this, arguments)
+  } }
+} catch (e) { fail(e) }
+}
+
+/* ---------- §185. Basuh Kereta dan Basikal — soap, scrub and rinse the dirty parts before they dry (hf177, on the kit of §119 and the painter of §182).
+   - ~45 s: a small car and a bicycle stand on the driveway with patches of mud on them (nine in all). Choose 🧽 Sabun & gosok and rub a patch: it foams (and the mud comes off under the foam); then choose 🚿 Bilas and
+     spray the foam off: a patch with the mud gone shines. Foam left for 7 s dries and leaves the stain again ("Kering!"): rinse in time. Rinsing a patch before it is scrubbed only washes the foam away.
+     Keyboard: 1 = sabun, 2 = bilas (or Space), arrows move the sponge / hose and work on what is under it.
+   - Linked to the errands "Basuh kereta" (ERR.cuci, estate) and "Cuci kereta di porch" (ERR.tl_cuci), after their own reward, and the menu of those errands; once a day from the task; skippable.
+   - Gives seronok and the mood reward (the kit), plus once a day S.carClean (the car shines at the porch) and a little hygiene (the Sim gets wet, as the errand does). Save: S.hfHarian.cuci. Tests: HF.cuciDio, tools/qa/scenes/cuci177.mjs. ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };   /* (outside the first block of the layer: HF and fail are made here) */
+try {
+ const HD = HF.harian, G1 = HF.g1; if (!HD || !G1) throw new Error("§185: §182 tiada");
+ const { setup, bg, spr, sprW, shadow, fig, pop, pt, step, fx, arrow, ring, toD, kbMove, once, stars, blob } = G1, { cl, hsh } = HF.Diorama, { esc } = HD;
+ const CW = { W: 250, H: 300, CAR: [112, 196], BIKE: [186, 252], BALDI: [64, 246], PILI: [214, 150], SIM: [26, 296], DRY: 7 }, LEN = 45;
+ const PAT = [   /* where the mud is, from the foot-centre of the car (h 58) and of the bicycle (h 44) */
+  ["car", 0, -52, 10], ["car", -30, -30, 10], ["car", 8, -28, 11], ["car", 34, -32, 9], ["car", -30, -9, 8], ["car", 28, -9, 8], ["bike", -2, -24, 8], ["bike", -20, -9, 8], ["bike", 20, -9, 8]
+ ];
+ const cwMake = () => {
+  const P = PAT.map((a, i) => { const base = a[0] === "car" ? CW.CAR : CW.BIKE; return { id: i + 1, v: a[0], x: base[0] + a[1], y: base[1] + a[2], r: a[3], dirt: 1, foam: 0, dry: 0, clean: false, touched: 0, seed: Math.random() * 9 } });
+  return { patches: P, tool: "span", dried: 0, wasted: 0, cleaned: 0, drag: false, P: { x: 120, y: 160 }, cur: { x: 120, y: 190 }, kact: 0, wet: 0, vshine: { car: false, bike: false }, sim: { t: 0 }, noRinse: {} }
+ };
+ const cwWork = (G, dt, A, p) => {
+  if (G.phase !== "play") return;
+  for (const q of G.patches) {
+   if (q.clean) continue; const d = Math.hypot(q.x - p.x, q.y - 3 - p.y);
+   if (G.tool === "span" && d < q.r + 7) {
+    q.foam = Math.min(1, q.foam + dt * 1.5); q.dry = 0; q.touched = 1; if (q.foam > .2) q.dirt = Math.max(0, q.dirt - dt * .6);
+    if (Math.random() < dt * 14) pt(G, { x: q.x + (Math.random() - .5) * q.r, y: q.y + (Math.random() - .5) * q.r * .8, vx: (Math.random() - .5) * 14, vy: -12 - Math.random() * 10, g: 20, life: .6, r: .9 + Math.random() * .9, c: "rgba(255,255,255,.95)" });
+    if (Math.random() < dt * 5) A.snd("pop")
+   } else if (G.tool === "bilas" && d < q.r + 10) {
+    if (q.foam > 0) { q.foam = Math.max(0, q.foam - dt * 2.3); if (q.foam <= 0 && q.dirt > .05) { G.wasted++; if (!q.warn) { q.warn = 1; pop(G, q.x, q.y - 12, "Gosok dahulu!", "#b43c2a"); A.say("🚿 Belum bersih — sabun dan gosok dahulu, baru bilas.") } } }
+    if (q.foam <= 0 && q.dirt <= .05 && q.touched) { q.clean = true; q.foam = 0; G.cleaned++; A.snd("ding"); pop(G, q.x, q.y - 12, "Bersih!", "#2f6a4e"); for (let k = 0; k < 7; k++) pt(G, { x: q.x, y: q.y, vx: (Math.random() - .5) * 40, vy: -20 - Math.random() * 30, g: 60, life: .6, r: 1.1, c: ["#ffd60a", "#fff", "#bfe3ff"][k % 3] }) }
+   }
+  }
+  if (G.tool === "bilas") { G.wet = Math.min(1, G.wet + dt); if (Math.random() < dt * 16) pt(G, { x: p.x + (Math.random() - .5) * 14, y: p.y + (Math.random() - .5) * 8, vx: (Math.random() - .5) * 26, vy: 10 + Math.random() * 14, g: 90, life: .45, r: 1.1, c: "rgba(150,205,245,.95)" }); if (Math.random() < dt * 4) A.snd("water") }
+ };
+ const cwUpdate = (G, dt, A) => {
+  step(G, dt); G.sim.t += dt;
+  if (G.phase !== "play") return;
+  if (G.kact > 0) { G.kact -= dt; cwWork(G, dt, A, G.cur) } else if (G.drag) cwWork(G, dt, A, G.P);
+  for (const q of G.patches) if (!q.clean && q.foam > 0 && !(G.drag && G.tool === "span" && Math.hypot(q.x - G.P.x, q.y - 3 - G.P.y) < q.r + 7)) {
+   q.dry += dt; if (q.dry > CW.DRY) { q.foam = 0; q.dirt = Math.min(1, q.dirt + .4); q.dry = 0; q.warn = 0; G.dried++; A.snd("bad"); pop(G, q.x, q.y - 12, "Kering!", "#b43c2a"); A.say("☀️ Sabun dah kering — kesannya kembali. Bilas cepat selepas sabun.") }
+  }
+  for (const v of ["car", "bike"]) if (!G.vshine[v] && G.patches.filter(q => q.v === v).every(q => q.clean)) { G.vshine[v] = true; const b = v === "car" ? CW.CAR : CW.BIKE; for (let k = 0; k < 14; k++) pt(G, { x: b[0] + (Math.random() - .5) * 70, y: b[1] - 10 - Math.random() * 40, vx: 0, vy: -8, g: 0, life: .9, r: 1.4, c: "#ffe97a" }); pop(G, b[0], b[1] - 62, "✨ Berkilat!", "#8a6a00"); A.snd("coin") }
+ };
+ const cwEnd = G => {
+  const n = G.patches.length, clean = G.patches.filter(q => q.clean).length, part = G.patches.reduce((s, q) => s + (q.clean ? 1 : Math.max(0, .4 * (1 - q.dirt))), 0) / n, late = Math.max(0, G.t - 32) * .6;
+  const q = cl(Math.round(part * 100 - G.dried * 7 - G.wasted * 1.2 - late), 15, 100), st = stars(clean === n ? Math.max(q, 70) : q);
+  return { score: q, share: q / 100, big: "⭐".repeat(st), unit: `${q} mata`, why: "kenderaan berkilat", h3: clean === n ? "Berkilat! 🚗✨" : clean ? "Hampir bersih! 🧽" : "Belum siap… 🧽", clean, n,
+   lines: [`🧽 Bahagian bersih: ${clean}/${n}`, `☀️ Kering sebelum bilas: ${G.dried}`, `⏱ ${Math.round(G.t)} s`], diary: `${G.s.name} basuh kereta dan basikal: ${"⭐".repeat(st)}.` }
+ };
+ const cwPaint = (G, D, A) => {
+  const F = setup(G, D, A, "cuci"); if (!F) return; F.G = G; const g = F.g;
+  bg(F, (g2, W, H) => { const gr = g2.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#d6e4ea"); gr.addColorStop(.3, "#c5ccd0"); gr.addColorStop(1, "#aab4b8"); g2.fillStyle = gr; g2.fillRect(0, 0, W, H); g2.fillStyle = "#a5cf84"; g2.fillRect(0, H - 22, W, 22) });
+  const L = [], dirt = q => { if (q.clean) return; g.save(); const a = Math.min(.82, .18 + q.dirt * .7); for (let k = 0; k < 6; k++) blob(g, q.x + Math.cos(k * 1.9 + q.seed) * q.r * .45 * (.4 + hsh(k, q.id)), q.y + Math.sin(k * 1.9 + q.seed) * q.r * .32, q.r * (.45 + hsh(k, q.id + 5) * .35), q.r * (.3 + hsh(k, q.id + 7) * .25), `rgba(110,78,48,${a})`); g.restore() };
+  const foam = q => { if (q.clean || q.foam <= 0) return; const w = sprW(F, "buih", q.r * 2.2); g.save(); g.globalAlpha = Math.min(1, q.foam * 1.3) * (q.dry > CW.DRY * .6 ? .7 : 1); spr(F, "buih", q.x, q.y + q.r * .6, q.r * (1.7 + q.foam * .8), { ay: 1 }); g.restore(); void w };
+  L.push({ y: CW.CAR[1], f: () => { shadow(F, CW.CAR[0], CW.CAR[1], 52, .32); spr(F, "kereta", CW.CAR[0], CW.CAR[1], 58); for (const q of G.patches) if (q.v === "car") dirt(q); for (const q of G.patches) if (q.v === "car") foam(q) } });
+  L.push({ y: CW.BIKE[1], f: () => { shadow(F, CW.BIKE[0], CW.BIKE[1], 34, .3); spr(F, "basikal", CW.BIKE[0], CW.BIKE[1], 44); for (const q of G.patches) if (q.v === "bike") dirt(q); for (const q of G.patches) if (q.v === "bike") foam(q) } });
+  L.push({ y: CW.BALDI[1], f: () => { shadow(F, CW.BALDI[0], CW.BALDI[1], 16, .3); spr(F, "baldi", CW.BALDI[0], CW.BALDI[1], 34) } });
+  L.push({ y: CW.PILI[1], f: () => { shadow(F, CW.PILI[0], CW.PILI[1], 14, .26); spr(F, "pili", CW.PILI[0], CW.PILI[1], 26) } });
+  L.push({ y: CW.SIM[1], f: () => { shadow(F, CW.SIM[0], CW.SIM[1], 13, .3); fig(F, G, "idle", 1, 0, CW.SIM[0], CW.SIM[1], 66, false) } });
+  L.sort((a, b) => a.y - b.y); for (const l of L) l.f();
+  /* the tool in the hand: the sponge, or the hose's spray from its coil to the pointer */
+  const act = G.phase === "play" && (G.drag || G.kact > 0), p = G.kact > 0 ? G.cur : G.P;
+  if (act && G.tool === "bilas") { g.save(); g.lineCap = "round"; g.beginPath(); g.moveTo(CW.PILI[0], CW.PILI[1] - 12); g.quadraticCurveTo((CW.PILI[0] + p.x) / 2, Math.min(CW.PILI[1], p.y) - 32, p.x, p.y); g.strokeStyle = "rgba(120,185,235,.55)"; g.lineWidth = 3; g.stroke(); g.strokeStyle = "rgba(225,242,255,.9)"; g.lineWidth = 1; g.stroke(); g.restore() }
+  if (G.phase === "play" && (act || G.kbd)) { if (G.tool === "span") spr(F, "span", p.x, p.y + 4, 14, { rot: -.3, ay: .5 }); else spr(F, "pili", p.x + 4, p.y - 2, 12, { ay: .5, rot: .6 }) }
+  fx(F);
+  if (G.phase === "play") {
+   if (G.t < 7 && !G.drag) { const q = G.patches.find(x => !x.clean); if (q) arrow(F, q.x, q.y - 8, G.time) }
+   else if (G.tool === "bilas" && !G.drag) { const q = G.patches.find(x => !x.clean && x.foam > .3); if (q) arrow(F, q.x, q.y - 8, G.time, [130, 190, 240]) }
+   if (G.kbd) ring(F, G.cur.x, G.cur.y, 6)
+  }
+ };
+ const CD = HD.make({
+  id: "cuci", title: "🧽 Basuh Kereta", aria: "Halaman tepi rumah: sabun, gosok dan bilas bahagian kotor kereta dan basikal sebelum sabun kering", len: LEN, overT: 2.4, child: true, sky: " ",
+  dopt: { w: 250, h: 300, gs: 19, oy: 150, portrait: 1.0, wide: 1.0, cy: 0, people: 1 },
+  scene: { cuci: () => { } },
+  bot: `<div class="chips" data-cuch="1"><button type="button" data-cut="span">🧽 Sabun &amp; gosok</button><button type="button" data-cut="bilas">🚿 Bilas</button></div>`,
+  init: () => { G1.load("cuci", () => HF.cuciDio.redraw()); return Object.assign(cwMake(), { t0: performance.now() }) },
+  intro: G => `<h3>🧽 Basuh kereta dan basikal</h3><p>${esc(G.s.name)} basuh kereta dan basikal di tepi rumah.</p><ul><li>🧽 <b>Sabun &amp; gosok</b>: seret span di atas tompok kotor sampai berbuih.</li><li>🚿 <b>Bilas</b>: seret hos untuk buang buih.</li><li>☀️ Bilas <b>sebelum sabun kering</b>!</li></ul>`,
+  keys: "1 sabun · 2 bilas · anak panah gerak",
+  tip: (G, kb) => G.phase === "play" ? (G.tool === "span" ? "Seret span atas tompok kotor sampai berbuih" : "Seret hos untuk bilas buih") : "",
+  score: G => `🧽 ${G.patches.filter(q => q.clean).length}/${G.patches.length} · ⏱ ${Math.max(0, Math.ceil(LEN - G.t))}`,
+  begin: (G, A) => { A.say("🧽 Sabun dan gosok dahulu, kemudian bilas!") },
+  progress: G => G.cleaned > 0 || G.patches.some(q => q.touched),
+  done: G => G.patches.every(q => q.clean),
+  update: cwUpdate,
+  end: cwEnd,
+  paint: cwPaint,
+  hud: (G, b) => { const ch = b.querySelector("[data-cuch]"); if (ch) { ch.hidden = G.phase !== "play"; for (const e of ch.querySelectorAll("[data-cut]")) e.classList.toggle("ok", e.dataset.cut === G.tool) } },
+  down: (G, p, ev, A) => { if (G.phase !== "play") return false; const d = toD(G, p); G.P.x = d.x; G.P.y = d.y; G.drag = true; return true },
+  move: (G, p) => { if (G.drag) { const d = toD(G, p); G.P.x = d.x; G.P.y = d.y } },
+  up: G => { G.drag = false },
+  click: (G, t, A) => { const b = t.closest("[data-cut]"); if (b) { G.tool = b.dataset.cut; A.snd("tick") } },
+  key: (G, ev, down, A) => {
+   const k = ev.key; if (!down) return false;
+   if (k === "1") { G.tool = "span"; return true } if (k === "2") { G.tool = "bilas"; return true } if (k === " " && !ev.repeat) { G.tool = G.tool === "span" ? "bilas" : "span"; G.kbd = true; return true }
+   if (kbMove(G, k, CW.W, CW.H, 7)) { G.kact = .28; return true }
+   return false
+  },
+  reward: (G, O, s2, R, Q, d) => {
+   if (O.clean < 4 || !once(Q, d)) return; try { S.carClean = dayIdx() } catch (e) { }
+   try { s2.needs.hygiene = clamp(s2.needs.hygiene - 4, 0, 100) } catch (e) { } R.push(`🚗 Kereta berkilat di porch · 💦 Kebersihan -4 (basah)`); try { toast(`🧽 ${s2.name} basuh kereta dan basikal. Berkilat!`) } catch (e) { }
+  },
+  state: G => ({ tool: G.tool, cleaned: G.cleaned, dried: G.dried, wasted: G.wasted, drag: G.drag, patches: G.patches.map(q => ({ id: q.id, v: q.v, x: Math.round(q.x), y: Math.round(q.y), dirt: Math.round(q.dirt * 100) / 100, foam: Math.round(q.foam * 100) / 100, clean: q.clean })) })
+ });
+ CD.scr = (x, y) => HF.g1.scr("hfdcuci", x, y);
+ CD.tool = t => { const G = CD.g(); if (G) G.tool = t };
+ CD.work = (x, y, secs, tool) => { const G = CD.g(); if (!G) return; if (tool) G.tool = tool; const A = { say: () => { }, snd: () => { } }; G.P.x = x; G.P.y = y; for (let t = 0; t < (secs || 1); t += .05) { cwWork(G, .05, A, G.P) } };
+ CD.solve = () => { const G = CD.g(); if (!G) return; const A = { say: () => { }, snd: () => { } }; for (const q of G.patches) { if (q.clean) continue; G.tool = "span"; for (let t = 0; t < 1.8; t += .05) cwWork(G, .05, A, { x: q.x, y: q.y }); G.tool = "bilas"; for (let t = 0; t < 1.2; t += .05) cwWork(G, .05, A, { x: q.x, y: q.y }) } };
+ CD.CW = CW;
+ const linkCw = s2 => { try { if (s2 && !s2.visitFrom && !isBaby(s2) && (S.sims || []).includes(s2) && !HF.cuciOff) CD.daily(s2) } catch (e) { fail(e) } };
+ G1.acts.push((s2, ev, act) => { if (ev === "errand" && (act === "cuci" || act === "tl_cuci")) linkCw(s2) });
+ { const om = openMenu; openMenu = function (sx, sy, title, sub, items) {
+   try { if (Array.isArray(items) && sub !== "Mod bina" && items.some(i => i && /^(Basuh kereta|Cuci kereta)/.test(String(i.label || ""))) && !items.some(i => i && i.__g1cuci)) items.push({ label: "🧽 Main: Basuh Kereta", sub: "permainan kecil · diorama", dis: false, __g1cuci: true, __go: true, fn: () => { const go = n => { try { if (!CD.open(act()) && n < 8) setTimeout(() => go(n + 1), 300) } catch (e) { fail(e) } }; setTimeout(() => go(0), 0) } }) } catch (e) { fail(e) }
+   return om.apply(this, arguments)
+  } }
+} catch (e) { fail(e) }
+}
+
+/* ---------- §186. The old padang errands open their dioramas (hf177; owner: "SAHKAN dahulu sama ada errand itu membuka diorama masing-masing; jika tidak, hubungkan").
+   Found: the errands "Galah panjang bersama budak-budak kampung" (ERR.galah), "Main congkak dengan anak-anak jiran" (ERR.congkak), "Terbangkan wau" (ERR.wau) and "Kejohanan Congkak" (ERR.tcongkak) at the Padang / Balai Raya only
+   gave their needs and a toast (errandReturn), and never opened the diorama of §117–§125 that the Peta's padang panel (§158) opens; "Badminton di balai raya" (ERR.badminton) has no diorama at all (left as it is).
+   Now, once the errand's own reward is given, the matching diorama opens (HF.galahOpen, HF.congkakOpen, HF.wauOpen), once a day for each errand (S.hfHarian.padang["a_<errand>"]), a little after it and when no other screen is up.
+   RKHF.padangOff = true turns it off. Save: S.hfHarian.padang (HOMEF, as the dioramas of §119). Tests: tools/qa/scenes/padang177.mjs. ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };
+try {
+ const HD = HF.harian, G1 = HF.g1; if (!HD || !G1) throw new Error("§186: §182 tiada");
+ const MAP = { galah: "galahOpen", congkak: "congkakOpen", tcongkak: "congkakOpen", wau: "wauOpen" };
+ const busy = () => { try { return !!((HF.dioBusy && HF.dioBusy()) || HF.masakOn || HF.kbrOn || HF.kebunOn || HF.kedaiOn || HF.pagiOn || S.pendingEvent) } catch (e) { return false } };
+ const go = (s2, act) => {
+  try {
+   const fn = MAP[act], Q = HD.Q0("padang"), d = dayIdx(); if (!fn || HF.padangOff || !HF[fn] || Q["a_" + act] === d) return false;
+   if (!s2 || s2.visitFrom || isBaby(s2) || s2.stage === "toddler" || !(S.sims || []).includes(s2)) return false;
+   let n = 0; const tryOpen = () => { try {
+     if (Q["a_" + act] === dayIdx()) return;
+     if (!busy()) { if (HF[fn](s2) !== false) { Q["a_" + act] = dayIdx(); HF.padangLast = { act, fn, at: Date.now() }; return } }
+     if (++n < 14) setTimeout(tryOpen, 1500)
+   } catch (e) { fail(e) } };
+   setTimeout(tryOpen, 650); return true
+  } catch (e) { fail(e); return false }
+ };
+ G1.acts.push((s2, ev, act) => { if (ev === "errand" && MAP[act]) go(s2, act) });
+ HF.padangDio = { go, MAP };
+} catch (e) { fail(e) }
+}
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
