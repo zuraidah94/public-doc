@@ -1,0 +1,12 @@
+/* DEV mobile accessibility overrides */
+@media (pointer: coarse) {
+  .tabs > button, button[data-s], button[data-home], button[data-f],
+  #sfxbtn, #musbtn, #gfxbtn, #mapbtn, #treebtn, #wabtn,
+  #resetbtn, #cheatopen, #newgame { min-height: 44px; min-width: 44px; }
+  .tabs { overflow-x: auto; overscroll-behavior-x: contain; }
+  .tabs > button { flex-shrink: 0; }
+  input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tabs { scroll-behavior: auto; }
+}
