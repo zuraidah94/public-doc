@@ -22670,6 +22670,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf155", "1 Dis 2026", ["🧵 Diorama baharu: Jahit, seret jarum mengikut garisan kapur dan potong benang", "🎨 Latar lukisan tangan baharu untuk Gasing, Sepak Raga, Congkak, Batu Seremban dan Galah Panjang, permainan sama seperti biasa"]],
    ["hf154", "1 Dis 2026", ["🏃 Diorama baharu: Jaga Bayi, Rewang dan Sepak Takraw (permainan badminton dibuang)", "🌙 Pasar Malam kini berlatar lorong lukisan tangan dengan 8 gerai, 33 makanan viral dan tempatan, dan penjual yang berubah secara rawak setiap kali"]],
    ["hf153", "1 Dis 2026", ["🛋️ Perabot rumah dirender semula dalam 3D dengan satu tetapan — rupa, bayang dan warna lebih seragam"]],
    ["hf152", "1 Dis 2026", ["🐔 Reban Ayam: taburkan dedak supaya setiap ayam ada longgoknya, kutip telur ke dalam raga sebelum musang tiba (selepas beri ayam makan atau kutip telur)", "🧹 Sapu dan Kemas Halaman: sapu daun ke penyodok dan buang ke tong, atau susun selipar dan bola ke tempatnya (selepas Kemas rumah dan gotong-royong Sabtu)", "✏️ Kerja Rumah (PR): tiga soalan pendek di meja belajar, sifir, ejaan Bahasa Melayu dan susun nombor, untuk anak dan keluarga", "🧽 Basuh Kereta dan Basikal: sabun, gosok dan bilas tompok kotor sebelum sabun kering", "🏃 Errand padang lama (galah panjang, congkak, wau dan kejohanan congkak) kini membuka dioramanya sendiri sekali sehari", "🎨 Masak di dapur kayu, Gerai depan rumah dan Syif Kilang kini berlatar lukisan tangan (halaman, dapur kayu, meja, gerai, tali sawat dan botol sos), permainan sama seperti biasa"]],
@@ -36067,6 +36068,16 @@ try {
  const SAND = [228, 206, 158], EARTH = [198, 158, 108], GR1 = [150, 178, 106], GR2 = [118, 160, 98], GR3 = [196, 204, 142];
  const kit = {};
 
+ /* hf187 (Fasa 2 latar): the painted backdrop of a diorama (opt.bd = { key, mask(D) -> world polygon, feather }): img/diorama/latar-<key>.webp is laid over the static layer, outside the mask (the play surface the engine still draws: the ring, the tikar, the court),
+    the rim of the mask melting into the picture; D.bd() is true when it is laid (the scene then leaves out its tall props, painted in the picture). RKHF.latarHF = false turns it off (the code scene). */
+ const BD = {};
+ const bdGet = (key, redraw) => {
+  let b = BD[key]; if (!b) { b = BD[key] = { ok: false, bad: false, cbs: [], im: new Image() }; b.im.decoding = "async"; b.im.onload = () => { b.ok = true; for (const f of b.cbs.splice(0)) { try { f() } catch (e) { } } }; b.im.onerror = () => { b.bad = true }; b.im.src = `img/diorama/latar-${key}.webp?v=1` }
+  if (redraw && !b.ok && !b.bad) b.cbs.push(redraw); return b
+ };
+ const discPoly = r => Array.from({ length: 40 }, (_, k) => [Math.cos(k / 40 * 6.2832) * r, Math.sin(k / 40 * 6.2832) * r]);
+ const rectPoly = (a0, a1, d0, d1) => [[a0, d0], [a1, d0], [a1, d1], [a0, d1]].map(([a, d]) => [(a + d) / R2, (d - a) / R2]);   /* a rectangle in the screen axes (a across, d down) as a world polygon */
+ const bdReady = key => HF.latarHF !== false && !!BD[key] && BD[key].ok && !BD[key].bad;
  const create = o0 => {
   const opt = Object.assign({ w: 300, h: 250, gs: 19, oy: 150, isle: 6.95, tuftR: 4.7, portrait: 1.3, wide: 1.1, rfMax: 1.75, people: 1.55, scene: null }, o0 || {});
   let RF = 0, GW = opt.w, GH = opt.h, GS = opt.gs, OX = opt.w / 2, OY = opt.oy, bakedRF = 0;
@@ -36335,18 +36346,39 @@ try {
   const mixAt = (x, y, c, k) => { const ix = x | 0, iy = y | 0; if (!inside(ix, iy)) return; const i = iy * GW + ix, p = pix[i]; if ((p >>> 24) < 40) return; pix[i] = rgba(lerp(p & 255, c[0], k), lerp(p >> 8 & 255, c[1], k), lerp(p >> 16 & 255, c[2], k)) };
   const dot = (x, y, c, r) => { for (let iy = Math.floor(y - r - 1); iy <= Math.ceil(y + r); iy++) for (let ix = Math.floor(x - r - 1); ix <= Math.ceil(x + r); ix++) { if (!inside(ix, iy)) continue; const d = Math.hypot(ix + .5 - x, iy + .5 - y); if (d <= r) pix[iy * GW + ix] = rgba(...c); else if (d <= r + 1) { const i = iy * GW + ix, p = pix[i]; pix[i] = rgba((p & 255) * .55, (p >> 8 & 255) * .5, (p >> 16 & 255) * .55) } } };
   const setPx = (x, y, c) => { const ix = x | 0, iy = y | 0; if (inside(ix, iy)) pix[iy * GW + ix] = rgba(...c) };
+  let bdBaked = false;
+  const bdOn = () => !!(opt.bd && bdReady(opt.bd.key));
+  const bdApply = () => {
+   const b = BD[opt.bd.key], c = document.createElement("canvas"); c.width = GW; c.height = GH; const g = c.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(b.im, 0, 0, GW, GH);
+   const P = new Uint32Array(g.getImageData(0, 0, GW, GH).data.buffer);
+   /* the mask: the polygon of the play surface (world) filled, then blurred along rows and columns (a box blur twice) */
+   const mc = document.createElement("canvas"); mc.width = GW; mc.height = GH; const mg = mc.getContext("2d"); mg.fillStyle = "#000"; mg.fillRect(0, 0, GW, GH); mg.fillStyle = "#fff"; mg.beginPath();
+   opt.bd.mask(D).forEach(([x, y], k) => { const p = prj(x, y, 0); k ? mg.lineTo(p[0], p[1]) : mg.moveTo(p[0], p[1]) }); mg.closePath(); mg.fill();
+   const md = mg.getImageData(0, 0, GW, GH).data; let M = new Float32Array(GW * GH), T = new Float32Array(GW * GH); for (let i = 0; i < M.length; i++) M[i] = md[i * 4] / 255;
+   const R = Math.max(2, Math.round((opt.bd.feather || 9) * RF / 2)), keep = opt.bd.keep == null ? 1 : opt.bd.keep;   /* keep < 1: the painting shows through the ground of the engine a little (the earth of the two meet) */
+   for (let pass = 0; pass < 2; pass++) {
+    for (let iy = 0; iy < GH; iy++) { let acc = 0; const o = iy * GW; for (let ix = -R; ix <= R; ix++) acc += M[o + Math.min(GW - 1, Math.max(0, ix))]; for (let ix = 0; ix < GW; ix++) { T[o + ix] = acc / (2 * R + 1); acc += M[o + Math.min(GW - 1, ix + R + 1)] - M[o + Math.max(0, ix - R)] } }
+    for (let ix = 0; ix < GW; ix++) { let acc = 0; for (let iy = -R; iy <= R; iy++) acc += T[Math.min(GH - 1, Math.max(0, iy)) * GW + ix]; for (let iy = 0; iy < GH; iy++) { M[iy * GW + ix] = acc / (2 * R + 1); acc += T[Math.min(GH - 1, iy + R + 1) * GW + ix] - T[Math.max(0, iy - R) * GW + ix] } }
+   }
+   for (let i = 0; i < pix.length; i++) {
+    const m = M[i] * keep; if (m >= .995) continue; const p = P[i], c = pix[i], pa = p >>> 24, ca = c >>> 24, wp = pa * (1 - m), wc = ca * m, A = wp + wc;
+    if (A < 1) { pix[i] = 0; continue }
+    pix[i] = rgba(((p & 255) * wp + (c & 255) * wc) / A, ((p >> 8 & 255) * wp + (c >> 8 & 255) * wc) / A, ((p >> 16 & 255) * wp + (c >> 16 & 255) * wc) / A, Math.round(A))
+   }
+  };
   /* the static layer: drawn once per RF and kept */
   const bake = () => {
    const N = GW * GH; pix = new Uint32Array(N); zb = new Float32Array(N); bPix = new Uint32Array(N); bZ = new Float32Array(N); gZ = new Float32Array(N); grain = new Float32Array(N); dM = new Float32Array(N); sM = new Float32Array(N); gmk = new Uint8Array(N);
    img = new ImageData(new Uint8ClampedArray(pix.buffer), GW, GH);
    for (let iy = 0; iy < GH; iy++) for (let ix = 0; ix < GW; ix++) { const fx = ix / RF, fy = iy / RF; grain[iy * GW + ix] = (hsh(fx * 1.31, fy * 1.73) - .5) * .5 + (vn(fx * .19 + fy * .05, fy * .55) - .5) * .9 + (vn(fx * .04, fy * .06) - .5) * .5 }
-   dyn = false; mark = false; zb.fill(NEG);
+   dyn = false; mark = false; zb.fill(NEG); bdBaked = bdOn();
    let grounded = false; const g0 = D.ground; D.ground = p => { ground(p); gZ.set(zb); grounded = true };
    try { if (opt.scene) opt.scene(D) } finally { D.ground = g0 }
    if (!grounded) { ground((x, y, r, th, i, a) => washes(x, y, r, th, i, a)); gZ.set(zb) }
    for (let i = 0; i < N; i++) { const m = sM[i]; if (m > 0 && zb[i] === gZ[i] && zb[i] > NEG / 2) darkenGround(i, m) }
    for (let iy = 2; iy < GH - 2; iy++) for (let ix = 2; ix < GW - 2; ix++) { const i = iy * GW + ix; if (zb[i] !== gZ[i] || zb[i] <= NEG / 2) continue; let h = 0; for (const j of [i - 2 * GW, i - GW - 2, i - GW + 2, i - 2, i + 2]) if (zb[j] !== gZ[j] && zb[j] > NEG / 2) h++; if (h) darkenGround(i, h * .07) }
    edges(0, 0, GW - 1, GH - 1, null); tufts(); smudge();
+   if (bdOn()) { try { bdApply() } catch (e) { fail(e) } }
    bPix.set(pix); bZ.set(zb); bakedRF = RF
   };
   /* one frame: the static layer, the moving things with depth, their shadows, ink edges and outlines, then the overlay */
@@ -36379,11 +36411,11 @@ try {
    /* centre the ground patch (not the canvas, whose top holds trees and roofs) in the stage, when there is room */
    const dy = port ? Math.max(0, Math.min((h - ch) / 2, (opt.oy + (opt.cy || 15) - opt.h / 2) * s)) : 0;
    cv.style.setProperty("--dio-dy", Math.round(dy) + "px");
-   if (bakedRF !== RF) bake();
+   if (bakedRF !== RF || bdBaked !== bdOn()) bake();   /* (hf187: the painted backdrop arrived, or RKHF.latarHF was switched) */
    return true
   };
   const resize = () => { try { if (cv && fit() && onRz) onRz() } catch (e) { fail(e) } };
-  const mount = (st, canvas, cb) => { stage = st; cv = canvas; c2d = null; onRz = cb || null; addEventListener("resize", resize); return fit() };
+  const mount = (st, canvas, cb) => { stage = st; cv = canvas; c2d = null; onRz = cb || null; addEventListener("resize", resize); if (opt.bd && HF.latarHF !== false) bdGet(opt.bd.key, () => { bakedRF = 0; try { if (cv && fit() && onRz) onRz() } catch (e) { fail(e) } }); return fit() };
   const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; fnL = null };
   const unmount = () => { stop(); removeEventListener("resize", resize); stage = null; cv = null; c2d = null; onRz = null };
   const tickL = now => { raf = 0; const f = fnL; if (!f) return; const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now; let go = false; try { go = f(now, dt) } catch (e) { fail(e) } if (go && fnL === f) raf = requestAnimationFrame(tickL); else if (fnL === f) fnL = null };
@@ -36414,7 +36446,7 @@ try {
   };
   const D = {
    prj, unp, ball, tube, boxP, shadow, person, revolve, sprite, tipZ, axisOf, mixAt, dot, setPx, ground, washes, kelapa, pisang, bush, rumah, pagar,
-   frame, fit, mount, unmount, loop, stop, dragWorld, lut, shade, opt, plot,
+   frame, fit, mount, unmount, loop, stop, dragWorld, lut, shade, opt, plot, bd: bdOn,
    get RF() { return RF }, get GW() { return GW }, get GH() { return GH }, get GS() { return GS }, get sM() { return sM }, get dM() { return dM }, get running() { return !!raf }, get canvas() { return cv },
    get pix() { return pix }, get zb() { return zb }, get gZ() { return gZ }   /* the frame's buffers, for a full-picture pass in overlay() (§117: the storm) */
   };
@@ -36520,7 +36552,7 @@ background:radial-gradient(ellipse at 50% 46%,#fbf5e6 0%,#f1e6cc 58%,#e2d2ae 100
 <div class="gstg" data-${p}st="1"><canvas aria-label="${o.aria || ""}"></canvas><div class="ban" data-${p}ban="1" hidden role="status"></div></div>
 <div class="bot"><div class="meter" data-${p}m="1" hidden><i class="z"></i><b></b><span>${o.meter || ""}</span></div><p class="tip" data-${p}tip="1"></p><button type="button" class="skip" data-${p}skip="1" hidden>⏭ Langkau</button></div></div>` };
  const card = (root, html) => { const g = root.querySelector(".gwr"); if (!g) return; const c = g.querySelector(".gcard"); if (c) c.remove(); g.classList.toggle("wc", !!html); if (html) g.insertAdjacentHTML("beforeend", `<div class="gcard"><div class="c">${html}</div></div>`) };
- HF.Diorama = window.HFDiorama = { create, kit, lut, shade, tone, rgba, hsh, vn, sm, cl, lerp, SIN, COS, R2, palOf, scOf, shell, card, scaled, anak, anakReady, anakLoad, simFrame, BODY_H, ANAK };
+ HF.Diorama = window.HFDiorama = { create, kit, discPoly, rectPoly, lut, shade, tone, rgba, hsh, vn, sm, cl, lerp, SIN, COS, R2, palOf, scOf, shell, card, scaled, anak, anakReady, anakLoad, simFrame, BODY_H, ANAK };
 } catch (e) { fail(e) }
 
 /* ---------- §115b. Main Gasing — the Malaysian spinning top in a small painted diorama (rk-gasing, 15 Nov; on HFDiorama, §115).
@@ -36562,7 +36594,7 @@ try {
  const OUT = { outline: true };
  /* the halaman: sand gelanggang with a scratched ring, packed earth, grass; kelapa, rumah, pagar buluh, bushes, Amin */
  const D = DIO.create({
-  w: 300, h: 250, gs: 19, oy: 150, isle: 6.95, tuftR: 4.7, cy: -25, portrait: 2.2,
+  w: 300, h: 250, gs: 19, oy: 150, isle: 6.95, tuftR: 4.7, cy: -25, portrait: 2.2, bd: { key: "gasing", mask: () => DIO.discPoly(4.7), feather: 12, keep: .55 },
   scene: D => {
    D.ground((x, y, r, th, i, a) => {
     let [c, l] = D.washes(x, y, r, th, i, a);
@@ -36571,8 +36603,8 @@ try {
     if ((Math.abs(x) < .035 && Math.abs(y) < .22) || (Math.abs(y) < .035 && Math.abs(x) < .22)) l -= .16;
     return [c, l]
    });
-   D.kelapa(-5.05, -1.55, 5.7); D.rumah([.25, -5.55, 2.85, -3.85]); D.pagar(5.75, -.66, .58);
-   D.bush(-2.6, -4.85, 1); D.bush(-1.0, -5.5, .75, [236, 196, 84]); D.bush(-5.3, .9, .85); D.bush(1.0, 5.35, .7, [240, 240, 230])
+   if (!D.bd()) { D.kelapa(-5.05, -1.55, 5.7); D.rumah([.25, -5.55, 2.85, -3.85]); D.pagar(5.75, -.66, .58);
+   D.bush(-2.6, -4.85, 1); D.bush(-1.0, -5.5, .75, [236, 196, 84]); D.bush(-5.3, .9, .85); D.bush(1.0, 5.35, .7, [240, 240, 230]) }   /* (painted in the picture, hf187) */
   }
  });
  let Gm = null, cv = null, lastDraw = 0;
@@ -36867,11 +36899,11 @@ try {
  const TOL = .36;
  const BALL = { prof: [[0, 0], [.04, .19], [.12, .32], [.25, .38], [.38, .32], [.46, .19], [.5, .02]], a: [206, 166, 98], b: [150, 106, 56], knob: [176, 136, 78], ns: 5, hb: 4 };
  const D = DIO.create({
-  w: 300, h: 270, gs: 19, oy: 166, isle: 6.95, tuftR: 4.5, cy: 10, portrait: 2.2,
+  w: 300, h: 270, gs: 19, oy: 166, isle: 6.95, tuftR: 4.5, cy: 10, portrait: 2.2, bd: { key: "sepakraga", mask: () => DIO.discPoly(4.4), feather: 12, keep: .55 },
   scene: D => {
    D.ground((x, y, r, th, i, a) => D.washes(x, y, r, th, i, a, { sand: 3.2, earth: 4.6, sandC: [216, 186, 136] }));
-   D.rumah([-1.7, -5.75, .9, -4.15]); D.kelapa(-4.9, -1.2, 5.6); D.pisang(4.3, -2.5, 1); D.pisang(5.0, -1.0, .8);
-   D.pagar(5.6, 1.8, 2.75); D.bush(-3.5, -4.3, .95); D.bush(2.7, 5.2, .75, [240, 240, 230]); D.bush(5.3, 1.9, .8, [236, 196, 84])
+   if (!D.bd()) { D.rumah([-1.7, -5.75, .9, -4.15]); D.kelapa(-4.9, -1.2, 5.6); D.pisang(4.3, -2.5, 1); D.pisang(5.0, -1.0, .8);
+   D.pagar(5.6, 1.8, 2.75); D.bush(-3.5, -4.3, .95); D.bush(2.7, 5.2, .75, [240, 240, 230]); D.bush(5.3, 1.9, .8, [236, 196, 84]) }
   }
  });
  let Gm = null, cv = null;
@@ -37870,7 +37902,7 @@ try {
  const WOOD = [170, 106, 58], WOODD = [128, 76, 42];
  const AMIN = [-.2, -2.75], XH = [2.95, -2.55];   /* (a, d) seats on the tikar, behind the board */
  const D = DIO.create({
-  w: 340, h: 250, gs: 26, oy: 150, isle: 6.2, tuftR: 99, portrait: 1.36, wide: 1.15, rfMax: 1.75, people: 1.8, cy: 40,
+  w: 340, h: 250, gs: 26, oy: 150, isle: 6.2, tuftR: 99, portrait: 1.36, wide: 1.15, rfMax: 1.75, people: 1.8, cy: 40, bd: { key: "congkak", mask: () => DIO.rectPoly(-5.4, 5.4, -4.0, 3.4), feather: 8, keep: .95 },
   scene: D => {
    D.ground((x, y, r, th, i, a) => {
     const aa = (x - y) / R2, dd = (x + y) / R2, fx = (i % D.GW) / D.RF, fy = ((i / D.GW) | 0) / D.RF;
@@ -37887,8 +37919,8 @@ try {
     }
     return [c, l + DIO.vn(fx * .5, fy * .5) * .03]
    });
-   /* the house wall at the back of the serambi: papan boards, a tingkap with its shutters open, the open door, two tiang */
-   { const WL = lut([196, 150, 102]), WD = lut([70, 52, 44]), FR = lut([140, 92, 58]), CU = lut([214, 92, 84]), st = .45 / D.GS, DW = -4.45;
+   /* the house wall at the back of the serambi: papan boards, a tingkap with its shutters open, the open door, two tiang (painted in the picture, hf187) */
+   if (!D.bd()) { const WL = lut([196, 150, 102]), WD = lut([70, 52, 44]), FR = lut([140, 92, 58]), CU = lut([214, 92, 84]), st = .45 / D.GS, DW = -4.45;
      const inR = (a, z, a0, a1, z0, z1) => a >= a0 && a <= a1 && z >= z0 && z <= z1;
      for (let a = -4.9; a <= 4.9; a += st) for (let z = 0; z <= 3.25; z += st * 1.15) {
       const [x, y] = W2(a, DW); let L = WL, l = .64 + (z / 3.25) * .08 + Math.sin(a * 2.1 + vn(a, z * 3) * 3) * .02;
@@ -37900,7 +37932,7 @@ try {
      for (const [a0, a1] of [[-4.55, -3.8], [-2.1, -1.35]]) for (let a = a0; a <= a1; a += st) for (let z = .95; z <= 2.45; z += st) { const [x, y] = W2(a, DW + .05 + (a0 < -3 ? (a1 - a) : (a - a0)) * .45); D.plot(x, y, z, FR, .5 + ((a * 6) % 1 < .5 ? .06 : -.04)) }   /* the shutters */
      for (const a of [-4.85, 4.85]) { const [x, y] = W2(a, DW + .15); D.boxP(x - .2, y - .2, 0, x + .2, y + .2, 3.3, [116, 78, 50]) }
      for (let a = -4.9; a <= 4.9; a += .5) { const [x, y] = W2(a, DW + .1); D.shadow(D.sM, x, y, 1.6, .5, .3) } }
-   D.bush(...W2(4.2, -3.6), .7, [212, 70, 120]);
+   if (!D.bd()) D.bush(...W2(4.2, -3.6), .7, [212, 70, 120]);
    { const [x, y] = W2(-4.3, -3.55); D.boxP(x - .28, y - .28, 0, x + .28, y + .28, .55, [176, 92, 60]); D.bush(x, y, .55, [236, 196, 84]) }   /* a pasu bunga */
    /* the congkak board: a long rounded slab of wood with 14 kampung and 2 rumah carved in its top */
    const LW = lut(WOOD), LWD = lut(WOODD), st = .45 / D.GS;
@@ -38211,7 +38243,7 @@ try {
  const DEEPA = [-1.05, -2.3], XH = [1.45, -2.45], HOME = [.35, 1.55, 1.05], PILE = [1.75, 1.3];   /* (a, d) seats; the hand's rest (a, d, z); the buah won */
  const CLOTH = [[206, 70, 62], [236, 184, 60], [84, 150, 98], [70, 112, 182], [168, 88, 168]];
  const D = DIO.create({
-  w: 360, h: 270, gs: 42, oy: 180, isle: 4.15, tuftR: 3.4, portrait: 1.55, wide: 1.15, rfMax: 1.75, people: 1.35, cy: 10,
+  w: 360, h: 270, gs: 42, oy: 180, isle: 4.15, tuftR: 3.4, portrait: 1.55, wide: 1.15, rfMax: 1.75, people: 1.35, cy: 10, bd: { key: "batuseremban", mask: () => DIO.rectPoly(-2.75, 2.75, -3.3, 2.55), feather: 8, keep: .88 },
   scene: D => {
    D.ground((x, y, r, th, i, a) => {
     let [c, l] = D.washes(x, y, r, th, i, a, { sand: 2.9, earth: 3.6 });
@@ -38223,9 +38255,9 @@ try {
     }
     return [c, l]
    });
-   D.pisang(...W2(-2.9, -3.0), .85); D.pisang(...W2(3.2, -2.6), .7); D.bush(...W2(-3.3, .9), .7); D.bush(...W2(3.1, 1.6), .6, [240, 240, 230]); D.bush(...W2(.4, -3.7), .55, [236, 196, 84]);
+   if (!D.bd()) { D.pisang(...W2(-2.9, -3.0), .85); D.pisang(...W2(3.2, -2.6), .7); D.bush(...W2(-3.3, .9), .7); D.bush(...W2(3.1, 1.6), .6, [240, 240, 230]); D.bush(...W2(.4, -3.7), .55, [236, 196, 84]) }
    /* dappled shade over the tikar (the pisang leaves) */
-   for (let k = 0; k < 18; k++) { const [x, y] = W2(-2 + hsh(k, 1) * 4, -2.6 + hsh(k, 2) * 2.2); D.shadow(D.sM, x, y, 3, .4, .22) }
+   if (!D.bd()) for (let k = 0; k < 18; k++) { const [x, y] = W2(-2 + hsh(k, 1) * 4, -2.6 + hsh(k, 2) * 2.2); D.shadow(D.sM, x, y, 3, .4, .22) }
   }
  });
  let Gm = null, cv = null, lastDraw = 0;
@@ -38488,7 +38520,7 @@ try {
   { id: "siti", n: "Siti", line: 2, sc: .76, tr: 1 },
   { id: "amin", n: "Amin", centre: 1, sc: .8 }];
  const D = DIO.create({
-  w: 450, h: 300, gs: 27, oy: 172, isle: 7.8, tuftR: 7.0, portrait: 2.6, wide: 1.1, rfMax: 1.5, people: .88, cy: -10,
+  w: 450, h: 300, gs: 27, oy: 172, isle: 7.8, tuftR: 7.0, portrait: 2.6, wide: 1.1, rfMax: 1.5, people: .88, cy: -10, bd: { key: "galahpanjang", mask: () => DIO.rectPoly(-3.25, 3.25, -6.6, 6.6), feather: 9, keep: .92 },
   scene: D => {
    D.ground((x, y, r, th, i, a) => {
     let [c, l] = D.washes(x, y, r, th, i, a, { sand: 0, earth: 0 });
@@ -38501,10 +38533,10 @@ try {
     if (onLine && hsh(aa * 9, dd * 9) > .08) { c = [246, 244, 232]; l = .9 + (vn(aa * 6, dd * 6) - .5) * .08 }
     return [c, l]
    });
-   D.kelapa(...W2(-5.0, -5.9), 5.0); D.kelapa(...W2(5.0, -6.1), 4.4); D.bush(...W2(-5.0, 2.6), .9); D.bush(...W2(5.0, 1.6), .75, [236, 196, 84]);
-   D.pagar(7.4, -2.45, -.95);
+   if (!D.bd()) { D.kelapa(...W2(-5.0, -5.9), 5.0); D.kelapa(...W2(5.0, -6.1), 4.4); D.bush(...W2(-5.0, 2.6), .9); D.bush(...W2(5.0, 1.6), .75, [236, 196, 84]);
+   D.pagar(7.4, -2.45, -.95) }
    /* selipar left at the side of the court */
-   for (const [a, d, c] of [[3.55, 6.3, [214, 70, 64]], [3.8, 6.45, [214, 70, 64]], [-3.6, 6.0, [70, 112, 182]], [-3.4, 6.2, [70, 112, 182]]]) { const [x, y] = W2(a, d); D.boxP(x - .14, y - .07, 0, x + .14, y + .07, .04, c) }
+   if (!D.bd()) for (const [a, d, c] of [[3.55, 6.3, [214, 70, 64]], [3.8, 6.45, [214, 70, 64]], [-3.6, 6.0, [70, 112, 182]], [-3.4, 6.2, [70, 112, 182]]]) { const [x, y] = W2(a, d); D.boxP(x - .14, y - .07, 0, x + .14, y + .07, .04, c) }
   }
  });
  let Gm = null, cv = null;
@@ -50470,6 +50502,231 @@ try {
  const linkPm = s2 => { try { if (s2 && !s2.visitFrom && !isBaby(s2) && (S.sims || []).includes(s2) && !HF.pasarOff) PD.daily(s2) } catch (e) { fail(e) } };
  G1.acts.push((s2, ev, act) => { if (ev === "errand" && (act === "pmeat" || act === "pmgame" || act === "pmshop")) linkPm(s2) });
  G2.menu(/^(Makan di gerai|Meninjau gerai|Main baling tin)/, "__g2pasar", "🌃 Main: Pasar Malam", "permainan kecil · diorama", () => PD.open(act()));
+} catch (e) { fail(e) }
+}
+
+/* ---------- §192. Jahit (hf186, Gelombang 3: Jahit dan Silat; on the kit of §119 and the painter of §182 / §188) — sew three seams on the sewing table, seen from above like the Kerja Rumah of §184 (first person: no Sim bent over the machine, no hands drawn)
+   (owner: "diorama gelombang 3: Jahit dan Silat"; the painted table with its sewing machine, the plain fabrics (sky blue, mint, lilac, ivory: no batik, no pattern), the scissors, the spool, the tape measure and the pincushion are painted on Hugging Face:
+   img/diorama/g3-jahit.webp, latar-jahit.webp, tools/hf/gelombang3.py).
+   - ~55 s: a piece of fabric lies on the table with a chalk line to sew (a straight seam, a wavy one, a seam with corners). Press on the green dot and drag the needle along the line: the stitches follow the line (blue) and go wrong (red) when the needle is more
+     than a little off it; lift the finger and press again on the last stitch to go on. At the end of a seam the scissors glow: tap them to snip the thread, then the next piece comes. Three pieces.
+   - Linked to the act of the sewing machine, "Jahit baju untuk pelanggan" (ACT.sew on ITEMS.mesinjahit; its pay RM 30 and more is given first), once a day, and to the menu of the machine. Gives seronok and the kit's mood reward and a little charisma
+     (the pay of the act grows with it). RKHF.jahitOff = true turns the link off. Save: S.hfHarian.jahit. Tests: HF.jahitDio, tools/qa/scenes/jahit186.mjs. ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };
+try {
+ const HD = HF.harian, G1 = HF.g1, G2 = HF.g2, DIO = HF.Diorama; if (!HD || !G1 || !G2 || !DIO) throw new Error("§192: §188 tiada");
+ const { setup, bg, spr, shadow, pop, pt, step, fx, arrow, ring, toD, once, stars } = G1, { cl, lerp } = DIO, { esc } = HD, V3 = "1";
+ const G3 = HF.g3 = {};
+ G1.TAB.jahit = /*G3:jahit*/ {"kain0":[0,0,210,96],"kain1":[0,98,209,96],"kain2":[211,98,208,96],"kain3":[0,196,206,96],"gunting":[208,196,57,110],"benang":[267,196,59,80],"pita":[328,196,65,56],"jarum":[0,308,57,56],"bg":[0,0,520,624]} /*END:g3jahit*/; G1.BGN.jahit = "latar-jahit";
+ G1.TAB.silat = /*G3:silat*/ {"gendang":[0,0,57,112],"gong":[59,0,53,92],"tongkat":[114,0,56,150],"sampin":[172,0,54,56],"bg":[0,0,520,624]} /*END:g3silat*/; G1.BGN.silat = "latar-silat";
+ Object.assign(G1.EMO, { kain0: "🧵", kain1: "🧵", kain2: "🧵", kain3: "🧵", gunting: "✂️", benang: "🧵", pita: "📏", jarum: "📌", gendang: "🥁", gong: "🔔", tongkat: "🏑", sampin: "🧣" });
+ G3.load = (dn, redraw) => {   /* the atlas is g3-<dio>.webp: the same I.a / I.b of G1.imOf as §188 */
+  const I = G1.imOf(dn); if (!G1.have(dn) || I.bad) return;
+  const mk = src => { const im = new Image(); im.decoding = "async"; im.onload = () => { try { redraw && redraw() } catch (e) { } }; im.onerror = () => { I.bad = true; try { redraw && redraw() } catch (e) { } }; im.src = src; return im };
+  if (!I.a) I.a = mk(`img/diorama/g3-${dn}.webp?v=${V3}`); if (!I.b && G1.TAB[dn].bg) I.b = mk(`img/diorama/${G1.BGN[dn]}.webp?v=${V3}`)
+ };
+
+ /* ================= Jahit ================= */
+ const JH = { W: 250, H: 300, CX: 125, CY: 198, FW: 150, FH: 68, SC: [204, 262], NEEDLE: [106, 54] }, LEN = 55, COLS = ["kain0", "kain1", "kain2", "kain3"], TOL = 6.5, NEAR = 16;
+ const jhPath = i => {   /* the chalk line of piece i: points in design units (the fabric is CX, CY, 150 x 68) */
+  const cx = JH.CX, cy = JH.CY; let P = [];
+  if (i === 0) P = [[cx - 60, cy], [cx + 60, cy]];
+  else if (i === 1) for (let k = 0; k <= 36; k++) { const t = k / 36; P.push([cx - 60 + t * 120, cy + 11 * Math.sin(t * Math.PI * 2)]) }
+  else P = [[cx - 60, cy - 16], [cx + 30, cy - 16], [cx + 30, cy + 17], [cx - 42, cy + 17]];
+  const cum = [0]; for (let k = 1; k < P.length; k++) cum.push(cum[k - 1] + Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]));
+  return { P, cum, L: cum[cum.length - 1] }
+ };
+ const jhAt = (pa, s) => { s = cl(s, 0, pa.L); let k = 1; while (k < pa.P.length - 1 && pa.cum[k] < s) k++; const a = pa.P[k - 1], b = pa.P[k], t = (s - pa.cum[k - 1]) / Math.max(1e-6, pa.cum[k] - pa.cum[k - 1]); return [lerp(a[0], b[0], t), lerp(a[1], b[1], t)] };
+ const jhMake = () => ({ i: 0, cols: G2.shuffle(COLS), paths: [0, 1, 2].map(jhPath), sp: 0, good: [0, 0, 0], bad: [0, 0, 0], snip: false, snipT: 0, done: [false, false, false], marks: [], drag: false, ptr: { x: 125, y: 198 }, fade: 1, cur: { x: 125, y: 198 }, kact: 0, tk: 0 });
+ const jhWork = (G, dt, A, p) => {
+  if (G.phase !== "play" || G.snip) return; const pa = G.paths[G.i]; G.ptr = { x: p.x, y: p.y };
+  let best = 1e9, bs = G.sp; for (let s = Math.max(0, G.sp - 4); s <= Math.min(pa.L, G.sp + 26); s += 1.2) { const q = jhAt(pa, s), d = Math.hypot(q[0] - p.x, q[1] - p.y); if (d < best) { best = d; bs = s } }
+  if (G.sp === 0 && best > 14) { if (!G.hint) { G.hint = 1; pop(G, pa.P[0][0], pa.P[0][1] - 10, "Mulakan di titik hijau", "#2f6a4e") } return }
+  if (best >= NEAR) return;
+  if (bs > G.sp) {
+   const d = bs - G.sp, ok = best <= TOL; if (ok) G.good[G.i] += d; else G.bad[G.i] += d;
+   for (let s = G.sp + 2.5; s <= bs; s += 2.5) { const q = jhAt(pa, s); G.marks.push({ i: G.i, x: q[0], y: q[1], g: best <= TOL }) } G.sp = bs; G.tk += d; if (G.tk > 9) { G.tk = 0; A.snd("tick") }
+   if (!ok && G.t - (G.lastPop || -9) > .9) { G.lastPop = G.t; pop(G, p.x, p.y - 10, "Senget!", "#b43c2a") }
+   if (G.sp >= pa.L - 2) { G.sp = pa.L; G.snip = true; G.snipT = 0; G.drag = false; A.snd("ding"); pop(G, pa.P[pa.P.length - 1][0], pa.P[pa.P.length - 1][1] - 12, "Siap! Gunting benang", "#2f6a4e"); A.say("✂️ Ketik gunting untuk potong benang.") }
+  }
+ };
+ const jhSnip = (G, A) => {
+  if (G.phase !== "play" || !G.snip || G.snipT > 0) return false; G.snipT = .5; G.done[G.i] = true; A.snd("clunk"); for (let k = 0; k < 6; k++) pt(G, { x: JH.SC[0], y: JH.SC[1] - 12, vx: (Math.random() - .5) * 40, vy: -16 - Math.random() * 14, g: 50, life: .5, r: 1, c: ["#fff", "#cfe0ff"][k % 2] }); return true
+ };
+ const jhUpdate = (G, dt, A) => {
+  step(G, dt); G.fade = Math.min(1, G.fade + dt * 2.2);
+  if (G.phase !== "play") return;
+  if (G.kact > 0) { G.kact -= dt; jhWork(G, dt, A, G.cur) } else if (G.drag) jhWork(G, dt, A, G.ptr);
+  if (G.snipT > 0) { G.snipT -= dt; if (G.snipT <= 0) { G.snip = false; if (G.i < 2) { G.i++; G.sp = 0; G.hint = 0; G.fade = 0; G.marks = G.marks.filter(m => m.i === G.i) } } }
+ };
+ const jhAcc = G => { let t = 0; for (let i = 0; i < 3; i++) { const L = G.paths[i].L; t += (G.good[i] + .35 * G.bad[i]) / L } return t / 3 };
+ const jhDone = G => G.done[0] && G.done[1] && G.done[2] && G.snipT <= 0;
+ const jhEnd = G => {
+  const acc = jhAcc(G), q = cl(Math.round(acc * 100), 15, 100), st = stars(jhDone(G) ? Math.max(q, 60) : q), n = G.done.filter(x => x).length;
+  return { score: q, share: q / 100, big: "⭐".repeat(st), unit: `${q} mata`, why: "jahitan kemas", h3: n >= 3 ? "Tiga jahitan siap! 🧵" : n ? "Ada yang siap 🧵" : "Belum siap… 🧵", done: n, acc: Math.round(acc * 100),
+   lines: [`🧵 Jahitan siap: ${n}/3`, `🎯 Ketepatan: ${Math.round(acc * 100)}%`, `⏱ ${Math.round(G.t)} s`], diary: `${G.s.name} jahit tiga jahitan di mesin: ${"⭐".repeat(st)}.` }
+ };
+ const jhPaint = (G, D, A) => {
+  const F = setup(G, D, A, "jahit"); if (!F) return; F.G = G; const g = F.g, pa = G.paths[G.i], paint = F.mode === "paint";
+  bg(F, (g2, W, H) => { const gr = g2.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#efe3c8"); gr.addColorStop(1, "#d8b886"); g2.fillStyle = gr; g2.fillRect(0, 0, W, H); g2.fillStyle = "#f4efe2"; g2.fillRect(86, 6, 110, 70) });
+  /* the things on the table: the spool, the tape, the pincushion (the scissors are drawn last: they glow when a seam is done) */
+  shadow(F, 206, 158, 8, .22); spr(F, "benang", 206, 158, 16); shadow(F, 36, 178, 9, .2); spr(F, "pita", 36, 178, 13); shadow(F, 40, 262, 10, .22); spr(F, "jarum", 40, 262, 13);
+  /* the fabric with its shadow */
+  const col = G.cols[G.i], fx0 = JH.CX, fy0 = JH.CY; g.save(); g.globalAlpha = G.fade; g.fillStyle = "rgba(60,44,28,.1)"; g.fillRect(fx0 - JH.FW / 2 + 1.5, fy0 - JH.FH / 2 + 2, JH.FW, JH.FH);
+  if (paint) spr(F, col, fx0, fy0, JH.FH, { ay: .5 }); else { g.fillStyle = ["#b9d3ee", "#b9e2c6", "#d4c6ee", "#f1ead6"][COLS.indexOf(col)]; g.fillRect(fx0 - JH.FW / 2, fy0 - JH.FH / 2, JH.FW, JH.FH) }
+  /* the chalk line, the start and the end */
+  g.setLineDash([3, 3]); g.strokeStyle = "rgba(60,58,100,.55)"; g.lineWidth = 1; g.beginPath(); pa.P.forEach((q, k) => k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.stroke(); g.setLineDash([]);
+  const a0 = pa.P[0], a1 = pa.P[pa.P.length - 1]; g.fillStyle = "#3aa05a"; g.beginPath(); g.arc(a0[0], a0[1], 3, 0, 6.2832); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(a0[0], a0[1], 1, 0, 6.2832); g.fill(); g.fillStyle = "#c9c4e8"; g.fillRect(a1[0] - 1, a1[1] - 5, 1.2, 5); g.beginPath(); g.moveTo(a1[0], a1[1] - 5); g.lineTo(a1[0] + 5, a1[1] - 3.5); g.lineTo(a1[0], a1[1] - 2); g.fill();
+  /* the stitches */
+  for (let k = 0; k < G.marks.length; k++) { const m = G.marks[k]; if (m.i !== G.i) continue; g.fillStyle = m.g ? "#2a3f78" : "#c0463a"; g.fillRect(m.x - 1.6, m.y - .8, 3.2, 1.6) }
+  g.restore();
+  /* the presser foot and the needle at the finger (or on the last stitch) */
+  if (G.phase === "play" && !G.snip) { const q = G.drag || G.kact > 0 ? (G.kact > 0 ? G.cur : G.ptr) : { x: jhAt(pa, G.sp)[0], y: jhAt(pa, G.sp)[1] }, bob = G.drag ? Math.sin(G.time * 60) * .8 : 0; g.save(); g.translate(q.x, q.y); shadow(F, 1, 3, 4, .2); g.fillStyle = "#b8bcc4"; g.strokeStyle = "#5a5e68"; g.lineWidth = .5; g.beginPath(); g.moveTo(-4, -6); g.lineTo(4, -6); g.lineTo(5, -1); g.lineTo(-5, -1); g.closePath(); g.fill(); g.stroke(); g.strokeStyle = "#5a5e68"; g.lineWidth = .8; g.beginPath(); g.moveTo(0, -12 + bob); g.lineTo(0, 0); g.stroke(); g.restore() }
+  /* the scissors */
+  const sn = G.snip && G.snipT <= 0; g.save(); g.translate(JH.SC[0], JH.SC[1]); if (sn) { glow2(g, 0, -10, 24 + Math.sin(G.time * 6) * 3) } shadow(F, 3, 3, 12, .22); spr(F, "gunting", 0, 14, 40, { rot: -.75 + (G.snipT > 0 ? Math.sin(G.snipT * 40) * .12 : 0), ay: .5 }); g.restore();
+  fx(F);
+  if (G.phase === "play") {
+   if (G.snip && G.snipT <= 0) arrow(F, JH.SC[0], JH.SC[1] - 26, G.time, [120, 220, 130]);
+   else if (!G.snip && G.sp === 0 && !G.drag && (G.t < 9 || G.kbd)) arrow(F, a0[0], a0[1] - 6, G.time)
+   if (G.kbd) ring(F, G.cur.x, G.cur.y, 5)
+  }
+ };
+ const glow2 = (g, x, y, r) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(255,255,255,.55)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill() };
+ const JD = HD.make({
+  id: "jahit", title: "🧵 Jahit", aria: "Meja mesin jahit dari atas: jahit tiga jahitan mengikut garisan kapur, kemudian potong benang", len: LEN, overT: 2.4, child: false, sky: " ",
+  dopt: { w: 250, h: 300, gs: 19, oy: 150, portrait: 1.0, wide: 1.0, cy: 0, people: 1 },
+  scene: { jahit: () => { } },
+  init: () => { G3.load("jahit", () => HF.jahitDio.redraw()); return Object.assign(jhMake(), { t0: performance.now() }) },
+  intro: G => `<h3>🧵 Jahit</h3><p>${esc(G.s.name)} menjahit di mesin jahit. Pandangan dari atas meja.</p><ul><li>🟢 <b>Tekan titik hijau</b> dan seret jarum mengikut garisan kapur.</li><li>🔵 Jahitan biru kemas, 🔴 merah senget. Angkat jari dan tekan semula pada jahitan terakhir untuk sambung.</li><li>✂️ Di hujung, <b>ketik gunting</b> untuk potong benang. Tiga keping kain.</li></ul>`,
+  keys: "anak panah gerak jarum · Ruang jahit · Enter gunting",
+  tip: (G, kb) => G.phase === "play" ? (G.snip ? "Ketik gunting untuk potong benang" : G.sp === 0 ? "Tekan titik hijau dan seret mengikut garisan" : "Seret terus mengikut garisan") : "",
+  score: G => `🧵 ${Math.min(3, G.i + (G.snip ? 1 : 0))}/3 · ⏱ ${Math.max(0, Math.ceil(LEN - G.t))}`,
+  begin: (G, A) => { A.say("🧵 Jahit mengikut garisan kapur!") },
+  progress: G => G.good.some(v => v > 0) || G.bad.some(v => v > 0),
+  done: jhDone,
+  update: jhUpdate,
+  end: jhEnd,
+  paint: jhPaint,
+  down: (G, p, ev, A) => { if (G.phase !== "play") return false; const d = toD(G, p); if (G.snip) { return Math.hypot(d.x - JH.SC[0], d.y - JH.SC[1] + 8) < 26 ? jhSnip(G, A) : false } G.drag = true; G.ptr = { x: d.x, y: d.y }; return true },
+  move: (G, p) => { if (G.drag) { const d = toD(G, p); G.ptr = { x: d.x, y: d.y } } },
+  up: G => { G.drag = false },
+  key: (G, ev, down, A) => {
+   const k = ev.key; if (!down) return false; const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
+   if (m) { G.kbd = true; const pa = G.paths[G.i]; if (G.sp === 0 && !G.kact && G.cur.x === 125 && G.cur.y === 198) { G.cur = { x: pa.P[0][0], y: pa.P[0][1] } } G.cur.x = cl(G.cur.x + m[0] * 3, 4, 246); G.cur.y = cl(G.cur.y + m[1] * 3, 4, 296); G.kact = .3; return true }
+   if (k === "Enter" && G.snip) return jhSnip(G, A); if (k === " ") { G.kbd = true; G.kact = .3; return true } return false
+  },
+  reward: (G, O, s2, R, Q, d) => { if (O.done < 2 || !once(Q, d)) return; try { skillGain(s2, "charisma", 15) } catch (e) { } R.push("🧵 Kemahiran menjahit (karisma) +"); try { toast(`🧵 ${s2.name} menjahit kemas di mesin jahit.`) } catch (e) { } },
+  state: G => ({ i: G.i, s: Math.round(G.sp * 10) / 10, L: Math.round(G.paths[G.i].L), good: G.good.map(v => Math.round(v)), bad: G.bad.map(v => Math.round(v)), snip: G.snip, done: G.done.slice(), col: G.cols[G.i], marks: G.marks.length, pm: G.pm })
+ });
+ JD.scr = (x, y) => G1.scr("hfdjahit", x, y);
+ JD.JH = JH; JD.path = i => jhPath(i).P;
+ JD.snip = () => { const G = JD.g(); return G ? jhSnip(G, { say: () => { }, snd: () => { } }) : false };
+ /* a test: runs the needle along the whole seam (dev = a little off the line), then the scissors */
+ JD.solve = dev => { const G = JD.g(); if (!G) return; const A = { say: () => { }, snd: () => { } }; for (let n = 0; n < 400 && G.phase === "play" && !jhDone(G); n++) { if (G.snip) { if (G.snipT <= 0) jhSnip(G, A); jhUpdate(G, .1, A); continue } const q = jhAt(G.paths[G.i], G.sp + 3); jhWork(G, .05, A, { x: q[0] + (dev || 0), y: q[1] }); jhUpdate(G, .05, A) } };
+ const linkJh = s2 => { try { if (s2 && !s2.visitFrom && !isBaby(s2) && s2.stage !== "toddler" && s2.stage !== "child" && (S.sims || []).includes(s2) && !HF.jahitOff) JD.daily(s2) } catch (e) { fail(e) } };
+ G2.acts.push((s2, ev, act) => { if (act === "sew") linkJh(s2) });
+ G2.menu(/^Jahit baju untuk pelanggan/, "__g3jahit", "🧵 Main: Jahit", "permainan kecil · diorama", () => JD.open(act()));
+} catch (e) { fail(e) }
+}
+
+/* ---------- §193. Silat — follow the langkah and the tangkis to the beat of the gendang on the tikar of the kampung yard (hf186, Gelombang 3; on the kit of §119 and the painter of §182 / §188 / §192)
+   (the tikar, the yard, the gendang, the gong, the tongkat and the sampin are painted on Hugging Face: img/diorama/g3-silat.webp, latar-silat.webp; the guru is one of the elders / neighbours of the game, painted, never the player's Sim.
+   Respectful and plain: a training with a guru, the Sim in the clothes of the game, no mystic, no mockery.)
+   - ~45 s: the gendang beats (synthesised, one beat each cue) and a ring shrinks at a place of the tikar: a footprint ("langkah": the Sim steps to it, tap it) or the ring in front of the Sim ("tangkis": the guru swings the tongkat: tap to block it).
+     Tap when the ring is about to close: a good timing counts one, a perfect one two. About twenty-four cues; the beat gets a little faster.
+   - Linked to the act "Berlatih silat" (ACT.silat on the tikar, its own reward given first), once a day, and to the menu of the tikar. Gives seronok and the kit's mood reward and a little fitness (the same as the act's). RKHF.silatOff = true turns the link off.
+     Save: S.hfHarian.silat. Tests: HF.silatDio, tools/qa/scenes/silat186.mjs. ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };
+HF.silatOff = HF.silatOff === undefined ? true : HF.silatOff;   /* hf155: Silat is held back by the owner: off by default (the act "Berlatih silat" and the menu behave as in hf154); set RKHF.silatOff=false before the page loads to test it */
+try {
+ const HD = HF.harian, G1 = HF.g1, G2 = HF.g2, G3 = HF.g3, DIO = HF.Diorama; if (!HD || !G1 || !G2 || !G3) throw new Error("§193: §192 tiada");
+ const { setup, bg, spr, shadow, fig, pop, pt, step, fx, arrow, ring, toD, once, stars } = G1, { cl, lerp } = DIO, { esc } = HD;
+ /* the tikar is a diamond (x 32 to 229, y 127 to 241); the places of the langkah on it */
+ const SL = { W: 250, H: 300, C: [131, 184], PTS: { N: [131, 152], E: [180, 184], S: [131, 216], W: [82, 184], C: [131, 184] }, GURU: [135, 130], DRUM: [214, 154], GONG: [46, 156], SAMPIN: [62, 232] }, LEN = 45, NC = 24, LEAD = 1.0, WIN = .3;
+ const guru = () => { try { for (const id of ["pakzul", "maktimah", "datuk", "rajeshk", "weiming"]) { const n = (S.nb || []).find(x => x.id === id), d = n && nbDef(id); if (d && d.ap && (d.stage === "adult" || d.stage === "elder")) return { id: "silat-" + id, name: d.name, stage: d.stage, ap: d.ap } } } catch (e) { } return null };
+ const slMake = () => {
+  const ks = ["N", "E", "S", "W"], seq = []; let last = "C", t = 1.4;
+  for (let i = 0; i < NC; i++) { const tk = i % 4 === 3; let k; if (tk) k = "T"; else { do { k = ks[Math.floor(Math.random() * 4)] } while (k === last); last = k } const gap = lerp(1.45, 1.1, i / NC); seq.push({ id: i + 1, k, t, st: "wait", q: 0, x: 0, y: 0 }); t += gap }
+  return { cues: seq, pos: { x: SL.C[0], y: SL.C[1] }, to: { x: SL.C[0], y: SL.C[1] }, face: 1, mv: 0, perfect: 0, good: 0, miss: 0, early: 0, combo: 0, best: 0, flash: 0, swing: 0, lock: 0, guru: guru(), clock: 0, cur: { x: 131, y: 184 }, beat: -1 }
+ };
+ const slPlace = (G, c) => { if (c.k === "T") { c.x = G.pos.x; c.y = G.pos.y - 24 } else { const p = SL.PTS[c.k]; c.x = p[0]; c.y = p[1] } };
+ const slTap = (G, d, A) => {
+  if (G.phase !== "play" || G.lock > 0) return false; let best = null, bd = 1e9;
+  for (const c of G.cues) if (c.st === "on") { const dd = Math.hypot(c.x - d.x, c.y - d.y); if (dd < 26 && dd < bd) { bd = dd; best = c } }
+  if (!best) { G.early++; G.lock = .3; return false }
+  const e = Math.abs(G.clock - best.t); if (G.clock < best.t - WIN) { G.early++; G.lock = .35; pop(G, best.x, best.y - 12, "Awal!", "#6a5a48"); return true }
+  best.st = e < .12 ? "perfect" : "good"; best.q = best.st === "perfect" ? 2 : 1; G[best.st]++; G.combo++; G.best = Math.max(G.best, G.combo); G.flash = .3;
+  pop(G, best.x, best.y - 14, best.st === "perfect" ? "Tepat! ✨" : best.k === "T" ? "Tangkis!" : "Bagus", best.st === "perfect" ? "#2f6a4e" : "#5a4632"); A.snd(best.k === "T" ? "clunk" : "ding");
+  if (best.k !== "T") { G.to = { x: best.x, y: best.y }; G.mv = 1 } else for (let k = 0; k < 8; k++) pt(G, { x: best.x + Math.cos(k * .8) * 10, y: best.y + Math.sin(k * .8) * 6, vx: Math.cos(k * .8) * 30, vy: Math.sin(k * .8) * 20, g: 0, life: .4, r: 1.2, c: "#cfe0ff" });
+  return true
+ };
+ const slUpdate = (G, dt, A) => {
+  step(G, dt); if (G.flash > 0) G.flash -= dt; if (G.lock > 0) G.lock -= dt; if (G.swing > 0) G.swing -= dt;
+  const dx = G.to.x - G.pos.x, dy = G.to.y - G.pos.y, dd = Math.hypot(dx, dy); if (dd > 1) { const m = Math.min(dd, 150 * dt); G.pos.x += dx / dd * m; G.pos.y += dy / dd * m; G.mv = 1; if (Math.abs(dx) > Math.abs(dy)) G.face = dx > 0 ? 1 : -1; G.dir = 2 }   /* always the side view while walking (never the back of the Sim) */ else { G.mv = 0; G.dir = 0 }
+  if (G.phase !== "play") return; G.clock += dt;
+  const b = Math.floor((G.clock + .0) / 1.2); if (b !== G.beat) { G.beat = b; A.snd("tick") }
+  for (const c of G.cues) {
+   if (c.st === "wait" && G.clock >= c.t - LEAD) { c.st = "on"; slPlace(G, c); if (c.k === "T") { A.say("🥋 Tangkis! Tongkat guru menghayun, ketik cincin di hadapan."); } }
+   if (c.st === "on" && c.k === "T" && G.clock >= c.t - .35 && !c.sw) { c.sw = 1; G.swing = .6 }
+   if (c.st === "on" && G.clock > c.t + WIN) { c.st = "miss"; G.miss++; G.combo = 0; A.snd("bad"); pop(G, c.x, c.y - 14, "Terlepas", "#b43c2a") }
+  }
+ };
+ const slDone = G => G.cues.every(c => c.st !== "wait" && c.st !== "on");
+ const slEnd = G => {
+  const pts = G.perfect * 2 + G.good, q = cl(Math.round(pts / (NC * 2) * 100) , 15, 100), st = stars(q);
+  return { score: q, share: q / 100, big: "⭐".repeat(st), unit: `${q} mata`, why: "langkah silat tepat", h3: q >= 80 ? "Langkah yang kemas! 🥋" : q >= 50 ? "Latihan yang baik 🥋" : "Teruskan berlatih… 🥋", pts: G.perfect + G.good,
+   lines: [`✨ Tepat ${G.perfect} · bagus ${G.good} · terlepas ${G.miss}`, `🔥 Rentetan terbaik: ${G.best}`, `⏱ ${Math.round(G.t)} s`], diary: `${G.s.name} berlatih silat di tikar: ${"⭐".repeat(st)}.` }
+ };
+ const slPaint = (G, D, A) => {
+  const F = setup(G, D, A, "silat"); if (!F) return; F.G = G; const g = F.g;
+  bg(F, (g2, W, H) => { const gr = g2.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#cfe6ee"); gr.addColorStop(.3, "#bcd98f"); gr.addColorStop(1, "#9fc476"); g2.fillStyle = gr; g2.fillRect(0, 0, W, H); g2.fillStyle = "#e6cf96"; g2.beginPath(); g2.moveTo(135, 127); g2.lineTo(229, 183); g2.lineTo(123, 241); g2.lineTo(32, 174); g2.closePath(); g2.fill() });
+  const L = [];
+  L.push({ y: SL.DRUM[1], f: () => { shadow(F, SL.DRUM[0], SL.DRUM[1], 9, .28); spr(F, "gendang", SL.DRUM[0], SL.DRUM[1], 24, { sy: G.flash > 0 ? .97 : 1 }) } });
+  L.push({ y: SL.GONG[1], f: () => { shadow(F, SL.GONG[0], SL.GONG[1], 8, .26); spr(F, "gong", SL.GONG[0], SL.GONG[1], 21) } });
+  L.push({ y: SL.SAMPIN[1], f: () => { shadow(F, SL.SAMPIN[0], SL.SAMPIN[1], 6, .2); spr(F, "sampin", SL.SAMPIN[0], SL.SAMPIN[1], 7) } });
+  /* the guru at the back corner of the tikar with the tongkat (the staff swings toward the Sim at a tangkis) */
+  L.push({ y: SL.GURU[1], f: () => { shadow(F, SL.GURU[0], SL.GURU[1], 10, .3); if (G.guru) G2.sim(F, G.guru, 0, "idle", Math.floor(G.time * 1.1) % 2, SL.GURU[0], SL.GURU[1], 56, false);
+   else G2.kid(F, "amin", "sedia", SL.GURU[0], SL.GURU[1], 40, false);
+   const sw = G.swing > 0 ? Math.sin((1 - G.swing / .6) * Math.PI) : 0; g.save(); g.translate(SL.GURU[0] + 14, SL.GURU[1] - 1); g.rotate(-.3 - sw * .9); spr(F, "tongkat", 0, 0, 52, { ay: 1 }); g.restore() } });
+  L.push({ y: G.pos.y, f: () => { shadow(F, G.pos.x, G.pos.y, 10, .32); const mv = G.mv > 0; fig(F, G, mv ? "walk" : "idle", mv ? (G.dir || 0) : 0, mv ? Math.floor(G.time * 7) % 4 : Math.floor(G.time * 1.5) % 2, G.pos.x, G.pos.y, 54, mv && G.dir === 2 && G.face < 0) } });
+  L.sort((a, b) => a.y - b.y); for (const l of L) l.f();
+  /* the cues: a ring that closes on the place (the footprint or the guard), green for a step, blue for a block */
+  for (const c of G.cues) if (c.st === "on") {
+   const k = cl((c.t - G.clock) / LEAD, 0, 1), r = 5 + k * 18, inW = G.clock >= c.t - WIN && G.clock <= c.t + WIN, col = c.k === "T" ? "#4a7fc8" : "#3aa05a";
+   g.save(); g.translate(c.x, c.y); if (c.k !== "T") { g.fillStyle = "rgba(60,90,60,.35)"; g.beginPath(); g.ellipse(-2, 0, 2.2, 3.6, -.2, 0, 6.2832); g.ellipse(2.4, -2, 2.2, 3.6, -.2, 0, 6.2832); g.fill() } else { g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); g.arc(0, 0, 8, 3.6, 5.8); g.stroke() }
+   g.lineWidth = inW ? 2.4 : 1.4; g.strokeStyle = inW ? "#ffffff" : col; g.beginPath(); g.arc(0, 0, r, 0, 6.2832); g.stroke(); g.lineWidth = .8; g.strokeStyle = col; g.beginPath(); g.arc(0, 0, r, 0, 6.2832); g.stroke(); g.restore()
+  }
+  fx(F);
+  if (G.phase === "play") { const c = G.cues.find(x => x.st === "on"); if (c && (G.t < 8 || G.kbd)) arrow(F, c.x, c.y - 26, G.time, c.k === "T" ? [110, 160, 230] : [120, 220, 130]); if (G.kbd) ring(F, G.cur.x, G.cur.y, 5) }
+ };
+ const SD = HD.make({
+  id: "silat", title: "🥋 Silat", aria: "Tikar silat di laman kampung: ikut langkah dan tangkis mengikut irama gendang", len: LEN, overT: 2.4, child: true, sky: " ",
+  dopt: { w: 250, h: 300, gs: 19, oy: 150, portrait: 1.0, wide: 1.0, cy: 0, people: 1 },
+  scene: { silat: () => { } },
+  init: () => { G3.load("silat", () => HF.silatDio.redraw()); return Object.assign(slMake(), { t0: performance.now() }) },
+  intro: G => `<h3>🥋 Silat</h3><p>${esc(G.s.name)} berlatih silat di tikar bersama guru${G.guru ? " " + esc(G.guru.name) : ""}.</p><ul><li>🥁 Ikut irama <b>gendang</b>: satu cincin mengecil pada satu tempat.</li><li>🟢 <b>Langkah</b>: ketik tapak kaki bila cincin hampir tutup; Sim melangkah ke situ.</li><li>🔵 <b>Tangkis</b>: tongkat guru menghayun, ketik cincin di hadapan Sim.</li></ul>`,
+  keys: "Ruang atau Enter bila cincin hampir tutup (tapak yang menyala)",
+  tip: (G, kb) => G.phase === "play" ? (G.cues.some(c => c.st === "on") ? "Ketik bila cincin hampir tutup" : "Dengar irama gendang…") : "",
+  score: G => `🥋 ${G.perfect + G.good}/${NC} · 🔥 ${G.combo} · ⏱ ${Math.max(0, Math.ceil(LEN - G.t))}`,
+  begin: (G, A) => { A.say("🥋 Ikut irama: langkah dan tangkis!") },
+  progress: G => G.perfect + G.good + G.miss > 0,
+  done: slDone,
+  update: slUpdate,
+  end: slEnd,
+  paint: slPaint,
+  down: (G, p, ev, A) => { if (G.phase !== "play") return false; slTap(G, toD(G, p), A); return true },
+  key: (G, ev, down, A) => { const k = ev.key; if (!down || ev.repeat) return false; if (k === " " || k === "Enter") { G.kbd = true; const c = G.cues.find(x => x.st === "on"); return c ? slTap(G, { x: c.x, y: c.y }, A) : false } return false },
+  reward: (G, O, s2, R, Q, d) => { if (O.pts < 8 || !once(Q, d)) return; try { skillGain(s2, "fitness", 15) } catch (e) { } R.push("💪 Kecergasan bertambah sedikit"); try { toast(`🥋 ${s2.name} berlatih silat dengan tekun.`) } catch (e) { } },
+  state: G => ({ perfect: G.perfect, good: G.good, miss: G.miss, early: G.early, combo: G.combo, best: G.best, clock: Math.round(G.clock * 100) / 100, on: G.cues.filter(c => c.st === "on").map(c => ({ id: c.id, k: c.k, x: c.x, y: c.y, t: Math.round(c.t * 100) / 100 })), guru: G.guru ? G.guru.name : null, pos: { x: Math.round(G.pos.x), y: Math.round(G.pos.y) }, pm: G.pm })
+ });
+ SD.scr = (x, y) => G1.scr("hfdsilat", x, y);
+ SD.SL = SL;
+ SD.tapOn = () => { const G = SD.g(); if (!G) return false; const c = G.cues.find(x => x.st === "on"); return c ? slTap(G, { x: c.x, y: c.y }, { say: () => { }, snd: () => { } }) : false };
+ /* a test plays by itself: it taps each cue on its beat (late = how late after the beat, in s) */
+ SD.solve = late => { const G = SD.g(); if (!G) return; const A = { say: () => { }, snd: () => { } }; for (let n = 0; n < 3000 && G.phase === "play" && !slDone(G); n++) { slUpdate(G, .02, A); const c = G.cues.find(x => x.st === "on" && G.clock >= x.t + (late || 0) - .03); if (c) slTap(G, { x: c.x, y: c.y }, A) } };
+ const linkSl = s2 => { try { if (s2 && !s2.visitFrom && !isBaby(s2) && s2.stage !== "toddler" && (S.sims || []).includes(s2) && !HF.silatOff) SD.daily(s2) } catch (e) { fail(e) } };
+ if (!HF.silatOff) { G2.acts.push((s2, ev, act) => { if (act === "silat") linkSl(s2) });
+ G2.menu(/^Berlatih silat/, "__g3silat", "🥋 Main: Silat", "permainan kecil · diorama", () => SD.open(act())) }
 } catch (e) { fail(e) }
 }
 
