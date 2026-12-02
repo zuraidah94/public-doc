@@ -22670,6 +22670,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf156", "2 Dis 2026", ["🛡️ Pengawal baharu mengesan paparan rumah yang jadi hitam pada siang, membaikinya sendiri dan merekod kod diagnostik"]],
    ["hf155", "1 Dis 2026", ["🧵 Diorama baharu: Jahit, seret jarum mengikut garisan kapur dan potong benang", "🎨 Latar lukisan tangan baharu untuk Gasing, Sepak Raga, Congkak, Batu Seremban dan Galah Panjang, permainan sama seperti biasa"]],
    ["hf154", "1 Dis 2026", ["🏃 Diorama baharu: Jaga Bayi, Rewang dan Sepak Takraw (permainan badminton dibuang)", "🌙 Pasar Malam kini berlatar lorong lukisan tangan dengan 8 gerai, 33 makanan viral dan tempatan, dan penjual yang berubah secara rawak setiap kali"]],
    ["hf153", "1 Dis 2026", ["🛋️ Perabot rumah dirender semula dalam 3D dengan satu tetapan — rupa, bayang dan warna lebih seragam"]],
@@ -50729,5 +50730,70 @@ try {
  G2.menu(/^Berlatih silat/, "__g3silat", "🥋 Main: Silat", "permainan kecil · diorama", () => SD.open(act())) }
 } catch (e) { fail(e) }
 }
+
+/* ---------- §194. Pengawal kanvas gelap (hf189; owner, iPhone: "Rumah 3d bunian jadi gelap" - the house canvas was one flat near-black colour, rgb(17,15,20), by day, with only
+   the name tag, the selection ring and the shadow ellipse (things drawn with no picture) on it: no floor, wall, furniture or person, no error shown. It could not be made to happen in Chromium
+   (Bunian 3D, 1.2x and 3x zoom, both storeys, day / night / rain / storm, a majlis raya with 0-20 guests, saving modes, pictures failing to load), so this section finds out and recovers.
+   Every 2.5 s, in a house on screen by day, a 24 x 15 copy of the canvas is read: if it is almost all black, three times running, the section (1) writes what it saw to RKHF.blk and localStorage
+   "rkhf_blk" (the drawing state the canvas was left in: composite operation, alpha, filter, transform; the sizes; the saving mode; the error count; the memory of the canvases),
+   (2) repairs: a new bitmap size resets every drawing state of the canvas (a state left over from a drawing that stopped halfway), the caches are cleared and the house is drawn again,
+   (3) if it is still black, the lightest drawing is used (saving mode Jimat, one pixel per pixel, no cached layers) and the owner is told with a short code to send back. Never at night
+   (the house is dark then by design), never in the creator, never while the page is hidden. RKHF.blk.ok = how many times it was fine. ---------- */
+try {
+ const HF = window.RKHF; if (!HF) throw new Error("rkhf");
+ const fail = e => { try { HF.err = (HF.err || 0) + 1; console.warn("RKHF", e) } catch (e2) { } };
+ const B = HF.blk = { on: true, ok: 0, black: 0, fixes: 0, last: null, log: [] };
+ let run = 0, tmp = null;
+ const sample = () => {
+  if (!tmp) { tmp = document.createElement("canvas"); tmp.width = 24; tmp.height = 15 }
+  const g = tmp.getContext("2d", { willReadFrequently: true }); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, 24, 15);
+  g.drawImage(cv, 0, 0, 24, 15);
+  const d = g.getImageData(0, 0, 24, 15).data; let sum = 0, lit = 0, solid = 0;
+  for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 200) continue; solid++; const l = (d[i] + d[i + 1] + d[i + 2]) / 3; sum += l; if (l > 45) lit++ }
+  return { solid, mean: solid ? +(sum / solid).toFixed(1) : 0, lit: +(lit / 360).toFixed(3) }
+ };
+ const state = () => {
+  const o = {};
+  try { o.comp = ctx.globalCompositeOperation; o.alpha = ctx.globalAlpha; o.filter = String(ctx.filter); const t = ctx.getTransform(); o.tf = [t.a, t.b, t.c, t.d, t.e, t.f].map(v => +v.toFixed(2)); o.sameCtx = ctx === cv.getContext("2d") } catch (e) { o.stateErr = String(e) }
+  try { o.cv = [cv.width, cv.height, W, Math.round(H)]; o.dpr = typeof gfxDpr === "function" ? gfxDpr() : 0; o.gfx = S.gfx || "auto"; o.save = !!(window.RKPerf && RKPerf.saver && RKPerf.saver()); o.err = HF.err; o.perr = window.RKPerf ? RKPerf.err : 0 } catch (e) { }
+  try { o.mh = HF.mh && HF.mh.state ? HF.mh.state() : null; o.view = S.view; o.hour = +hourF().toFixed(1); o.zoom = S.zoomH; o.home = S.home; o.htype = S.htype } catch (e) { }
+  try { if (window.__cvmem) o.mem = window.__cvmem() } catch (e) { }
+  try { o.ua = navigator.userAgent.replace(/^Mozilla\/5.0 /, "").slice(0, 90); o.dm = navigator.deviceMemory || 0 } catch (e) { }
+  return o
+ };
+ const code = () => { try { return "K" + (B.last ? Math.round(B.last.s.mean) : 0) + "-" + (B.fixes) + "-" + (S.gfx || "a")[0] + (cv.width >> 4) } catch (e) { return "K?" } };
+ const repair = step => {
+  B.fixes++;
+  try { LCACHE.clear() } catch (e) { }
+  try { if (HF.lapis) { HF.lapis.b = HF.lapis.f = null; HF.lapis.kb = HF.lapis.kf = "" } } catch (e) { }
+  if (step === 1) { try { cv.width = cv.width } catch (e) { fail(e) }; try { resize() } catch (e) { fail(e) } }   /* a bitmap size set again clears every drawing state of the canvas */
+  else {
+   B.safe = (B.safe || 0) + 1;
+   try { S.gfx = "jimat"; if (typeof GFX !== "undefined") { GFX.scale = 1; GFX.skip = true } if (window.RKPerf) { RKPerf.layers = false; RKPerf.items = false } if (window.RKGrade) RKGrade.on = false; if (HF.lapis) HF.lapis.on = false } catch (e) { fail(e) }
+   try { cv.width = cv.width } catch (e) { }
+   try { resize() } catch (e) { fail(e) }
+   if (!B.told) try { B.told = 1; toast("🛠️ Paparan rumah gelap dikesan dan dibaiki dengan grafik paling ringan. Kod: " + code() + " (tunjuk kepada pembangun jika berulang).") } catch (e) { }
+  }
+  try { redrawNow() } catch (e) { }
+ };
+ const tick = () => {
+  try {
+   if (!B.on || document.hidden || !S || !cv || !cv.width) return;
+   if (typeof isHouseV !== "function" || !isHouseV(S.view) || (typeof cac !== "undefined" && cac)) { run = 0; return }
+   const h = hourF(); if (!(h >= 8 && h < 17)) { run = 0; return }   /* by day only (the dark overlay is 0 from 7:00 to 18:00; a margin both ends) */
+   const r = cv.getBoundingClientRect(); if (r.width < 40 || r.bottom < 0 || r.top > innerHeight) { run = 0; return }   /* not on screen */
+   const s = sample();
+   if (s.solid < 300) { run = 0; return }   /* the picture is see-through: another failure, not this one */
+   if (s.mean < 24 && s.lit < .02) {
+    run++; B.black++;
+    if (run === 1) B.last = { s, st: state(), t: Date.now(), d: dayIdx(), fix: 0 };
+    if (run === 3) { B.last.fix = 1; B.log.push(B.last); try { localStorage.setItem("rkhf_blk", JSON.stringify(B.log.slice(-3))) } catch (e) { } repair(1) }
+    else if (run === 6) { B.last.fix = 2; B.log.push(B.last); try { localStorage.setItem("rkhf_blk", JSON.stringify(B.log.slice(-3))) } catch (e) { } repair(2); run = B.fixes > 6 ? -1e9 : 0 }   /* at most a few repairs a session */
+   } else { run = 0; B.ok++ }
+  } catch (e) { fail(e) }
+ };
+ setInterval(tick, 2500);
+ HF.blk.check = tick; HF.blk.sample = () => { try { return sample() } catch (e) { return null } };
+} catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
