@@ -22674,6 +22674,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf158", "2 Dis 2026", ["🐱 Pilih/Tukar kucing kini terus menunjukkan lukisan tangan (bukan kartun) dan memuat lebih ringan"]],
    ["hf157", "2 Dis 2026", ["🗺️ Peta lebih laju: tajuk dan aktiviti lot keluar lebih cepat selepas ketik (kad Peta lebih ringan, animasi peta dijimatkan pada telefon)"]],
    ["hf156", "2 Dis 2026", ["🛡️ Pengawal baharu mengesan paparan rumah yang jadi hitam pada siang, membaikinya sendiri dan merekod kod diagnostik"]],
    ["hf155", "1 Dis 2026", ["🧵 Diorama baharu: Jahit, seret jarum mengikut garisan kapur dan potong benang", "🎨 Latar lukisan tangan baharu untuk Gasing, Sepak Raga, Congkak, Batu Seremban dan Galah Panjang, permainan sama seperti biasa"]],
@@ -23723,13 +23724,16 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
   document.body.insertAdjacentHTML("beforeend", `<div id="hfpk" hidden role="dialog" aria-label="Pilih kucing"></div>`);
   const box = () => $("#hfpk");
   const nowI = p => LIST.findIndex(([n, c]) => key(n) === key(p.name) && c === HF.oyenCoatOf(p));
+  const picOf = c => HF.pkArt && !HF.noPkArt ? HF.pkArt.html(c) : catHTML("duduk", c);   /* §198: the painting at once or a placeholder, never the vector first */
   const cards = () => {
    const p = PK.p, own = clean((box().querySelector(".nm input") || {}).value), ni = PK.mode === "tukar" ? nowI(p) : -1;
    return LIST.map(([n, c, line], i) => {
     const now = i === ni, busy = !own && !now && taken(p, n);
-    return `<button type="button" class="cd${now ? " now" : ""}" data-pkc="${i}" ${busy ? "disabled" : ""} aria-label="${esc(n)} — ${esc(line)}">${now ? "<i>Sekarang</i>" : busy ? "<i>Dah ada di rumah</i>" : ""}<span class="pic">${catHTML("duduk", c)}</span><b>${esc(own || n)}</b><small>${esc(own ? line + " (rupa " + n + ")" : line)}</small></button>`
+    return `<button type="button" class="cd${now ? " now" : ""}" data-pkc="${i}" ${busy ? "disabled" : ""} aria-label="${esc(n)} — ${esc(line)}">${now ? "<i>Sekarang</i>" : busy ? "<i>Dah ada di rumah</i>" : ""}<span class="pic">${picOf(c)}</span><b>${esc(own || n)}</b><small>${esc(own ? line + " (rupa " + n + ")" : line)}</small></button>`
    }).join("")
   };
+  /* §198: only the picture of each card is replaced (a tap or the typed name is not lost) */
+  const fillPics = () => { const g = box() && box().querySelector(".gr"); if (!g) return; g.querySelectorAll("[data-pkc]").forEach(b => { const L = LIST[+b.dataset.pkc], pic = b.querySelector(".pic"), h = L && pic && picOf(L[1]); if (h && pic.innerHTML !== h) pic.innerHTML = h }) };
   const render = () => {
    const p = PK.p, tk = PK.mode === "tukar";
    box().innerHTML = `<div class="pk"><div class="hd"><span class="sp"></span><h3>${tk ? `🔁 Tukar ${esc(p.name)}` : "🐱 Pilih kucing anda"}</h3><button type="button" class="x" data-pkx="1" aria-label="Tutup">✕</button></div>
@@ -23749,7 +23753,8 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
    PK = { p, mode, held: held || [], nm0: p.name }; HF.pkOn = true;
    try { closeMenu() } catch (e) { }
    box().hidden = false; render();
-   ART.when("oyen", () => { try { if (PK && PK.p === p) box().querySelector(".gr").innerHTML = cards() } catch (e) { fail(e) } });
+   if (HF.pkArt && !HF.noPkArt) { try { HF.pkArt.warm(LIST.map(l => l[1]), () => { try { if (PK && PK.p === p) fillPics() } catch (e) { fail(e) } }) } catch (e) { fail(e) } }   /* §198: only the six cat sheets, each card swapped when its sheet arrives */
+   else ART.when("oyen", () => { try { if (PK && PK.p === p) box().querySelector(".gr").innerHTML = cards() } catch (e) { fail(e) } });
    return true
   };
   /* open: a cat at home ("tukar") */
@@ -50900,6 +50905,55 @@ try {
    sv._rkAn += dt; sv.setCurrentTime(sv._rkAn); HF.mapAnimN = (HF.mapAnimN | 0) + 1
   } catch (e) { fail(e) }
  }, 83)
+} catch (e) { fail(e) }
+}
+
+/* ---------- §198. Tukar kucing / Pilih kucing: the cards are the painted cats, not the old flat vector ones (hf190; owner, iPhone: the whole "Tukar Montel" screen showed the cartoon
+   cats of the old drawing (Oyen, Che Som, Jem Jem ...) instead of the hand-painted ones in the game)
+   Cause (tools/qa/scenes/kucingpilih190.mjs, before the fix): section 68 drew every card with the painted sheet only if img/oyen/<coat>.webp was already in memory; when the picker
+   was opened first (a sheet is fetched only when something needs it, at the start only rumah.webp is there) every card was drawn as the vector at once, and it was redrawn only
+   when section 55 had finished ALL nine sheets of img/oyen (the cat corner's album, the house sheet and the backdrop too, ~1.2 MB) - on a slow phone a long time of cartoon
+   cats; and a sheet whose request failed once (a dropped mobile connection) stayed a vector for the rest of the session, never asked for again.
+   Now: opening the picker asks for only the six cat sheets the cards need (oren, chesom, jemjem, putih, hitam, krim; Belang and Manja are orange cats and share the orange
+   painting under their own names), each card is drawn at once from the painting if it is already there, else a clean placeholder (a soft paw, no cartoon) that is swapped for the
+   painting the moment its sheet arrives (also when it arrives after the picker was closed: it is opened again with the painting at once). A sheet that fails is asked for once
+   more after 1.2 s; if that fails too, that card shows the vector as before (and the next opening tries again). Nothing is sent anywhere new, the paintings are the same files.
+   RKHF.noPkArt = true: as before (section 68's own drawing). ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };
+try {
+ const ART = HF.art, catHTML = HF.oyenCatHTML;
+ if (!ART || !catHTML || !HF.pk) throw new Error("§68 tiada");
+ const SHEET = { oren: "kucing-", chesom: "chesom-", jemjem: "jemjem-", putih: "putih-", hitam: "hitam-", krim: "krim-" };
+ const POSE = "duduk", P = {}, DEAD = {};
+ const sleep = ms => new Promise(r => setTimeout(r, ms));
+ const pre = src => new Promise(res => { const im = new Image(); let d = 0; const e = v => { if (!d) { d = 1; res(v) } }; im.onload = () => e(true); im.onerror = () => e(false); setTimeout(() => e(false), 25000); im.src = src });
+ const mm = () => ART.load("oyen", "-");   /* the feature's record without starting the nine-sheet load of ART.load("oyen") */
+ const cellOf = coat => { const m = mm(); return SHEET[coat] ? m.cell[SHEET[coat] + POSE] : null };
+ const go = async coat => {
+  const m = mm();
+  for (let t = 0; t < 2; t++) {
+   if (cellOf(coat)) return true;
+   if (t) await sleep(1200);
+   const j = t ? await HF.idxJ("oyen") : await m.j, A = j && j.atlas && j.atlas[coat];
+   if (!A || !A.file || !A.c) continue;
+   if (!t && m.sh && m.sh[A.file]) { await m.sh[A.file]; if (cellOf(coat)) return true }   /* section 55 is already fetching it */
+   if (await pre(`img/oyen/${A.file}`)) { for (const [n, r] of Object.entries(A.c)) if (Array.isArray(r) && r.length === 4) m.cell[n] = { file: A.file, w: A.w, h: A.h, r }; if (cellOf(coat)) return true }
+  }
+  return false
+ };
+ const ensure = coat => P[coat] || (P[coat] = go(coat).then(ok => { if (!ok) { DEAD[coat] = 1; delete P[coat] } else delete DEAD[coat]; return ok }).catch(() => { DEAD[coat] = 1; delete P[coat]; return false }));
+ const sprite = (c) => { const [x, y, w, h] = c.r; return `<span class="hfsp" role="img" style="background-image:url(img/oyen/${c.file});background-size:${c.w / w * 100}% ${c.h / h * 100}%;background-position:${c.w > w ? x / (c.w - w) * 100 : 0}% ${c.h > h ? y / (c.h - h) * 100 : 0}%"></span>` };
+ document.head.insertAdjacentHTML("beforeend", `<style>#hfpk .cd .pic .hfph{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:28px;opacity:.28}</style>`);
+ HF.pkArt = {
+  html: coat => {
+   if (HF.noPkArt) return catHTML(POSE, coat);
+   const c = cellOf(coat); if (c) return sprite(c);
+   return DEAD[coat] || !SHEET[coat] ? catHTML(POSE, coat) : `<span class="hfph" aria-hidden="true">🐾</span>`
+  },
+  /* ask for the sheets the cards need; fill(coat) is called as each arrives (and fails) */
+  warm: (coats, fill) => { for (const c of new Set(coats)) { if (cellOf(c) || !SHEET[c]) continue; delete DEAD[c]; ensure(c).then(() => { try { fill(c) } catch (e) { fail(e) } }) } },
+  state: () => Object.fromEntries(Object.keys(SHEET).map(c => [c, cellOf(c) ? "ok" : DEAD[c] ? "gagal" : P[c] ? "tunggu" : "belum"]))
+ };
 } catch (e) { fail(e) }
 }
 
