@@ -1,3 +1,4 @@
+import { canvasRenderer } from './canvas-renderer.js';
 import { bounds, spawn, stops, mesh, buildWorld, canWalk } from './world.js';
 
 const find = id => document.getElementById(id);
@@ -14,7 +15,6 @@ const player = { ...spawn, heading: 0, pace: 0 };
 let yaw = 0;
 let nearby;
 let visits = new Set();
-let gl;
 
 function readProgress() {
   try {
@@ -161,9 +161,11 @@ function cameraFor(playerHeight) {
   return { forward, up, right, eye, scale: [1.62/ratio,1.62] };
 }
 
-function resize() {
+function resize(software) {
   const dpr = Math.min(devicePixelRatio || 1, 1.5);
-  const limit = Math.min(dpr, 1600/canvas.clientWidth, 1100/canvas.clientHeight);
+  const limit = software
+    ? Math.min(.9, 980/canvas.clientWidth, 740/canvas.clientHeight)
+    : Math.min(dpr, 1600/canvas.clientWidth, 1100/canvas.clientHeight);
   const width = Math.max(1, Math.round(canvas.clientWidth*limit));
   const height = Math.max(1, Math.round(canvas.clientHeight*limit));
   if (width !== canvas.width || height !== canvas.height) {
@@ -362,12 +364,12 @@ function fail(message) {
 }
 
 function start() {
-  gl = canvas.getContext('webgl', { alpha:false, antialias:true });
-  if (!gl) {
-    fail();
+  const gl = canvas.getContext('webgl', { alpha:false, antialias:true });
+  const view = gl ? renderer(gl) : canvasRenderer(canvas, sky);
+  if (!view) {
+    fail('Paparan 3D tidak tersedia pada pelayar ini.');
     return;
   }
-  const view = renderer(gl);
   const landscape = view.upload(world.data);
   const poses = [0,-.55,-1,0,1,.55].map(frame => view.upload(avatar(frame)));
   const shadowMesh = mesh();
@@ -385,7 +387,7 @@ function start() {
   });
   function frame(time) {
     if (stopped) return;
-    const dt = Math.min(.045,(time-previous)/1000);
+    const dt = Math.min(.085,(time-previous)/1000);
     previous = time;
     move(dt);
     const { closest, distance } = nearestStop();
@@ -395,13 +397,14 @@ function start() {
       interactButton.hidden = !nearby;
       interactButton.textContent = nearby?.action || '';
     }
-    resize();
+    resize(!gl);
     const height = groundHeight(player.x,player.z);
     const camera = cameraFor(height);
     view.start(camera);
     view.draw(landscape);
     view.draw(shadow,player.x,height+.005,player.z);
     view.draw(poses[Math.floor(player.pace*13)%poses.length],player.x,height,player.z,-player.heading);
+    view.finish?.();
     updateMarker(camera,nearby || closest,time);
     if (time-mapTime>95) {
       drawMap();
