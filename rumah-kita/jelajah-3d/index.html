@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#24473e">
+  <title>Rumah Kita · Jelajah 3D</title>
+  <link rel="icon" href="../edisi-lukisan-tangan-hf/img/ikon-192.png">
+  <link rel="stylesheet" href="jelajah.css">
+  <script type="module" src="jelajah.js"></script>
+</head>
+<body>
+  <main aria-label="Jelajah Taman Harmoni">
+    <canvas id="world" aria-label="Dunia 3D Taman Harmoni"></canvas>
+    <header>
+      <div class="brand"><p>Edisi Lukisan Tangan</p><h1>Rumah Kita</h1><span>Jelajah 3D · hf160</span></div>
+      <nav aria-label="Menu jelajah">
+        <button id="journal" type="button">Jurnal <span id="count">0/5</span></button>
+        <a href="../edisi-lukisan-tangan-hf/">Kembali ke HF</a>
+      </nav>
+    </header>
+    <aside class="map">
+      <div><strong>Peta Harmoni</strong><span>↑ U</span></div>
+      <canvas id="map" width="300" height="240" aria-label="Peta rumah, kebun, sekolah, pasar malam dan tebing sungai"></canvas>
+      <p id="location">Laman Rumah Kita</p>
+    </aside>
+    <div id="marker" aria-hidden="true" hidden></div>
+    <div class="controls">
+      <div class="pad" aria-label="Kawalan arah">
+        <button data-move="KeyW" aria-label="Bergerak ke depan">↑</button>
+        <button data-move="KeyA" aria-label="Bergerak ke kiri">←</button>
+        <button data-move="KeyS" aria-label="Bergerak ke belakang">↓</button>
+        <button data-move="KeyD" aria-label="Bergerak ke kanan">→</button>
+      </div>
+      <p class="keyboard">WASD / anak panah · Seret untuk putar kamera · E untuk berinteraksi</p>
+      <button id="interact" type="button" hidden></button>
+    </div>
+    <dialog id="panel" aria-labelledby="panel-title">
+      <h2 id="panel-title"></h2>
+      <img id="painting" alt="" hidden>
+      <p id="panel-text"></p>
+      <ul id="entries" hidden></ul>
+      <form method="dialog"><button id="close" autofocus>Teruskan</button></form>
+    </dialog>
+    <section id="error" aria-live="assertive" hidden>
+      <h2>Jelajah 3D tidak dapat dibuka</h2>
+      <p id="error-text">Pelayar ini memerlukan WebGL untuk membuka dunia 3D.</p>
+      <a href="../edisi-lukisan-tangan-hf/">Kembali ke Rumah Kita HF</a>
+    </section>
+    <noscript><p class="no-script">Aktifkan JavaScript untuk memainkan Jelajah 3D.</p></noscript>
+  </main>
+</body>
+</html>
