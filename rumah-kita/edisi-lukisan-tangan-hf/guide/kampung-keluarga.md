@@ -1,6 +1,6 @@
 # Panduan Kampung & Keluarga
 
-Dalam permainan, buka **Keperluan → Kampung & Keluarga → Aktiviti**. Kesemua tiga belas permainan kecil ada di sini. Kad menyatakan bila anda boleh mula, sambung atau lihat hasil. Buka **Lihat projek**, **Pilih resipi** atau **Lihat pesanan** jika aktiviti masih memerlukan persediaan.
+Dalam permainan, buka **Peta**, ketik pin **Balai Raya**, kemudian tekan butang **🏡 Kampung & Keluarga** di bawah tajuk kad. (Ia tidak lagi berada dalam tab Keperluan.) Lima bahagian dibuka: Aktiviti, Projek Kampung, Janji Keluarga, Resipi Turun-Temurun dan Pesanan Sekampung. Tekan **Tutup** untuk kembali ke Peta. Kesemua tiga belas permainan kecil ada di sini. Kad menyatakan bila anda boleh mula, sambung atau lihat hasil. Buka **Lihat projek**, **Pilih resipi** atau **Lihat pesanan** jika aktiviti masih memerlukan persediaan.
 
 ## Projek Kampung
 

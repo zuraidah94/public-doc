@@ -7,10 +7,14 @@
 <meta name="theme-color" content="#2c6b5a">
 <meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Rumah Kita — Edisi Lukisan Tangan (HF)</title>
-<link rel="preload" href="game.js?v=hf169" as="script">
+<link rel="preload" href="game.js?v=hf170" as="script">
 <script>/* rk-ringan (laju): the two lists the game asks for first, fetched while game.js still downloads (same URLs, ?v= from the line above) */(function(){try{var v=(/game\.js\?v=([\w.-]+)/.exec(document.querySelector('link[rel=preload][as=script]').getAttribute('href'))||[])[1];if(!v)return;['img/orang-hf/index.json?v='+v,'img/orang/atlas.json'].forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u;document.head.appendChild(l)})}catch(e){}})()</script>
-<div id="rkload" aria-live="polite" style="position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#efe5cf radial-gradient(120% 80% at 50% 30%,#fbf3df 0%,#efe2c4 55%,#dcc9a0 100%);color:#2e2418;font:600 16px system-ui,sans-serif;transition:opacity .35s">
-<div style="width:min(260px,70vw);animation:rkb 3.2s ease-in-out infinite"><svg viewBox="0 0 260 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:block;width:100%;height:auto">
+<div id="rkload" class="lg" aria-live="polite">
+<!-- hf200 (§320): the loading screen in a Ghibli-style layout: a full-bleed watercolour picture (img/loading/, ONE of 3 moods picked by the hour, portrait or 16:9 by the screen; a tiny blurred
+     LQIP first), a small lamp-and-roof emblem with the title at the top, a thin progress bar at the bottom. Class "lg" on #rkload = this look; without it (RKHF.loadingGhibli=false,
+     window.RK_LG=false, ?lg=0 or localStorage rkhf_loadgh=0) the old oval card below is shown. The ids the loader uses (rkbar rkpct rkmsg rkn rktip rktipt) are the same in both. -->
+<div class="lgbg" aria-hidden="true"><i class="lgq"></i></div><div class="lgmist" aria-hidden="true"><i></i><i></i></div><div class="lgscrim" aria-hidden="true"></div>
+<div class="lgtop"><div class="rko-ov"><svg viewBox="0 0 260 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:block;width:100%;height:auto">
 <defs>
 <radialGradient id="lsk" cx=".5" cy=".75" r=".8"><stop offset="0" stop-color="#ffe2b0"/><stop offset=".45" stop-color="#f6c7a0"/><stop offset="1" stop-color="#9fc4d6"/></radialGradient>
 <clipPath id="lcl"><path d="M14 104C12 52 60 14 130 12S250 48 248 104 236 188 130 190 16 160 14 104Z"/></clipPath>
@@ -21,9 +25,66 @@
 <image href="img/pv/skrin_tajuk.webp" x="0" y="0" width="260" height="200" preserveAspectRatio="xMidYMid slice"/>
 </g>
 <path d="M14 104C12 52 60 14 130 12S250 48 248 104 236 188 130 190 16 160 14 104Z" fill="none" stroke="#8a6a44" stroke-opacity=".35" stroke-width="3"/>
-</svg></div><div style="font:750 26px Fraunces,Georgia,serif;font-variation-settings:'SOFT' 100;line-height:1">Rumah Kita</div><div style="font:700 11px system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#9d7419;margin-top:-6px">Edisi Lukisan Tangan</div>
-<div style="width:min(260px,72vw);height:10px;border-radius:6px 9px 7px 10px;background:#dccaa4;overflow:hidden;box-shadow:inset 0 1px 2px rgba(70,45,20,.25)"><div id="rkbar" style="height:100%;width:2%;background:linear-gradient(180deg,#5e9468,#3d7650);border-radius:6px 9px 7px 10px;transition:width .35s"></div></div><div style="display:flex;gap:10px;align-items:baseline;justify-content:center;font-size:13px;color:#6c5d4a;margin-top:-4px"><span id="rkmsg">Memuatkan kampung…</span><b id="rkpct" style="font:800 14px system-ui,sans-serif;color:#3d7650;font-variant-numeric:tabular-nums">0%</b></div><div id="rkn" style="font:500 11px system-ui,sans-serif;color:#9a8a70;min-height:13px;margin-top:-8px;font-variant-numeric:tabular-nums"></div><div id="rktip" style="box-sizing:border-box;width:min(310px,84vw);min-height:4.6em;margin-top:4px;padding:9px 13px;border-radius:12px 15px 11px 16px;background:rgba(255,250,236,.72);border:1.5px dashed #c9b083;font:500 13px/1.45 system-ui,sans-serif;color:#5a4a36;text-align:center;transition:opacity .35s"><b style="display:block;font:800 10px system-ui,sans-serif;letter-spacing:.14em;color:#9d7419;margin-bottom:2px">💡 PETUA</b><span id="rktipt"></span></div></div>
-<style>@keyframes rkb{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@media (prefers-color-scheme:dark){#rkload{background:#1c1812!important;color:#f0e6d1!important}#rktip{background:rgba(60,48,32,.6)!important;color:#e8dcc4!important}}</style>
+</svg></div><svg class="lgem" viewBox="0 0 72 72" aria-hidden="true"><defs><radialGradient id="lgeg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d8" stop-opacity=".95"/><stop offset=".55" stop-color="#d9fff0" stop-opacity=".45"/><stop offset="1" stop-color="#bff3e6" stop-opacity="0"/></radialGradient></defs><circle cx="36" cy="38" r="34" fill="url(#lgeg)"/><path d="M6 39 36 14 66 39 61 41 36 21 11 41Z" fill="#fff8e6" stroke="#2f7a6a" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 38 36 22 56 38V52H16Z" fill="#fff2cf" stroke="#2f7a6a" stroke-width="1.6" stroke-linejoin="round"/><rect x="31" y="40" width="10" height="12" rx="2" fill="#ffd978" stroke="#2f7a6a" stroke-width="1.2"/><path d="M20 52V60M36 52V60M52 52V60" stroke="#2f7a6a" stroke-width="2" stroke-linecap="round"/><path d="M5 52C12 46 18 50 21 56 14 58 8 57 5 52ZM67 52C60 46 54 50 51 56 58 58 64 57 67 52Z" fill="#8fd4a4" stroke="#2f7a6a" stroke-width="1.3" stroke-linejoin="round"/></svg>
+<div class="rko-t">Rumah Kita</div><div class="rko-s">Edisi Lukisan Tangan</div></div>
+<div class="lgbot"><div class="rko-b"><div id="rkbar"></div></div><div class="rko-m"><span id="rkmsg">Memuatkan kampung…</span><b id="rkpct">0%</b></div><div id="rkn"></div><div id="rktip"><b>💡 PETUA</b><span id="rktipt"></span></div></div>
+<style>
+/* the old card (class "lg" absent) */
+#rkload:not(.lg){position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#efe5cf radial-gradient(120% 80% at 50% 30%,#fbf3df 0%,#efe2c4 55%,#dcc9a0 100%);color:#2e2418;font:600 16px system-ui,sans-serif;transition:opacity .35s}
+#rkload:not(.lg) .lgtop,#rkload:not(.lg) .lgbot{display:contents}
+#rkload:not(.lg) .lgbg,#rkload:not(.lg) .lgmist,#rkload:not(.lg) .lgscrim,#rkload:not(.lg) .lgem{display:none}
+#rkload:not(.lg) .rko-ov{width:min(260px,70vw);animation:rkb 3.2s ease-in-out infinite}
+#rkload:not(.lg) .rko-t{font:750 26px Fraunces,Georgia,serif;font-variation-settings:'SOFT' 100;line-height:1}
+#rkload:not(.lg) .rko-s{font:700 11px system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#9d7419;margin-top:-6px}
+#rkload:not(.lg) .rko-b{width:min(260px,72vw);height:10px;border-radius:6px 9px 7px 10px;background:#dccaa4;overflow:hidden;box-shadow:inset 0 1px 2px rgba(70,45,20,.25)}
+#rkload:not(.lg) #rkbar{height:100%;width:2%;background:linear-gradient(180deg,#5e9468,#3d7650);border-radius:6px 9px 7px 10px;transition:width .35s}
+#rkload:not(.lg) .rko-m{display:flex;gap:10px;align-items:baseline;justify-content:center;font-size:13px;color:#6c5d4a;margin-top:-4px}
+#rkload:not(.lg) #rkpct{font:800 14px system-ui,sans-serif;color:#3d7650;font-variant-numeric:tabular-nums}
+#rkload:not(.lg) #rkn{font:500 11px system-ui,sans-serif;color:#9a8a70;min-height:13px;margin-top:-8px;font-variant-numeric:tabular-nums}
+#rkload:not(.lg) #rktip{box-sizing:border-box;width:min(310px,84vw);min-height:4.6em;margin-top:4px;padding:9px 13px;border-radius:12px 15px 11px 16px;background:rgba(255,250,236,.72);border:1.5px dashed #c9b083;font:500 13px/1.45 system-ui,sans-serif;color:#5a4a36;text-align:center;transition:opacity .35s}
+#rkload:not(.lg) #rktip b{display:block;font:800 10px system-ui,sans-serif;letter-spacing:.14em;color:#9d7419;margin-bottom:2px}
+@keyframes rkb{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media (prefers-color-scheme:dark){#rkload:not(.lg){background:#1c1812!important;color:#f0e6d1!important}#rkload:not(.lg) #rktip{background:rgba(60,48,32,.6)!important;color:#e8dcc4!important}}
+/* hf200 the Ghibli look */
+#rkload.lg{position:fixed;inset:0;z-index:100000;overflow:hidden;touch-action:none;overscroll-behavior:contain;background:#2c6e70;color:#fff8e8;font:600 16px system-ui,sans-serif;transition:opacity .35s}
+#rkload.lg .rko-ov{display:none}
+#rkload.lg .lgbg,#rkload.lg .lgbg>*{position:absolute;inset:0;width:100%;height:100%}
+#rkload.lg .lgq{background:#2c6e70 center/cover no-repeat;filter:blur(6px);transform:scale(1.08)}
+#rkload.lg .lgbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%;opacity:0;transition:opacity .5s}
+#rkload.lg .lgbg img.ok{opacity:1}
+#rkload.lg .lgmist{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#rkload.lg .lgmist i{position:absolute;left:-30%;width:160%;height:34%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.34),rgba(255,255,255,0));animation:lgmv 46s linear infinite}
+#rkload.lg .lgmist i:nth-child(1){top:38%}
+#rkload.lg .lgmist i:nth-child(2){top:58%;height:26%;animation-duration:64s;animation-direction:reverse;opacity:.8}
+#rkload.lg .lgscrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(18,56,52,.34) 0,rgba(18,56,52,0) 30%,rgba(18,56,52,0) 56%,rgba(14,44,40,.62) 100%)}
+#rkload.lg .lgtop{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 10vh);display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:0 16px;text-shadow:0 2px 12px rgba(16,52,48,.6),0 1px 2px rgba(16,52,48,.55)}
+#rkload.lg .lgem{width:clamp(48px,15vw,68px);height:auto;filter:drop-shadow(0 0 10px rgba(255,244,200,.8));animation:lgpl 3.6s ease-in-out infinite}
+#rkload.lg .rko-t{font:750 clamp(30px,9vw,44px) Fraunces,Georgia,serif;font-variation-settings:'SOFT' 100;line-height:1.05;color:#fff9ea;margin-top:2px}
+#rkload.lg .rko-s{font:700 clamp(10px,2.9vw,12px) system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f3f7e6;opacity:.95}
+#rkload.lg .lgbot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;flex-direction:column;align-items:center;gap:7px;padding:0 20px}
+#rkload.lg #rktip{order:1;box-sizing:border-box;width:min(340px,100%);padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 13px/1.4 system-ui,sans-serif;color:#fff;text-align:center;min-height:3.9em;box-shadow:0 4px 18px rgba(10,40,36,.22);transition:opacity .35s;text-shadow:0 1px 3px rgba(10,40,36,.6)}
+#rkload.lg #rktip b{display:block;font:800 10px system-ui,sans-serif;letter-spacing:.14em;color:#ffe9a8;margin-bottom:1px}
+#rkload.lg .rko-m{order:2;display:flex;gap:10px;align-items:baseline;justify-content:center;font-size:13px;color:#fff;margin-top:4px;text-shadow:0 1px 4px rgba(10,40,36,.7)}
+#rkload.lg #rkpct{font:800 14px system-ui,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+#rkload.lg #rkn{order:4;font:500 10px system-ui,sans-serif;color:rgba(255,255,255,.8);min-height:12px;margin-top:-3px;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(10,40,36,.7)}
+#rkload.lg .rko-b{order:3;position:relative;width:min(420px,100%);height:5px;border-radius:5px;background:rgba(255,255,255,.3);overflow:hidden}
+#rkload.lg #rkbar{position:relative;height:100%;width:2%;border-radius:5px;background:linear-gradient(90deg,#a8ecd0,#f4fff0);box-shadow:0 0 8px rgba(220,255,240,.9);transition:width .35s;overflow:hidden}
+#rkload.lg #rkbar::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);animation:lgsh 2.2s ease-in-out infinite}
+@keyframes lgpl{0%,100%{transform:scale(1);filter:drop-shadow(0 0 8px rgba(255,244,200,.6))}50%{transform:scale(1.07);filter:drop-shadow(0 0 16px rgba(255,244,200,.95))}}
+@keyframes lgmv{from{transform:translateX(0)}to{transform:translateX(30%)}}
+@keyframes lgsh{0%{left:-40%}100%{left:110%}}
+@media (orientation:landscape) and (max-height:520px){#rkload.lg .lgtop{top:calc(env(safe-area-inset-top,0px) + 5vh)}#rkload.lg .lgem{width:44px}#rkload.lg .rko-t{font-size:28px}#rkload.lg .lgbot{bottom:calc(env(safe-area-inset-bottom,0px) + 10px);gap:4px}#rkload.lg #rktip{width:min(560px,100%);min-height:0;padding:5px 12px;font-size:12px}#rkload.lg .rko-m{margin-top:1px}#rkload.lg #rkn{display:none}}
+@media (prefers-reduced-motion:reduce){#rkload.lg .lgem,#rkload.lg .lgmist i,#rkload.lg #rkbar::after{animation:none}#rkload.lg .lgbg img,#rkload.lg{transition:none}}
+</style>
+</div>
+<script>(function(){/* hf200 (§320): the picture of the loading screen: ONE of 3 moods at random, portrait or 16:9 by the screen (a <picture>, so only one file is fetched), after a blurred LQIP; off = old card */
+try{var l=document.getElementById('rkload'),q=/[?&]lg=0\b/.test(location.search),ls=0;try{ls=localStorage.getItem('rkhf_loadgh')==='0'}catch(e){}
+if(window.RK_LG===false||ls||q){l.classList.remove('lg');return}
+var Q={"pagiL": "UklGRp4AAABXRUJQVlA4IJIAAAAwBQCdASogABIAPuVepU2pJSOiMAwBIByJQBhQBDvSbY1ZBHV5VabehNinnhhT/bnXAAD+78tj3RFScmiRqCYl3X7LERulNoT7wr39B9mta0zaiB0B0K1e/kHeIcKAiURo+xY8pQypv7Idjmy7FG3XWBmWr2cCC9ZwPaPnfhdMHL2aohUGkSZlagnfIQzrUAAAAA==", "pagi": "UklGRsoAAABXRUJQVlA4IL4AAACwBQCdASoSACYAPu1ysVOppqSipWgBMB2JQBgh+sD9dR/kaqPo/xzhdJ+31/vtKQszBLxY2MAA/vTaKS87OfOM1QN7fq0P5/VSG8M4PGxvB2+BfiGS8OSd4LOTaYSuYmNjmKyHWaOrhvuE/tTijs9kDaN3IPOFLhqDkJgKzEhn5I/iWhKVaGOlqazKXSkAlcHjVso7j6lLO83/D0VXP2dE5dVE+H/YWMTPMWSzFlMiwOHLHy/lapcGGAH/AAAA", "siangL": "UklGRsAAAABXRUJQVlA4ILQAAAAQBgCdASogABIAPu1mqk2ppaQiMAgBMB2JaACdOUFUXj+BEfDzjEWVbQz8BznTCi8jX9BtIiPnL4AA/pF0skt3VUrO6cnc5XG2gsdxNC3cIYtEW4rxRc76EC80DWI7BRINnUa8tUg6Fegsgv36aTnlvPP6WEdjuOd1gs904JbAHVSYrrvIu0ghHWtaOPE3mBaKcGhcsQXNtxf/3DR2cunLycMGc9uogPEW8eCWRziuBWcAAAA=", "siang": "UklGRhYBAABXRUJQVlA4IAoBAABQBwCdASoSACYAPu1uq1EppqOiqrgKATAdiWwArDNY8B3MbdDn6AGrnelYTx+ukOSLNpPqbk5rU5F0CjV5YkxU78gAAPxTtDLwyANZYasxq6xSucY5ofW0hs/84NjSk9+pGerQ0RJq0/+LewjHzD0RmsrhUyw6yCxaG7CbRX5A5SvUMZN8LFrqt+p+gOuvkCv0tkU1Sej8NThzQ7x6ow3b8y5WV6+Z5mnN28NTxBLBzVOqitXZ2ddOyBaZIlwSDPzjTHJfOAuWKu/bpX8Ei+8Vip8UAaXj7Q4QFVlmCFCFl6aYLGeOiUUbyFdOrJBpdR769rmsYGEVElrerKEZKVZOqAtM7/EfEYoAAA==", "senjaL": "UklGRpwAAABXRUJQVlA4IJAAAAAQBQCdASogABIAPu1kqk2ppaQiMAgBMB2JQBZ0IJBmWVqex/guNcfUuz0hPy5h/ZWAAPyH0H5AM9p/5diw7ODWyJwtLfM31/o8f3qcyHZVn1iFDCLCI0mY0ZtoPka0UuYXPrHOLFdEue8ZbtXDelS7Ija2T0pUd7cEb+M4yHpkG8BSO9LOhpkNjTRTHjFAAAA=", "senja": "UklGRtoAAABXRUJQVlA4IM4AAABQBgCdASoSACYAPu1wrVMppiOipWmZMB2JQBajdmaE/+Ajic/4pXjTPDJD942B2pQ+j6or/Kyp0RM5LgD3H9BTW/TznBhDAjqaKoJvOAh/8w1dAzH/QrlNepHdNdimVMKGrx73o+6rH70epR0nSC5EJxgQxiMuJw/PGjrOHq7pvwqnwpgBVdVqpHRyq/bFV/ie8U57p6Gzmy6lOwmAArKIyQMLm18h+C9PA3sc1D/cXYPf3p5isDuNuz32/soy5sBmetrRuCrghd2+AAAAAA=="},h=new Date().getHours(),k=h>=6&&h<11?'pagi':h>=11&&h<17?'siang':'senja',wide=innerWidth>=innerHeight*1.1,bg=l.querySelector('.lgbg'),qi=l.querySelector('.lgq');
+if(/[?&]lgk=(pagi|siang|senja)\b/.test(location.search))k=RegExp.$1;
+l.setAttribute('data-lg',k);qi.style.backgroundImage='url(data:image/webp;base64,'+Q[wide?k+'L':k]+')';
+bg.insertAdjacentHTML('beforeend','<picture><source media="(min-aspect-ratio:11/10)" srcset="img/loading/'+k+'-l.webp"><img alt="" decoding="async" src="img/loading/'+k+'.webp"></picture>');
+var im=bg.querySelector('img'),ok=function(){im.className='ok'};if(im.complete&&im.naturalWidth)ok();else{im.onload=ok;im.onerror=function(){im.style.display='none'}}}catch(e){}})()</script>
 <script>(function(){
 /* the loading screen (rk-sims C8 §75): a real progress bar. Until the game script has run the bar creeps to 15 %; then
    the game's own picture loader (section 75 of tools/rk-hf-layer.js) reports rkProg(loaded, total) while it brings in
@@ -609,5 +670,5 @@ html:not([data-theme="dark"]) body #tree .ftband:nth-child(odd){background:rgba(
 <div id="cac" class="cac" hidden></div>
 <div id="tree" class="cac" hidden></div>
 
-<script src="game.js?v=hf169"></script>
+<script src="game.js?v=hf170"></script>
 </body></html>

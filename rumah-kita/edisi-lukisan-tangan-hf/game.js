@@ -22918,6 +22918,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf170", "6 Dis 2026", ["🏘️ Kampung & Keluarga kini dibuka daripada pin Balai Raya di Peta", "🎓 Universiti & Kolej di Peta: tiga lot, aktiviti bergambar, syarat lulus peperiksaan, kawan dan jodoh kampus, kerja sambil belajar", "🌄 Skrin loading bergaya lukisan Ghibli, dan skrin loading untuk lot dan keluarga", "🗺️ Lot kosong di Peta lebih laju pada ketikan pertama"]],
    ["hf169", "6 Dis 2026", ["🏢 Gambar cat air bangunan Bilik sewa (blok lelaki dan wanita)", "💰 Sewa dikreditkan kepada Majlis, keluarga jiran atau tuan rumah (pemain)", "🛋️ Hias bilik sewa ikut susun atur lama dengan perabot 3D baharu"]],
    ["hf168", "5 Dis 2026", ["💼 Kerja sendiri dan Niaga Mak disatukan; Kedai Kek & Roti satu kad dengan aktiviti bagi setiap bisnes", "🛒 Kedai runcit lebih banyak barang, boleh beli banyak qty, dan susun peti ais serta rak dapur", "🐱 Had kucing 4 ekor dan kucing berlebihan berpindah", "🏠 Hias ikut pelan rumah 3D dan Set pelan percuma; Pilih rumah hanya rumah 3D dengan lukisan cat air", "🔎 Zum sampai 6x", "🏢 Bilik sewa diuruskan Majlis Perbandaran dan beli bangunan sewa di Hartanah"]],
    ["hf161", "4 Dis 2026", ["🎉 Had tetamu 5 orang dalam Raya, kenduri kahwin dan Majlis", "🎨 Lukisan tetamu Raya lebih ringan", "🧹 Sapu daun di sebelah tong sampah dibetulkan"]],
@@ -43342,7 +43343,7 @@ try {
        is made from the present state either way; the map is brought up to date when the phone is quiet (below). RKHF.noPickTime = true: as before. */
     const empty = /^new:/.test(wmSel || "");
     const incremental = empty && HF.mapLots197?.on && !HF.noPickTime && !HF.noPickHouses;
-    const lateH = !HF.noPickTime && !HF.noPickHouses && (!empty || incremental);
+    const lateH = !HF.noPickTime && !HF.noPickHouses && (!empty || incremental || !HF.noPickLot);   /* hf188 (§196): a house that arrived (or was renamed) since the map was drawn: the tap on another pin is still right, the map follows when quiet; the card of an empty lot (new:) depends on the AREA only (wmInfoHTML: saleFor(area)), not on which lot, so it is the same (hf197; RKHF.noPickLot = true: an empty lot draws in full as before) */
     const core = z => { if (HF.noPickTime || typeof z !== "string") return z; const a = z.split("|"); if (lateH && a.length > 8) a.splice(8, 1); a.splice(4, 2); return a.join("|") };
     if (!sv || !iw || !g || !sv.contains(g) || core(sigM(old)) !== core(el._rkS)) { HF.mapPickN.full++; HF.mapPickWhy = [!!sv, !!iw, !!g, !!(sv && g && sv.contains(g)), core(sigM(old)), core(el._rkS)]; return false }
     if (incremental) HF.mapLots197.sync(sv, g);
@@ -47067,7 +47068,8 @@ button.kf-pb:focus-visible{outline:3px solid #fff;outline-offset:-2px;box-shadow
  /* the entry: Keperluan (the panel with Cheats and Mula semula), a button before Cheats (the PR put it in index.html; the layer adds it so index.html stays as it is) */
  const entry = () => {
   const cb = document.getElementById("cheatopen");
-  if (!cb || !cb.parentNode || document.querySelector('[data-kf-entry="activities"]')) return;
+  if (HF.kkPeta !== false) return;   /* hf198 (§283): the hub is opened from the Peta; RKHF.kkPeta = false puts the button back in Keperluan */
+ if (!cb || !cb.parentNode || document.querySelector('[data-kf-entry="activities"]')) return;
   const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.dataset.kfEntry = "activities"; b.textContent = "Kampung & Keluarga";
   cb.parentNode.insertBefore(b, cb);
  };
@@ -47118,7 +47120,7 @@ try { (() => {   /* an IIFE: block-level function declarations would otherwise l
  const contacts = () => {
   const a = me(), out = [];
   for (const x of S.sims || []) if (x !== a && !isBaby(x) && !x.visitFrom) out.push({ s: 1, id: x.id, name: x.name, o: x });
-  for (const n of S.nb || []) { if (n.status !== "neighbour" && n.status !== "family") continue; const d = nbDef(n.id); if (d && d.name) out.push({ s: 0, id: n.id, name: d.name, n }) }
+  for (const n of S.nb || []) { if (n.status !== "neighbour" && n.status !== "family" && !(n.status === "kampus" && window.RKHF && window.RKHF.uniKawan !== false && ((n.rel || 0) > 8 || (a && a.hfFr && a.hfFr[n.id])))) continue; const d = nbDef(n.id); if (d && d.name) out.push({ s: 0, id: n.id, name: d.name, n }) }
   return out;
  };
  const ckey = c => (c.g ? "g:" : c.s ? "s:" : "n:") + c.id;
@@ -52446,5 +52448,1155 @@ try {
   };
  }
 } catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
+
+
+/* ---------- §283. Kampung & Keluarga dalam Peta (hf198, owner: "letak dalam peta, bukan dalam Keperluan")
+   The hub of five sections (Aktiviti, Projek Kampung, Janji Keluarga, Resipi Turun-Temurun, Pesanan Sekampung) was a button in Keperluan (§177 entry()). It is now opened from
+   the Peta: the card of the Balai Raya pin (wmSel "pl:balai") has, right under its title, a big button "Kampung & Keluarga" (data-kf-hub) that opens the very same panel (HF.kk.show("activities"), the same
+   delegated click of §177: same data in S.hfVillageProject / S.hfFamilyActivities / S.hfHallDecoration, same bonus, same map locks). The panel is a modal dialog above the Peta: Tutup
+   (or Esc) returns to the Peta card as it was. The Keperluan button is removed (and put back when the flag is false, at the next tap anywhere).
+   RKHF.kkPeta = false: as before (button in Keperluan, none on the Peta card). The old per-project button (data-kf-map "Projek Kampung") stays. ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §283", e) } catch (e2) { } };
+try {
+ const syncEntry = () => {
+  try {
+   const old = document.querySelector('[data-kf-entry="activities"]:not([data-kf-hub])'), cb = document.getElementById("cheatopen");
+   if (HF.kkPeta !== false) { if (old) old.remove(); return }
+   if (!old && cb && cb.parentNode) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.dataset.kfEntry = "activities"; b.textContent = "Kampung & Keluarga";
+    cb.parentNode.insertBefore(b, cb)
+   }
+  } catch (e) { fail(e) }
+ };
+ syncEntry();
+ for (const ev of ["pointerdown", "click"]) document.addEventListener(ev, () => { syncEntry(); setTimeout(syncEntry, 0); setTimeout(syncEntry, 120) }, true);   /* twice more: the tab's own click may rebuild the panel after this ran */
+ if (typeof renderMap === "function" && !renderMap.__rk283) {
+  const rm1 = renderMap;
+  renderMap = function () {
+   const result = rm1.apply(this, arguments);
+   try {
+    const info = document.querySelector("#kmap .wminfo");
+    if (info) {
+     info.querySelector("[data-kf-hub]")?.remove();
+     if (HF.kkPeta !== false && wmSel === "pl:balai" && !S.visiting) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.dataset.kfEntry = "activities"; b.dataset.kfHub = "1";
+      b.style.cssText = "display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:10px 0 4px;font-weight:700";
+      b.innerHTML = '<span aria-hidden="true">\u{1F3E1}</span><span>Kampung &amp; Keluarga</span>';
+      const head = info.firstElementChild;   /* right under the title: the card of the Balai is long (the day's list), the button must not be at its foot */
+      if (head) head.after(b); else info.appendChild(b)
+     }
+    }
+   } catch (e) { fail(e) }
+   return result
+  };
+  renderMap.__rk283 = 1
+ }
+ HF.kkPetaN = () => document.querySelectorAll("[data-kf-hub]").length
+} catch (e) { fail(e) }
+}
+
+/* ---------- §300. Lot pendidikan di Peta: Kolej Harmoni, Pusat Tingkatan Enam Harmoni dan Universiti Teknologi Harmoni (hf199; pemilik: "Universiti & Kolej" ke dalam permainan; Codex branch
+   codex/rumah-kita-universiti-kolej, written again here for the generated game.js, not merged).
+   Three lots stand in a row on the open ground north of Jalan Pekan (x 120 / 330 / 540, y -380: west of the river, above the five shops; nothing was there). Each is drawn in code (a small
+   SVG building on its plot, no new picture on the Peta) with the pin of every other place (icon, name, ring on tap), so the pick (HF.mapPick, §107/§195), the card under the map,
+   the keyboard and lot_tekan work as for any place. The card of a lot has the button "Daftar dan belajar" (data-uni-entry), which opens the campus panel (§302). The lots are in WMPL /
+   PLACES / WMN / WMCAT, so the Pasport counts them: the stamp is given when the panel is first opened from a lot (HF.suriStampPlace).
+   RKHF.uniLot = false: as before (no lots: they are taken out of PLACES / WMPL at the next drawing of the Peta). Nothing saved here. ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };
+try {
+ if (HF.uniLot === undefined) HF.uniLot = true;
+ const LOT = {
+  "uni-kolej": { name: "Kolej Harmoni", label: "Kolej Harmoni", icon: "🏫", pos: [120, -380], tracks: ["matrik", "asasi", "dip"], col: "#bc8c6c", img: "kolej", sub: "Matrikulasi, Asasi dan Diploma" },
+  "uni-stpm": { name: "Pusat Tingkatan Enam Harmoni", label: "Tingkatan Enam", icon: "📚", pos: [330, -380], tracks: ["stpm"], col: "#9aa872", img: "tingkatan6", sub: "STPM" },
+  "uni-univ": { name: UNI, label: "Universiti Harmoni", icon: "🎓", pos: [540, -380], tracks: ["deg", "mas", "phd"], col: "#8f8aa4", img: "universiti", sub: "Sarjana Muda, Sarjana dan PhD" }
+ };
+ HF.uniLots = LOT;
+ const sync = () => {
+  try {
+   const on = HF.uniLot !== false;
+   for (const [k, l] of Object.entries(LOT)) {
+    if (on) {
+     if (!PLACES[k] || !PLACES[k].__uni) PLACES[k] = { area: "both", name: k === "uni-univ" ? "Kampus " + l.name : l.name, icon: l.icon, acts: [], note: `Lot pendidikan di Pekan Harmoni · ${l.sub}.`, __uni: 1 };
+     WMPL[k] = l.pos.slice(); WMN[k] = l.label; if (typeof WMCAT !== "undefined") WMCAT[k] = "civic"
+    } else { delete PLACES[k]; delete WMPL[k]; delete WMN[k]; if (typeof WMCAT !== "undefined") delete WMCAT[k] }
+   }
+  } catch (e) { fail(e) }
+ };
+ sync();
+ const win = (x, y) => `<rect x="${x}" y="${y}" width="10" height="13" rx="1" fill="#d8edf0" stroke="#654e3f" stroke-width="1.2"/><path d="M${x + 5} ${y + 2}v9" stroke="#836c57" stroke-width="1"/>`;
+ const roof = (l, r, top, eave) => `<path d="M${l - 5} ${eave}l12 ${top - eave}H${r - 7}l12 ${eave - top}Z" fill="#6f7f93" stroke="#46525f" stroke-width="2" stroke-linejoin="round"/>`;
+ const wing = (x, w, y, col) => `<rect x="${x}" y="${y}" width="${w}" height="${-7 - y}" rx="4" fill="${col}" stroke="#614937" stroke-width="2"/>${roof(x, x + w, y - 12, y)}${win(x + 8, y + 10)}${win(x + w - 18, y + 10)}`;
+ const bld = (k, col) => {
+  if (k === "uni-univ") return `${wing(-71, 46, -38, col)}${wing(25, 46, -38, col)}<rect x="-28" y="-51" width="56" height="48" rx="3" fill="#ead6a9" stroke="#604734" stroke-width="2"/><path d="M-32-49 0-68 32-49Z" fill="#6f7f93" stroke="#46525f" stroke-width="2" stroke-linejoin="round"/><path d="M-19-44v34m12-34v34m14-34v34m12-34v34" stroke="#aa8665" stroke-width="5"/><path d="M-25-8h50" stroke="#765d49" stroke-width="3"/>`;
+  if (k === "uni-kolej") return `${wing(-69, 44, -33, col)}${wing(25, 44, -33, col)}${wing(-31, 62, -46, col)}${win(-19, -31)}${win(9, -31)}<path d="M-7-8v-17q7-9 14 0v17" fill="#735644" stroke="#593c2b" stroke-width="1.5"/>`;
+  return `${wing(-64, 128, -42, col)}${win(-29, -28)}${win(19, -28)}<path d="M-13-7v-25H13v25Z" fill="#e0ca9b" stroke="#5f4c39" stroke-width="2"/><path d="M0-29v19" stroke="#795d45" stroke-width="1.4"/>`
+ };
+ if (typeof wmDecor === "function" && typeof wmTree === "function") {
+  const wd0 = wmDecor;
+  wmDecor = function (pk, x, y) {
+   const l = LOT[pk];
+   if (!l || HF.uniLot === false) return wd0.apply(this, arguments);
+   return `<g data-uni-lot="${pk}"><rect x="${x - 86}" y="${y - 68}" width="172" height="120" rx="13" fill="#d5dca4" stroke="#7a5a3a" stroke-width="2" stroke-dasharray="4 3"/><path d="M${x} ${y - 6}v51" stroke="#dfc495" stroke-width="16"/>${wmTree(x - 72, y + 24, 8, "#548240")}${wmTree(x + 72, y + 24, 9, "#3d7140")}<g transform="translate(${x} ${y})">${bld(pk, l.col)}</g></g>`
+  }
+ }
+ const ICO = k => `<svg viewBox="-18 -18 36 36" width="26" height="26" aria-hidden="true" style="vertical-align:middle;margin-right:6px">${k === "uni-univ" ? '<path d="M-13-6 0-13 13-6v3h-26zm3 5h3v9h-3zm8 0h4v9h-4zm9 0h3v9H7zM-13 10h26v3h-26z" fill="#8d725e" stroke="#553d31" stroke-width="1" stroke-linejoin="round"/>' : k === "uni-stpm" ? '<path d="M0-8c-4-4-9-4-13-2V9c5-2 9-1 13 2 4-3 8-4 13-2v-19C8-12 4-12 0-8Z" fill="#e6d9ad" stroke="#536343" stroke-width="1.5"/><path d="M0-8v19" fill="none" stroke="#536343" stroke-width="1.3"/>' : '<path d="M-13-2 0-12 13-2 10 0v11h-20V0Z" fill="#b99075" stroke="#573b2c" stroke-width="1.5" stroke-linejoin="round"/><path d="M-7 1h4v4h-4zm10 0h4v4H3zM-2 5h4v6h-4z" fill="#f4e5c2"/>'}</svg>`;
+ HF.uniIco = ICO;
+ /* the button under the card of a lot (the card is made by the chain of renderMap wrappers, also on the scratch sheet of HF.mapPick) */
+ if (typeof renderMap === "function") {
+  const rm0 = renderMap;
+  renderMap = function () {
+   sync();
+   const r = rm0.apply(this, arguments);
+   try {
+    if (HF.uniLot !== false) {
+     const info = document.querySelector("#kmap .wminfo[data-wmpk]"), k = info && info.dataset.wmpk;
+     if (info && LOT[k] && !info.querySelector("[data-uni-entry]")) info.insertAdjacentHTML("beforeend", `<div class="acts" style="margin-top:6px"><button class="btn pri" type="button" data-uni-entry="${k}" style="min-height:46px;width:100%">${ICO(k)}Daftar dan belajar</button></div>`)
+    }
+   } catch (e) { fail(e) }
+   return r
+  }
+ }
+ document.addEventListener("click", ev => {
+  try {
+   const b = ev.target.closest && ev.target.closest("[data-uni-entry]");
+   if (b && HF.uniOpen) HF.uniOpen(b.dataset.uniEntry, b)
+  } catch (e) { fail(e) }
+ });
+ /* the map opened at a lot (from the Kerjaya card or the panel) */
+ HF.uniMapAt = k => {
+  try {
+   if (!LOT[k] || HF.uniLot === false) return false;
+   openMap(); wmSel = "pl:" + k; renderMap();
+   requestAnimationFrame(() => { try { const g = document.querySelector(`#kmap g[data-wm-place="${k}"]`); if (g && g.scrollIntoView) g.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }) } catch (e) { fail(e) } });
+   return true
+  } catch (e) { fail(e); return false }
+ };
+} catch (e) { fail(e) }
+}
+
+/* ---------- §301. "Universiti & Kolej" dibuka dari Peta, bukan tab Kerjaya (hf199; pemilik: butang dipindah ke Peta, sama seperti Kampung & Keluarga).
+   The Kerjaya tab has no entry "Universiti & Kolej". Its old card "Sambung belajar" (the enrol buttons: Diploma, Ijazah, Sarjana, PhD, uniCard) is now only the list of what the person
+   has studied, a line saying where to enrol, and two buttons that open the Peta at the lot (HF.uniMapAt, §300): Universiti, and Kolej / Tingkatan Enam. The words that used to send the
+   player to the Kerjaya tab send them to the Peta: the notice "perlukan ijazah universiti ... Lihat tab Kerjaya." and the line "Tawaran universiti dalam tab Kerjaya" of the SPM card
+   (renderSchool). Nothing is removed: goUni, the cheats and every old save work as before.
+   RKHF.uniKerjaya = false: the old card and the old words. (RKHF.uniLot = false also gives the old card, since there is no lot to go to.) ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };
+try {
+ if (HF.uniKerjaya === undefined) HF.uniKerjaya = true;
+ const on = () => HF.uniKerjaya !== false && HF.uniLot !== false;
+ if (typeof uniCard === "function") {
+  const uc0 = uniCard;
+  uniCard = function (s2) {
+   if (!on()) return uc0.apply(this, arguments);
+   try {
+    if (s2.stage !== "adult") return "";
+    const have = eduLine(s2), study = s2.away === "uni" && s2.uni;
+    return `<div class="card" data-uni-kerjaya="1"><p class="cap">🎓 Sambung belajar</p>${have.length ? `<p class="hint">${have.map(esc).join("<br>")}</p>` : ""}
+   <p class="hint">${study ? `${esc(s2.name)} sedang belajar di ${UNI}. Ikuti kelas, perpustakaan dan peperiksaan di lot Universiti pada Peta.` : s2.phd ? "Tahap pengajian tertinggi dicapai. Dr. dalam keluarga! 👩‍🔬" : "Matrikulasi, Asasi, Diploma, STPM, Ijazah, Sarjana dan PhD didaftar di Peta: Kolej Harmoni, Pusat Tingkatan Enam atau " + UNI + "."}${s2.job && !study ? " Kerja berhenti sementara semasa cuti belajar." : ""}</p>
+   <div class="acts"><button class="btn pri" type="button" data-uni-peta="uni-univ" style="min-height:46px">${HF.uniIco ? HF.uniIco("uni-univ") : ""}Universiti di Peta</button><button class="btn" type="button" data-uni-peta="uni-kolej" style="min-height:46px">${HF.uniIco ? HF.uniIco("uni-kolej") : ""}Kolej &amp; Tingkatan Enam</button></div></div>`
+   } catch (e) { fail(e); return uc0.apply(this, arguments) }
+  }
+ }
+ if (typeof toast === "function") {
+  const t0 = toast;
+  toast = function (m) {
+   try { if (on() && typeof m === "string" && m.indexOf("perlukan ijazah universiti") >= 0 && m.indexOf("Lihat tab Kerjaya.") >= 0) arguments[0] = m.replace("Lihat tab Kerjaya.", "Daftar di lot Universiti pada Peta.") } catch (e) { fail(e) }
+   return t0.apply(this, arguments)
+  }
+ }
+ if (typeof renderSchool === "function") {
+  const rs0 = renderSchool;
+  renderSchool = function () {
+   const r = rs0.apply(this, arguments);
+   try {
+    if (on()) {   /* text nodes only: the handlers renderSchool put on the page stay */
+     const el = document.getElementById("school");
+     if (el && !el.hidden && el.textContent.indexOf("Tawaran universiti dalam tab Kerjaya") >= 0) { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.indexOf("dalam tab Kerjaya") >= 0) n.nodeValue = n.nodeValue.split("Tawaran universiti dalam tab Kerjaya").join("Tawaran universiti: daftar di Peta") }
+    }
+   } catch (e) { fail(e) }
+   return r
+  }
+ }
+ document.addEventListener("click", ev => {
+  try {
+   const b = ev.target.closest && ev.target.closest("[data-uni-peta]");
+   if (b) { ev.preventDefault(); HF.uniMapAt && HF.uniMapAt(b.dataset.uniPeta) }
+  } catch (e) { fail(e) }
+ });
+} catch (e) { fail(e) }
+}
+
+/* ---------- §302. Universiti & Kolej: panel pendaftaran dan belajar (hf199; the Codex feature, written again for the layer and joined to the systems already in the game).
+   Opened from the card of a lot of the Peta (§300: "Daftar dan belajar", data-uni-entry) and nowhere else (§301 took the entry out of Kerjaya). A <dialog id="rku"> made the first time it is
+   opened (nothing is built at load), with a painted cover (img/uni/<lot>.webp, loaded when the panel opens), the three lots as tabs, the people who can study, and either
+   - the ADMISSIONS of the lot: Kolej Harmoni = Matrikulasi (RM 150), Asasi (RM 200), Diploma; Pusat Tingkatan Enam = STPM (free); Universiti = Sarjana Muda, Sarjana, PhD, each with its fee
+     (the game's own: EDUL, UNICOST, the scholarship biasiswa, the savings tabungUni, half price for the TVET diploma), a field of study (COURSES) and, for Sarjana and PhD, the mode
+     Kerja Kursus / Mod Campuran / Penyelidikan. Sarjana Muda, Sarjana, PhD and Diploma use goUni (so s2.away === "uni", s2.uni, UNIDAYS, FAKUL, the gred and the degree for the
+     careers nx.car all work as before); Matrikulasi, Asasi and STPM are done at home (s2.hfPreStudy -> s2.hfPreUniversity) and, once done, take the place of the 5A SPM for the
+     degree (uniOk), or
+   - the ACTIVITIES of the person who studies (s2.uni.hfCampus / s2.hfPreStudy): classes (two), library, presentation, canteen & club, Makmal Maya, the exam (after two classes), the
+     project of the track, and for Sarjana / PhD in research mode the research (§305). Each is a card with a painting and one or two taps (§303-§305), always with "Langkau".
+   Nothing stops graduation: at the day of graduation gradUni runs as it always did, whatever was or was not played (what is skipped is the average, no bonus). The grade (s2.grade) rises
+   with the exam and a little with the classes. What is kept for the Buku warisan: s2.hfCampusAwards[track] = { mode, journal, revisions, exam }.
+   Save: s2.uni.hfCampus (fields: track, mode, classes, reviewed, presented, social, lab, exam, examScore, examTry, project, defend, paper, journal, reviewAt, revision, published, viva),
+   s2.hfPreStudy (the same), s2.hfPreUniversity { track, day }, s2.hfCampusAwards. An old save has none of these: nothing is read without a check; a person who studies through the old card
+   (no hfCampus) gets one when the panel is opened.
+   RKHF.uni = false: the panel does not open, uniOk / gradUni / the Buku warisan are as before. RKHF.uniKad = false: every activity is done at once as the average (no card). ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };
+try {
+ if (HF.uni === undefined) HF.uni = true;
+ if (HF.uniKad === undefined) HF.uniKad = true;
+ if (HF.uniLulus === undefined) HF.uniLulus = true;
+ if (HF.uniKawan === undefined) HF.uniKawan = true;
+ if (HF.uniJodoh === undefined) HF.uniJodoh = true;
+ if (HF.uniKerja === undefined) HF.uniKerja = true;
+ const LOT = HF.uniLots; if (!LOT) throw new Error("§302: §300 tiada");
+ const K = HF.uniK = { extras: [], keys: [], defs: {}, reg(kind, def) { K.defs[kind] = def }, V: { lot: "uni-kolej", who: null, view: null, fb: "", timer: 0 } };
+ const V = K.V;
+ const TRK = { matrik: { n: "Matrikulasi", fee: 150, work: "Amali sains", pre: 1 }, asasi: { n: "Asasi", fee: 200, work: "Projek asas", pre: 1 }, stpm: { n: "STPM", fee: 0, work: "Esei pengajian", pre: 1 },
+  dip: { n: EDUL.dip.n, work: "Amali industri" }, deg: { n: EDUL.deg.n, work: "Projek tahun akhir" }, mas: { n: EDUL.mas.n, work: "Kajian kes", pg: 1 }, phd: { n: EDUL.phd.n, work: "Seminar lanjutan", pg: 1 } };
+ const MODES = { coursework: "Kerja Kursus", mixed: "Mod Campuran", research: "Penyelidikan" };
+ const IMGD = "img/uni/";
+ K.TRK = TRK; K.MODES = MODES;
+ const people = () => S.sims.filter(x => !x.visitFrom && !x.dead && !isBaby(x) && (x.stage === "teen" || x.stage === "adult"));
+ const stateOf = sim => sim && (sim.uni && sim.uni.hfCampus || sim.hfPreStudy) || null;
+ const mk = (track, mode) => ({ track, mode: mode || "coursework", classes: 0, reviewed: false, presented: false, social: 0, lab: null, exam: false, examScore: null, examTry: 0, project: false, defend: false, paper: false, journal: null, reviewAt: 0, revision: false, published: false, viva: false });
+ const student = () => { const p = people(); return p.find(x => x.id === V.who) || p.find(x => x.id === S.active) || p[0] || null };
+ const fee = (sim, t) => TRK[t].pre ? TRK[t].fee : sim.biasiswa ? 0 : t === "dip" && sim.aliran === "teknikal" ? Math.round(EDUL.dip.cost / 2) : EDUL[t].cost;
+ const req = (sim, t) => {
+  if (stateOf(sim)) return "Pengajian sedang berjalan.";
+  if (TRK[t].pre) {
+   if (sim.away || sim.leaving) return "Tunggu Teman pulang.";
+   if (sim.hfPreUniversity || sim.degree || sim.diploma) return "Teman sudah ada kelayakan selepas sekolah.";
+   if (sim.stage === "teen" && !(sim.exams && sim.exams.SPM)) return "Selesaikan SPM dahulu.";
+   if (S.money < fee(sim, t)) return `Perlu RM ${fee(sim, t).toLocaleString()} untuk yuran.`;
+   return ""
+  }
+  const w = uniOk(sim, t);
+  return w === "no" ? "Untuk Teman dewasa yang ada di rumah." : w || ""
+ };
+ K.req = req; K.stateOf = stateOf; K.student = student;
+ const finalOk = (sim, d) => !d || (d.mode === "research" ? !!d.viva : !!d.passed || (!!d.exam && (d.examScore || 0) >= 3));
+ K.finalOk = finalOk;
+ const bump = (sim, n) => { sim.grade = clamp((typeof sim.grade === "number" ? sim.grade : 70) + n, 0, 100) };
+ K.bump = bump;
+ const shut = () => { clearTimeout(V.timer); V.timer = 0 };
+ K.later = (fn, ms) => { shut(); V.timer = setTimeout(() => { V.timer = 0; try { fn() } catch (e) { fail(e) } }, ms) };
+ /* ---- the panel ---- */
+ const CSS = `/* Universiti & Kolej (hf199) */
+#rku{width:min(46rem,calc(100% - 1rem));max-width:calc(100vw - 1rem);max-height:calc(100dvh - 1rem);padding:0;overflow:auto;overflow-x:hidden;color:var(--ink);background:var(--panel,#fff8ea);border:1px solid var(--line);border-radius:1.1rem;box-shadow:0 18px 68px #21180e70;box-sizing:border-box}
+#rku *{box-sizing:border-box}#rku::backdrop{background:#2c211bb0}
+#rku .rku-cover{position:relative;height:7.6rem;overflow:hidden;background:#cbd9c0;color:#fff}
+#rku .rku-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#rku .rku-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#1d3328e8,#1d332830 70%)}
+#rku .rku-cover .ov{position:absolute;left:.8rem;right:3.6rem;bottom:.55rem;z-index:1}
+#rku .rku-cover p{margin:0;font-size:.78rem;opacity:.9}#rku .rku-cover h2{margin:0;font:750 clamp(1.3rem,5vw,1.9rem)/1.1 'Fraunces',Georgia,serif;color:#fff}
+#rku .rku-x{position:absolute;top:.4rem;right:.45rem;z-index:2;min-width:44px;min-height:44px}
+#rku .rku-body{padding:.7rem .8rem .9rem;line-height:1.45}
+#rku .acts,#rku .rku-tabs,#rku .rku-ppl{display:flex;flex-wrap:wrap;gap:.4rem}
+#rku .btn{min-height:44px}
+#rku .rku-tabs .btn[aria-pressed="true"],#rku .rku-ppl .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff)}
+#rku .rku-ppl{margin:.5rem 0}#rku .rku-ppl .btn{display:flex;align-items:center;gap:.4rem}
+#rku .rku-face{display:inline-grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:50%;overflow:hidden;flex:none;background:var(--panel,#fff)}
+#rku .rku-face .av,#rku .rku-face svg,#rku .rku-face img{width:100%;height:100%;display:block;object-fit:cover}
+#rku .rku-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.5rem;margin-top:.5rem}
+#rku .rku-box{display:grid;align-content:start;gap:.4rem;margin:0;padding:.65rem;border:1px solid var(--line);border-radius:.85rem;background:color-mix(in srgb,var(--panel,#fff8ea) 92%,#bd9a63)}
+#rku .rku-box h3,#rku .rku-box p{margin:0}#rku .rku-box h3{font:750 1rem/1.2 'Fraunces',Georgia,serif}
+#rku .rku-box label{display:grid;gap:.2rem;font-size:.85rem}
+#rku .rku-box select{width:100%;max-width:100%;min-height:44px;padding:.25rem;color:var(--ink);background:var(--panel,#fff);border:1px solid var(--line);border-radius:.4rem}
+#rku .rku-box small{color:var(--bad)}
+#rku .rku-row{display:flex;align-items:center;gap:.6rem;text-align:left;width:100%;min-height:56px}
+#rku .rku-row .ic{font-size:1.5rem;flex:none}#rku .rku-row .tx{display:grid;gap:.1rem}#rku .rku-row small{opacity:.8;font-weight:500}
+#rku .rku-steps{display:flex;flex-wrap:wrap;gap:.3rem;margin:.2rem 0}
+#rku .rku-steps span{font-size:.78rem;padding:.15rem .5rem;border-radius:99px;border:1px solid var(--line)}#rku .rku-steps .ok{background:var(--good);color:#fff;border-color:var(--good)}
+#rku .rku-card{display:grid;gap:.55rem}
+#rku .rku-card h3{margin:0;font:750 1.15rem/1.2 'Fraunces',Georgia,serif}
+#rku .rku-img{width:100%;height:auto;aspect-ratio:4/3;max-height:min(42vh,15rem);object-fit:cover;border-radius:.8rem;border:1px solid var(--line);background:#e6eddc;display:block}
+#rku .rku-q{margin:0;font-size:1.05rem;font-weight:700}
+#rku .rku-sub{margin:0;font-size:.82rem;opacity:.8}
+#rku .rku-ch{display:grid;gap:.45rem}
+#rku .rku-ch .btn{min-height:48px;text-align:left;white-space:normal}
+#rku .rku-ch .btn.ok{background:var(--good);color:#fff;border-color:var(--good)}#rku .rku-ch .btn.no{background:var(--bad);color:#fff;border-color:var(--bad)}
+#rku .rku-foot{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+#rku .rku-fb{min-height:1.2em;margin:.5rem 0 0}
+#rku .rku-skipped{margin:0;font-size:.85rem;opacity:.85}
+#rku .rku-res ul{margin:.1rem 0;padding-left:1.1rem}
+#rku input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--accent)}
+#rku .rku-read{font:800 2rem/1.1 system-ui;text-align:center;margin:.1rem 0}
+#rku .rku-tg{display:flex;justify-content:space-between;gap:.5rem;font-size:.9rem}`;
+ let dlg = null;
+ const ensure = () => {
+  if (dlg) return dlg;
+  if (!document.getElementById("rku-css")) document.head.insertAdjacentHTML("beforeend", `<style id="rku-css">${CSS}</style>`);
+  dlg = document.createElement("dialog"); dlg.id = "rku"; dlg.setAttribute("aria-labelledby", "rku-title"); document.body.append(dlg);
+  dlg.addEventListener("click", ev => { try { const b = ev.target.closest("button[data-uk]"); if (b && !b.disabled) act(b.dataset.uk) } catch (e) { fail(e) } });
+  dlg.addEventListener("submit", ev => { ev.preventDefault(); try { enrol(ev.target) } catch (e) { fail(e) } });
+  dlg.addEventListener("close", () => { shut(); V.view = null; try { if (K.src && K.src.isConnected) K.src.focus() } catch (e) { } });
+  dlg.addEventListener("input", ev => { try { const v = V.view; if (v && v.def.input) { v.def.input(v.st, ev.target, v.ctx); const o = dlg.querySelector("[data-uk-live]"); if (o && v.def.live) o.innerHTML = v.def.live(v.st, v.ctx) } } catch (e) { fail(e) } });
+  return dlg
+ };
+ const face = sim => `<span class="rku-face" aria-hidden="true">${(() => { try { return avatar(sim) } catch (e) { return "" } })()}</span>`;
+ const hdr = () => { const l = LOT[V.lot]; return `<header class="rku-cover"><img src="${IMGD}${l.img}.webp" alt="${esc(l.name)}, lukisan cat air" decoding="async"><div class="ov"><p>Rumah Kita</p><h2 id="rku-title">Universiti &amp; Kolej</h2></div><button type="button" class="btn rku-x" data-uk="close" aria-label="Tutup">✕</button></header>` };
+ const admissions = (sim, lot) => `<div class="rku-grid">${lot.tracks.map(t => {
+  const T = TRK[t], why = req(sim, t), f = fee(sim, t);
+  const def = (sim.job && COURSES[Object.keys(COURSES).find(k => COURSES[k].car.includes(sim.job.career))]) ? Object.keys(COURSES).find(k => COURSES[k].car.includes(sim.job.career)) : "chem";
+  return `<form class="rku-box" data-uk-enrol="${t}"><h3>${esc(T.n)}</h3><p>${f ? "Yuran RM " + f.toLocaleString() : "Tanpa yuran"} · ${esc(T.work)}${T.pre ? " · di rumah" : " · " + (EDUL[t].days) + " hari di kampus"}</p>
+  ${T.pre ? "" : `<label>Bidang<select name="course">${Object.entries(FAKUL).map(([f2, fn]) => `<optgroup label="${esc(fn)}">${Object.entries(COURSES).filter(([, c2]) => c2.f === f2).map(([k, c2]) => `<option value="${k}" ${k === def ? "selected" : ""}>${c2.e} ${esc(c2.n)}</option>`).join("")}</optgroup>`).join("")}</select></label>`}
+  ${T.pg ? `<label>Mod<select name="mode">${Object.entries(MODES).map(([id, lb]) => `<option value="${id}">${lb}</option>`).join("")}</select></label>` : ""}
+  ${why ? `<small>${esc(why)}</small>` : ""}<button class="btn pri" type="submit" ${why ? "disabled" : ""}>Daftar ${esc(T.n)}</button></form>`
+ }).join("")}</div>`;
+ const rowH = (kind, ic, t, sub, off) => `<button type="button" class="btn rku-row" data-uk="run:${kind}" ${off ? "disabled" : ""}><span class="ic" aria-hidden="true">${ic}</span><span class="tx"><b>${t}</b><small>${sub}</small></span></button>`;
+ const jam = ms => { const m = Math.max(1, Math.ceil(ms / 60)); return m + " jam" };
+ const steps = d => [["Proposal", d.defend], ["Data", !!d.lab], ["Manuskrip", d.paper], ["Hantar", !!d.journal], ["Semakan", d.revision], ["Terbit", d.published], ["Viva", d.viva]].map(([n, ok]) => `<span class="${ok ? "ok" : ""}">${ok ? "✓" : "○"} ${n}</span>`).join("");
+ const research = (sim, d) => {
+  const chem = sim.uni && sim.uni.course === "chem";
+  let r;
+  if (!d.defend) r = rowH("defend", "📝", "Pertahankan proposal", "Satu soalan pendek");
+  else if (!d.lab) r = rowH("data", "🧪", chem ? "Makmal Maya" : "Simulasi Perisian", "Laras dua peluncur untuk bacaan sasaran");
+  else if (!d.paper) r = rowH("paper", "📄", "Tulis manuskrip", "Satu soalan pendek");
+  else if (!d.journal) r = rowH("submit", "📮", "Hantar ke jurnal", "Pilih jurnal (simulasi)");
+  else if (!d.revision && S.t < d.reviewAt) r = `${rowH("wait", "⏳", "Menunggu ulasan penilai", `Selepas ~${jam(d.reviewAt - S.t)} masa permainan. Ketik untuk semak.`)}`;
+  else if (!d.revision) r = rowH("revise", "🔎", "Balas ulasan penilai", "Satu soalan pendek");
+  else if (!d.viva) r = rowH("viva", "🎤", "Viva", "Tiga soalan penilai");
+  else r = "<p>Viva lulus. Semua langkah penyelidikan selesai.</p>";
+  return `<section class="rku-box" style="margin-top:.5rem"><h3>Penyelidikan${chem ? " Kejuruteraan Kimia" : ""}</h3><div class="rku-steps">${steps(d)}</div>${r}<p class="rku-sub">Nama jurnal dan penilaian pengindeksan ialah simulasi dalam permainan.</p></section>`
+ };
+ const activities = (sim, d) => {
+  const T = TRK[d.track], course = sim.uni && sim.uni.course, chem = course === "chem", res = d.mode === "research", rs = d.mode !== "coursework";
+  const need2 = d.classes < 2;
+  const rows = [
+   rowH("kelas", "🎓", "Masuk kelas", d.classes >= 2 ? ((d.cReal || 0) >= 2 || HF.uniLulus === false ? "Dua kelas selesai" : "Dilangkau · hadir sendiri untuk lulus Langkau peperiksaan") : `${d.classes}/2 kelas · kuiz kilat`, d.classes >= 2 && (HF.uniLulus === false || (d.cReal || 0) >= 2 || d.exam)),
+   rowH("perpus", "📚", "Perpustakaan", d.reviewed ? (d.rReal || HF.uniLulus === false ? "Ulang kaji selesai" : "Dilangkau · ulang kaji sendiri") : "Cari buku yang betul", d.reviewed && (HF.uniLulus === false || d.rReal || d.exam)),
+   rowH("bentang", "🧑‍🏫", "Pembentangan", d.presented ? "Selesai" : "Susun tiga slaid", d.presented),
+   rowH("kantin", "🍜", "Kantin & kelab", d.social >= 2 ? "Sudah bergaul" : `${d.social}/2 · berehat dan bergaul`, d.social >= 2)];
+  if (chem && !res && !rs) rows.push(rowH("makmal", "⚗️", "Makmal Maya", d.lab ? "Selesai" : "Laras peluncur", !!d.lab));
+  if (!res) {
+   rows.push(rowH("periksa", "📝", "Peperiksaan", d.exam ? (d.examScore != null ? `Lulus · markah ${d.examScore}/5` : "Selesai") : need2 ? "Hadir dua kelas dahulu" : d.examTry ? "Gagal — boleh ulang" : "Lima soalan", need2 || d.exam));
+   rows.push(rowH("tugas", "🗂️", T.work, d.project ? "Selesai" : need2 ? "Hadir dua kelas dahulu" : "Satu soalan", need2 || d.project))
+  }
+  const gradLine = sim.uni ? (HF.uniLulus !== false ? `<p class="rku-sub">Konvokesyen paling awal hari ${sim.uni.until + 1}. Syarat bergraduat: lulus ${res ? "viva" : "peperiksaan akhir (3/5)"}${K.finalOk(sim, d) ? " — sudah lulus" : " — belum lulus"}.</p>` : `<p class="rku-sub">Konvokesyen paling awal hari ${sim.uni.until + 1}. Apa yang tidak dimain dikira purata.</p>`) : d.exam && d.project ? "" : `<p class="rku-sub">Lulus peperiksaan dan siapkan ${esc(T.work.toLowerCase())} untuk mendapat kelayakan.</p>`;
+  return `<h3 style="margin:.4rem 0 0;font:750 1.1rem Georgia,serif">${esc(T.n)}${sim.uni ? " · " + esc(cName(sim.uni.course)) : ""}</h3><p class="rku-sub">${esc(MODES[d.mode] || "Pengajian prauniversiti")}${sim.uni ? " · gred " + gradeL(sim.grade || 70) : ""}</p>${gradLine}
+  <div class="rku-grid">${rows.join("")}</div>${rs ? research(sim, d) : ""}${(K.extras || []).map(f => { try { return f(sim, d) || "" } catch (e) { fail(e); return "" } }).join("")}
+  ${T.pre ? `<div class="acts" style="margin-top:.5rem"><button type="button" class="btn" data-uk="stop">Henti pengajian</button></div>` : ""}`
+ };
+ const panel = () => {
+  const sim = student(), lot = LOT[V.lot], d = sim && stateOf(sim);
+  const have = sim ? [sim.hfPreUniversity && TRK[sim.hfPreUniversity.track] && TRK[sim.hfPreUniversity.track].n, ...eduLine(sim)].filter(Boolean) : [];
+  return `<div class="rku-tabs" role="group" aria-label="Lot pendidikan">${Object.entries(LOT).map(([k, l]) => `<button type="button" class="btn" data-uk="lot:${k}" aria-pressed="${k === V.lot}">${l.icon} ${esc(l.label)}</button>`).join("")}</div>
+  <p style="margin:.5rem 0 0"><b>${esc(lot.name)}</b> · ${esc(lot.sub)} <button type="button" class="btn" data-uk="peta" style="margin-left:.3rem">🗺️ Peta</button></p>
+  ${!sim ? "<p>Perlu Teman remaja atau dewasa.</p>" : `<div class="rku-ppl">${people().map(x => `<button type="button" class="btn" data-uk="who:${x.id}" aria-pressed="${sim.id === x.id}">${face(x)} ${esc(x.name)}</button>`).join("")}</div>
+  ${have.length ? `<p class="rku-sub"><b>Kelayakan:</b> ${have.map(esc).join(" · ")}</p>` : ""}${d ? activities(sim, d) : admissions(sim, lot) + (K.extras || []).map(f => { try { return f(sim, null) || "" } catch (e) { fail(e); return "" } }).join("")}`}
+  <p class="rku-fb" role="status" data-uk-fb>${esc(V.fb || "")}</p>`
+ };
+ const cardShell = v => {
+  const st = v.st, d = v.def, im = d.img ? d.img(st, v.ctx) : "perpustakaan";
+  return `<div class="rku-card" data-rku-kind="${v.kind}"><div><button type="button" class="btn" data-uk="back">‹ Kembali</button></div>
+  <img class="rku-img" src="${IMGD}${im}.webp" alt="${esc(d.alt || d.title)}, lukisan cat air" loading="lazy" decoding="async" width="640" height="480">
+  <h3>${esc(typeof d.title === "function" ? d.title(st, v.ctx) : d.title)}</h3>${d.render(st, v.ctx)}
+  <div class="rku-foot"><button type="button" class="btn" data-uk="skip">Langkau</button></div></div>`
+ };
+ const resShell = v => { const r = v.res, im = v.def.img ? v.def.img(v.st, v.ctx) : "perpustakaan";
+  return `<div class="rku-card rku-res" data-rku-kind="${v.kind}" data-rku-res="1"><img class="rku-img" src="${IMGD}${im}.webp" alt="" loading="lazy" decoding="async" width="640" height="480"><h3>${esc(r.title)}</h3>
+  ${r.skipped ? '<p class="rku-skipped">Dilangkau · hasil purata, tiada bonus, tiada penalti besar.</p>' : ""}${r.lines && r.lines.length ? `<ul>${r.lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}
+  <button type="button" class="btn pri" data-uk="done" style="min-height:48px">Teruskan</button></div>` };
+ const draw = () => {
+  const el = ensure(), v = V.view;
+  const keep = el.scrollTop;
+  el.innerHTML = `${hdr()}<div class="rku-body">${v ? (v.res ? resShell(v) : cardShell(v)) : panel()}</div>`;
+  if (!v) { el.scrollTop = Math.min(keep, 1e5) }
+  return el
+ };
+ K.draw = draw;
+ const feedback = m => { V.fb = m; const o = dlg && dlg.querySelector("[data-uk-fb]"); if (o) o.textContent = m };
+ /* what a finished (or skipped) activity changes: the day's save, and a person who finishes the pre-university track is qualified */
+ const after = (sim, d) => {
+  try {
+   if (d.track && TRK[d.track] && TRK[d.track].pre && sim.hfPreStudy === d && d.exam && d.project) {
+    sim.hfPreUniversity = { track: d.track, day: dayIdx() }; delete sim.hfPreStudy; bump(sim, 5);
+    const m = `🎓 ${sim.name} lulus ${TRK[d.track].n}. Layak ke universiti.`; diary(m); try { toast(m) } catch (e) { }
+    V.fb = `${sim.name} lulus ${TRK[d.track].n}.`
+   }
+   save()
+  } catch (e) { fail(e) }
+ };
+ K.after = after;
+ const run = kind => {
+  const sim = student(), def = K.defs[kind], d = sim && (stateOf(sim) || (def && def.free ? {} : null));
+  if (!sim || !d || !def) return;
+  const ctx = { sim, d, course: sim.uni && sim.uni.course || null, track: d.track, chem: !!(sim.uni && sim.uni.course === "chem") };
+  const auto = HF.uniKad === false || (def.flag && HF[def.flag] === false);
+  const st = def.start(ctx);
+  if (auto) { const r = def.skip(st, ctx); if (r && r.fn) r.fn(); after(sim, d); V.fb = `${def.short || def.title}: selesai (purata).`; draw(); return }
+  V.view = { kind, def, ctx, st, res: null }; draw()
+ };
+ const finish = res => { const v = V.view; if (!v || v.res) return; shut(); v.res = res; try { if (res.fn) res.fn() } catch (e) { fail(e) } after(v.ctx.sim, v.ctx.d); draw() };
+ K.finish = finish; K.refresh = draw;
+ K.run = k => run(k);
+ const act = key => {
+  const v = V.view;
+  for (const h of K.keys) { try { if (h(key)) return } catch (e) { fail(e) } }
+  if (key === "close") { dlg.close(); return }
+  if (key === "peta") { dlg.close(); HF.uniMapAt && HF.uniMapAt(V.lot); return }
+  if (key === "done" || key === "back") { shut(); V.view = null; draw(); return }
+  if (key === "skip") { if (v && !v.res) { const r = v.def.skip(v.st, v.ctx); r.skipped = true; finish(r) } return }
+  if (key.startsWith("lot:")) { const k = key.slice(4); if (LOT[k]) { V.lot = k; V.fb = ""; draw() } return }
+  if (key.startsWith("who:")) { V.who = Number(key.slice(4)); V.fb = ""; draw(); return }
+  if (key.startsWith("run:")) { V.fb = ""; run(key.slice(4)); return }
+  if (key === "stop") { const sim = student(); if (sim && sim.hfPreStudy) { delete sim.hfPreStudy; save(); V.fb = "Pengajian dihentikan."; draw() } return }
+  if (v && !v.res && v.def.tap) { const r = v.def.tap(v.st, key, v.ctx); if (r !== "none") draw() }
+ };
+ const enrol = form => {
+  const t = form.dataset.ukEnrol, sim = student(), lot = LOT[V.lot];
+  if (!sim || !lot || !lot.tracks.includes(t) || !TRK[t]) return;
+  const why = req(sim, t); if (why) { feedback(why); return }
+  const fd = new FormData(form), mode = TRK[t].pg ? fd.get("mode") : "coursework";
+  if (!Object.prototype.hasOwnProperty.call(MODES, mode)) return;
+  const d = mk(t, mode);
+  if (TRK[t].pre) {
+   S.money -= fee(sim, t); sim.hfPreStudy = d; diary(`${sim.name} memulakan ${TRK[t].n} di ${lot.name}.`); try { sfx("promo") } catch (e) { }
+   V.fb = `${sim.name} mendaftar ${TRK[t].n}. Mula dengan masuk kelas.`
+  } else {
+   const course = fd.get("course"); if (!COURSES[course]) return;
+   if (!goUni(sim, course, t)) { feedback("Tidak boleh mendaftar sekarang."); return }
+   sim.uni.hfCampus = d; V.fb = `${sim.name} mendaftar ${TRK[t].n} dalam ${cName(course)}.`
+  }
+  V.who = sim.id; save(); draw()
+ };
+ /* ---- opening ---- */
+ HF.uniOpen = (lot, src) => {
+  try {
+   if (HF.uni === false) return false;
+   if (S.visiting) { toast("Pulang ke rumah untuk mengurus pengajian."); return false }
+   ensure(); V.lot = LOT[lot] ? lot : "uni-kolej"; V.view = null; V.fb = ""; K.src = src || null;
+   const sim = student(); if (sim) { V.who = sim.id; if (sim.uni && !sim.uni.hfCampus) sim.uni.hfCampus = mk(sim.uni.lvl || "deg", "coursework") }
+   try { if (LOT[lot] && HF.suriStampPlace) HF.suriStampPlace(lot, sim) } catch (e) { fail(e) }
+   draw(); if (!dlg.open) dlg.showModal();
+   return true
+  } catch (e) { fail(e); return false }
+ };
+ HF.uniClose = () => { try { if (dlg && dlg.open) dlg.close() } catch (e) { } };
+ /* ---- the game's own functions ---- */
+ { const u0 = uniOk; uniOk = function (sim, lvl) {
+   if (HF.uni === false) return u0.apply(this, arguments);
+   try {
+    if (sim && sim.hfPreStudy) return "Selesaikan pengajian prauniversiti dahulu.";
+    let r = u0.apply(this, arguments);
+    if (r && (lvl || "deg") === "deg" && sim.hfPreUniversity && /^Perlu 5A/.test(r)) { const L = EDUL.deg; r = !sim.biasiswa && S.money < L.cost ? `Perlu RM ${L.cost.toLocaleString()} untuk yuran.` : null }
+    return r
+   } catch (e) { fail(e) }
+   return u0.apply(this, arguments)
+  } }
+ { const g0 = gradUni; gradUni = function (sim) {
+   try {
+    if (HF.uni !== false && HF.uniLulus !== false && sim && sim.uni && sim.uni.lvl) {
+     const d0 = sim.uni.hfCampus || (sim.uni.hfCampus = mk(sim.uni.lvl, "coursework"));
+     if (!finalOk(sim, d0)) {
+      const dy = dayIdx(); if (d0.warnDay !== dy) { d0.warnDay = dy; try { toast(`📝 ${sim.name} perlu lulus ${d0.mode === "research" ? "viva" : "peperiksaan akhir"} dahulu. Buka Universiti di Peta.`) } catch (e) { } }
+      return false
+     }
+    }
+   } catch (e) { fail(e) }
+   try {
+    const d = HF.uni !== false && sim && sim.uni && sim.uni.hfCampus;
+    if (d) (sim.hfCampusAwards = sim.hfCampusAwards || {})[d.track] = { mode: d.mode, journal: d.published ? d.journal : null, revisions: d.revision ? 1 : 0, exam: d.examScore }
+   } catch (e) { fail(e) }
+   const r = g0.apply(this, arguments);
+   try { if (dlg && dlg.open && !V.view) draw() } catch (e) { fail(e) }
+   return r
+  } }
+ if (typeof openLegacy === "function") {
+  const ol0 = openLegacy;
+  openLegacy = function () {
+   const r = ol0.apply(this, arguments);
+   try {
+    if (HF.uni === false) return r;
+    const book = document.querySelector("#tree .tree-wrap"); if (!book) return r;
+    const li = [];
+    for (const sim of S.sims) { if (sim.visitFrom) continue; if (sim.hfPreUniversity && TRK[sim.hfPreUniversity.track]) li.push(`<li>${esc(sim.name)} · ${esc(TRK[sim.hfPreUniversity.track].n)}</li>`);
+     for (const [t, a] of Object.entries(sim.hfCampusAwards || {})) if (TRK[t]) { const j = a.journal && K.JOUR && K.jk && K.JOUR[K.jk(a.journal)]; li.push(`<li>${esc(sim.name)} · ${esc(TRK[t].n)} · ${esc(MODES[a.mode] || "Pengajian")}${j ? " · paper simulasi " + esc(j[0]) + " (" + esc(j[1]) + ")" : ""}</li>`) } }
+    if (li.length && !book.querySelector("[data-uni-awards]")) book.insertAdjacentHTML("beforeend", `<section class="card" data-uni-awards="1"><h3>Pengajian keluarga</h3><ul>${li.join("")}</ul></section>`)
+   } catch (e) { fail(e) }
+   return r
+  }
+ }
+} catch (e) { fail(e) }
+}
+
+/* ---------- §303. Aktiviti kelas bergambar: kuiz kilat, peperiksaan dan tugasan (hf199; on the panel of §302).
+   A CARD is a painting (img/uni/*.webp, lazy, only when the card opens), a heading, one or two taps and the button "Langkau" (always there). The cards of this section are the quiz kind:
+   a question, two or three answers as big buttons (>= 48 px); a tap shows right (green) or wrong (red) and the next question comes by itself after 0.75 s; no waiting for a "next" button.
+   - Masuk kelas (the lecture hall): "kuiz kilat", 3 questions about the person's faculty (FAKUL; ten banks of eight questions) and general knowledge (ilmu am); 3/3 = skill + gred +2,
+     2/3 = a little less; two classes open the exam and the project.
+   - Peperiksaan (the exam hall, after two classes): 5 questions, the mark (0-5) decides the gred: new gred = 70% of the old + 30% of the mark, +2 if the library was done; 3 or more
+     is a pass; fewer may be tried once more (the second try counts); the pre-university tracks need the exam and the project to qualify.
+   - Tugasan of the track (Amali sains, Projek asas, Esei, Amali industri, Projek tahun akhir, Kajian kes, Seminar lanjutan): one question; right = a little gred and skill.
+   Langkau = the average: a class counts, the exam counts as passed, the project counts; no skill, no gred change. The questions are invented general knowledge, safe and short.
+   RKHF.uniKuiz = false: these three are done at once as the average (no card). ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };
+try {
+ const K = HF.uniK; if (!K) throw new Error("§303: §302 tiada");
+ if (HF.uniKuiz === undefined) HF.uniKuiz = true;
+ const shuf = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+ /* [soalan, jawapan betul, salah, (salah)] */
+ const QB = {
+  eng: [["Apakah unit bagi daya?", "Newton", "Joule", "Watt"], ["Bahan yang menghantar elektrik dengan baik ialah", "Kuprum", "Getah", "Kaca"], ["Struktur segi tiga menjadikan jambatan kukuh kerana", "Daya diagihkan sepanjang rasuk", "Ia kelihatan cantik", "Ia lebih ringan sahaja"],
+   ["Penukar haba memindahkan haba antara", "Dua aliran cecair", "Dua kabel", "Dua gear"], ["Konkrit bertetulang menggunakan keluli kerana keluli", "Kuat menahan tegangan", "Tidak boleh dibengkokkan", "Lebih murah daripada batu"], ["Fungsi sebuah pam ialah", "Menggerakkan cecair", "Mengukur suhu", "Menyejukkan udara"],
+   ["Air mendidih pada tekanan biasa pada suhu", "100 °C", "50 °C", "150 °C"], ["Voltmeter mengukur", "Beza keupayaan", "Bunyi", "Berat"]],
+  sci: [["Gas yang diperlukan pokok untuk fotosintesis ialah", "Karbon dioksida", "Nitrogen", "Hidrogen"], ["Air terdiri daripada hidrogen dan", "Oksigen", "Karbon", "Nitrogen"], ["Makanan dalam peti sejuk lambat rosak kerana", "Mikroorganisma membiak perlahan", "Makanan bertukar jadi ais", "Oksigen habis"],
+   ["Alat untuk mengukur isi padu cecair ialah", "Silinder penyukat", "Neraca", "Termometer"], ["Planet yang paling hampir dengan Matahari ialah", "Utarid", "Zuhrah", "Marikh"], ["Eksperimen yang adil mengubah", "Satu pemboleh ubah sahaja", "Semua pemboleh ubah", "Tiada apa-apa"],
+   ["Larutan dengan pH 7 bersifat", "Neutral", "Berasid kuat", "Beralkali kuat"], ["Hutan bakau melindungi pantai daripada", "Hakisan", "Hujan", "Cahaya"]],
+  med: [["Organ yang mengepam darah ialah", "Jantung", "Paru-paru", "Hati"], ["Mencuci tangan dengan sabun membantu", "Mengurangkan kuman", "Menukar warna kulit", "Menambah kuman"], ["Vitamin yang dihasilkan kulit dengan cahaya matahari ialah", "Vitamin D", "Vitamin C", "Vitamin K"],
+   ["Sebelum mengambil ubat, kita patut", "Baca label dan dos", "Meneka dos", "Berkongsi ubat"], ["Paru-paru membantu kita", "Bernafas", "Mencerna makanan", "Menapis darah"], ["Tekanan darah tinggi perlu", "Dipantau dan dirawat", "Diabaikan", "Disorok"],
+   ["Pesakit yang baru masuk wad perlu", "Didengar dengan sabar", "Disuruh pulang", "Diberi ubat sebarang"], ["Cukup air dalam badan dipanggil", "Hidrasi", "Dehidrasi", "Fotosintesis"]],
+  it: [["Kata laluan yang kuat berfungsi untuk", "Melindungi akaun", "Melajukan internet", "Menjimatkan bateri"], ["Algoritma ialah", "Langkah demi langkah menyelesaikan masalah", "Sejenis kabel", "Sejenis skrin"], ["Satu bait (byte) bersamaan", "8 bit", "2 bit", "16 bit"],
+   ["Menyalin data penting ke tempat lain dipanggil", "Sandaran", "Memadam", "Memformat"], ["Pangkalan data digunakan untuk", "Menyimpan dan mengurus data", "Mencetak gambar", "Menyejukkan komputer"], ["E-mel yang meminta kata laluan dengan tergesa-gesa mungkin", "Penipuan pancingan data", "Surat rasmi", "Hadiah"],
+   ["Gelung dalam atur cara", "Mengulang arahan", "Memadam fail", "Menukar warna"], ["Kecerdasan buatan belajar daripada", "Data", "Cuaca", "Warna"]],
+  biz: [["Untung diperoleh apabila", "Jualan melebihi kos", "Kos melebihi jualan", "Stok bertambah"], ["Belanjawan membantu kita", "Merancang wang", "Menghabiskan wang", "Menyorok wang"], ["Aset ialah", "Sesuatu bernilai yang dimiliki", "Hutang", "Cukai"],
+   ["Jika permintaan naik dan bekalan tetap, harga cenderung", "Naik", "Turun", "Hilang"], ["Modal ialah", "Wang untuk memulakan perniagaan", "Gaji pekerja", "Cukai jualan"], ["Pelanggan yang puas hati lebih mungkin", "Kembali membeli", "Menutup kedai", "Meminta bayaran balik"],
+   ["Simpanan kecemasan elok cukup untuk", "Beberapa bulan perbelanjaan", "Satu hari", "Satu tahun percutian"], ["Inflasi bermaksud", "Harga barang umumnya naik", "Harga barang turun", "Gaji dipotong"]],
+  law: [["Hakim dalam perbicaraan mesti", "Adil dan tidak berat sebelah", "Memihak kawan", "Mengikut suara ramai"], ["Perjanjian bertulis penting kerana", "Menjadi bukti persetujuan", "Menjimatkan dakwat", "Kelihatan cantik"], ["Setiap orang dianggap tidak bersalah sehingga", "Dibuktikan bersalah", "Ditangkap", "Dituduh"],
+   ["Peguam membantu klien", "Memahami hak dan prosedur", "Mengelak undang-undang", "Mengubah bukti"], ["Perlembagaan ialah", "Undang-undang tertinggi negara", "Buku resipi", "Jadual waktu"], ["Seorang saksi perlu", "Bercakap benar", "Meneka", "Memilih sebelah"],
+   ["Hak cipta melindungi", "Karya asal pencipta", "Alamat rumah", "Harga barang"], ["Kontrak sewa rumah elok dibaca", "Sebelum menandatangani", "Selepas berpindah", "Tidak perlu"]],
+  edu: [["Guru yang baik", "Menerangkan dengan jelas dan sabar", "Marah setiap masa", "Tiada rancangan"], ["Rancangan pengajaran bermula dengan", "Objektif pembelajaran", "Kerja rumah", "Keputusan"], ["Murid belajar lebih baik apabila", "Terlibat secara aktif", "Hanya mendengar lama", "Dimalukan"],
+   ["Adab bermaksud", "Tatasusila dan budi pekerti", "Alat tulis", "Jadual waktu"], ["Soalan terbuka menggalakkan murid", "Berfikir dan menjelaskan", "Menyalin sahaja", "Menjawab satu perkataan"], ["Maklum balas kepada murid sebaiknya", "Tepat dan membina", "Samar-samar", "Kasar"],
+   ["Bulan puasa umat Islam ialah", "Ramadan", "Syawal", "Zulhijjah"], ["Menepati masa menunjukkan sikap", "Bertanggungjawab", "Malas", "Tidak peduli"]],
+  arts: [["Warna asas dalam seni ialah", "Merah, kuning dan biru", "Hijau, ungu dan jingga", "Hitam, putih dan kelabu"], ["Pelan lantai menunjukkan", "Susunan ruang dari atas", "Bentuk bumbung sahaja", "Warna dinding sahaja"], ["Tempo dalam muzik ialah", "Kelajuan rentak", "Kekuatan bunyi", "Panjang lagu"],
+   ["Dalam hospitaliti, tetamu perlu", "Disambut mesra", "Diabaikan", "Dikejar"], ["Berita yang baik disemak daripada", "Sumber yang boleh dipercayai", "Satu kawan sahaja", "Perasaan"], ["Seni kulinari perlu bersih untuk", "Mengelakkan keracunan makanan", "Kelihatan cantik sahaja", "Menjimatkan masa"],
+   ["Komposisi gambar ialah", "Susunan unsur dalam gambar", "Harga bingkai", "Saiz kertas"], ["Pelancong lebih selesa apabila maklumat perjalanan", "Jelas dan tepat", "Rahsia", "Sering berubah"]],
+  sport: [["Memanaskan badan sebelum bersukan", "Mengurangkan risiko kecederaan", "Membuat badan letih", "Tidak perlu"], ["Kesihatan jantung baik dengan", "Senaman kardio", "Duduk lama", "Makan lewat malam"], ["Dalam kecemasan, perkara pertama ialah", "Pastikan diri dan sekeliling selamat", "Berlari", "Menjerit"],
+   ["Nombor kecemasan di Malaysia ialah", "999", "123", "555"], ["Semangat kesukanan ialah", "Bermain adil dan menghormati lawan", "Menang walau menipu", "Marah apabila kalah"], ["Mencegah jenayah dalam komuniti bermula dengan", "Kerjasama jiran", "Menyorok", "Menunggu"],
+   ["Minum air semasa bersukan untuk", "Mengelakkan dehidrasi", "Menambah berat", "Melambatkan larian"], ["Rehat selepas latihan berat", "Membantu otot pulih", "Menyakitkan otot", "Tidak berguna"]],
+  agri: [["Tanah yang subur banyak mengandungi", "Bahan organik", "Plastik", "Batu"], ["Baja organik datang daripada", "Sisa tumbuhan atau haiwan", "Minyak", "Kaca"], ["Tanaman memerlukan cahaya, air dan", "Nutrien", "Plastik", "Bunyi"],
+   ["Menanam tanaman bergilir membantu", "Memulihkan tanah", "Merosakkan tanah", "Menghalau burung"], ["Padi memerlukan banyak", "Air", "Salji", "Pasir kering"], ["Perosak tanaman dikawal dengan kaedah", "Bersepadu yang selamat", "Membakar ladang", "Membiarkan sahaja"],
+   ["Durian dikenali sebagai", "Raja buah", "Ratu buah", "Putera buah"], ["Kelapa sawit menghasilkan", "Minyak", "Sutera", "Kapas"]],
+  am: [["Ibu negara Malaysia ialah", "Kuala Lumpur", "Johor Bahru", "Kuching"], ["Sungai terpanjang di Semenanjung Malaysia ialah", "Sungai Pahang", "Sungai Klang", "Sungai Muar"], ["Bahasa kebangsaan Malaysia ialah", "Bahasa Melayu", "Bahasa Inggeris", "Bahasa Arab"],
+   ["Satu abad ialah", "100 tahun", "10 tahun", "1000 tahun"], ["5 × 12 =", "60", "50", "65"], ["Gunung tertinggi di Malaysia ialah", "Gunung Kinabalu", "Gunung Tahan", "Gunung Ledang"], ["Dalam peta, utara biasanya di", "Bahagian atas", "Bahagian bawah", "Sebelah kiri"],
+   ["Pecahan 1/2 sama dengan", "0.5", "0.2", "2"], ["Pengurusan masa yang baik bermula dengan", "Membuat jadual", "Menangguh kerja", "Tidur lewat"], ["Bumi mengelilingi", "Matahari", "Bulan", "Marikh"], ["Ayat yang sopan kepada orang tua ialah", "Boleh tolong saya, pak cik?", "Hoi, bagi sini!", "Cepat sikit!"],
+   ["Sumber tenaga yang boleh diperbaharui ialah", "Cahaya matahari", "Arang batu", "Petrol"], ["Cara terbaik mengulang kaji ialah", "Sedikit setiap hari", "Sehari sebelum peperiksaan", "Tidak perlu"], ["Sebelum menjawab soalan peperiksaan, kita patut", "Membaca soalan dengan teliti", "Terus menulis", "Tidur sebentar"],
+   ["Rukun Negara mempunyai", "Lima prinsip", "Tiga prinsip", "Sepuluh prinsip"], ["2 + 3 × 4 =", "14", "20", "24"], ["Mamalia yang hidup di laut ialah", "Ikan paus", "Ikan keli", "Ketam"], ["Bilangan hari dalam seminggu ialah", "7", "5", "10"],
+   ["Orang yang suka membaca biasanya", "Kaya dengan perbendaharaan kata", "Cepat letih", "Tidak tahu apa-apa"], ["Warna pada bendera Malaysia termasuk", "Merah, putih, biru dan kuning", "Hijau sahaja", "Hitam dan putih"], ["Pokok membekalkan kita", "Oksigen", "Petrol", "Kaca"], ["Sepuluh kali sepuluh ialah", "100", "20", "1000"]]
+ };
+ const PRE = { matrik: ["sci", "eng"], asasi: ["am", "arts"], stpm: ["am", "edu"] };
+ const PROJ = {
+  matrik: ["Dalam amali, bagaimana membandingkan dua bacaan?", "Ulang bacaan dengan tetapan yang sama", "Tukar alat setiap kali"], asasi: ["Dalam projek asas, apa yang ditunjukkan dahulu?", "Prototaip yang menguji idea", "Hiasan projek"],
+  stpm: ["Susun rangka esei yang munasabah.", "Hujah, bukti, rumusan", "Rumusan, tajuk, bukti"], dip: ["Sebelum menyerahkan rekod amali, apa yang disemak?", "Bacaan dan catatan kerja", "Warna kulit laporan"],
+  deg: ["Apa menunjukkan projek mencapai sasaran?", "Data yang memenuhi kriteria ujian", "Slaid yang banyak"], mas: ["Bila cadangan kajian kes boleh digunakan?", "Dalam skop yang disokong bukti", "Pada semua kes tanpa semakan"],
+  phd: ["Bagaimana menjawab soalan seminar?", "Rujuk bukti dan nyatakan had", "Abaikan andaian yang dicabar"]
+ };
+ const toQ = r => ({ q: r[0], a: r[1], ch: shuf(r.slice(1)) });
+ const mkQs = (rows, n) => shuf(rows).slice(0, n).map(toQ);
+ const bankFor = ctx => {
+  const f = ctx.course && COURSES[ctx.course] ? COURSES[ctx.course].f : null;
+  if (f && QB[f]) return { main: QB[f], am: QB.am };
+  const p = PRE[ctx.track] || ["am"];
+  return { main: p.flatMap(k => QB[k]), am: QB.am }
+ };
+ const qsFor = (ctx, n) => { const b = bankFor(ctx), a = Math.ceil(n * .7); return shuf([...shuf(b.main).slice(0, a), ...shuf(b.am).slice(0, n - a)]).map(toQ) };
+ K.QB = QB; K.shuf = shuf; K.toQ = toQ; K.qsFor = qsFor;
+ /* the quiz kind, shared with §305 */
+ const Q = K.quiz = {
+  make: qs => ({ qs, i: 0, ok: 0, lock: false, pick: null }),
+  render: st => {
+   const q = st.qs[st.i]; if (!q) return "";
+   return `<p class="rku-sub">${esc(st.head || "")} · Soalan ${st.i + 1} / ${st.qs.length}</p><p class="rku-q">${esc(q.q)}</p>
+   <div class="rku-ch">${q.ch.map((c, j) => `<button type="button" class="btn ${st.lock ? (c === q.a ? "ok" : st.pick === j ? "no" : "") : ""}" data-uk="a:${j}" ${st.lock ? "disabled" : ""}>${esc(c)}</button>`).join("")}</div>`
+  },
+  tap: (st, key, done) => {
+   if (!/^a:\d+$/.test(key) || st.lock) return "none";
+   const q = st.qs[st.i], j = Number(key.slice(2)); if (!q || j >= q.ch.length) return "none";
+   st.pick = j; st.lock = true; if (q.ch[j] === q.a) st.ok++;
+   const v = K.V.view;
+   K.later(() => { if (K.V.view !== v) return; st.lock = false; st.pick = null; st.i++; if (st.i >= st.qs.length) done(st); else K.refresh() }, 750)
+  }
+ };
+ /* ---- Masuk kelas ---- */
+ K.reg("kelas", {
+  flag: "uniKuiz", title: "Kuiz kilat di dewan kuliah", short: "Kelas", alt: "Dewan kuliah", img: () => "dewan-kuliah",
+  start: ctx => Object.assign(Q.make(qsFor(ctx, 3)), { head: "Kuiz kilat" }),
+  render: Q.render,
+  tap: (st, key, ctx) => Q.tap(st, key, s => K.finish(res(s, ctx))),
+  skip: (st, ctx) => res(null, ctx)
+ });
+ const res = (st, ctx) => {
+  const d = ctx.d, sim = ctx.sim, n = st ? st.ok : null, f = ctx.course && COURSES[ctx.course] ? COURSES[ctx.course].f : null, sk = (f && FSK[f] && Object.keys(FSK[f])[0]) || "logic";
+  return { title: n == null ? "Kelas selesai" : n === st.qs.length ? "Kelas cemerlang!" : "Kelas selesai", lines: n == null ? ["Kelas dicatat."] : [`Betul ${n} daripada ${st.qs.length}.`, n >= 2 ? "Anda faham pelajaran hari ini." : "Ulang kaji di perpustakaan membantu."],
+   fn: () => { d.classes = Math.min(2, (d.classes || 0) + 1); if (n != null) d.cReal = (d.cReal || 0) + 1; if (n != null && n >= 2) { try { skillGain(sim, sk, n === 3 ? 6 : 3) } catch (e) { fail(e) } K.bump(sim, n === 3 ? 2 : 1) } } }
+ };
+ /* ---- Peperiksaan ---- */
+ const PASSMARK = 3, RESIT = 30;
+ const fairSkip = d => (d.cReal || 0) >= 2 && !!d.rReal;
+ K.PASSMARK = PASSMARK; K.fairSkip = fairSkip; K.RESIT = RESIT;
+ const exResOld = (st, ctx) => {
+  const d = ctx.d, sim = ctx.sim;
+  if (!st) return { title: "Peperiksaan selesai", lines: ["Peperiksaan dicatat sebagai lulus, hasil purata."], fn: () => { d.exam = true } };
+  const sc = st.ok, g0 = Math.round(typeof sim.grade === "number" ? sim.grade : 70), g1 = Math.round(clamp(g0 * .7 + sc / 5 * 100 * .3 + (d.reviewed ? 2 : 0), 0, 100)), pass = sc >= 3, last = (d.examTry || 0) >= 1;
+  return { title: pass ? "Lulus peperiksaan!" : last ? "Peperiksaan selesai" : "Belum lulus", lines: [`Markah ${sc}/5.`, `Gred ${gradeL(g1)} (${g0} → ${g1}).`, pass ? "Syabas." : last ? "Percubaan kedua dikira." : "Anda boleh mencuba sekali lagi."],
+   fn: () => { d.examScore = sc; d.examTry = (d.examTry || 0) + 1; sim.grade = g1; if (pass || d.examTry >= 2) d.exam = true } }
+ };
+ /* RKHF.uniLulus: the final exam must be passed (>= 3 of 5, 60%). A fail can be taken again (RM 30). A skip is the average: it passes only if the person really played two classes and the library revision, else it is a borderline fail (2/5). */
+ const exRes = (st, ctx) => {
+  if (HF.uniLulus === false) return exResOld(st, ctx);
+  const d = ctx.d, sim = ctx.sim, skip = !st, fair = fairSkip(d) || HF.uniKad === false || HF.uniKuiz === false || HF.uniKaji === false;
+  const sc = skip ? (fair ? PASSMARK : PASSMARK - 1) : st.ok, pass = sc >= PASSMARK;
+  const g0 = Math.round(typeof sim.grade === "number" ? sim.grade : 70), g1 = skip ? (pass ? g0 : Math.max(0, g0 - 2)) : Math.round(clamp(g0 * .7 + sc / 5 * 100 * .3 + (d.reviewed ? 2 : 0), 0, 100));
+  const fee = Math.min(RESIT, Math.max(0, Math.floor(S.money)));
+  const lines = [`Markah ${sc}/5${skip ? " (hasil purata)" : ""}.`, `Gred ${gradeL(g1)} (${g0} → ${g1}).`];
+  if (pass) lines.push(skip ? "Lulus kerana anda hadir dua kelas dan membuat ulang kaji." : "Syabas.");
+  else { lines.push(skip ? "Langkau tanpa dua kelas dan ulang kaji dikira gagal sempadan." : "Markah lulus ialah 3/5."); lines.push(fee ? `Yuran ulang RM ${fee}. Anda boleh mengulang.` : "Anda boleh mengulang.") }
+  return { title: pass ? (skip ? "Peperiksaan selesai" : "Lulus peperiksaan!") : "Gagal — boleh ulang", lines,
+   fn: () => { d.examScore = sc; d.examTry = (d.examTry || 0) + 1; sim.grade = g1; if (pass) { d.exam = true; d.passed = true } else { d.exam = false; d.passed = false; S.money -= fee } } }
+ };
+ const periksaHint = ctx => HF.uniLulus === false ? "" : `<p class="rku-sub">Lulus jika markah 3/5 ke atas. Langkau = hasil purata: lulus hanya jika anda sudah hadir dua kelas dan membuat ulang kaji di perpustakaan, jika tidak gagal sempadan. Gagal boleh diulang (RM ${RESIT}).</p>`;
+ K.reg("periksa", {
+  flag: "uniKuiz", title: "Peperiksaan", short: "Peperiksaan", alt: "Dewan peperiksaan", img: () => "dewan-periksa",
+  start: ctx => Object.assign(Q.make(qsFor(ctx, 5)), { head: "Peperiksaan" }),
+  render: (st, ctx) => Q.render(st, ctx) + periksaHint(ctx),
+  tap: (st, key, ctx) => Q.tap(st, key, s => K.finish(exRes(s, ctx))),
+  skip: (st, ctx) => exRes(null, ctx)
+ });
+ /* ---- Tugasan ---- */
+ const prRes = (st, ctx) => {
+  const d = ctx.d, sim = ctx.sim, good = st && st.ok === 1;
+  return { title: st ? (good ? "Tugasan siap, tepat!" : "Tugasan siap") : "Tugasan selesai", lines: !st ? ["Tugasan dicatat."] : good ? ["Pendekatan anda betul.", "Gred naik sedikit."] : ["Pendekatan kurang tepat; tiada bonus.", "Tugasan tetap diserahkan."],
+   fn: () => { d.project = true; if (good) { K.bump(sim, 2); try { skillGain(sim, "logic", 3) } catch (e) { fail(e) } } } }
+ };
+ K.reg("tugas", {
+  flag: "uniKuiz", title: (st, ctx) => K.TRK[ctx.track].work, short: "Tugasan", alt: "Tugasan", img: (st, ctx) => ctx && /^(matrik|asasi)$/.test(ctx.track) ? "dewan-kuliah" : "perpustakaan",
+  start: ctx => Object.assign(Q.make([toQ(PROJ[ctx.track] || PROJ.deg)]), { head: K.TRK[ctx.track].work }),
+  render: Q.render,
+  tap: (st, key, ctx) => Q.tap(st, key, s => K.finish(prRes(s, ctx))),
+  skip: (st, ctx) => prRes(null, ctx)
+ });
+ K.PROJ = PROJ;
+} catch (e) { fail(e) }
+}
+
+/* ---------- §304. Aktiviti kampus bergambar: Perpustakaan, Pembentangan, Kantin & Kelab (hf199; cards of §302 on the engine of §303).
+   - Perpustakaan (the library, painted): "cari buku" - a book title and four shelves (Sains & Kejuruteraan, Sastera & Bahasa, Sejarah & Warisan, Komputer & Teknologi, in a random order);
+     tap the shelf where it stands. Two tries: right first time = ulang kaji done with a little logik and gred; right the second time = done, no bonus; wrong twice = the shelf is shown, done.
+   - Pembentangan (the presentation hall): three slides of a talk (Latar belakang, Dapatan, Cadangan, about a small topic) in a mixed order; tap them from the first to the last. At most one
+     slip = charisma +8 and a little gred, more = charisma +3.
+   - Kantin & Kelab (the canteen): two taps to choose from: eat lunch with friends (a meal: lapar, sosial, seronok up) or join a club (seronok and sosial up more); a short mood buff
+     (s2.buff, three game hours) and a line in the diary. Twice per programme (d.social).
+   Langkau = the average: library and presentation count as done, the canteen counts once; no bonus.
+   RKHF.uniKampus = false: these three are done at once as the average (no card). ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };
+try {
+ const K = HF.uniK; if (!K || !K.quiz) throw new Error("§304: §303 tiada");
+ if (HF.uniKampus === undefined) HF.uniKampus = true;
+ const shuf = K.shuf;
+ /* ---- Perpustakaan ---- */
+ const RAK = ["Sains & Kejuruteraan", "Sastera & Bahasa", "Sejarah & Warisan", "Komputer & Teknologi"];
+ const BUKU = [["Asas Penukar Haba", 0], ["Kimia untuk Pelajar", 0], ["Dunia Tumbuhan Tropika", 0], ["Pantun Pilihan Kampung", 1], ["Hikayat Anak Perantau", 1], ["Tatabahasa Mudah", 1], ["Sejarah Kota Lama", 2], ["Jalan Menuju Kemerdekaan", 2], ["Warisan Tenunan Songket", 2],
+  ["Belajar Atur Cara", 3], ["Asas Rangkaian Komputer", 3], ["Menjaga Keselamatan Data", 3]];
+ K.reg("perpus", {
+  flag: "uniKampus", title: "Cari buku di perpustakaan", short: "Perpustakaan", alt: "Rak buku di perpustakaan", img: () => "perpustakaan",
+  start: ctx => { const b = shuf(BUKU)[0], ord = shuf([0, 1, 2, 3]); return { b, ord, dead: [], tries: 0, ok: null } },
+  render: st => `<p class="rku-sub">Ulang kaji · ${st.tries ? "cuba sekali lagi" : "dua percubaan"}</p><p class="rku-q">Cari buku «${esc(st.b[0])}». Di rak mana?</p>
+   <div class="rku-ch" style="grid-template-columns:1fr 1fr">${st.ord.map((r, j) => `<button type="button" class="btn ${st.dead.includes(j) ? "no" : ""}" data-uk="r:${j}" ${st.dead.includes(j) ? "disabled" : ""}>Rak ${j + 1}<br><small>${esc(RAK[r])}</small></button>`).join("")}</div>
+   ${st.tries ? '<p class="rku-sub">Bukan di rak itu. Cuba rak lain.</p>' : ""}`,
+  tap: (st, key, ctx) => {
+   const m = /^r:(\d)$/.exec(key); if (!m) return "none"; const j = Number(m[1]);
+   if (j > 3 || st.dead.includes(j)) return "none";
+   if (st.ord[j] === st.b[1]) { st.ok = st.tries === 0 ? 2 : 1; K.finish(rakRes(st, ctx)); return "none" }
+   st.dead.push(j); st.tries++;
+   if (st.tries >= 2) { st.ok = 0; K.finish(rakRes(st, ctx)); return "none" }
+  },
+  skip: (st, ctx) => rakRes(null, ctx)
+ });
+ const rakRes = (st, ctx) => {
+  const d = ctx.d, sim = ctx.sim;
+  if (!st) return { title: "Ulang kaji selesai", lines: ["Ulang kaji dicatat."], fn: () => { d.reviewed = true } };
+  return { title: st.ok === 2 ? "Buku jumpa!" : st.ok === 1 ? "Buku jumpa juga" : "Buku itu di rak " + RAK[st.b[1]], lines: st.ok === 2 ? [`«${st.b[0]}» ada di rak ${RAK[st.b[1]]}.`, "Ulang kaji lancar: logik dan gred naik sedikit."] : st.ok === 1 ? ["Ulang kaji selesai, tanpa bonus."] : [`«${st.b[0]}» ada di rak ${RAK[st.b[1]]}.`, "Ulang kaji tetap dicatat."],
+   fn: () => { d.reviewed = true; d.rReal = true; if (st.ok === 2) { try { skillGain(sim, "logic", 3) } catch (e) { fail(e) } K.bump(sim, 1) } } }
+ };
+ /* ---- Pembentangan ---- */
+ const TOPIK = ["Banjir kilat di bandar", "Menjimatkan tenaga di rumah", "Sisa makanan di kantin", "Keselamatan air minuman", "Membaca di kalangan remaja"];
+ const SLAID = [["Latar belakang", "masalah dan sebabnya"], ["Dapatan", "apa yang kajian jumpa"], ["Cadangan", "apa yang boleh dibuat"]];
+ K.reg("bentang", {
+  flag: "uniKampus", title: "Susun slaid pembentangan", short: "Pembentangan", alt: "Dewan pembentangan", img: () => "dewan-bentang",
+  start: ctx => ({ topic: shuf(TOPIK)[0], slides: shuf([0, 1, 2]), picked: [], mist: 0, msg: "" }),
+  render: st => `<p class="rku-sub">Topik: ${esc(st.topic)}</p><p class="rku-q">Ketik slaid mengikut urutan, dari yang pertama hingga akhir.</p>
+   <div class="rku-ch">${st.slides.map((n, j) => { const at = st.picked.indexOf(n); return `<button type="button" class="btn ${at >= 0 ? "ok" : ""}" data-uk="s:${j}" ${at >= 0 ? "disabled" : ""}>${at >= 0 ? `${at + 1}. ` : ""}${esc(SLAID[n][0])} <small>· ${esc(SLAID[n][1])}</small></button>` }).join("")}</div>
+   <p class="rku-sub">${esc(st.msg || "Slaid seterusnya: nombor " + (st.picked.length + 1))}</p>`,
+  tap: (st, key, ctx) => {
+   const m = /^s:(\d)$/.exec(key); if (!m) return "none"; const n = st.slides[Number(m[1])];
+   if (n == null || st.picked.includes(n)) return "none";
+   if (n === st.picked.length) { st.picked.push(n); st.msg = ""; if (st.picked.length === 3) { K.finish(slRes(st, ctx)); return "none" } }
+   else { st.mist++; st.msg = `Bukan slaid nombor ${st.picked.length + 1}. Cuba lagi.` }
+  },
+  skip: (st, ctx) => slRes(null, ctx)
+ });
+ const slRes = (st, ctx) => {
+  const d = ctx.d, sim = ctx.sim;
+  if (!st) return { title: "Pembentangan selesai", lines: ["Pembentangan dicatat."], fn: () => { d.presented = true } };
+  const good = st.mist <= 1;
+  return { title: good ? "Pembentangan lancar!" : "Pembentangan selesai", lines: [st.mist ? `${st.mist} kesilapan urutan.` : "Urutan sempurna.", good ? "Karisma naik." : "Karisma naik sedikit."],
+   fn: () => { d.presented = true; try { skillGain(sim, "charisma", good ? 8 : 3) } catch (e) { fail(e) } if (good) K.bump(sim, 1) } }
+ };
+ /* ---- Kantin & Kelab ---- */
+ const KELAB = ["Kelab Fotografi", "Kelab Debat", "Kelab Sukan", "Kelab Seni", "Kelab Muzik", "Kelab Alam Sekitar", "Kelab Komputer", "Kelab Masakan"];
+ K.reg("kantin", {
+  flag: "uniKampus", title: "Kantin dan kelab", short: "Kantin & kelab", alt: "Kantin kampus", img: () => "kantin",
+  start: ctx => ({ club: shuf(KELAB)[0] }),
+  render: st => `<p class="rku-sub">Rehat sebentar di kampus.</p><p class="rku-q">Apa yang anda mahu buat?</p>
+   <div class="rku-ch"><button type="button" class="btn" data-uk="k:makan">🍜 Makan tengah hari bersama kawan</button><button type="button" class="btn" data-uk="k:kelab">🎨 Sertai ${esc(st.club)}</button></div>`,
+  tap: (st, key, ctx) => { if (key !== "k:makan" && key !== "k:kelab") return "none"; K.finish(knRes(st, key === "k:makan", ctx)); return "none" },
+  skip: (st, ctx) => knRes(null, null, ctx)
+ });
+ const knRes = (st, eat, ctx) => {
+  const d = ctx.d, sim = ctx.sim;
+  if (!st) return { title: "Rehat dicatat", lines: ["Anda berehat sebentar."], fn: () => { d.social = Math.min(2, (d.social || 0) + 1) } };
+  const nd = eat ? { hunger: 25, social: 12, fun: 6 } : { fun: 14, social: 16, energy: -4 };
+  return { title: eat ? "Makan bersama kawan" : "Sertai " + st.club, lines: eat ? ["Perut kenyang dan hati senang.", "Lapar, sosial dan seronok naik."] : [`Anda berkenalan dengan ahli ${st.club}.`, "Seronok dan sosial naik."],
+   fn: () => { d.social = Math.min(2, (d.social || 0) + 1); try { for (const k in nd) sim.needs[k] = clamp((sim.needs[k] || 0) + nd[k], 0, 100); sim.buff = Math.max(sim.buff || 0, S.t + 180); diary(eat ? `${sim.name} makan tengah hari bersama kawan di kantin kampus.` : `${sim.name} menyertai ${st.club}.`) } catch (e) { fail(e) } } }
+ };
+} catch (e) { fail(e) }
+}
+
+/* ---------- §305. Makmal Maya, penyelidikan Sarjana / PhD dan Viva (hf199; cards of §302 on the engine of §303).
+   - Makmal Maya (the laboratory, painted): a target reading (Haba dipindah, unit model) and TWO sliders (Kadar aliran, Suhu masuk; for a field that is not Kejuruteraan Kimia
+     "Simulasi Perisian": Tetapan A, Tetapan B); the reading follows both (0.65 x A + 0.35 x B) and is shown as the sliders move; send it, three tries. Within 3 = tepat (logik +8, gred +2),
+     within 8 = hampir (+4), else a little. Used as "Makmal Maya" (Kejuruteraan Kimia, Sarjana Muda / Diploma, once) and as the data step of the research.
+   - Penyelidikan (Sarjana and PhD, mode Penyelidikan or Mod Campuran; the steps of the panel of §302): Pertahankan proposal (one question), Kumpul data (the Makmal Maya / Simulasi Perisian),
+     Tulis manuskrip (one question), Hantar ke jurnal (two journals of the game, simulated: names and indexing are invented, K.JOUR), the wait for the reviewers (4 game hours; "Langkau" brings
+     them now), Balas ulasan penilai (one question; the paper is accepted), and the Viva (three examiner questions, pick the best answer). An answer that is wrong still moves on (no bonus):
+     nothing here can be failed to a dead end. Accepted: logik and a few mata (S.lp); the Buku warisan keeps the journal.
+   Langkau = the average: the step counts, no bonus. RKHF.uniKaji = false: these are done at once as the average (no card). ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };
+try {
+ const K = HF.uniK; if (!K || !K.quiz) throw new Error("§305: §303 tiada");
+ if (HF.uniKaji === undefined) HF.uniKaji = true;
+ const Q = K.quiz, shuf = K.shuf, toQ = K.toQ;
+ const JOUR = K.JOUR = { indeks: ["Jurnal Proses Harmoni", "Indeks Jurnal Harmoni"], cendekia: ["Jurnal Simulasi Proses Harmoni", "Pangkalan Cendekia Nusantara"] };
+ const JALIAS = { ["scop" + "us"]: "indeks", ["w" + "os"]: "cendekia" };   /* the keys of a save made before the names were made up */
+ const jk = id => JOUR[id] ? id : JALIAS[id] || "indeks";
+ K.jk = jk;
+ /* ---- Makmal Maya / Simulasi Perisian ---- */
+ const rd = st => Math.round(st.a * .65 + st.b * .35);
+ const labDef = kind => ({
+  flag: "uniKaji", title: (st, ctx) => ctx.chem ? "Makmal Maya" : "Simulasi Perisian", short: kind === "data" ? "Kumpul data" : "Makmal Maya", alt: "Makmal", img: () => "makmal",
+  start: ctx => ({ target: 35 + Math.floor(Math.random() * 46), a: 50, b: 50, tries: 0, best: null, msg: "", chem: ctx.chem, kind }),
+  render: st => `<p class="rku-sub">${st.chem ? "Pemindahan haba antara dua aliran air" : "Model proses"} · cuba ${st.tries}/3</p><p class="rku-q">Laras dua peluncur supaya bacaan sama dengan sasaran.</p>
+   <div data-uk-live="1">${live(st)}</div>
+   <label>${st.chem ? "Kadar aliran" : "Tetapan A"}<input type="range" min="0" max="100" value="${st.a}" data-uk-in="a" aria-label="${st.chem ? "Kadar aliran" : "Tetapan A"}"></label>
+   <label>${st.chem ? "Suhu masuk" : "Tetapan B"}<input type="range" min="0" max="100" value="${st.b}" data-uk-in="b" aria-label="${st.chem ? "Suhu masuk" : "Tetapan B"}"></label>
+   <div class="rku-ch"><button type="button" class="btn pri" data-uk="send" style="min-height:48px">Hantar bacaan</button></div><p class="rku-sub">${esc(st.msg)}</p>`,
+  live: st => live(st),
+  input: (st, el) => { const k = el && el.dataset && el.dataset.ukIn; if (k === "a" || k === "b") st[k] = clamp(Number(el.value) || 0, 0, 100) },
+  tap: (st, key, ctx) => {
+   if (key !== "send") return "none";
+   st.tries++; const df = Math.abs(rd(st) - st.target); st.best = st.best == null ? df : Math.min(st.best, df);
+   if (df <= 3 || st.tries >= 3) { K.finish(labRes(st, ctx, kind)); return "none" }
+   st.msg = `Beza ${df}. Laras lagi.`
+  },
+  skip: (st, ctx) => labRes(null, ctx, kind)
+ });
+ const live = st => `<div class="rku-read">${rd(st)}</div><div class="rku-tg"><span>Bacaan</span><b>Sasaran ${st.target}</b></div>`;
+ const labRes = (st, ctx, kind) => {
+  const d = ctx.d, sim = ctx.sim;
+  if (!st) return { title: kind === "data" ? "Data dikumpul" : "Makmal selesai", lines: ["Data dicatat."], fn: () => { d.lab = { diff: null } } };
+  const df = st.best, q = df <= 3 ? 2 : df <= 8 ? 1 : 0;
+  return { title: q === 2 ? "Bacaan tepat!" : q === 1 ? "Bacaan hampir" : "Makmal selesai", lines: [`Bacaan ${rd(st)} · sasaran ${st.target} · beza ${Math.abs(rd(st) - st.target)}.`, q === 2 ? "Logik dan gred naik." : q === 1 ? "Logik naik sedikit." : "Data dicatat."],
+   fn: () => { d.lab = { diff: df }; try { skillGain(sim, "logic", q === 2 ? 8 : q === 1 ? 4 : 1) } catch (e) { fail(e) } if (q === 2) K.bump(sim, 2) } }
+ };
+ K.reg("makmal", labDef("makmal")); K.reg("data", labDef("data"));
+ /* ---- soalan pendek penyelidikan ---- */
+ const RQ = {
+  defend: [["Bagaimana proposal menguji kesan kadar aliran?", "Ubah kadar aliran dan kawal keadaan lain", "Ubah semua tetapan serentak"], ["Bagaimana proposal menguji kesan satu pemboleh ubah?", "Ubah satu pemboleh ubah dan kawal yang lain", "Ubah semua tetapan serentak"]],
+  paper: [["Apa dimasukkan dalam manuskrip?", "Kaedah, semua dapatan dan batasan", "Hanya keputusan yang menyokong andaian"]],
+  revise: [["Bagaimana menjawab ulasan penilai?", "Terangkan perubahan dan sertakan bukti", "Padam ulasan tanpa menjawab"]]
+ };
+ const VQ = [["Mengapa kajian anda penting?", "Ia menjawab persoalan dengan bukti", "Kerana ia kelihatan menarik", "Kerana orang lain pernah buat"], ["Bagaimana menjawab tentang had kajian?", "Terangkan skop data dan nyatakan hadnya", "Dakwa ia sesuai untuk semua keadaan", "Elakkan soalan itu"],
+  ["Jika keputusan tidak seperti dijangka, apa anda buat?", "Semak kaedah dan terangkan kemungkinan sebab", "Ubah angka supaya sama", "Buang keputusan itu"], ["Bagaimana keputusan boleh dipercayai?", "Ulang ujian dan bandingkan", "Cuba sekali sahaja", "Pilih yang paling cantik"],
+  ["Apakah sumbangan kajian anda?", "Pengetahuan baharu yang disokong bukti", "Bilangan halaman tesis", "Tajuk yang panjang"], ["Bagaimana anda menerima kritikan penilai?", "Berterima kasih dan menjawab dengan bukti", "Berdebat dengan marah", "Diam sahaja"]];
+ const stepDef = (kind, title, head, img, resf) => ({
+  flag: "uniKaji", title, short: title, alt: title, img: () => img,
+  start: ctx => Object.assign(Q.make([toQ(shuf(RQ[kind])[0])]), { head }),
+  render: Q.render,
+  tap: (st, key, ctx) => Q.tap(st, key, s => K.finish(resf(s, ctx))),
+  skip: (st, ctx) => resf(null, ctx)
+ });
+ K.reg("defend", stepDef("defend", "Pertahankan proposal", "Proposal", "dewan-kuliah", (st, ctx) => { const good = st && st.ok === 1; return { title: "Proposal diluluskan", lines: !st ? ["Langkah dicatat."] : good ? ["Penyelia berpuas hati dengan rancangan anda."] : ["Proposal diluluskan dengan beberapa pembetulan."], fn: () => { ctx.d.defend = true; if (good) try { skillGain(ctx.sim, "logic", 3) } catch (e) { fail(e) } } } }));
+ K.reg("paper", stepDef("paper", "Tulis manuskrip", "Manuskrip", "perpustakaan", (st, ctx) => { const good = st && st.ok === 1; return { title: "Manuskrip siap", lines: !st ? ["Langkah dicatat."] : good ? ["Manuskrip jelas dan jujur tentang had kajian."] : ["Manuskrip siap; ada bahagian yang perlu diperbaiki."], fn: () => { ctx.d.paper = true; if (good) try { skillGain(ctx.sim, "logic", 3) } catch (e) { fail(e) } } } }));
+ K.reg("revise", stepDef("revise", "Balas ulasan penilai", "Semakan penilai", "dewan-bentang", (st, ctx) => {
+  const good = st && st.ok === 1, j = JOUR[jk(ctx.d.journal)];
+  return { title: "Paper diterima", lines: [`${j[0]} (${j[1]}) menerima paper anda (simulasi).`, !st ? "Langkah dicatat." : good ? "Jawapan anda meyakinkan penilai. Mata hidup naik." : "Diterima dengan pembetulan kecil."],
+   fn: () => { const d = ctx.d; d.revision = true; d.published = true; try { diary(`📄 Paper ${ctx.sim.name} diterbitkan dalam simulasi ${j[0]} (${j[1]}).`); if (good) { S.lp += 30; skillGain(ctx.sim, "logic", 6) } } catch (e) { fail(e) } } }
+ }));
+ K.reg("submit", {
+  flag: "uniKaji", title: "Hantar ke jurnal", short: "Hantar ke jurnal", alt: "Menghantar manuskrip", img: () => "perpustakaan",
+  start: ctx => ({}),
+  render: st => `<p class="rku-sub">Jurnal dan pengindeksan ialah simulasi dalam permainan.</p><p class="rku-q">Pilih jurnal untuk menghantar manuskrip.</p>
+   <div class="rku-ch">${Object.entries(JOUR).map(([id, j]) => `<button type="button" class="btn" data-uk="j:${id}">${esc(j[0])} <small>· ${esc(j[1])} (simulasi)</small></button>`).join("")}</div>`,
+  tap: (st, key, ctx) => { const m = /^j:(\w+)$/.exec(key); if (!m || !JOUR[m[1]]) return "none"; K.finish(subRes(m[1], ctx)); return "none" },
+  skip: (st, ctx) => subRes("indeks", ctx)
+ });
+ const subRes = (id, ctx) => ({ title: "Manuskrip dihantar", lines: [`${JOUR[id][0]} (${JOUR[id][1]}, simulasi).`, "Penilai akan membaca dalam kira-kira 4 jam masa permainan."], fn: () => { ctx.d.journal = id; ctx.d.reviewAt = S.t + 240 } });
+ K.reg("wait", {
+  flag: "uniKaji", title: "Menunggu ulasan penilai", short: "Menunggu ulasan", alt: "Menunggu penilai", img: () => "dewan-bentang",
+  start: ctx => ({}),
+  render: (st, ctx) => `<p class="rku-q">Penilai masih membaca manuskrip anda.</p><p class="rku-sub">Ulasan tiba selepas ~${Math.max(1, Math.ceil((ctx.d.reviewAt - S.t) / 60))} jam masa permainan. Anda boleh buat aktiviti lain, atau langkau penantian.</p>`,
+  tap: () => "none",
+  skip: (st, ctx) => ({ title: "Ulasan tiba", lines: ["Penilai sudah menghantar ulasan."], fn: () => { ctx.d.reviewAt = 0 } })
+ });
+ K.reg("viva", {
+  flag: "uniKaji", title: "Viva", short: "Viva", alt: "Dewan viva", img: () => "dewan-bentang",
+  start: ctx => Object.assign(Q.make(shuf(VQ).slice(0, 3).map(toQ)), { head: "Soalan penilai" }),
+  render: Q.render,
+  tap: (st, key, ctx) => Q.tap(st, key, s => K.finish(vvRes(s, ctx))),
+  skip: (st, ctx) => vvRes(null, ctx)
+ });
+ const vvRes = (st, ctx) => {
+  const d = ctx.d, sim = ctx.sim, n = st ? st.ok : null;
+  if (HF.uniLulus !== false) {
+   const skip = !st, pass = skip ? (!!d.published || HF.uniKad === false || HF.uniKaji === false) : n >= 2, fee = Math.min(K.RESIT || 30, Math.max(0, Math.floor(S.money)));
+   if (!pass) return { title: "Gagal — boleh ulang", lines: [skip ? "Langkau viva sebelum paper diterbitkan dikira gagal sempadan." : `Jawapan terbaik ${n} daripada ${st.qs.length}. Perlu sekurang-kurangnya 2.`, fee ? `Yuran ulang RM ${fee}. Anda boleh mengulang.` : "Anda boleh mengulang."], fn: () => { d.viva = false; S.money -= fee } };
+  }
+  return { title: "Viva lulus", lines: n == null ? ["Viva dicatat."] : [`Jawapan terbaik ${n} daripada ${st.qs.length}.`, n === st.qs.length ? "Penilai kagum." : n >= 2 ? "Penilai berpuas hati." : "Lulus dengan pembetulan."],
+   fn: () => { d.viva = true; d.passed = true; if (n) { K.bump(sim, n); try { skillGain(sim, "logic", n * 3); skillGain(sim, "charisma", n * 2) } catch (e) { fail(e) } } } }
+ };
+} catch (e) { fail(e) }
+}
+
+/* ---------- §306. Kawan kampus dan jodoh kampus (hf199; owner: "tambah, tak cukup", then "jodoh kampus").
+   Six made-up classmates (names from the three main peoples and Sarawak; no real person, no brand): four adults (Kolej / Universiti) and two teens (Tingkatan Enam, friendship only).
+   They are S.npcs + S.nb entries with status "kampus" (nothing else in the game looks at that status, so they are not neighbours on the Peta), so the game's own relationship record
+   (rel, rom, per person: relInstall / withRel) is used, and a friend shows in the phone's Kenalan list (a section "Kawan kampus": Panggil, Lamar).
+   The card "Kawan kampus" (one friend, four taps: Sembang, Ajak kumpulan belajar, Makan tengah hari, Kongsi nota; + Langkau = a short greeting, +1) lives in the panel of §302 under "Kawan kampus".
+   Two meetings a day per friend count; more are only chat.
+   Jodoh (RKHF.uniJodoh): Kenalan -> Rakan sekelas (rel 20) -> Rakan rapat (50) -> Calon jodoh (rel 60, adult student, adult friend, both single, shared interest = the friend's favourite skill >= 30)
+   -> then three polite cards (belajar berdua di perpustakaan, minum di kantin, hadiah kecil / program kelab) raise rom to a limit of 60 -> "Lamar": the game's own propose route (socResolve "propose":
+   it needs rom 60 and rel 60, it marries through marry / marryLink, house full = the game's own message). A teen student only ever gets "Kawan istimewa" (a label at rel 70), never rom, never a proposal.
+   RKHF.uniKawan = false: no friends, no phone section. RKHF.uniJodoh = false: no candidate stage, no romance taps, no Lamar. Old saves: everything is made on first use. ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };
+try {
+ const K = HF.uniK; if (!K || !K.quiz) throw new Error("§306: §303 tiada");
+ if (HF.uniKawan === undefined) HF.uniKawan = true;
+ if (HF.uniJodoh === undefined) HF.uniJodoh = true;
+ const FR = HF.uniFriends = [
+  { id: "uk_hana", name: "Hana Sofea", fem: true, adult: true, trait: "Kind", fav: "charisma", fn: "Karisma", ic: "👩‍🎓", tip: "Suka belajar berkumpulan" },
+  { id: "uk_jun", name: "Jun Hao", fem: false, adult: true, trait: "Thoughtful", fav: "logic", fn: "Logik", ic: "👨‍🎓", tip: "Tenang dan suka teka-teki" },
+  { id: "uk_dev", name: "Devika", fem: true, adult: true, trait: "Cheerful", fav: "cooking", fn: "Memasak", ic: "👩‍🎓", tip: "Selalu bawa bekal sedap" },
+  { id: "uk_irfan", name: "Irfan Hakimi", fem: false, adult: true, trait: "Playful", fav: "charisma", fn: "Karisma", ic: "👨‍🎓", tip: "Pandai berjenaka" },
+  { id: "uk_aina", name: "Aina Balqis", fem: true, adult: false, trait: "Kind", fav: "logic", fn: "Logik", ic: "👩‍🎓", tip: "Rajin ke perpustakaan" },
+  { id: "uk_daniel", name: "Daniel Jugah", fem: false, adult: false, trait: "Cheerful", fav: "cooking", fn: "Memasak", ic: "👨‍🎓", tip: "Suka masak untuk kawan" }
+ ];
+ const LOCS = ["Dewan kuliah", "Perpustakaan", "Kantin", "Kelab"];
+ const dy = () => dayIdx();
+ const isStudying = sim => !!(sim && (sim.uni || sim.hfPreStudy));
+ const ensureFr = f => {
+  S.npcs = S.npcs || {};
+  if (!S.npcs[f.id]) S.npcs[f.id] = { id: f.id, name: f.name, trait: f.trait, tip: f.tip, ap: storyAp("adult", f.fem), stage: f.adult ? "adult" : "teen", campus: 1 };
+  if (!S.nb.some(n => n.id === f.id)) S.nb.push({ id: f.id, rel: 8, rom: 0, bff: false, status: "kampus" });
+  return nbSt(f.id)
+ };
+ const frOf = id => FR.find(f => f.id === id) || null;
+ /* friends for this student: adults for an adult, teens for a teen; the one married away (status family) is not a classmate any more */
+ const friendsFor = sim => { if (!sim || HF.uniKawan === false) return []; const adult = sim.stage === "adult"; return FR.filter(f => f.adult === adult).map(f => { const n = ensureFr(f); return n && n.status === "kampus" ? { f, n } : null }).filter(Boolean) };
+ const rec = (sim, n) => withRel(sim.id, () => ({ rel: Math.round(n.rel), rom: Math.round(n.rom || 0) }));
+ const single = (sim, f) => sim.stage === "adult" && !sim.partner && f.adult && !(S.npcs[f.id] && (S.npcs[f.id].spouse || S.npcs[f.id].fiance));
+ const compat = (sim, f) => ((sim.skills && sim.skills[f.fav]) || 0) >= 30 && (typeof romOK !== "function" || !!romOK(sim, f.id));  /* the game rule: marriage is between a man and a woman */
+ const stageOf = (sim, f, r) => {
+  if (sim.stage !== "adult") return r.rel >= 70 ? "Kawan istimewa" : r.rel >= 50 ? "Rakan rapat" : r.rel >= 20 ? "Rakan sekelas" : "Kenalan";
+  if (HF.uniJodoh !== false && single(sim, f) && compat(sim, f) && r.rel >= 60) return r.rom >= 60 ? "Boleh dilamar" : "Calon jodoh";
+  return r.rel >= 50 ? "Rakan rapat" : r.rel >= 20 ? "Rakan sekelas" : "Kenalan"
+ };
+ HF.uniFriendInfo = (sim, id) => { const f = frOf(id), n = f && nbSt(id); if (!f || !n) return null; const r = rec(sim, n); return { f, n, rel: r.rel, rom: r.rom, stage: stageOf(sim, f, r) } };
+ const used = (sim, id) => { const h = (sim.hfFr = sim.hfFr || {}); const e = (h[id] = h[id] || { day: -1, n: 0 }); if (e.day !== dy()) { e.day = dy(); e.n = 0 } return e };
+ const gain = (sim, n, drel, drom, cap) => withRel(sim.id, () => { n.rel = clamp(n.rel + drel, -100, 100); if (drom) n.rom = clamp((n.rom || 0) + drom, 0, cap || 60) });
+ /* ---- the card ---- */
+ const ACTS = {
+  sembang: { t: "Sembang", ic: "💬", img: "kawan", rel: 4, rom: 0, need: { social: 12 }, say: n => `Anda berbual ringan dengan ${n}.` },
+  kumpulan: { t: "Ajak kumpulan belajar", ic: "📚", img: "perpustakaan", rel: 3, rom: 0, need: { social: 6 }, study: 1, say: n => `Anda dan ${n} belajar berkumpulan.` },
+  makan: { t: "Makan tengah hari bersama", ic: "🍜", img: "kantin", rel: 5, rom: 0, need: { hunger: 20, social: 8 }, cost: 6, say: n => `Anda makan tengah hari bersama ${n} di kantin.` },
+  nota: { t: "Kongsi nota", ic: "📝", img: "dewan-kuliah", rel: 3, rom: 0, need: {}, study: 1, say: n => `Anda berkongsi nota dengan ${n}.` },
+  jodoh1: { t: "Belajar berdua di perpustakaan", ic: "📖", img: "perpustakaan", rel: 3, rom: 6, need: { social: 6 }, jodoh: 1, say: n => `Anda dan ${n} belajar bersama di perpustakaan, dengan buku terbuka dan sopan.` },
+  jodoh2: { t: "Minum bersama di kantin", ic: "🥤", img: "kantin", rel: 3, rom: 6, need: { social: 6, hunger: 8 }, cost: 8, jodoh: 1, say: n => `Anda dan ${n} minum teh di kantin dengan rakan lain.` },
+  jodoh3: { t: "Beri hadiah kecil", ic: "🎁", img: "kawan", rel: 2, rom: 8, need: { social: 6 }, cost: 15, jodoh: 1, say: n => `Anda memberi ${n} hadiah kecil dengan senyuman dan salam.` }
+ };
+ const lamarOk = (sim, f, r) => HF.uniJodoh !== false && single(sim, f) && compat(sim, f) && r.rel >= 60 && r.rom >= 60;
+ const lamarWhy = (sim, f, r) => !single(sim, f) ? "Belum sesuai" : r.rom < 60 || r.rel < 60 ? "Hubungan belum cukup" : sim.away || S.visiting ? "Pulang ke rumah dahulu" : "";
+ HF.uniLamar = (sim, id) => {
+  const f = frOf(id), n = f && nbSt(id); if (!f || !n || !sim) return false;
+  const r = rec(sim, n); if (!lamarOk(sim, f, r) || sim.away || S.visiting) return false;
+  socResolve(sim, { act: "propose", npc: id }, { icon: "💍" }, null);
+  return true
+ };
+ K.reg("kawan", {
+  flag: "uniKawan", free: 1, title: (st) => st.f.name, short: "Kawan kampus", alt: "Kawan kampus", img: st => st && st.img || "kawan",
+  start: ctx => { const f = frOf(K.fr); const info = f && HF.uniFriendInfo(ctx.sim, f.id); return { f: f || FR[0], id: (f || FR[0]).id, img: "kawan", ok: !!info } },
+  render: (st, ctx) => {
+   const sim = ctx.sim, info = HF.uniFriendInfo(sim, st.f.id) || { rel: 0, rom: 0, stage: "Kenalan" }, u = used(sim, st.f.id), left = Math.max(0, 2 - u.n);
+   const jod = HF.uniJodoh !== false && (info.stage === "Calon jodoh" || info.stage === "Boleh dilamar");
+   const b = (k, a) => `<button type="button" class="btn" data-uk="kc:${k}">${a.ic} ${esc(a.t)}${a.cost ? ` <small>· RM ${a.cost}</small>` : ""}</button>`;
+   const lam = jod && info.stage === "Boleh dilamar" ? `<button type="button" class="btn pri" data-uk="kc:lamar" ${sim.away || S.visiting ? "disabled" : ""}>💍 Lamar${sim.away ? " (selepas pulang ke rumah)" : ""}</button>` : "";
+   return `<p class="rku-sub">${st.f.ic} ${esc(st.f.trait)} · minat ${esc(st.f.fn)} · ${esc(info.stage)} · 😊 ${info.rel}${jod ? ` · 💞 ${info.rom}/60` : ""}</p>
+   <p class="rku-q">${left ? "Apa anda mahu buat bersama " + esc(st.f.name) + "?" : "Sudah bertemu dua kali hari ini. Sembang ringan sahaja tidak menambah hubungan."}</p>
+   <div class="rku-ch">${["sembang", "kumpulan", "makan", "nota"].map(k => b(k, ACTS[k])).join("")}${jod ? ["jodoh1", "jodoh2", "jodoh3"].map(k => b(k, ACTS[k])).join("") : ""}${lam}</div>
+   ${sim.stage !== "adult" ? '<p class="rku-sub">Pelajar Tingkatan Enam: persahabatan sahaja.</p>' : ""}`
+  },
+  tap: (st, key, ctx) => {
+   const m = /^kc:(\w+)$/.exec(key); if (!m) return "none";
+   const sim = ctx.sim, f = st.f, n = nbSt(f.id); if (!n) return "none";
+   if (m[1] === "lamar") { const info = HF.uniFriendInfo(sim, f.id); if (!info || info.stage !== "Boleh dilamar" || sim.away || S.visiting) return "none"; K.finish({ title: "Lamaran", lines: [`${sim.name} melamar ${f.name} mengikut adat.`], fn: () => { HF.uniLamar(sim, f.id) } }); return "none" }
+   const a = ACTS[m[1]]; if (!a || (a.jodoh && HF.uniJodoh === false)) return "none";
+   if (a.jodoh) { const info = HF.uniFriendInfo(sim, f.id); if (!info || (info.stage !== "Calon jodoh" && info.stage !== "Boleh dilamar")) return "none" }
+   if (a.cost && S.money < a.cost) { K.finish(frRes(null, ctx, f, a, true)); return "none" }
+   K.finish(frRes(a, ctx, f, a, false)); return "none"
+  },
+  skip: (st, ctx) => frRes(null, ctx, st.f, null, false)
+ });
+ const frRes = (a0, ctx, f, a, poor) => {
+  const sim = ctx.sim, d = ctx.d;
+  if (poor) return { title: "Wang tidak cukup", lines: ["Cuba aktiviti lain."], fn: () => { } };
+  if (!a0) return { title: "Bertegur sapa", lines: [`Anda bertegur sapa sebentar dengan ${f.name}.`], fn: () => { const n = nbSt(f.id); if (n) gain(sim, n, 1, 0) } };
+  return { title: a.t, lines: [a.say(f.name)], fn: () => {
+   const n = nbSt(f.id), u = used(sim, f.id); if (!n) return;
+   const real = u.n < 2; u.n++;
+   if (a.cost) S.money -= a.cost;
+   for (const k in a.need) sim.needs[k] = clamp((sim.needs[k] || 0) + a.need[k], 0, 100);
+   if (real) {
+    gain(sim, n, a.rel, a.rom);
+    const r = rec(sim, n); ctx._lines = [`😊 ${r.rel}` + (a.jodoh ? ` · 💞 ${r.rom}/60` : "")];
+    if (a.study && u.st !== dy()) { u.st = dy(); K.bump(sim, 1); try { skillGain(sim, "logic", 2) } catch (e) { fail(e) } }
+    if (n.rel >= 50 && !n.noted) { n.noted = 1; try { diary(`${sim.name} dan ${f.name} jadi rakan rapat di kampus.`) } catch (e) { } }
+   }
+   save()
+  } }
+ };
+ /* ---- the panel: who is around today, taps open the card ---- */
+ K.extras.push((sim, d) => {
+  if (HF.uniKawan === false) return "";
+  const fl = friendsFor(sim); if (!fl.length) return "";
+  return `<section class="rku-box" style="margin-top:.5rem" data-uk-kawan="1"><h3>Kawan kampus</h3><div class="rku-grid">${fl.map(({ f, n }, i) => {
+   const r = rec(sim, n), stg = stageOf(sim, f, r);
+   return `<button type="button" class="btn rku-row" data-uk="kf:${f.id}"><span class="ic" aria-hidden="true">${f.ic}</span><span class="tx"><b>${esc(f.name)}</b><small>${LOCS[(dy() + i) % 4]} · ${esc(stg)} · 😊 ${r.rel}</small></span></button>`
+  }).join("")}</div></section>`
+ });
+ K.keys.push(key => { const m = /^kf:(uk_\w+)$/.exec(key); if (!m || !frOf(m[1])) return false; K.fr = m[1]; K.run("kawan"); return true });
+ /* ---- the phone: Kenalan gets a section "Kawan kampus" ---- */
+ if (typeof renderPhone === "function") {
+  const rp0 = renderPhone;
+  renderPhone = function () {
+   const r = rp0.apply(this, arguments);
+   try {
+    if (HF.uniKawan === false) return r;
+    const el = document.getElementById("p-phone"), call = el && el.querySelector("[data-callnb]"); if (!el || !call || el.querySelector("[data-uk-phone]")) return r;
+    const sim = S.sims.find(x => x.id === S.active); if (!sim) return r;
+    const met = S.nb.filter(n => n.status === "kampus" && frOf(n.id) && withRel(sim.id, () => n.rel) > 8 || n.status === "kampus" && frOf(n.id) && (sim.hfFr || {})[n.id]);
+    if (!met.length) return r;
+    const rows = met.map(n => { const f = frOf(n.id), info = HF.uniFriendInfo(sim, n.id); const lam = info && info.stage === "Boleh dilamar" && !sim.away; return `<div style="display:flex;gap:6px;align-items:stretch"><button data-ukfr="call:${f.id}" style="flex:1;display:flex;justify-content:space-between;align-items:center;border:0;border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.92);cursor:pointer;text-align:left;min-height:44px"><span><b>${esc(f.name)}</b><br><small style="color:#666">${esc(info.stage)} · 😊 ${info.rel}${info.stage === "Calon jodoh" || info.stage === "Boleh dilamar" ? " · 💞 " + info.rom : ""}</small></span><span style="font-size:1.2rem">📞</span></button>${lam ? `<button data-ukfr="lamar:${f.id}" style="border:0;border-radius:12px;padding:8px 12px;background:#fff3d6;cursor:pointer;min-height:44px">💍 Lamar</button>` : ""}</div>` }).join("");
+    call.parentElement.insertAdjacentHTML("beforeend", `<div data-uk-phone="1" style="display:flex;flex-direction:column;gap:6px"><p style="margin:8px 0 2px"><span class="phd" style="font-weight:700">🎓 Kawan kampus</span></p>${rows}</div>`)
+   } catch (e) { fail(e) }
+   return r
+  }
+ }
+ document.addEventListener("click", ev => {
+  try {
+   const b = ev.target.closest && ev.target.closest("[data-ukfr]"); if (!b) return;
+   const [k, id] = b.dataset.ukfr.split(":"), sim = S.sims.find(x => x.id === S.active), f = frOf(id), n = f && nbSt(id); if (!sim || !n) return;
+   if (k === "call") { const u = used(sim, id), real = u.n < 2; u.n++; sim.needs.social = clamp(sim.needs.social + 15, 0, 100); if (real) gain(sim, n, 2, 0); toast(`📞 ${sim.name} berbual dengan ${f.name}.`); save() }
+   else if (k === "lamar") HF.uniLamar(sim, id);
+   try { renderPhone() } catch (e) { }
+  } catch (e) { fail(e) }
+ });
+} catch (e) { fail(e) }
+}
+
+/* ---------- §307. Kerja sambil belajar (hf199; owner: part-time work while studying, from the card of the lot on the Peta, not the Kerjaya tab).
+   While a person studies (s2.uni at the campus, or a pre-university track at home) she can take ONE part-time job: Pembantu perpustakaan, Tutor rakan sebaya, Pelayan kafe kampus,
+   Jurujual pekan (weekend only), Pembantu penyelidik (Sarjana / PhD only). Teens: the first two only. One card per shift: a short choice (the right one pays 25% more and trains a skill a little);
+   Langkau = the average pay, no bonus. A shift costs some energy / fun (not the clock); a second shift the same day is tiring (gred -1); at most 2 shifts and RM 120 a day (no money machine).
+   Sometimes a classmate is met (rel +3). "Berhenti kerja" is always on the card. The full-time job is NOT touched (it stays paused during the study leave as the game does it).
+   Save: s2.hfJob = { id, day0, day, n, earned, total }. RKHF.uniKerja = false: no button, no section, no card (an existing hfJob is simply ignored). ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };
+try {
+ const K = HF.uniK; if (!K || !K.quiz) throw new Error("§307: §303 tiada");
+ if (HF.uniKerja === undefined) HF.uniKerja = true;
+ const JOBS = HF.uniJobs = {
+  perpus: { n: "Pembantu perpustakaan", pay: 25, hr: 2, sk: "logic", img: "perpustakaan", teen: 1, q: ["Buku yang dipulangkan perlu diletakkan di mana?", "Di rak ikut nombor panggilan", "Di mana-mana yang kosong"] },
+  tutor: { n: "Tutor rakan sebaya", pay: 35, hr: 2, sk: "charisma", img: "dewan-kuliah", teen: 1, q: ["Rakan keliru tentang satu soalan. Apa anda buat?", "Terangkan langkah demi langkah", "Beri jawapan terus sahaja"] },
+  kafe: { n: "Pelayan kafe kampus", pay: 40, hr: 3, sk: "cooking", img: "kantin", q: ["Pelanggan menunggu lama. Apa anda buat?", "Minta maaf dan layan segera", "Pura-pura tidak nampak"] },
+  jual: { n: "Jurujual pekan (hujung minggu)", pay: 60, hr: 4, sk: "charisma", img: "kedai-pekan", wk: 1, q: ["Pelanggan bertanya harga. Apa anda jawab?", "Sebut harga dengan jelas dan sopan", "Naikkan harga sedikit"] },
+  penyelidik: { n: "Pembantu penyelidik", pay: 55, hr: 3, sk: "logic", img: "makmal", pg: 1, q: ["Bacaan alat berbeza sedikit daripada biasa. Apa anda buat?", "Catat dan ulang ukuran", "Ubah angka supaya cantik"] }
+ };
+ const CAPN = 2, CAPM = 120;
+ const isW = () => dayIdx() % 7 >= 5;
+ const studying = sim => !!(sim && (sim.uni || sim.hfPreStudy));
+ const may = (sim, id) => { const j = JOBS[id]; if (!j || !sim) return "Tiada kerja itu."; if (sim.stage === "teen" && !j.teen) return "Untuk pelajar dewasa sahaja."; if (j.wk && !isW()) return "Hanya hujung minggu."; if (j.pg && !(sim.uni && (sim.uni.lvl === "mas" || sim.uni.lvl === "phd"))) return "Untuk pelajar Sarjana atau PhD."; return "" };
+ const today = sim => { const h = sim.hfJob; if (h && h.day !== dayIdx()) { h.day = dayIdx(); h.n = 0; h.earned = 0 } return h };
+ const why = sim => { const h = today(sim); if (!h) return ""; if (h.n >= CAPN) return "Sudah dua syif hari ini."; if (h.earned >= CAPM) return "Had gaji harian dicapai."; if (may(sim, h.id)) return may(sim, h.id); return "" };
+ K.reg("kerja", {
+  flag: "uniKerja", title: (st, ctx) => st.stage === "shift" ? JOBS[st.id].n : "Kerja sambil belajar", short: "Kerja sambil belajar", alt: "Kerja separuh masa", img: (st) => st && st.id && JOBS[st.id] ? JOBS[st.id].img : "kedai-pekan",
+  start: ctx => ({ stage: "list", id: ctx.sim.hfJob ? ctx.sim.hfJob.id : null }),
+  render: (st, ctx) => {
+   const sim = ctx.sim, h = today(sim);
+   if (st.stage === "shift") { const j = JOBS[st.id]; return `<p class="rku-sub">Syif ${j.hr} jam · gaji RM ${j.pay}</p><p class="rku-q">${esc(j.q[0])}</p><div class="rku-ch" data-order="${st.o}">${(st.o ? [2, 1] : [1, 2]).map(i => `<button type="button" class="btn" data-uk="jb:ans:${i === 1 ? 1 : 0}">${esc(j.q[i])}</button>`).join("")}</div>` }
+   if (!h || !JOBS[h.id]) return `<p class="rku-sub">Pilih satu kerja separuh masa. Pekerjaan sepenuh masa tidak terjejas.</p><div class="rku-ch">${Object.entries(JOBS).map(([id, j]) => { const w = may(sim, id); return `<button type="button" class="btn" data-uk="jb:take:${id}" ${w ? "disabled" : ""}>${esc(j.n)} <small>· RM ${j.pay}/syif · ${j.hr} jam${w ? " · " + esc(w) : ""}</small></button>` }).join("")}</div>`;
+   const j = JOBS[h.id], w = why(sim);
+   return `<p class="rku-sub">Kerja anda: <b>${esc(j.n)}</b> · RM ${j.pay}/syif · hari ini ${h.n}/${CAPN} syif, RM ${h.earned}/${CAPM}</p>${w ? `<p class="rku-sub">${esc(w)}</p>` : ""}<div class="rku-ch"><button type="button" class="btn pri" data-uk="jb:shift" ${w ? "disabled" : ""}>Mula syif (${j.hr} jam)</button><button type="button" class="btn" data-uk="jb:quit">Berhenti kerja</button></div><p class="rku-sub">Langkau = gaji purata tanpa bonus. Syif kedua pada hari yang sama meletihkan dan menurunkan gred sedikit.</p>`
+  },
+  tap: (st, key, ctx) => {
+   const sim = ctx.sim, m = /^jb:(\w+)(?::(\w+))?$/.exec(key); if (!m) return "none";
+   if (m[1] === "take" && JOBS[m[2]] && !may(sim, m[2])) { sim.hfJob = { id: m[2], day0: dayIdx(), day: dayIdx(), n: 0, earned: 0, total: 0 }; try { diary(`${sim.name} mula bekerja sebagai ${JOBS[m[2]].n} sambil belajar.`) } catch (e) { } save(); st.id = m[2]; return }
+   if (m[1] === "quit") { if (sim.hfJob) { const j = JOBS[sim.hfJob.id]; sim.hfJob = null; K.finish({ title: "Berhenti kerja", lines: [`${sim.name} berhenti sebagai ${j ? j.n : "pekerja separuh masa"}.`], fn: () => { save() } }) } return "none" }
+   if (m[1] === "shift") { if (why(sim) || !sim.hfJob) return "none"; st.stage = "shift"; st.id = sim.hfJob.id; st.o = Math.random() < .5 ? 1 : 0; return }
+   if (m[1] === "ans" && st.stage === "shift") { K.finish(shiftRes(ctx, st.id, m[2] === "1")); return "none" }
+   return "none"
+  },
+  skip: (st, ctx) => { const h = ctx.sim.hfJob; if (!h || !JOBS[h.id]) return { title: "Tiada kerja", lines: ["Pilih kerja separuh masa dahulu."], fn: () => { } }; return shiftRes(ctx, h.id, null) }
+ });
+ const shiftRes = (ctx, id, good) => {
+  const sim = ctx.sim, j = JOBS[id];
+  const w = sim.hfJob && why(sim); if (w) return { title: "Tidak boleh bekerja", lines: [w], fn: () => { } };
+  const pay = Math.round(j.pay * (good === true ? 1.25 : 1)), room = Math.max(0, CAPM - (sim.hfJob.earned || 0)), got = Math.min(pay, room);
+  return { title: good === true ? "Syif cemerlang!" : "Syif selesai", lines: [`Gaji RM ${got}${got < pay ? " (had harian)" : ""}.`, good === null ? "Hasil purata, tiada bonus." : good ? "Anda bekerja dengan baik." : "Anda boleh buat lebih baik lain kali.", (sim.hfJob.n || 0) >= 1 ? "Syif kedua hari ini: letih, gred −1." : ""].filter(Boolean),
+   fn: () => {
+    const h = sim.hfJob; if (!h) return;
+    const second = (h.n || 0) >= 1;
+    h.n = (h.n || 0) + 1; h.earned = (h.earned || 0) + got; h.total = (h.total || 0) + got; S.money += got;
+    sim.needs.energy = clamp((sim.needs.energy || 0) - j.hr * 4, 0, 100); sim.needs.fun = clamp((sim.needs.fun || 0) - j.hr * 2, 0, 100);
+    if (second) K.bump(sim, -1);
+    try { skillGain(sim, j.sk, good === true ? 4 : good === null ? 1 : 2) } catch (e) { fail(e) }
+    try { if (Math.random() < .25 && HF.uniFriendInfo && HF.uniKawan !== false) { const FRS = HF.uniFriends.filter(f => f.adult === (sim.stage === "adult")), f = FRS[Math.floor(Math.random() * FRS.length)], n = f && nbSt(f.id); if (n) { withRel(sim.id, () => { n.rel = clamp(n.rel + 3, -100, 100) }); toast(`🎓 ${sim.name} bertemu ${f.name} semasa bekerja.`) } } } catch (e) { fail(e) }
+    save()
+   } }
+ };
+ K.jobWhy = why;
+ K.extras.push((sim, d) => {
+  if (HF.uniKerja === false) return "";
+  if (!d) return "";
+  const h = sim.hfJob && JOBS[sim.hfJob.id] ? sim.hfJob : null;
+  return `<section class="rku-box" style="margin-top:.5rem" data-uk-kerja="1"><h3>Kerja sambil belajar</h3><button type="button" class="btn rku-row" data-uk="run:kerja"><span class="ic" aria-hidden="true">💼</span><span class="tx"><b>${h ? esc(JOBS[h.id].n) : "Ambil kerja separuh masa"}</b><small>${h ? "RM " + JOBS[h.id].pay + "/syif · hari ini " + (today(sim).n) + "/" + CAPN : "Pustakawan, tutor, kafe, jurujual, penyelidik"}</small></span></button></section>`
+ });
+ /* ---- the button under the card of a lot on the Peta ---- */
+ if (typeof renderMap === "function") {
+  const rm0 = renderMap;
+  renderMap = function () {
+   const r = rm0.apply(this, arguments);
+   try {
+    if (HF.uniLot !== false && HF.uniKerja !== false) {
+     const info = document.querySelector("#kmap .wminfo[data-wmpk]"), k = info && info.dataset.wmpk;
+     if (info && HF.uniLots && HF.uniLots[k] && !info.querySelector("[data-uni-kerja]")) info.insertAdjacentHTML("beforeend", `<div class="acts" style="margin-top:6px"><button class="btn" type="button" data-uni-kerja="${k}" style="min-height:46px;width:100%">💼 Kerja sambil belajar</button></div>`)
+    }
+   } catch (e) { fail(e) }
+   return r
+  }
+ }
+ document.addEventListener("click", ev => {
+  try {
+   const b = ev.target.closest && ev.target.closest("[data-uni-kerja]"); if (!b || !HF.uniOpen) return;
+   if (!HF.uniOpen(b.dataset.uniKerja, b)) return;
+   const sim = K.student && K.student();
+   if (sim && K.stateOf(sim)) K.run("kerja"); else { K.V.fb = "Daftar belajar dahulu untuk mengambil kerja separuh masa."; K.draw() }
+  } catch (e) { fail(e) }
+ });
+} catch (e) { fail(e) }
+}
+
+/* ---------- §320. Loading screen, Ghibli look: the switch (hf200, owner: "ikut gaya susun atur skrin loading permainan hidup-simulasi: pemandangan penuh skrin, emblem kecil di tengah-atas, palang nipis di bawah", cat air gaya Ghibli)
+   The look itself lives in index.html (the #rkload screen is made before game.js is fetched): a full-bleed watercolour of a Malaysian kampung (img/loading/{pagi,siang,senja}[-l].webp, painted on Hugging Face FLUX.2-klein-4B with
+   text prompts only, tools/hf/loading-lukis.py; ONE mood at random per load, portrait or 16:9 by the screen, a blurred 200-byte LQIP first), a small lamp-and-roof emblem with "Rumah Kita" / "EDISI LUKISAN TANGAN" at the top and a thin bar with
+   the "Memuatkan kampung… NN%" text and the PETUA tip at the bottom. Nothing of the loader's logic (rkProg / rkLoaded / rkPrep / the 20 s watchdog) was touched.
+   RKHF.loadingGhibli = false -> the old oval card (the class "lg" of #rkload is removed; it also applies to the short "trip" loading screen, rkShow). Before game.js runs the same switch is: window.RK_LG = false, ?lg=0, or localStorage rkhf_loadgh = "0".
+   For tests: ?lgk=pagi|siang|senja picks the mood. ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };
+try {
+ const el = () => document.getElementById("rkload");
+ Object.defineProperty(HF, "loadingGhibli", { configurable: true, enumerable: true,
+  get() { const l = el(); return !!l && l.classList.contains("lg") },
+  set(v) { const l = el(); if (!l) return; if (v === false) l.classList.remove("lg"); else if (l.querySelector(".lgbg picture")) l.classList.add("lg") } })
+} catch (e) { fail(e) }
+}
+
+/* ---------- §321. Loading screen for a lot / family (hf200, owner: "skrin loading LOT / KELUARGA": jubin biru-hijau berisi ikon kecil, satu jubin besar bercahaya sebagai pentas dengan keluarga berdiri di atasnya,
+   'Memuatkan' di atas, NAMA KELUARGA besar di bawah, jam pasir di hujung bawah) --- a Rumah Kita version of our own, painted on Hugging Face in the same Ghibli watercolour (img/loading/corak.webp: a pattern of small
+   Malaysian icons on teal; img/loading/pentas.webp: the glowing stage tile; text prompts only) with the family drawn by the game's own portrait() (full-body, up to 6 people standing together).
+   It comes up when the player MOVES to another family / lot: switchHome, a visit to a neighbour and the trip back (startVisit / endVisit), the continued save (applyLoaded: "Sambung permainan" / "Simpanan lain") and the heir that carries on
+   (lgContinue): all of them go through doSwitch or applyLoaded, so those two are wrapped (§322); the new-game flows are left alone (they open the character maker). It stays at least 1.6 s (these moves are instant), longer while the short
+   picture-loading screen (rkShow) is still up (never more than 8 s), and until the painted faces have come in (4 s at most), and a tap anywhere ends it; it covers the game for that time, the game itself is not touched (the clock goes on). Not at the first start (the boot screen is up).
+   RKHF.loadingLot = false (or localStorage rkhf_loadlot = "0": the QA runner sets it unless RK_LOADLOT=1) = no screen, as before. For tests: RKHF.lotShow(name, sims) and RKHF.lotSt() / RKHF.lotHide(). ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };
+try {
+ if (HF.loadingLot === undefined) HF.loadingLot = true;
+ const lsOff = () => { try { return localStorage.getItem("rkhf_loadlot") === "0" } catch (e) { return false } };
+ const MIN = 1600, MAX = 8000, esc2 = t => String(t == null ? "" : t).replace(/<[^>]*>/g, "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+ const st = HF.lotState = { shown: 0, count: 0, t0: 0, name: "", n: 0, skipped: 0 };
+ let box = null, tmr = 0, hideT = 0, fade = 0;
+ const css = `
+#hflot{position:fixed;inset:0;z-index:100002;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.2vh,18px);padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 44px);box-sizing:border-box;overflow:hidden;background:#2b7a80;color:#fff9ea;font-family:system-ui,sans-serif;opacity:0;transition:opacity .3s;touch-action:none;overscroll-behavior:contain;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+#hflot.on{opacity:1;transition:none}
+#hflot[hidden]{display:none}
+#hflot::after{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(75% 52% at 50% 46%,rgba(190,250,240,.12),rgba(70,150,150,.32) 60%,rgba(24,86,96,.62) 100%);pointer-events:none}
+#hflot .lp-drift{position:absolute;inset:calc(min(46vw,210px)*-1) 0 0 calc(min(46vw,210px)*-1);background:url(img/loading/corak.webp) 0 0/min(46vw,210px) auto repeat;animation:lpd 60s linear infinite;pointer-events:none}
+#hflot>*:not(.lp-drift){position:relative;z-index:1}
+#hflot .lp-m{font:700 clamp(12px,3.4vw,15px) system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase;text-shadow:0 1px 8px rgba(12,60,60,.55);margin-right:-.32em}
+#hflot .lp-tile{position:relative;width:min(76vw,52vh,360px);aspect-ratio:1/1;border-radius:7%;background:#e9fbf5 url(img/loading/pentas.webp) center/100% 100% no-repeat;box-shadow:0 0 0 3px rgba(255,255,255,.75),0 0 44px 12px rgba(220,255,248,.75),0 14px 30px rgba(20,80,80,.28);flex:none;box-sizing:border-box;animation:lpp 3.4s ease-in-out infinite}
+#hflot .lp-fam{position:absolute;left:4%;right:4%;top:6%;bottom:7%;display:flex;flex-wrap:wrap;align-items:flex-end;align-content:flex-end;justify-content:center}
+#hflot .lp-f{flex:0 0 calc(124%/var(--per,3));margin:0 calc(-12.5%/var(--per,3));min-width:0;height:calc(100%/var(--rows,1));display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 6px 5px rgba(30,70,70,.35))}
+#hflot .lp-f svg ellipse{opacity:0}
+#hflot .lp-f svg{display:block;height:100%;width:auto;max-width:100%}
+#hflot .lp-f.b svg{height:70%}
+#hflot .lp-em{width:46%;height:auto;align-self:center;filter:drop-shadow(0 0 12px rgba(255,244,200,.8))}
+#hflot .lp-name{font:750 clamp(26px,8.6vw,42px)/1.08 Fraunces,Georgia,serif;font-variation-settings:'SOFT' 100;text-align:center;max-width:min(92vw,640px);text-wrap:balance;text-shadow:0 2px 8px rgba(8,50,56,.7),0 1px 2px rgba(8,50,56,.7);overflow-wrap:anywhere}
+#hflot .lp-sub{font:600 13px system-ui,sans-serif;opacity:.92;text-shadow:0 1px 4px rgba(12,60,60,.6);margin-top:-6px;min-height:1em}
+#hflot .lp-hg{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:50%;margin-left:-13px;width:26px;height:26px;animation:lph 2.4s ease-in-out infinite;filter:drop-shadow(0 1px 3px rgba(12,60,60,.5))}
+#hflot .lp-tip{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);right:14px;font:600 11px system-ui,sans-serif;opacity:.82;text-shadow:0 1px 3px rgba(12,60,60,.6)}
+@keyframes lpp{0%,100%{box-shadow:0 0 0 3px rgba(255,255,255,.75),0 0 36px 8px rgba(220,255,248,.6),0 14px 30px rgba(20,80,80,.28)}50%{box-shadow:0 0 0 3px rgba(255,255,255,.9),0 0 58px 18px rgba(220,255,248,.95),0 14px 30px rgba(20,80,80,.28)}}
+@keyframes lpd{from{transform:translate(0,0)}to{transform:translate(min(46vw,210px),min(46vw,210px))}}
+@keyframes lph{0%,40%{transform:rotate(0)}60%,100%{transform:rotate(180deg)}}
+@media (orientation:landscape) and (max-height:520px){#hflot{gap:5px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}#hflot .lp-tile{width:min(44vh,300px)}#hflot .lp-name{font-size:clamp(20px,6vh,30px)}#hflot .lp-m{font-size:11px}#hflot .lp-hg{left:auto;right:14px;margin:0;bottom:10px;width:22px;height:22px}#hflot .lp-tip{right:auto;left:14px;bottom:12px}}
+@media (prefers-reduced-motion:reduce){#hflot .lp-tile,#hflot .lp-drift,#hflot .lp-hg{animation:none}#hflot{transition:none}}`;
+ const HG = `<svg class="lp-hg" viewBox="0 0 26 26" aria-hidden="true"><path d="M5 2h16M5 24h16" stroke="#fff9ea" stroke-width="2.4" stroke-linecap="round"/><path d="M7 3c0 6 5 7 6 10-1 3-6 4-6 10h12c0-6-5-7-6-10 1-3 6-4 6-10Z" fill="rgba(255,255,255,.28)" stroke="#fff9ea" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 21c1-3 5-3 6 0Z" fill="#fff0b8"/></svg>`;
+ const EM = `<svg class="lp-em" viewBox="0 0 72 72" aria-hidden="true"><path d="M6 39 36 14 66 39 61 41 36 21 11 41Z" fill="#fff8e6" stroke="#2f7a6a" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 38 36 22 56 38V52H16Z" fill="#fff2cf" stroke="#2f7a6a" stroke-width="1.6" stroke-linejoin="round"/><rect x="31" y="40" width="10" height="12" rx="2" fill="#ffd978" stroke="#2f7a6a" stroke-width="1.2"/><path d="M20 52V60M36 52V60M52 52V60" stroke="#2f7a6a" stroke-width="2" stroke-linecap="round"/><path d="M5 52C12 46 18 50 21 56 14 58 8 57 5 52ZM67 52C60 46 54 50 51 56 58 58 64 57 67 52Z" fill="#8fd4a4" stroke="#2f7a6a" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+ const bootUp = () => { const l = document.getElementById("rkload"); return !!l && l.style.display !== "none" && l.style.opacity !== "0" && getComputedStyle(l).display !== "none" };
+ const famHTML = sims => {
+  const out = [];
+  const list = (sims || []).filter(x => x && x.ap && !x.visitFrom).slice(0, 6);
+  list.sort((a, b) => (a.stage === "baby") - (b.stage === "baby"));
+  list.forEach((s, i) => { try { try { ensureAp(s) } catch (e) { } const svg = portrait(s.ap, s.stage, "body", s.ap.wear, "lp" + i + (s.id != null ? s.id : "")); out.push(`<div class="lp-f${s.stage === "baby" ? " b" : ""}">${svg}</div>`) } catch (e) { fail(e) } });
+  return { html: out.join(""), n: out.length }
+ };
+ const build = () => {
+  if (box && box.isConnected) return box;
+  const st0 = document.createElement("style"); st0.id = "hflot-css"; st0.textContent = css; document.head.appendChild(st0);
+  box = document.createElement("div"); box.id = "hflot"; box.hidden = true; box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite");
+  box.innerHTML = `<i class="lp-drift"></i><div class="lp-m">Memuatkan</div><div class="lp-tile"><div class="lp-fam"></div></div><div class="lp-name"></div><div class="lp-sub"></div>${HG}<div class="lp-tip">Ketik untuk teruskan</div>`;
+  document.body.appendChild(box);
+  box.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); st.skipped++; hide() }, true);
+  box.addEventListener("click", e => { e.stopPropagation() }, true);
+  return box
+ };
+ const hide = () => {
+  if (!box || box.hidden) return;
+  clearInterval(tmr); tmr = 0; box.classList.remove("on"); st.shown = 0;
+  clearTimeout(hideT); hideT = setTimeout(() => { if (!st.shown && box) { box.hidden = true; box.querySelector(".lp-fam").innerHTML = "" } }, 340)
+ };
+ HF.lotHide = hide;
+ const show = (name, sims, sub) => {
+  const b = build(), f = famHTML(sims);
+  clearTimeout(hideT);
+  b.querySelector(".lp-fam").innerHTML = f.html || EM;
+  b.querySelector(".lp-fam").style.setProperty("--n", String(Math.max(f.n, 1))); b.querySelector(".lp-tile").style.setProperty("--n", String(Math.max(f.n, 1)));
+  { const per = f.n <= 3 ? Math.max(f.n, 1) : Math.ceil(f.n / 2); b.querySelectorAll(".lp-f").forEach(x => { x.style.setProperty("--per", String(per)); x.style.setProperty("--rows", f.n > 3 ? "2" : "1") }) }
+  b.querySelector(".lp-name").textContent = String(name || "Rumah Kita").replace(/<[^>]*>/g, "");
+  b.querySelector(".lp-sub").textContent = sub || "";
+  b.hidden = false; void b.offsetWidth; b.classList.add("on");
+  st.shown = 1; st.count++; st.t0 = Date.now(); st.name = b.querySelector(".lp-name").textContent; st.n = f.n; st.skipped = 0;
+  clearInterval(tmr);
+  tmr = setInterval(() => { const dt = Date.now() - st.t0; if (dt >= MAX || (dt >= MIN && !bootUp() && (dt >= 4000 || !box.querySelector("[data-pwi]")))) hide() }, 150)
+ };
+ HF.lotShow = show;
+ HF.lotSt = () => Object.assign({}, st, { visible: !!box && !box.hidden && box.classList.contains("on"), figs: box ? box.querySelectorAll(".lp-f").length : 0 });
+ const nameOf = id => { let n = ""; try { n = homeName(id) } catch (e) { } n = String(n || "").replace(/<[^>]*>/g, "").replace(/^\S+\s(?=Istana)/, ""); const i = n.indexOf(" · "); return i > 0 ? [n.slice(0, i), n.slice(i + 3)] : [n, ""] };
+ const ok = () => HF.loadingLot !== false && !lsOff() && !bootUp();
+ /* ---------- §322. Where it is brought up: doSwitch (switchHome, startVisit, endVisit, lgContinue, the Peta's moves) and applyLoaded (Sambung permainan / Simpanan lain), after the game's own work; a few lines later so a visitor that is put back is drawn ---------- */
+ { const ds = doSwitch; doSwitch = function (to) { const r = ds.apply(this, arguments); try { if (ok()) { setTimeout(() => { try { { const nm = nameOf(S.home); show(nm[0], S.sims, nm[1]) } } catch (e) { fail(e) } }, 0) } } catch (e) { fail(e) } return r } }
+ { const al = applyLoaded; applyLoaded = function () { const r = al.apply(this, arguments); try { if (ok()) setTimeout(() => { try { { const nm = nameOf(S.home); show(nm[0], S.sims, nm[1]) } } catch (e) { fail(e) } }, 0) } catch (e) { fail(e) } return r } }
+ /* ---------- §323. The two pictures wait until the game is up and the browser is idle (they are fetched only for this screen; nothing is fetched at the first start) ---------- */
+ setTimeout(() => { const go = () => { try { if (HF.loadingLot === false || lsOff()) return; if (navigator.connection && navigator.connection.saveData) return; for (const u of ["img/loading/pentas.webp", "img/loading/corak.webp"]) { const im = new Image(); im.decoding = "async"; im.src = u } } catch (e) { } }; window.requestIdleCallback ? requestIdleCallback(go, { timeout: 15000 }) : go() }, 12000)
+} catch (e) { fail(e) }
+}
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
