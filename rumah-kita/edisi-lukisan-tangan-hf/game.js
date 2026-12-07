@@ -22918,6 +22918,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf171", "7 Dis 2026", ["🏠 Bilik sewa kecil 3D dengan tiga tahap: Murah, Sederhana dan Mewah", "🌱 Kebun baharu: lima tab, tangki air, bintang, pasar tani, Buku Serangga dan Kuiz Atuk", "🍜 Kedai Makan di Pekan: lapan kedai fiktif halal"]],
    ["hf170", "6 Dis 2026", ["🏘️ Kampung & Keluarga kini dibuka daripada pin Balai Raya di Peta", "🎓 Universiti & Kolej di Peta: tiga lot, aktiviti bergambar, syarat lulus peperiksaan, kawan dan jodoh kampus, kerja sambil belajar", "🌄 Skrin loading bergaya lukisan Ghibli, dan skrin loading untuk lot dan keluarga", "🗺️ Lot kosong di Peta lebih laju pada ketikan pertama"]],
    ["hf169", "6 Dis 2026", ["🏢 Gambar cat air bangunan Bilik sewa (blok lelaki dan wanita)", "💰 Sewa dikreditkan kepada Majlis, keluarga jiran atau tuan rumah (pemain)", "🛋️ Hias bilik sewa ikut susun atur lama dengan perabot 3D baharu"]],
    ["hf168", "5 Dis 2026", ["💼 Kerja sendiri dan Niaga Mak disatukan; Kedai Kek & Roti satu kad dengan aktiviti bagi setiap bisnes", "🛒 Kedai runcit lebih banyak barang, boleh beli banyak qty, dan susun peti ais serta rak dapur", "🐱 Had kucing 4 ekor dan kucing berlebihan berpindah", "🏠 Hias ikut pelan rumah 3D dan Set pelan percuma; Pilih rumah hanya rumah 3D dengan lukisan cat air", "🔎 Zum sampai 6x", "🏢 Bilik sewa diuruskan Majlis Perbandaran dan beli bangunan sewa di Hartanah"]],
@@ -34652,12 +34653,14 @@ try {
  /* ---- the painted Sim (Mak or Ayah from img/diorama/kebun.webp) walks to the petak and waters / picks ---- */
  const fem = s2 => { try { const ap = s2 && s2.ap || {}; return ap.gender ? ap.gender === "f" : typeof isFemAp === "function" ? !!isFemAp(ap) : true } catch (e) { return true } };
  const FZ = .44;
+ /* hf203 (§340): with RKHF.kebun the Sim stands about two petak tall (the height of the bed times 2 = 1.3 x the width of a petak), not a small doll */
+ const fzOf = r => { try { if (HF.kebunTab !== false) { const t = box().querySelector(".pt"); if (t && t.offsetWidth > 40 && r[3] > 0) return Math.max(FZ, 1.3 * t.offsetWidth / r[3]) } } catch (e) { } return FZ };
  const figTab = () => { try { return HF.harian && HF.harian.ATL && HF.harian.ATL.kebun && HF.harian.ATL.kebun.tab } catch (e) { return null } };
  const rectIn = el => { const w = box().querySelector(".world"), a = el.getBoundingClientRect(), b = w.getBoundingClientRect(); return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height } };
  const figPos = (ax, ay, pose) => {
   const f = box() && box().querySelector(".fig"), T = figTab(); if (!f || !T) return; const r = T[(F.who) + "-" + pose]; if (!r) return;
   f.style.width = r[2] + "px"; f.style.height = r[3] + "px"; f.style.backgroundImage = `url(img/diorama/kebun.webp?v=1)`; f.style.backgroundPosition = `-${r[0]}px -${r[1]}px`;
-  f.style.left = Math.round(ax) + "px"; f.style.top = Math.round(ay) + "px"; f.style.transform = `scale(${FZ}) translate(-${r[4]}px,-${r[5]}px)`; F.fig = { ax, ay, pose }
+  f.style.left = Math.round(ax) + "px"; f.style.top = Math.round(ay) + "px"; f.style.transform = `scale(${fzOf(r)}) translate(-${r[4]}px,-${r[5]}px)`; F.fig = { ax, ay, pose }
  };
  const figAt = (i, pose, hold) => {
   try {
@@ -38022,7 +38025,8 @@ try {
   try {
    if (S.visiting || S.view !== 0 || !S.sims || !S.sims.length || !S.objs || S.objs.length < 5 || S.party && !S.party.over) return;
    const k = keyOfHome(); if (!k) return;
-   const sig = k + "|" + (S.addr || ""); if (S.hfAmp === sig) return;   /* once per home (moving house changes the address) */
+   const sig = k + "|" + (S.addr || ""); if (S.hfAmp === sig) return;
+   if (/^(mr3d|sd3d|mw3d)$/.test(S.dalaman || "") && !(HF.sewa3d330 && HF.sewa3d330.on === false)) { S.hfAmp = sig; return }   /* hf201 (§330): a rented room is the plan of its tier only: no clothes rack is laid in it by itself (its atlas has no sprite of one) */   /* once per home (moving house changes the address) */
    if (k === "kampung" && S.k3fix !== 1) return;   /* the kampung's own tidy-up of the yard strip first */
    if (has()) { S.hfAmp = sig; return }
    const P0 = PREF[k], cand = P0.slice(), seen = new Set(P0.map(a => a[0] + "," + a[1]));
@@ -44304,7 +44308,8 @@ try {
   /* the pictures and the atlas */
   try {
    const D = window.RKDal; window.RK3D = window.RK3D || {};
-   if (def.shift && def.pb) for (const t in def.shift) for (const k in def.pb.s) if (k === t + "|-" || k.indexOf(t + "|-|") === 0 || k === t + "|y+" || k === t) { const e = def.pb.s[k].slice(), q = def.shift[t]; e[4] += (q[0] - q[1]) * 72; e[5] += (q[0] + q[1]) * 36; def.pb.s[k] = e }   /* a piece's picture slid by [dx, dy] tiles (the render stood it on the middle of its tile; here it is flush with the end of the counter) */
+   if (def.shift && def.pb) for (const t in def.shift) for (const k in def.pb.s) if (k === t + "|-" || k.indexOf(t + "|-|") === 0 || k === t + "|y+" || k === t) { const e = def.pb.s[k].slice(), q = def.shift[t]; e[4] += (q[0] - q[1]) * 72; e[5] += (q[0] + q[1]) * 36; def.pb.s[k] = e }
+   if (def.shiftAll && def.pb) for (const t in def.shiftAll) for (const k in def.pb.s) if (k.indexOf(t + "|") === 0) { const e = def.pb.s[k].slice(), q = def.shiftAll[t]; e[4] += (q[0] - q[1]) * 72; e[5] += (q[0] + q[1]) * 36; def.pb.s[k] = e }   /* hf201 (§330): the same for EVERY turn of a piece (the rented rooms: the pieces are slid so that they keep 0.25 tile off the low right and front walls and do not pass the back and left walls; only these three houses use it) */   /* a piece's picture slid by [dx, dy] tiles (the render stood it on the middle of its tile; here it is flush with the end of the counter) */
    if (D && D.PB && def.pb) { D.PB.atlas[def.gaya] = def.pb.s; window.RK3D[def.gaya] = def.gaya + MH.v; D.TVQ = D.TVQ || {}; D.TVQ[def.gaya] = D.TVQ[def.gaya] || {}; if (def.pb.tvq) for (const k in def.pb.tvq) D.TVQ[def.gaya][k] = def.pb.tvq[k]; for (const k in def.pb.s) { if (!(k in D.TVQ[def.gaya]) && !/^tv\|/.test(k)) D.TVQ[def.gaya][k] = 0 }   /* a piece in use keeps its sprite (base: a sprite key not in TVQ is redrawn by the old code drawing while someone uses it: the oval table became a square one) */ for (const t of def.f4 || []) if (t === "tv") for (const f of ["y-", "x-"]) D.TVQ[def.gaya][t + "|" + f] = 0 }   /* turned away: no screen in sight, it stays painted */
   } catch (e) { fail(e) }
   /* Bina: the card beside the Gaya */
@@ -44998,9 +45003,9 @@ try {
  const HF = window.RKHF, MH = HF && HF.mh; if (!MH) throw new Error("mh");
  const VS = [
   { k: "sd", ht: "sewasd", id: "sd3d", pic: "sewasd3d", n: "Bilik Sewa Sederhana", ico: "🛋️", price: 3.5e3, tax: 9, rent: 200, tint: "#e0c79a", adr: n => `Bilik ${n}, Rumah Sewa Seri Harmoni`,
-    d: "BARU: bilik sewa sederhana model 3D (satu bilik 4.9 x 5.2 m): katil bujang, almari, dapur kecil (dapur gas, peti sejuk, meja makan), meja belajar dengan kerusi, bilik air dengan tandas dan pancuran, penyaman udara di dinding. Cukai RM 9/minggu." },
+    d: "BARU: bilik sewa sederhana model 3D (satu bilik kecil 3.5 x 3.7 m): katil bujang, almari, dapur kecil (dapur gas, peti sejuk, meja makan), meja belajar dengan kerusi, bilik air dengan tandas dan pancuran, penyaman udara di dinding. Cukai RM 9/minggu." },
   { k: "mw", ht: "sewamw", id: "mw3d", pic: "sewamw3d", n: "Bilik Sewa Mewah", ico: "👑", price: 10.5e3, tax: 22, rent: 350, tint: "#d9b48a", adr: n => `Suite ${n}, Rumah Sewa Seri Harmoni Mewah`,
-    d: "BARU: bilik sewa mewah model 3D (satu bilik 4.9 x 5.2 m): katil besar, almari, dapur kecil (dapur gas, peti sejuk, meja makan), sofa L menghadap TV dengan meja kopi, dua lampu sisi katil, pokok hiasan, bilik air dengan tab mandi, tandas dan pancuran, penyaman udara di dinding. Cukai RM 22/minggu." }
+    d: "BARU: bilik sewa mewah model 3D (satu bilik kecil 4.2 x 4.5 m): katil besar, almari, dapur kecil (dapur gas, peti sejuk, meja makan), sofa L menghadap TV dengan meja kopi, lampu sisi katil, pokok hiasan, bilik air dengan tab mandi, tandas dan pancuran, penyaman udara di dinding. Cukai RM 22/minggu." }
  ];
  try {
   for (const V of VS) {
@@ -45013,9 +45018,17 @@ try {
   { const ga = genAddr; genAddr = function (t) { for (const V of VS) if (t === V.ht) return V.adr(1 + Math.floor(Math.random() * 40)); return ga.apply(this, arguments) } }
   { const mb = wmMoveBtns; wmMoveBtns = function (L) { try { if (Array.isArray(L) && L.includes("banglo") && L.includes("teres")) for (const V of VS) if (!L.includes(V.ht)) L = L.concat([V.ht]) } catch (e) { } return mb.call(this, L) } }
  } catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
- const TABS = { sd: /*H3D:sewasd3d*/{"S":128,"bg":[0,0,916,648,-460.0,-180.5],"s":{"w_v_5_0_up":[0,0,80,123,248.0,73.5],"w_v_5_1_up":[82,0,80,123,184.0,105.5],"w_v_5_2_up":[164,0,80,123,120.0,137.5],"w_v_5_0_low":[246,0,80,78,248.0,118.5],"w_v_5_1_low":[328,0,80,78,184.0,150.5],"w_v_5_2_low":[410,0,80,78,120.0,182.5]}}/*END:H3D:sewasd3d*/, mw: /*H3D:sewamw3d*/{"S":128,"bg":[0,0,916,648,-460.0,-180.5],"s":{"w_v_5_0_up":[0,0,80,123,248.0,73.5],"w_v_5_1_up":[82,0,80,123,184.0,105.5],"w_v_5_2_up":[164,0,80,123,120.0,137.5],"w_v_5_0_low":[246,0,80,78,248.0,118.5],"w_v_5_1_low":[328,0,80,78,184.0,150.5],"w_v_5_2_low":[410,0,80,78,120.0,182.5]}}/*END:H3D:sewamw3d*/ };
+ const TABS = { sd: /*H3D:sewasd3d*/{"S":128,"bg":[0,0,672,521,-336.0,-181.5],"s":{"w_v_3_0_up":[0,0,80,123,120.0,9.5],"w_v_3_1_up":[82,0,80,123,56.0,41.5],"w_v_3_0_low":[164,0,80,78,120.0,54.5],"w_v_3_1_low":[246,0,80,78,56.0,86.5]}}/*END:H3D:sewasd3d*/, mw: /*H3D:sewamw3d*/{"S":128,"bg":[0,0,800,585,-400.0,-181.5],"s":{"w_v_4_0_up":[0,0,80,123,184.0,41.5],"w_v_4_1_up":[82,0,80,123,120.0,73.5],"w_v_4_2_up":[164,0,80,123,56.0,105.5],"w_v_4_0_low":[246,0,80,78,184.0,86.5],"w_v_4_1_low":[328,0,80,78,120.0,118.5],"w_v_4_2_low":[410,0,80,78,56.0,150.5]}}/*END:H3D:sewamw3d*/ };
  const PBS = { sd: /*PB3D:sd3d*/{"s":{"bed|-|P":[0,0,324,228,-47.0,117.5],"bed|-|P|1x2.65":[326,0,302,216,-47.0,117.5],"bed|-|P|1.32x2":[630,0,278,204,-0.0,117.5],"bed|-|P|1x2":[910,0,255,193,-0.5,117.5],"almari|x+":[1167,0,168,182,88.5,82.5],"almari|x-":[1337,0,168,182,90.0,83.5],"almari|y+":[0,230,168,182,90.0,82.5],"almari|y-":[170,230,168,182,88.5,83.5],"bed|-":[340,230,228,180,35.5,117.0],"fridge|x-":[570,230,143,166,102.0,93.5],"fridge|y+":[715,230,143,166,98.5,93.5],"fridge|x+":[860,230,143,165,98.5,95.5],"fridge|y-":[1005,230,143,165,102.0,95.5],"shower|-":[1150,230,94,147,128.0,91.0],"mejabelajar|x+":[1246,230,176,146,49.5,124.5],"mejabelajar|y+":[0,414,189,146,79.0,124.5],"dining|-":[191,414,174,138,70.5,136.5],"mejabelajar|x-":[367,414,192,132,76.5,150.5],"mejabelajar|y-":[561,414,174,132,49.5,150.5],"stove|y+":[737,414,166,131,85.0,144.5],"stove|x-":[905,414,166,130,72.5,146.0],"stove|y-":[1073,414,166,125,72.5,144.5],"stove|x+":[1241,414,166,124,85.0,146.0],"toilet|-":[1409,414,103,102,111.5,154.0],"aircond|x+":[0,562,76,56,106.0,70.0],"aircond|x-":[78,562,76,56,106.0,70.0],"aircond|y+":[156,562,76,56,106.0,70.0],"aircond|y-":[156,562,76,56,106.0,70.0],"bed|-|P|1.32x2.65":[0,0,324,228,-47.0,117.5]},"tvq":{},"ol":1}/*END:PB3D:sd3d*/, mw: /*PB3D:mw3d*/{"s":{"kingbed|-|P":[0,0,326,230,-70.5,103.5],"kingbed|-|P|1x2.65":[328,0,304,218,-47.5,115.0],"kingbed|-|P|1.32x2":[634,0,280,206,-23.5,103.5],"kingbed|-|P|1x2":[916,0,256,195,-0.5,115.0],"kingbed|-":[1174,0,230,182,26.5,110.5],"almari|x+":[0,232,160,174,91.0,90.0],"almari|x-":[162,232,160,174,92.5,91.0],"almari|y+":[324,232,160,174,92.5,90.0],"almari|y-":[486,232,160,174,91.0,91.0],"sofa|y+":[648,232,172,172,99.0,119.5],"fridge|x-":[822,232,143,166,102.0,93.5],"fridge|y+":[967,232,143,166,98.5,93.5],"fridge|x+":[1112,232,143,165,98.5,95.5],"fridge|y-":[1257,232,143,165,102.0,95.5],"shower|-":[1402,232,94,147,128.0,91.0],"sofa|y-":[0,408,158,146,45.5,145.5],"tv|x+":[160,408,158,142,71.0,133.5],"tv|y+":[320,408,160,142,71.0,133.5],"tv|x-":[482,408,160,141,71.0,134.0],"tv|y-":[644,408,158,141,71.0,134.0],"dining|-":[804,408,174,138,70.5,136.5],"sofa|x+":[980,408,228,137,37.5,123.5],"stove|y+":[1210,408,166,131,85.0,144.5],"stove|x-":[0,556,166,130,72.5,146.0],"stove|y-":[168,556,166,125,72.5,144.5],"stove|x+":[336,556,166,124,85.0,146.0],"sofa|x-":[504,556,242,116,36.5,171.0],"lamp|-":[748,556,94,102,108.5,154.0],"toilet|-":[844,556,103,102,111.5,154.0],"bathtub|-":[949,556,132,87,82.5,181.5],"plant|-":[1083,556,94,83,106.0,171.5],"mejakopi|x+":[1179,556,102,62,93.5,201.5],"mejakopi|y+":[1283,556,102,61,93.5,201.5],"aircond|x+":[1387,556,77,57,105.5,70.5],"aircond|x-":[0,688,77,57,105.5,70.5],"aircond|y+":[79,688,77,57,105.5,70.5],"aircond|y-":[158,688,77,57,105.5,70.5],"kingbed|-|P|1.32x2.65":[0,0,326,230,-70.5,103.5],"mejakopi|x-":[1179,556,102,62,93.5,201.5],"mejakopi|y-":[1283,556,102,61,93.5,201.5]},"tvq":{"tv|x+":[141.0,246.2,114.2,-57.1,0.0,57.2],"tv|y+":[128.8,189.1,114.2,57.1,0.0,57.2]},"ol":1}/*END:PB3D:mw3d*/ };
  const FPS = { sd: /*FP:sd3d*/{"almari|y+":[1,0.539],"almari|x+":[0.539,1],"almari|y-":[1,0.539],"almari|x-":[0.539,1],"bed|-":[1.12,1.5],"mejabelajar|y+":[1.301,1.326],"mejabelajar|x+":[1.326,1.301],"mejabelajar|y-":[1.301,1.326],"mejabelajar|x-":[1.326,1.301],"shower|-":[0.258,0.298],"toilet|-":[0.548,0.675],"stove|y+":[1,0.355],"stove|x+":[0.355,1],"stove|y-":[1,0.355],"stove|x-":[0.355,1],"dining|-":[1.121,1.15],"fridge|y+":[0.673,0.621],"fridge|x+":[0.621,0.673],"fridge|y-":[0.673,0.621],"fridge|x-":[0.621,0.673],"aircond|y+":[0.883,0.181],"aircond|x+":[0.181,0.883],"aircond|y-":[0.883,0.181],"aircond|x-":[0.181,0.883]}/*END:FP:sd3d*/, mw: /*FP:mw3d*/{"almari|y+":[0.952,0.513],"almari|x+":[0.513,0.952],"almari|y-":[0.952,0.513],"almari|x-":[0.513,0.952],"kingbed|-":[1.12,1.5],"sofa|y+":[1.375,1.6],"sofa|x+":[1.6,1.375],"sofa|y-":[1.375,1.6],"sofa|x-":[1.6,1.375],"tv|y+":[1.654,0.366],"tv|x+":[0.366,1.654],"tv|y-":[1.654,0.366],"tv|x-":[0.366,1.654],"fridge|y+":[0.673,0.621],"fridge|x+":[0.621,0.673],"fridge|y-":[0.673,0.621],"fridge|x-":[0.621,0.673],"plant|-":[0.8,0.78],"bathtub|-":[0.552,1.217],"shower|-":[0.258,0.298],"toilet|-":[0.548,0.675],"stove|y+":[1,0.355],"stove|x+":[0.355,1],"stove|y-":[1,0.355],"stove|x-":[0.355,1],"mejakopi|y+":[1,0.415],"mejakopi|x+":[0.415,1],"mejakopi|y-":[1,0.415],"mejakopi|x-":[0.415,1],"dining|-":[1.121,1.15],"lamp|-":[0.5,0.475],"aircond|y+":[0.905,0.186],"aircond|x+":[0.186,0.905],"aircond|y-":[0.905,0.186],"aircond|x-":[0.186,0.905]}/*END:FP:mw3d*/ };
+ /* hf201 (§330): the rented rooms are SMALL rooms now (owner: "bilik sewa mesti kecil"): the old shell of the three models (7 x 7 tiles = 4.94 x 5.2 m, the model files are not on the machine) is replaced by a shell drawn from code with the same camera, light and look (tools/hf/rumah12/shell201.mjs: floor, tall back and left walls with windows, low right wall and front facade with its gap, doorstep, bathroom corner at the back right with its panel and partition). nc x nr = interior tiles (0.7057 x 0.7429 m a tile), bc = first column of the bathroom corner (it fills the columns bc..nc-1 and the rows 0..br-1; the partition stands on the edge v,bc), gap = the columns of the facade gap, door = the door tile outside the gap (one per tier: the factory resets the shared DOOR of a house that is not on). Murah 5 x 4 (3.5 x 3.0 m), Sederhana 5 x 5 (3.5 x 3.7 m), Mewah 6 x 6 (4.2 x 4.5 m); the room before was 7 x 7. Every tile outside the room, but the two door tiles of the gap, is blocked (outs). */
+ const DIM = HF.sewaDim = { mr: { nc: 5, nr: 4, bc: 3, br: 2, gap: [1, 3], door: [1, 4], spare: [[1, 1], [1, 2], [3, 2], [1, 3]] }, sd: { nc: 5, nr: 5, bc: 3, br: 2, gap: [2, 4], door: [2, 5], spare: [[1, 1], [2, 1], [2, 2], [3, 2]] }, mw: { nc: 6, nr: 6, bc: 4, br: 3, gap: [2, 4], door: [2, 6], spare: [[2, 1], [1, 2], [1, 3], [2, 3]] } };
+ HF.sewaShell = k => { const d = DIM[k], a = [], inn = new Set, rg2 = (n, f) => Array.from({ length: n }, (_, i) => f(i)), inGap = x => x >= d.gap[0] && x < d.gap[1];
+  for (let x = 0; x < d.nc; x++) for (let y = 0; y < d.nr; y++) inn.add(x + "," + y);
+  for (let x = 0; x < 10; x++) for (let y = 0; y < 10; y++) if (!inn.has(x + "," + y) && !(y === d.nr && inGap(x))) a.push([x, y]);
+  return { walls: rg2(d.br, r => "v," + d.bc + "," + r), hid: rg2(d.nc, x => "h," + x + ",0").concat(rg2(d.nr, y => "v,0," + y), rg2(d.nr, y => "v," + d.nc + "," + y), rg2(d.nc, x => x).filter(x => !inGap(x)).map(x => "h," + x + "," + d.nr)), outs: a, door: d.door, spare: d.spare, dim: d, noPlace: rg2(d.gap[1] - d.gap[0], i => [d.gap[0] + i, d.nr]) } };   /* the doorstep tiles outside the wall: people pass, nothing is placed there */
+ const dimOn = () => { try { for (const V of VS) { const h = MH.houses[V.id]; if (h && h.on()) return DIM[V.k] } } catch (e) { } return null };
+ HF.sewaDimOn = dimOn;
  /* the air conditioner of the model is a furniture piece (type "aircond", like the fan: bought, sold, moved and turned in Bina; cools like the fan) HUNG on the wall, 1.27 m up, as in the model: it takes no floor (people walk and stand under it, any floor piece can stand beneath it; the draw order sees a slab on the wall, not a floor box), it is set only on a tile of the back row or the left column (the wall it hangs on follows the tile: back wall = sprite key y+, left wall = x+; on the corner tile the turn picks the wall), and it is drawn behind what stands on its own tile and in front of it. In a house that has no sprite of it a small snowflake is drawn */
  try {
   if (!ITEMS.aircond) ITEMS.aircond = { name: "Penyaman udara (aircond)", price: 650, decor: 1, acts: ["cool"], h: .85, note: "Sejukkan bilik · Tenaga, Kebersihan" };
@@ -45032,7 +45045,7 @@ try {
   { const po = placeOk; placeOk = function (i, j) { let r = po.apply(this, arguments);
     try {
      if (S.view === 0 && typeof placing !== "undefined" && placing && placing.type === "aircond" && sew()) {
-      if (i < 0 || j < 0 || i > 5 || j > 5 || (i !== 0 && j !== 0)) return "Aircond digantung pada dinding belakang atau dinding kiri sahaja: pilih petak di tepi dinding itu.";
+      { const dm = dimOn() || DIM.sd; if (i < 0 || j < 0 || i > dm.nc - 2 || j > dm.nr - 2 || (i !== 0 && j !== 0)) return "Aircond digantung pada dinding belakang atau dinding kiri sahaja: pilih petak di tepi dinding itu." }
       if (r !== true && /^(Dah ada benda di situ\.|Itu akan menghalang laluan\.)$/.test(String(r)) && !(typeof isStair === "function" && isStair(i, j))) r = true;   /* it takes no floor: a piece may stand beneath it */
       if (r === true) { if (S.objs.some(o => o.type === "aircond" && o.f === 0 && o.x === i && o.y === j && o.id !== placing.moveId)) return "Dah ada aircond di dinding itu."; if (!placing.moveId && S.money < priceOf("aircond")) return "Duit tak cukup." }
      }
@@ -45041,24 +45054,21 @@ try {
  } catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
  const R = (x0, y0, x1, y1) => { const a = []; for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) a.push([x, y]); return a };
  const rg = (n, f) => Array.from({ length: n }, (_, i) => f(i));
- /* the bathroom partition (the model's side wall, open to the south); the outer walls are in the picture: back, left, right (edge 7) and the front facade with its gap at cols 2-3 */
- const WALLS0 = ["v,5,0", "v,5,1", "v,5,2"];
- const HID0 = rg(7, a => "h," + a + ",0").concat(rg(7, b => "v,0," + b), rg(7, b => "v,7," + b), rg(7, a => a).filter(a => a !== 2 && a !== 3).map(a => "h," + a + ",7"));
- const IN = new Set(R(0, 0, 6, 6).map(a => a.join(",")));
- const OUT0 = R(0, 0, 9, 9).filter(a => !IN.has(a.join(",")) && !(a[1] === 7 && (a[0] === 2 || a[0] === 3)));
+ /* the bathroom partition and the walls of the picture: HF.sewaShell(k) above (the outer walls are in the picture: back, left, right and the low front facade with its gap) */
  /* [type, x, y, facing (a string = four-way piece, 1 = turned bed), mh, floor] */
  const LAYS = {
-  sd: [["almari", 0, 2, "x+"], ["aircond", 0, 0, "x+"], ["bed", 1, 4], ["stove", 2, 1], ["fridge", 3, 1], ["dining", 3, 3], ["mejabelajar", 5, 5], ["toilet", 5, 1], ["shower", 5, 0]],
-  mw: [["almari", 0, 4, "x+"], ["aircond", 0, 0, "x+"], ["kingbed", 1, 4], ["lamp", 0, 3], ["lamp", 2, 4], ["stove", 2, 1], ["fridge", 3, 1], ["dining", 3, 3], ["sofa", 3, 5, "x+"], ["mejakopi", 4, 5, "x+"], ["tv", 5, 5, "x-"], ["plant", 5, 3], ["bathtub", 5, 2], ["toilet", 5, 1], ["shower", 5, 0]]
+  sd: [["almari", 0, 0, "x+"], ["aircond", 0, 2, "x+"], ["bed", 0, 3], ["stove", 1, 0, "y+"], ["fridge", 2, 0, "y+"], ["mejabelajar", 1, 2, "y+"], ["dining", 3, 3], ["toilet", 4, 1], ["shower", 4, 0]],
+  mw: [["stove", 0, 0, "y+"], ["fridge", 1, 0, "y+"], ["almari", 2, 0, "y+"], ["aircond", 3, 0, "y+"], ["kingbed", 0, 2], ["lamp", 1, 2], ["dining", 2, 2], ["plant", 2, 3], ["sofa", 1, 4, "x+"], ["mejakopi", 3, 4, "x+"], ["tv", 4, 4, "x-"], ["bathtub", 5, 2], ["toilet", 5, 1], ["shower", 5, 0]]
  };
  const F4S = { sd: ["aircond", "almari", "mejabelajar", "stove", "fridge"], mw: ["aircond", "almari", "fridge", "sofa", "tv", "stove", "mejakopi"] };
  /* a toilet or a shower is not set on a tile of the back row or the left column (its picture reaches the wall: the pixel check modelrumah_bilikair.mjs measures the toilet touching it); the default toilet stands in row 1 (the shower in row 0: its head is the only thing near the wall) */
  { const po = placeOk; placeOk = function (i, j) { const r = po.apply(this, arguments);
    try { if (r === true && S.view === 0 && typeof placing !== "undefined" && placing && /^(toilet|shower)$/.test(placing.type) && (i === 0 || j === 0)) { for (const V of VS) { const h = MH.houses[V.id]; if (h && h.on()) return "Terlalu rapat dinding belakang atau kiri: tandas dan pancuran tak muat di petak tepi. Pilih petak lebih ke dalam." } } } catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
    return r } }
+ const SHA = { sd: { almari: [.2, .7], bed: [0, -.3], toilet: [-.2, 0], shower: [-.2, 0], mejabelajar: [.1, 0] }, mw: { kingbed: [.36, 0], sofa: [.4, 0], bathtub: [-.1, 0], toilet: [-.17, 0], shower: [-.35, 0], almari: [0, .4] } };   /* hf201 (§330): measured with modelrumah_semua.mjs (pixels) */
  for (const V of VS) MH.house({
-  id: V.id, gaya: V.id, fp: FPS[V.k], pscale: .82, htype: V.ht, pic: V.pic, tab: TABS[V.k], pb: PBS[V.k], cam: [.5, 1], walls: WALLS0, hid: HID0, lay: LAYS[V.k], N: 10, W: 10, rev: 1,
-  outs: [OUT0], noPlace: [], f4: F4S[V.k], margin: .25, shift: { stove: [0, -.95], fridge: [0, -.95], "aircond|x+": [-.4, 0], "aircond|y+": [0, -.4] }, door: [V.k === "sd" ? 2 : 3, 7], spare: [[3, 3], [3, 2], [4, 3], [4, 4]], autoZoom: [2, [3, 3]],
+  id: V.id, gaya: V.id, fp: FPS[V.k], pscale: .82, htype: V.ht, pic: V.pic, tab: TABS[V.k], pb: PBS[V.k], cam: [.5, 1], walls: HF.sewaShell(V.k).walls, hid: HF.sewaShell(V.k).hid, lay: LAYS[V.k], N: 10, W: 10, rev: 1,
+  outs: [HF.sewaShell(V.k).outs], noPlace: HF.sewaShell(V.k).noPlace, f4: F4S[V.k], margin: .25, shift: { stove: [0, -.95], fridge: [0, -.95], "aircond|x+": [-.4, 0], "aircond|y+": [0, -.4] }, shiftAll: SHA[V.k], door: HF.sewaShell(V.k).door, spare: HF.sewaShell(V.k).spare, /* hf201 (§330): no autoZoom: the whole room fits the width of the phone at 1x (the camera is fitted to the room picture), 2x showed only half of it */
   name: V.n + " 3D", ico: V.ico, cardTitle: V.n + ", potongan terbuka",
   desc: V.k === "sd" ? "Bilik sewa sederhana seperti model: satu bilik dengan katil bujang, almari, meja belajar dan kerusi, bilik air di sudut belakang kanan dengan tandas dan pancuran, pintu di hadapan. Semua perabot boleh dialih, dipusing dan dijual dalam Bina." : "Bilik sewa mewah seperti model: satu bilik dengan katil besar, almari, dapur kecil (dapur gas, peti sejuk, meja makan), sofa L menghadap TV dengan meja kopi, dua lampu sisi katil, pokok hiasan, bilik air di sudut belakang kanan dengan tab mandi, tandas dan pancuran, pintu di hadapan. Semua perabot boleh dialih, dipusing dan dijual dalam Bina.",
   only: "Rumah ini hanya untuk " + V.n + " (model 3D).", oneFloor: "Rumah ini hanya untuk " + V.n + " setingkat."
@@ -45070,7 +45080,7 @@ try {
 try {
  const HF = window.RKHF, MH = HF && HF.mh; if (!MH) throw new Error("mh");
  const V = { k: "mr", ht: "sewamr", id: "mr3d", pic: "sewamr3d", n: "Bilik Sewa Murah", ico: "🪵", price: 1500, tax: 4, rent: 90, tint: "#e3c36f", adr: n => `Bilik ${n}, Rumah Sewa Murah Seri Harmoni`,
-  d: "BARU: bilik sewa murah model 3D (satu bilik 4.9 x 5.2 m): tilam lantai, almari kecil, kipas berdiri, meja rendah dengan bangku, bilik air dengan tandas dan pancuran. Cukai RM 4/minggu." };
+  d: "BARU: bilik sewa murah model 3D (satu bilik kecil 3.5 x 3.0 m): tilam lantai, almari kecil, kipas berdiri, meja rendah dengan bangku, bilik air dengan tandas dan pancuran. Cukai RM 4/minggu." };
  try {
   if (!HT[V.ht]) Object.defineProperty(HT, V.ht, { enumerable: false, configurable: true, writable: true, value: { n: V.n + " (model 3D)", ico: V.ico, price: V.price, rent: V.tax, d: V.d, tint: V.tint } });
   if (typeof TLA !== "undefined" && !TLA[V.ht]) { TLA[V.ht] = ["tl_borak", "tl_play", "tl_takraw", "tl_gerai"]; try { TLN[V.ht] = "Kawasan rumah sewa"; TLB[V.ht] = V.ico + " Kawasan" } catch (e) { } }
@@ -45080,23 +45090,17 @@ try {
   { const ga = genAddr; genAddr = function (t) { if (t === V.ht) return V.adr(1 + Math.floor(Math.random() * 40)); return ga.apply(this, arguments) } }
   { const mb = wmMoveBtns; wmMoveBtns = function (L) { try { if (Array.isArray(L) && L.includes("banglo") && L.includes("teres") && !L.includes(V.ht)) L = L.concat([V.ht]) } catch (e) { } return mb.call(this, L) } }
  } catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
- const TAB = /*H3D:sewamr3d*/{"S":128,"bg":[0,0,916,648,-460.0,-180.5],"s":{"w_v_5_0_up":[0,0,80,123,248.0,73.5],"w_v_5_1_up":[82,0,80,123,184.0,105.5],"w_v_5_2_up":[164,0,80,123,120.0,137.5],"w_v_5_0_low":[246,0,80,78,248.0,118.5],"w_v_5_1_low":[328,0,80,78,184.0,150.5],"w_v_5_2_low":[410,0,80,78,120.0,182.5]}}/*END:H3D:sewamr3d*/, PB = /*PB3D:mr3d*/{"s":{"almari|y-":[0,0,142,160,98.0,99.5],"almari|x-":[144,0,142,159,100.5,100.0],"almari|x+":[288,0,142,158,98.0,98.5],"almari|y+":[432,0,142,158,100.5,98.5],"bed|-|P":[576,0,275,150,-39.5,190.5],"shower|-":[853,0,94,147,128.0,91.0],"bed|-|P|1x2.65":[949,0,254,140,-40.0,190.0],"bed|-|P|1.32x2":[1205,0,231,128,6.0,189.5],"mejalipat|x+":[0,162,167,123,73.5,149.0],"mejalipat|x-":[169,162,167,123,72.0,148.5],"mejalipat|y+":[338,162,167,123,72.0,149.0],"mejalipat|y-":[507,162,167,123,73.5,148.5],"bed|-|P|1x2":[676,162,210,118,5.5,189.0],"kipas|x+":[888,162,86,117,120.0,134.0],"kipas|x-":[976,162,86,117,120.0,134.0],"kipas|y+":[1064,162,86,117,120.0,134.0],"kipas|y-":[1152,162,86,117,120.0,134.0],"bed|-":[1240,162,184,105,40.5,188.5],"toilet|-":[1426,162,103,102,111.5,154.0],"bangku|-":[0,287,78,85,116.0,167.0],"bed|-|P|1.32x2.65":[576,0,275,150,-39.5,190.5]},"tvq":{},"ol":1}/*END:PB3D:mr3d*/, FP = /*FP:mr3d*/{"almari|y+":[0.746,0.523],"almari|x+":[0.523,0.746],"almari|y-":[0.746,0.523],"almari|x-":[0.523,0.746],"bed|-":[1.12,1.5],"kipas|y+":[0.528,0.436],"kipas|x+":[0.436,0.528],"kipas|y-":[0.528,0.436],"kipas|x-":[0.436,0.528],"mejalipat|y+":[1.783,0.827],"mejalipat|x+":[0.827,1.783],"mejalipat|y-":[1.783,0.827],"mejalipat|x-":[0.827,1.783],"bangku|-":[0.451,0.448],"shower|-":[0.258,0.298],"toilet|-":[0.548,0.675]}/*END:FP:mr3d*/;
- const R = (x0, y0, x1, y1) => { const a = []; for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) a.push([x, y]); return a };
- const rg = (n, f) => Array.from({ length: n }, (_, i) => f(i));
- /* the bathroom partition (the model's side wall, open to the south); the outer walls are in the picture (as the Sederhana, §175) */
- const WALLS0 = ["v,5,0", "v,5,1", "v,5,2"];
- const HID0 = rg(7, a => "h," + a + ",0").concat(rg(7, b => "v,0," + b), rg(7, b => "v,7," + b), rg(7, a => a).filter(a => a !== 2 && a !== 3).map(a => "h," + a + ",7"));
- const IN = new Set(R(0, 0, 6, 6).map(a => a.join(",")));
- const OUT0 = R(0, 0, 9, 9).filter(a => !IN.has(a.join(",")) && !(a[1] === 7 && (a[0] === 2 || a[0] === 3)));
+ const TAB = /*H3D:sewamr3d*/{"S":128,"bg":[0,0,608,489,-272.0,-181.5],"s":{"w_v_3_0_up":[0,0,80,123,120.0,9.5],"w_v_3_1_up":[82,0,80,123,56.0,41.5],"w_v_3_0_low":[164,0,80,78,120.0,54.5],"w_v_3_1_low":[246,0,80,78,56.0,86.5]}}/*END:H3D:sewamr3d*/, PB = /*PB3D:mr3d*/{"s":{"almari|y-":[0,0,142,160,98.0,99.5],"almari|x-":[144,0,142,159,100.5,100.0],"almari|x+":[288,0,142,158,98.0,98.5],"almari|y+":[432,0,142,158,100.5,98.5],"bed|-|P":[576,0,275,150,-39.5,190.5],"shower|-":[853,0,94,147,128.0,91.0],"bed|-|P|1x2.65":[949,0,254,140,-40.0,190.0],"bed|-|P|1.32x2":[1205,0,231,128,6.0,189.5],"mejalipat|x+":[0,162,167,123,73.5,149.0],"mejalipat|x-":[169,162,167,123,72.0,148.5],"mejalipat|y+":[338,162,167,123,72.0,149.0],"mejalipat|y-":[507,162,167,123,73.5,148.5],"bed|-|P|1x2":[676,162,210,118,5.5,189.0],"kipas|x+":[888,162,86,117,120.0,134.0],"kipas|x-":[976,162,86,117,120.0,134.0],"kipas|y+":[1064,162,86,117,120.0,134.0],"kipas|y-":[1152,162,86,117,120.0,134.0],"bed|-":[1240,162,184,105,40.5,188.5],"toilet|-":[1426,162,103,102,111.5,154.0],"bangku|-":[0,287,78,85,116.0,167.0],"bed|-|P|1.32x2.65":[576,0,275,150,-39.5,190.5]},"tvq":{},"ol":1}/*END:PB3D:mr3d*/, FP = /*FP:mr3d*/{"almari|y+":[0.746,0.523],"almari|x+":[0.523,0.746],"almari|y-":[0.746,0.523],"almari|x-":[0.523,0.746],"bed|-":[1.12,1.5],"kipas|y+":[0.528,0.436],"kipas|x+":[0.436,0.528],"kipas|y-":[0.528,0.436],"kipas|x-":[0.436,0.528],"mejalipat|y+":[1.783,0.827],"mejalipat|x+":[0.827,1.783],"mejalipat|y-":[1.783,0.827],"mejalipat|x-":[0.827,1.783],"bangku|-":[0.451,0.448],"shower|-":[0.258,0.298],"toilet|-":[0.548,0.675]}/*END:FP:mr3d*/;
+ const SH = HF.sewaShell("mr");   /* hf201 (§330): the small shell of the Murah (5 x 4 tiles), see §175 */
  /* [type, x, y, facing (a string = four-way piece, 1 = turned bed), mh, floor] */
- const LAY = [["almari", 1, 0, "y+"], ["bed", 1, 2], ["kipas", 3, 1, "y+"], ["mejalipat", 4, 4, "y+"], ["bangku", 5, 5], ["toilet", 5, 1], ["shower", 5, 0]];
+ const LAY = [["almari", 0, 0, "y+"], ["kipas", 2, 0, "y+"], ["bed", 0, 2], ["mejalipat", 2, 2, "y+"], ["bangku", 4, 3], ["toilet", 4, 1], ["shower", 4, 0]];   /* hf201 (§330): the Murah set, one table */
  /* a toilet or a shower is not set on a tile of the back row or the left column (its picture reaches the wall), as in §175 */
  { const po = placeOk; placeOk = function (i, j) { const r = po.apply(this, arguments);
    try { if (r === true && S.view === 0 && typeof placing !== "undefined" && placing && /^(toilet|shower)$/.test(placing.type) && (i === 0 || j === 0)) { const h = MH.houses[V.id]; if (h && h.on()) return "Terlalu rapat dinding belakang atau kiri: tandas dan pancuran tak muat di petak tepi. Pilih petak lebih ke dalam." } } catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
    return r } }
  MH.house({
-  id: V.id, gaya: V.id, fp: FP, pscale: .82, htype: V.ht, pic: V.pic, tab: TAB, pb: PB, cam: [.5, 1], walls: WALLS0, hid: HID0, lay: LAY, N: 10, W: 10, rev: 1,
-  outs: [OUT0], noPlace: [], f4: ["almari", "kipas", "mejalipat"], margin: .25, shift: {}, door: [2, 7], spare: [[3, 3], [3, 2], [4, 3], [2, 4]], autoZoom: [2, [3, 3]],
+  id: V.id, gaya: V.id, fp: FP, pscale: .82, htype: V.ht, pic: V.pic, tab: TAB, pb: PB, cam: [.5, 1], walls: SH.walls, hid: SH.hid, lay: LAY, N: 10, W: 10, rev: 1,
+  outs: [SH.outs], noPlace: SH.noPlace, f4: ["almari", "kipas", "mejalipat"], margin: .25, shift: {}, shiftAll: { almari: [0, .3], bed: [0, -.22], bangku: [-.12, 0], toilet: [-.17, 0] }, door: SH.door, spare: SH.spare, /* hf201 (§330): no autoZoom: the whole room fits the width of the phone at 1x (the camera is fitted to the room picture), 2x showed only half of it */
   name: V.n + " 3D", ico: V.ico, cardTitle: V.n + ", potongan terbuka",
   desc: "Bilik sewa murah seperti model: satu bilik dengan tilam lantai, almari kecil, kipas berdiri, meja rendah dengan bangku, bilik air di sudut belakang kanan dengan tandas dan pancuran, pintu di hadapan. Semua perabot boleh dialih, dipusing dan dijual dalam Bina.",
   only: "Rumah ini hanya untuk " + V.n + " (model 3D).", oneFloor: "Rumah ini hanya untuk " + V.n + " setingkat."
@@ -45201,7 +45205,7 @@ try {
    N = 10; S.gridN = 10; S.cutsN = 10;
    delete S.estateOwned; delete S.luxury; delete S.luxLevel;
    if (h === "k3d") { S.area = "kampung"; S.style = "kampung"; delete S.htype; r = K3.apply(true) } else { S.area = "bandar"; S.style = "terrace"; S.htype = ht || h.def.htype; r = h.apply("auto") }
-   if (r === true) { levels = h === "k3d" ? 1 : (S.levels || h.levels || 1); const pb = putBack(h === "k3d" ? null : h, stash, levels); babies(); S.view = 0; LM.last = (h === "k3d" ? "k3d" : h.def.id) + " " + pb.back + "/" + pb.n + " +RM" + pb.cash }
+   if (r === true) { levels = h === "k3d" ? 1 : (S.levels || h.levels || 1); const sw = h !== "k3d" && h.def && /^(mr3d|sd3d|mw3d)$/.test(h.def.id) && !(HF.sewa3d330 && HF.sewa3d330.on === false), pb = sw ? { back: 0, cash: (HF.sewa3d330 && HF.sewa3d330.refund && !S.freeBuild) ? Math.round(stash.reduce((a, o) => a + price(o), 0) * .6) : 0, n: stash.length } : putBack(h === "k3d" ? null : h, stash, levels);   /* hf201 (§330): a rented room is laid from the table of its tier only; the old home's pieces are not put back in it */ if (sw && pb.cash) S.money += pb.cash; babies(); S.view = 0; LM.last = (h === "k3d" ? "k3d" : h.def.id) + " " + pb.back + "/" + pb.n + " +RM" + pb.cash }
   } catch (e) { r = String(e && e.message || e) }
   finally { if (quiet) { renderAll = stubs.renderAll; renderTop = stubs.renderTop; renderFloors = stubs.renderFloors; resize = stubs.resize; redrawNow = stubs.redrawNow; diary = stubs.diary; sfx = stubs.sfx } quietToasts = q0; DOOR.x = d0.x; DOOR.y = d0.y }
   if (r !== true) { restore(sn); N = N0; return r }
@@ -52093,6 +52097,7 @@ try {
    const T = tierOf(tk), pu = pickUnit(g.w); if (!pu) { toast("Semua bilik penuh. Cuba pilihan rumah yang lain."); return null }
    const was = areaOf(S.home);
    S.area = "bandar"; S.htype = T.ht; S.style = "terrace"; S.view = 0; S.addr = addrOf(g.w, pu.u.n); S.wallTint = HT[T.ht].tint; S.walls = S.walls || [[], []];
+   S.lm3 = undefined; delete S.sw330;   /* hf201 (§330): the room of the tier is laid by §178 at once (the first house of a new game only set S.htype: the model was never laid and the old starter home stood there, the plot with its fence, with its pieces) */
    if (was !== "bandar") setTimeout(() => { try { seedTown() } catch (e) { fail(e) } }, 600);
    take(pu, T); setRent(pu, T);
    return { w: g.w, txt: `Bilik sewa ${T.n}, ${S.addr}` };
@@ -52163,7 +52168,7 @@ try {
 #hfrumah .blk{margin:8px 0 0;padding:8px 10px;border-radius:12px;background:#eef3f6;font:600 12px/1.4 system-ui;color:#2f4452}</style>
 <div class="sw" role="img" aria-label="Bangunan bilik sewa ${esc(D.nm)}">${bldSVG(w, mine)}<div class="rr"><img src="img/rumah/${T.pic}-bg.webp" alt="" loading="lazy"></div></div>
 <div class="tier" role="group" aria-label="Jenis bilik sewa">${chips}</div><p class="blk">${who}</p>
-<div class="facts"><span>1<small>bilik (4.9 × 5.2 m)</small></span><span>1<small>bilik air</small></span><span>${rmf(wk)}<small>sewa seminggu</small></span></div>
+<div class="facts"><span>1<small>bilik (${(() => { try { const d = window.RKHF.sewaDim[T.k]; return (d.nc * .7057).toFixed(1) + " × " + (d.nr * .7429).toFixed(1) } catch (e) { return "kecil" } })()} m)</small></span><span>1<small>bilik air</small></span><span>${rmf(wk)}<small>sewa seminggu</small></span></div>
 <ul class="pt"><li>Bangunan dibuka dan diuruskan oleh ${MAJ}</li><li>Anda penyewa: sewa ${rmf(wk)} dipotong setiap Isnin pagi, tiada cukai rumah</li><li>Aduan dan pembaikan dibuat oleh Majlis, percuma</li><li>Blok lelaki dan blok wanita diasingkan; penyewa lain sejantina</li><li>Mahu jadi tuan rumah? Beli bangunan ini nanti di 💼 Hartanah</li></ul>${btn}
 <p class="note"><b>Boleh tukar nanti?</b> Boleh. Pindah ke rumah lain bila-bila masa; bilik sewa dilepaskan dan sewa berhenti. ${st ? "" : dep ? `Menyewa bilik baharu perlu deposit dua minggu sewa.` : ""}</p>`
  };
@@ -52397,56 +52402,80 @@ try {
  }
 } catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
 
-/* ---------- §282 (hf169, interior Bilik sewa ikut susun atur lama; owner: "Hiasan dalaman bilik sewa mesti berpandukan susun atur interior lama ... tetapi guna perabot 3D yang baharu"). ONLY the three rented-room houses (sewamr / sewasd / sewamw = model houses mr3d / sd3d / mw3d, §175, §176): no other house is touched
-   (Istana, Kampung, Berkembar, Flat PPR, Apartmen, Banglo, Bunian and the plain teres keep their sets, and RLAY / the old Hias sheet of the other houses stay as they were).
-   WHAT WAS THERE: the pieces of a rented room were laid as the three owner models have them (§175 / §176: kitchen along the back wall, the desk or the sofa-TV zone in the front right, the bed in the front left). The OLD interior of a rented room is the plan of the room editor of the rental building (§160, hf135-hf136, "Rumah Kita - Bilik 101": PK s / m / l, a 5 x 5 or 6 x 6 room, i along the back wall, j along the left wall, the bathroom
-   in the back right corner): Murah (Retro): the wardrobe in the back left corner, the floor mattress on the left wall, the fan in the middle, the low table with its stool toward the right; Sederhana (Japandi): the bed in the back left corner, wardrobe and small kitchen on the left wall, the desk on the back wall by the bathroom, middle open; Mewah (Butik Moden):
-   the big bed in the back left corner, the TV on the left wall with the L sofa facing it two tiles away (a straight line), the kitchen on the left wall at the front with the dining table beside it, the office desk on the back wall by the bathroom, the air conditioner on the left wall.
-   NOW: the SAME positions (grid i, j -> x, y of the 7 x 7 room, the bathroom corner kept as it is) with the NEW 3D pieces: only the pieces that the room's own 3D atlas has (img/perabot/mr3d, sd3d, mw3d: baked from 3D, §175 / §176), never a piece drawn in code. The old pieces that the new atlas has no sprite for are not added (Sederhana: the ceiling fan is the hung air conditioner of the model; Mewah:
-   the office desk and chair, the wardrobe and the lamps are left out: nothing extra is bought). Every piece keeps 0.25 tile from the right and front walls, the sofa faces the TV in a straight line, nothing shuts the door or a way through (tools/qa bilikSewa3d_* cover this). The set is the laying of a new room (Pilih rumah, Tukar rumah, Pasang in Bina) and "Set pelan 3D" of Hias (the sheet of §250); "Kekalkan perabot saya" moves the player's own pieces to the nearest valid tiles, nothing is sold
-   or thrown away, free. A room already laid keeps what it has until the player asks Hias. RKHF.sewaInterior282.on = false: the layouts of §175 / §176 (the owner models). Saves: none (the flag is read when a room is laid). ---------- */
+/* ---------- §330 (hf201, interior Bilik sewa 3D BAHARU, tiga tahap; owner: "interior masih guna perabot lama" -> "buat interior 3D baharu yang berbeza untuk Murah, Sederhana, Mewah, buang semua perabot lama dan susun atur lama, guna HANYA perabot 3D"). ONLY the three rented-room houses (sewamr / sewasd / sewamw = mr3d / sd3d / mw3d, §175 / §176); no other house is touched.
+   WHY IT LOOKED OLD (found with tools/qa/scenes/sewa3d201.mjs and the screenshot of a Mewah room): (1) the first house of a new game (Pilih rumah > Bilik sewa, §270 X.start) only sets S.htype: the room was laid later by §178 (LM.lay), which put EVERY piece of the old starter home back on the nearest valid tile (putBack, up to 40 pieces, the rest traded in): the old wardrobes, beds, fridge, fans and tables of the classic house stood in the little room, with the new set under them; (2) §282 (hf169) laid "the old plan of the rental building editor" (§160) with the new sprites (a getter on def.lay, the OLD table, a Hias wrapper that moved the player's pieces), so even a clean room had the old plan, not a plan of its own.
+   NOW: ONE table per tier (the lay of the three houses, §175 / §176: Murah mr3d, Sederhana sd3d, Mewah mw3d), made of the sprites that the room's own atlas has (img/perabot/mr3d, sd3d, mw3d: baked from 3D) and nothing else; §282 and every other old layout of these rooms are deleted (the getter, the OLD table, the Hias wrapper); §178 does not put the old home's pieces back in a rented room any more (RKHF.sewa3d330.on = false: as before). The room is filled from that table when it is rented (X.start, X.move = moveToTown), when "Set pelan 3D" of Hias is pressed (§250, free) and when the tier is changed (moveToTown to another tier trades the old room's pieces in as it always did).
+   MIGRATION (a save with a rented room, once, S.sw330 = 1 per home): the pieces that stand where an earlier initial layout put them (the models of §175 / §176 or the plan of §282: LEGACY below) and every piece whose type the room has no 3D sprite for (it would be drawn with an old painting) go (traded in at 60%, as every old piece in the game); the new set is laid; the pieces the player added are kept and moved to the nearest valid tile (HF.hiasKeep251). A piece of the player that stands exactly where an old layout stood cannot be told from it and is replaced; extra pieces of a type the room has are kept (Hias > Set pelan 3D, free, clears the room to the plan). Saves: S.sw330 (HOMEF).
+   TIERS: Murah (RM 90): floor mattress, small wardrobe, standing fan, low table with a stool, bathroom corner. Sederhana (RM 200): single bed, wardrobe, desk with its chair, air conditioner, a kitchenette (hob, fridge) and a small dining table. Mewah (RM 350): king bed with two lamps, wardrobe, air conditioner, kitchenette with a fridge, a small dining table, the TV with the L sofa facing it and the coffee table in one line, a plant, the bath tub in the bathroom corner. Each tier has its own SMALL shell drawn from code (§175 HF.sewaDim: Murah 5 x 4 tiles = 3.5 x 3.0 m, Sederhana 5 x 5 = 3.5 x 3.7 m, Mewah 6 x 6 = 4.2 x 4.5 m, a tile 0.7057 x 0.7429 m; before it was 7 x 7 = 4.94 x 5.2 m for all three); the more expensive room is a little bigger and has more in it. A save with the old big shell: the walls are re-drawn (HF.hiasKeep251 resets the walls to the plan), the pieces of the player outside the small room are moved inside, people step out to the nearest free tile. ---------- */
 try {
  const HF = window.RKHF || (window.RKHF = { err: 0 }), MH = HF.mh, fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };
  if (!MH) throw new Error("mh");
- const Q = HF.sewaInterior282 = HF.sewaInterior282 || { on: true };
+ const Q = HF.sewa3d330 = HF.sewa3d330 || { on: true, n: 0 };
  const on = () => Q.on !== false && Q.on !== 0;
- /* [type, x, y, facing, mh, floor] as in §175 / §176; the old plan in the grid of the 7 x 7 room (the bathroom: toilet (5, 1), shower (5, 0), bath tub (5, 2) as before) */
- const OLD = {
-  mr3d: [["almari", 0, 0, "y+"], ["bed", 0, 2], ["kipas", 2, 3, "y+"], ["mejalipat", 4, 4, "y+"], ["bangku", 3, 4], ["toilet", 5, 1], ["shower", 5, 0]],
-  sd3d: [["bed", 0, 0], ["almari", 0, 2, "x+"], ["aircond", 0, 3, "x+"], ["stove", 0, 4, "x+"], ["fridge", 0, 5, "x+"], ["mejabelajar", 2, 0, "y+"], ["toilet", 5, 1], ["shower", 5, 0]],
-  mw3d: [["kingbed", 0, 0], ["tv", 0, 2, "x+"], ["sofa", 3, 2, "x-"], ["aircond", 0, 4, "x+"], ["stove", 0, 5, "x+"], ["fridge", 0, 6, "x+"], ["dining", 2, 4], ["bathtub", 5, 2], ["toilet", 5, 1], ["shower", 5, 0]]
+ const IDS = ["mr3d", "sd3d", "mw3d"], TN = { mr3d: "Murah", sd3d: "Sederhana", mw3d: "Mewah" };
+ Q.IDS = IDS; Q.TN = TN;
+ /* where the earlier initial layouts stood [type, x, y]: §175 / §176 (the models) and §282 (the plan of the rental editor); used ONLY to tell them from the player's own pieces in the migration */
+ const LEGACY = {
+  mr3d: [["almari", 1, 0], ["bed", 1, 2], ["kipas", 3, 1], ["mejalipat", 4, 4], ["bangku", 5, 5], ["almari", 0, 0], ["bed", 0, 2], ["kipas", 2, 3], ["bangku", 3, 4], ["mejalipat", 4, 4], ["toilet", 5, 1], ["shower", 5, 0]],
+  sd3d: [["almari", 0, 2], ["aircond", 0, 0], ["bed", 1, 4], ["stove", 2, 1], ["fridge", 3, 1], ["dining", 3, 3], ["mejabelajar", 5, 5], ["bed", 0, 0], ["aircond", 0, 3], ["stove", 0, 4], ["fridge", 0, 5], ["mejabelajar", 2, 0], ["toilet", 5, 1], ["shower", 5, 0]],
+  mw3d: [["almari", 0, 4], ["aircond", 0, 0], ["kingbed", 1, 4], ["lamp", 0, 3], ["lamp", 2, 4], ["stove", 2, 1], ["fridge", 3, 1], ["dining", 3, 3], ["sofa", 3, 5], ["mejakopi", 4, 5], ["tv", 5, 5], ["plant", 5, 3], ["bathtub", 5, 2], ["toilet", 5, 1], ["shower", 5, 0], ["kingbed", 0, 0], ["tv", 0, 2], ["sofa", 3, 2], ["aircond", 0, 4], ["stove", 0, 5], ["fridge", 0, 6], ["dining", 2, 4]]
  };
- Q.OLD = OLD; Q.NEW = {};
- for (const id in OLD) {
-  const h = MH.houses[id]; if (!h || !h.def) continue;
-  const d = h.def; let cur = d.lay; Q.NEW[id] = cur;
-  try { Object.defineProperty(d, "lay", { configurable: true, enumerable: true, get() { return on() ? OLD[id] : cur }, set(v) { cur = v; Q.NEW[id] = v } }) } catch (e) { fail(e) }
- }
- /* "Set pelan 3D" of Hias in a rented room: the plan's pieces are laid free, but the player's own pieces are MOVED (a piece of a kind the plan has goes to the plan's place), none is sold or thrown away; what does not fit stays on the nearest valid tile (HF.hiasKeep251) */
- const sewaOn = f => { try { const h = HF.hOn251 && HF.hOn251(f); return h && OLD[h.def.id] ? h : null } catch (e) { return null } };
- if (typeof HF.hiasSet251 === "function" && !HF.hiasSet282) {
-  const hs = HF.hiasSet251; HF.hiasSet282 = 1;
+ Q.LEGACY = LEGACY;
+ const sewaOn = f => { try { const h = HF.hOn251 && HF.hOn251(f || 0); return h && IDS.includes(h.def.id) ? h : null } catch (e) { return null } };
+ const hasSprite = (h, t) => { try { return Object.keys(h.def.fp || {}).some(k => k === t + "|-" || k.indexOf(t + "|") === 0) } catch (e) { return true } };
+ const price = t => { try { return ITEMS[t] ? ITEMS[t].price : 0 } catch (e) { return 0 } };
+ const isCrib = o => o.type === "crib" && (S.sims || []).some(b => isBaby(b) && b.crib === o.id);
+ /* the one function that fills the room of a tier: the pieces of the table h.def.lay are laid (free); own = true keeps the player's pieces (migration), false clears the room (Hias Set pelan 3D) */
+ Q.isi = (h, own) => {
+  try {
+   if (!h || !IDS.includes(h.def.id)) return null;
+   const f = 0, lay = h.def.lay.filter(a => (a[5] || 0) === f), mine = (S.objs || []).filter(o => (o.f || 0) === f && !o.mh && !isCrib(o));
+   let gone = mine;
+   if (own) { const L = (LEGACY[h.def.id] || []); gone = mine.filter(o => !hasSprite(h, o.type) || L.some(a => a[0] === o.type && a[1] === o.x && a[2] === o.y)) }
+   const ids = new Set(gone.map(o => o.id)), trade = own ? Math.round(gone.filter(o => !hasSprite(h, o.type)).reduce((a, o) => a + price(o.type), 0) * .6) : 0;
+   S.objs = (S.objs || []).filter(o => !ids.has(o.id));
+   for (const s2 of S.sims || []) { s2.queue = (s2.queue || []).filter(q => !ids.has(q.obj)); if (s2.cur && ids.has(s2.cur.obj)) { try { cancelCur(s2) } catch (er) { } } if (s2.f === f) s2.path = [] }
+   S.hfBedFit = S.hfBedFit || {};
+   const fresh = [];
+   for (const a of lay) {
+    if (a[0] === "crib") continue;
+    if (S.objs.some(o => (o.f || 0) === f && o.mh && o.type === a[0] && o.x === a[1] && o.y === a[2])) continue;
+    const o = { id: S.nextId++, type: a[0], x: a[1], y: a[2], f }; if (typeof a[3] === "string") { if (a[3] !== "y+") o.kr = a[3] } else if (a[3]) o.rot = 1; if (a[4]) o.mh = a[4]; fresh.push(o); if (/bed$/.test(o.type)) S.hfBedFit[o.id] = 1
+   }
+   S.objs = fresh.concat(S.objs);   /* the plan first: a piece of the player that stands on a tile of the plan is the one that moves (HF.hiasKeep251 below) */
+   if (trade && !S.freeBuild) S.money += trade;
+   let r = null; try { r = HF.hiasKeep251 ? HF.hiasKeep251(f) : null } catch (e) { fail(e) }
+   Q.last = { id: h.def.id, laid: lay.length, gone: gone.length, trade, moved: r && r[0] || 0 };
+   return Q.last
+  } catch (e) { fail(e); return null }
+ };
+ /* "Set pelan 3D" of Hias in a rented room: the room is filled from the table of its tier (free, only 3D) */
+ if (typeof HF.hiasSet251 === "function" && !HF.hiasSet330) {
+  const hs = HF.hiasSet251; HF.hiasSet330 = 1;
   HF.hiasSet251 = function (f) {
    let h = null; try { h = on() && !S.visiting ? sewaOn(f) : null } catch (e) { fail(e) }
    if (!h) return hs.apply(this, arguments);
-   try {
-    const lay = h.def.lay.filter(a => (a[5] || 0) === f), onF = o => (o.f || 0) === f;
-    const crib = o => o.type === "crib" && (S.sims || []).some(b => isBaby(b) && b.crib === o.id);
-    const pool = (S.objs || []).filter(o => onF(o) && !crib(o) && !o.mh), used = new Set(); let laid = 0, fresh = 0;
-    S.hfBedFit = S.hfBedFit || {};
-    for (const a of lay) {
-     if (a[0] === "crib") continue;
-     let o = pool.find(q => !used.has(q.id) && q.type === a[0]); if (o) used.add(o.id); else { o = { id: S.nextId++, type: a[0], f }; S.objs.push(o); fresh++ }
-     o.x = a[1]; o.y = a[2]; delete o.kr; delete o.rot; if (typeof a[3] === "string") { if (a[3] !== "y+") o.kr = a[3] } else if (a[3]) o.rot = 1; if (a[4]) o.mh = a[4]; if (/bed$/.test(o.type)) S.hfBedFit[o.id] = 1; laid++
-    }
-    for (const s2 of S.sims || []) if (s2.f === f) s2.path = [];
-    const extra = pool.filter(o => !used.has(o.id)).length, r = HF.hiasKeep251(f);
-    try { toast(`🪄 Bilik sewa kini ikut susun atur lama: ${laid} perabot disusun (percuma)${extra ? `, ${extra} perabot anda dialihkan ke petak sah, tiada yang dibuang` : ""}.`); sfx("coin"); diary("Hias bilik sewa: susun atur lama, perabot 3D baharu.") } catch (e) { }
-    Q.last = { laid, fresh, extra, moved: r && r[0] || 0 };
-    return true
-   } catch (e) { fail(e); return hs.apply(this, arguments) }
+   const r = hs.apply(this, arguments);
+   try { S.sw330 = 1; Q.last = { id: h.def.id, laid: h.def.lay.length, gone: -1, trade: 0, moved: 0 } } catch (e) { fail(e) }
+   return r
   };
  }
+ /* a room laid new (apply, any mode) is the plan already: nothing to migrate */
+ for (const id of IDS) { const h = MH.houses[id]; if (!h || h.apply330) continue; h.apply330 = 1; const ap = h.apply; h.apply = function () { const r = ap.apply(this, arguments); try { if (r === true && arguments[1] !== true) S.sw330 = 1 } catch (e) { fail(e) } return r } }
+ /* a save with a rented room: migrated once */
+ { try { if (typeof HOMEF !== "undefined" && !HOMEF.includes("sw330")) HOMEF.push("sw330") } catch (e) { fail(e) } }
+ setInterval(() => { try {
+   if (!on() || !S || S.visiting || S.view !== 0 || S.sw330 === 1 || !S.sims || !S.sims.length) return;
+   /* a save whose rented room never got its model (the old starter home and its plot with the fence stood there; S.lm3 was already 1): §178 lays the room of the tier now; the old home's pieces are traded in at 60% (once) and not put back */
+   { const MI = { sewamr: "mr3d", sewasd: "sd3d", sewamw: "mw3d" }, id = MI[S.htype]; if (id && S.area === "bandar" && S.dalaman !== id && S.lm3 > 0 && !(S.stair || (S.levels || 1) > 1) && S.home) {
+     const k = S.home + "|" + (S.addr || ""); Q.tried = Q.tried || {}; if ((Q.tried[k] || 0) < 2) { Q.tried[k] = (Q.tried[k] || 0) + 1; Q.refund = true; S.lm3 = undefined; delete S.sw330; Q.mig = (Q.mig || 0) + 1; setTimeout(() => { Q.refund = false }, 4000) } return } }
+   const h = sewaOn(0); if (!h || S.dalaman !== h.def.id || S.htype !== h.def.htype) return;
+   if (S.lm3 === 0 || S.lm3 === undefined) return;   /* §178 has not looked at the home yet */
+   S.sw330 = 1;
+   const r = Q.isi(h, true); if (!r) return;
+   Q.n++;
+   try { toast(`🛏️ Bilik sewa ${TN[h.def.id]} disusun semula dengan perabot 3D baharu: ${r.laid} perabot${r.gone ? `, ${r.gone} perabot lama diganti${r.trade ? ` (ditukar RM ${r.trade})` : ""}` : ""}. Perabot yang anda tambah dikekalkan; Hias > Set pelan 3D (percuma) untuk bilik kemas.`); diary(`Bilik sewa ${TN[h.def.id]}: perabot 3D baharu.`) } catch (e) { }
+  } catch (e) { fail(e) } }, 1900);
 } catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
 
 
@@ -52999,7 +53028,7 @@ try {
   render: st => {
    const q = st.qs[st.i]; if (!q) return "";
    return `<p class="rku-sub">${esc(st.head || "")} · Soalan ${st.i + 1} / ${st.qs.length}</p><p class="rku-q">${esc(q.q)}</p>
-   <div class="rku-ch">${q.ch.map((c, j) => `<button type="button" class="btn ${st.lock ? (c === q.a ? "ok" : st.pick === j ? "no" : "") : ""}" data-uk="a:${j}" ${st.lock ? "disabled" : ""}>${esc(c)}</button>`).join("")}</div>`
+   <div class="rku-ch">${q.ch.map((c, j) => `<button type="button" class="btn ${st.lock ? (c === q.a ? "ok" : st.pick === j ? "no" : "nx") : ""}" data-uk="a:${j}" ${st.lock ? "disabled" : ""}>${esc(c)}</button>`).join("")}</div>`
   },
   tap: (st, key, done) => {
    if (!/^a:\d+$/.test(key) || st.lock) return "none";
@@ -53596,6 +53625,791 @@ try {
  { const al = applyLoaded; applyLoaded = function () { const r = al.apply(this, arguments); try { if (ok()) setTimeout(() => { try { { const nm = nameOf(S.home); show(nm[0], S.sims, nm[1]) } } catch (e) { fail(e) } }, 0) } catch (e) { fail(e) } return r } }
  /* ---------- §323. The two pictures wait until the game is up and the browser is idle (they are fetched only for this screen; nothing is fetched at the first start) ---------- */
  setTimeout(() => { const go = () => { try { if (HF.loadingLot === false || lsOff()) return; if (navigator.connection && navigator.connection.saveData) return; for (const u of ["img/loading/pentas.webp", "img/loading/corak.webp"]) { const im = new Image(); im.decoding = "async"; im.src = u } } catch (e) { } }; window.requestIdleCallback ? requestIdleCallback(go, { timeout: 15000 }) : go() }, 12000)
+} catch (e) { fail(e) }
+
+/* ---------- §340. Kebun hf203 (pemilik: "Buat kebun rumah dan kebun luar ... orang pun saiz sama ... Tambah function kebun"; fungsi disenaraikan di guide/kebun-fungsi.md) ----------
+   Bendera RKHF.kebunTab (lalai true; false = skrin kebun lama sahaja, tiada tab, tiada tangki air). The one kebun screen of §110 (home kebun, HF.kebunRumah) and the Kebun Buah Harmoni of hf174 (the kebun luar, HF.kebunBuah) get, from here:
+   - five tabs in the panel (Tanam, Bakul, Pasar, Kebun, Belajar); on a wide screen the panel stands to the right of the garden, on a phone it is under it. Tanam: a list of seeds (price, hours, harvest); Bakul: the basket with a sell button for each crop and
+     the old buttons (dapur, makan, hias, jual); Kebun: tangki air, kanta pembesar, buku serangga, tambah petak, and the way to the other kebun.
+   - tangki air: 3000 ml, 100 ml a petak watered (siram, siram semua, a tap on a dry petak); empty = no watering until "Isi air" (Kebun tab); rain fills it.
+   - bintang and tahap (S.hfKbX.st): stars from a Kad Sains (the first time a crop is planted), a kanta pembesar answer, a quiz answer, a pasar customer served exactly, one star for every 8 pieces harvested, Tips Atuk once a day; a tahap pays a little.
+   - kanta pembesar: a small creature (ulat, siput, lebah, rama-rama, cacing, kumbang kura-kura; painted on Hugging Face) turns up in the kebun; tap it: kawan or perosak? Always explained, never punished; Buku Serangga keeps the ones met.
+   - Pasar tani: once a day per kebun, up to 3 customers who want what is in the basket and pay with a big note; the baki is a three-choice question; right = full price + tip + a star, wrong or Langkau = 90 % (the same price as "Jual"). Customers painted on Hugging Face.
+   - Belajar: a quiz of Atuk (matematik kebun, haiwan dan sains), always with Langkau; at most 6 stars a day from quiz.
+   Cooking is the game's own (the Dapur button sends sayur to the pantry, the dishes are cooked in the house kitchen, §112). Save: S.hfKbX = {st, wl, hv, sc:{crop:1}, bug:{key:n}, pd:{rmh,luar}, ps, qd, qn, td} (optional, healed). Tests: tools/qa/scenes/kebun203.mjs. ---------- */
+try {
+ if (!HF.kebunRumah || !HF.kebunBuah) throw new Error("§340: §110 tiada");
+ if (HF.kebunTab === undefined) { let v = true; try { v = localStorage.getItem("rkhf_kebuntab") !== "0" } catch (e) { } HF.kebunTab = v }   /* localStorage rkhf_kebun = 0 turns it off from the start (the old scenes) */
+ const f3 = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §340", e) } catch (x) { } };
+ const on = () => HF.kebunTab !== false;
+ const fin = v => typeof v === "number" && isFinite(v), obj = v => !!v && typeof v === "object" && !Array.isArray(v);
+ const rmv = v => "RM " + (Math.round(v * 100) / 100).toLocaleString("en-MY", { minimumFractionDigits: Math.round(v * 100) % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+ const c2 = v => Math.round(v * 100) / 100;
+ const TB = /*KEBUN203:tab*/ {"makhluk":{"sz":[541,56],"p":[[0,0,142,56],[144,0,90,56],[236,0,47,56],[285,0,79,56],[366,0,74,56],[442,0,97,56]]},"orang":{"sz":[312,150],"p":[[0,0,62,150],[64,0,63,150],[129,0,62,150],[193,0,61,150],[256,0,54,150]]}} /*END:kebun203*/;
+ const IMX = "img/kebun-satu/", VX = "?v=hf203", CAP = 3000, WCOST = 100;
+ const box = () => document.getElementById("hfkbr");
+ const eng = () => HF.kebunRumah.on() ? HF.kebunRumah : HF.kebunBuah.on() ? HF.kebunBuah : null;
+ const ekey = e => e === HF.kebunRumah ? "rmh" : "luar";
+ const today = () => { try { return dayIdx() } catch (x) { return 0 } };
+ const rainy = () => { try { return !!(S.weather && /hujan|ribut|rain|storm/i.test(String(S.weather.type || S.weather.k || ""))) } catch (x) { return false } };
+ const X = () => {
+  let x = S.hfKbX; if (!obj(x)) x = S.hfKbX = {};
+  if (!fin(x.st) || x.st < 0) x.st = 0; if (!fin(x.wl) || x.wl < 0 || x.wl > CAP) x.wl = fin(x.wl) && x.wl > CAP ? CAP : (x.wl === undefined ? CAP : 0); if (!fin(x.hv) || x.hv < 0) x.hv = 0;
+  if (!obj(x.sc)) x.sc = {}; if (!obj(x.bug)) x.bug = {}; if (!obj(x.pd)) x.pd = {}; if (!fin(x.ps)) x.ps = 0; if (!fin(x.qd)) x.qd = -1; if (!fin(x.qn)) x.qn = 0; if (!fin(x.td)) x.td = -1;
+  return x
+ };
+ /* tahap from stars: tahap L needs 8 * L stars more; returns {L, pct} */
+ const lvlOf3 = st => { let L = 1, r = st; while (r >= 8 * L) { r -= 8 * L; L++ } return { L, pct: Math.floor(100 * r / (8 * L)) } };
+ const spr = (k, i, h) => { const t = TB[k]; if (!t || !t.p || !t.p[i]) return ""; const p = t.p[i], z = h / p[3]; return `<span class="k3s" style="width:${Math.round(p[2] * z)}px;height:${h}px;background:url(${IMX}${k}.webp${VX}) -${Math.round(p[0] * z)}px -${Math.round(p[1] * z)}px/${Math.round(t.sz[0] * z)}px ${Math.round(t.sz[1] * z)}px no-repeat"></span>` };
+ const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
+ const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+ document.head.insertAdjacentHTML("beforeend", `<style id="hf-k3">
+#hfkbr .kb.k3 .pn{max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#hfkbr .k3t{display:flex;gap:4px;margin-bottom:5px}
+#hfkbr .k3t button{flex:1;min-width:0;min-height:44px;border:2px solid #cfd9b9;border-radius:12px;background:#f3f7ea;font:800 11.5px system-ui;color:#2f4b2a;cursor:pointer;padding:0 1px;line-height:1.15}
+#hfkbr .k3t button.on{background:#2c6b4a;border-color:#2c6b4a;color:#fff}
+#hfkbr .pn[data-k3tab] .ac button{display:none}
+#hfkbr .pn[data-k3tab=tanam] .ac button[data-ac=siramall],#hfkbr .pn[data-k3tab=tanam] .ac button[data-ac=tuaiall]{display:block}
+#hfkbr .pn[data-k3tab=bakul] .ac button[data-ac=dapur],#hfkbr .pn[data-k3tab=bakul] .ac button[data-ac=buah],#hfkbr .pn[data-k3tab=bakul] .ac button[data-ac=hias],#hfkbr .pn[data-k3tab=bakul] .ac button[data-ac=rehat],#hfkbr .pn[data-k3tab=bakul] .ac button[data-ac=jual]{display:block}
+#hfkbr .pn[data-k3tab=kebun] .ac button[data-ac=petak]{display:block}
+#hfkbr .pn[data-k3tab] .ac{grid-template-columns:repeat(auto-fit,minmax(86px,1fr))}
+#hfkbr .pn[data-k3tab=pasar] .ac,#hfkbr .pn[data-k3tab=belajar] .ac{display:none}
+#hfkbr .pn[data-k3tab]:not([data-k3tab=tanam]) .tl,#hfkbr .pn[data-k3tab]:not([data-k3tab=tanam]) .gt,#hfkbr .pn[data-k3tab] .sd,#hfkbr .pn[data-k3tab]:not([data-k3tab=tanam]) .bk{display:none!important}
+#hfkbr .k3c{margin-top:5px;display:flex;flex-direction:column;gap:5px}
+#hfkbr .k3r{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #e0d6bd;border-radius:12px;padding:5px 8px;min-height:50px}
+#hfkbr .k3r.on{border-color:#2c6b4a;background:#eaf4df}
+#hfkbr .k3r .tx{flex:1;min-width:0;font:700 12.5px system-ui;color:#2c2a22;line-height:1.25}
+#hfkbr .k3r .tx small{display:block;font:600 10.8px system-ui;color:#6b604b}
+#hfkbr .k3r button,#hfkbr .k3b{min-height:40px;border:0;border-radius:999px;background:#2c6b4a;color:#fff;font:800 12px system-ui;padding:0 14px;cursor:pointer}
+#hfkbr .k3b.o{background:#8a6a2a}#hfkbr .k3b.w{background:#2f6f94}#hfkbr .k3b.g{background:#e9efdc;color:#2f4b2a;border:1.5px solid #b9d6a0}#hfkbr .k3b[disabled]{opacity:.45}
+#hfkbr .k3ic{position:relative;width:46px;height:46px;flex:none;overflow:hidden}
+#hfkbr .k3ic .sp{position:absolute;left:50%;bottom:0;transform:translateX(-50%) scale(.42);transform-origin:50% 100%;background-repeat:no-repeat}
+#hfkbr .k3ic .em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px}
+#hfkbr .k3s{display:inline-block;vertical-align:bottom}
+#hfkbr .k3n{font:600 12px system-ui;color:#5b5238;padding:2px 4px}
+#hfkbr .k3m{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(24,36,24,.6);padding:12px}
+#hfkbr .k3m .cd{position:relative;background:#fffaf0;border-radius:18px;max-width:430px;width:100%;padding:14px 14px 12px;max-height:94%;overflow:auto;color:#2a2a22;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+#hfkbr .k3m h3{margin:0 0 6px;font:800 15px Georgia,serif}
+#hfkbr .k3m .qq{font:700 14px system-ui;margin:8px 0}
+#hfkbr .k3m .ct{display:flex;align-items:flex-end;gap:10px;margin-bottom:6px}
+#hfkbr .k3m .op{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+#hfkbr .k3m .op button{min-height:46px;border:2px solid #d9c9aa;border-radius:12px;background:#fff;font:800 13px system-ui;color:#2a2a22;cursor:pointer}
+#hfkbr .k3m .op button.ok{background:#b9e08f;border-color:#4e9a2c}#hfkbr .k3m .op button.no{background:#f1d2cf;border-color:#c9625a}
+#hfkbr .k3m .fb{margin-top:8px;padding:8px 10px;border-radius:12px;background:#eef6e6;font:600 12.5px system-ui;line-height:1.35}
+#hfkbr .k3m .row{display:flex;gap:6px;margin-top:8px}#hfkbr .k3m .row .k3b{flex:1}
+#hfkbr .k3m .x{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:50%;border:0;background:#eee6d2;font-size:16px;cursor:pointer}
+#hfkbr .k3m .med{width:120px;height:120px;border-radius:50%;border:5px solid #8a6a3a;background:#dfeccf;display:flex;align-items:center;justify-content:center;margin:2px auto 6px}
+#hfkbr .k3m .stg4{display:flex;align-items:flex-end;justify-content:space-around;background:#e3efd3;border-radius:12px;padding:6px 4px;min-height:96px;margin:6px 0}
+#hfkbr .k3m .stg4 .k3ic{width:64px;height:84px}#hfkbr .k3m .stg4 .k3ic .sp{transform:translateX(-50%) scale(.62)}
+#hfkbr .k3bug{position:absolute;z-index:8;pointer-events:auto;cursor:pointer;animation:k3bg .9s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+#hfkbr .k3bug::before{content:"";position:absolute;inset:-14px}
+#hfkbr .k3bug::after{content:"🔍";position:absolute;right:-12px;top:-14px;font-size:17px}
+@keyframes k3bg{50%{margin-top:-3px}}
+@media (min-width:640px) and (orientation:landscape){
+#hfkbr .kb.k3{max-width:none;flex-direction:row}
+#hfkbr .kb.k3 .stg{flex:1 1 auto;min-width:0}
+#hfkbr .kb.k3 .pn{flex:0 0 min(340px,42vw);max-height:none;border-radius:0;box-shadow:-4px 0 14px rgba(0,0,0,.22)}
+#hfkbr .kb.k3 .top{right:min(340px,42vw)}
+#hfkbr .kb.k3 .grid.c3{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+#hfkbr .kb.k3 .k3m{right:min(340px,42vw)}
+#hfkbr .kb.k3 .pop{right:calc(min(340px,42vw) + 14px)}
+}
+</style>`);
+ /* ---------- state of the open screen ---------- */
+ let T = "tanam", M = null, BG = null, bugT = 0, iv = 0;
+ const kb = () => { const b = box(); return b && b.querySelector(".kb.k3") };
+ const pop = (msg, ms) => { try { const p = box().querySelector(".pop"); if (!p) return; p.textContent = msg; p.hidden = false; clearTimeout(pop.t); pop.t = setTimeout(() => { try { p.hidden = true } catch (x) { } }, ms || 2200) } catch (x) { f3(x) } };
+ const refresh = () => { try { const e = eng(), F = e && e.state(), b = box(); if (!F || !b) return; const t = b.querySelector(`[data-tool="${F.tool}"]`); if (t) t.click() } catch (x) { f3(x) } };
+ const star = (n, why) => {
+  const x = X(), a = lvlOf3(x.st).L; x.st += n; const b = lvlOf3(x.st).L;
+  if (b > a) { const bon = 5 * b; S.money += bon; pop(`⭐ Tahap ${b}! Hadiah ${rmv(bon)}.`, 2800) }
+  try { sfx("coin") } catch (e2) { }
+ };
+ const sfx3 = k => { try { sfx(k) } catch (e) { } };
+ /* ---------- Kad Sains, kanta, kuiz, pasar: one modal at a time ---------- */
+ const modal = html => { const k = kb(); if (!k) return; let m = k.querySelector(".k3m"); if (!m) { m = document.createElement("div"); m.className = "k3m"; k.appendChild(m) } m.innerHTML = `<div class="cd">${html}</div>`; };
+ const closeM = () => { const k = kb(); const m = k && k.querySelector(".k3m"); if (m) m.remove(); M = null; refresh(); k3render() };
+ const FACT = {
+  kangkung: "Kangkung suka air. Batangnya berongga supaya ringan dan cepat tumbuh.", bayam: "Bayam cepat tumbuh dan kaya zat besi. Petik daun muda dahulu.", sawi: "Sawi masak dalam beberapa minggu. Bunga kuningnya disukai lebah.",
+  timun: "Timun menjalar dan berpaut pada kayu dengan sulur halus.", kacang: "Akar kacang panjang menambah baja semula jadi (nitrogen) dalam tanah.", cili: "Cili berbunga putih kecil. Lebah membantu bunganya menjadi buah.",
+  terung: "Bunga terung ungu. Buahnya berkilat bila sudah masak.", bendi: "Bendi suka cuaca panas. Petik selalu supaya terus berbuah.", tomato: "Tomato perlu kayu penegak supaya batangnya tidak patah.",
+  lobak: "Lobak merah membesar di bawah tanah. Hanya daunnya yang nampak.", serai: "Serai hidup berumpun. Bahagian putih di pangkal yang kita guna.", pandan: "Daun pandan wangi dan boleh dipetik berkali-kali.",
+  kunyit: "Kunyit ialah batang di bawah tanah (rizom) yang berwarna jingga.", limau: "Daun limau purut berganda dua dan sangat wangi.", pisang: "Batang pisang sebenarnya pelepah daun yang bersusun.",
+  betik: "Betik cepat berbuah. Isinya jadi jingga bila masak.", jambu: "Jambu batu kaya dengan vitamin C.", kelapa: "Pokok kelapa lambat berbuah, tetapi air kelapa muda menyegarkan.",
+  nanas: "Nanas tumbuh daripada jambul buah yang ditanam semula.", tembikai: "Tembikai menjalar di tanah dan hampir semuanya air.", matahari: "Bunga matahari menghadap cahaya sepanjang hari.",
+  durian: "Durian berbuah dalam musim buah dan jatuh bila sudah masak.", rambutan: "Rambutan berbuah lebat dalam musim buah.", naga: "Buah naga ialah kaktus yang memanjat dan berbunga waktu malam."
+ };
+ const FACTG = { s: "Sayur perlu air setiap hari dan cahaya matahari.", h: "Herba menambah bau harum pada masakan.", b: "Pokok buah memerlukan masa lebih lama, tetapi berbuah semula.", f: "Bunga memanggil lebah dan rama-rama yang membantu pendebungaan.", p: "Pokok besar sabar menunggu musimnya, kemudian berbuah banyak.", k: "Pokok kecil cepat berbuah dan senang dijaga.", m: "Tanaman rumpun ini membesar dekat tanah." };
+ const sainsCard = (e, id) => {
+  const c = e.CI[id]; if (!c) return false; const x = X(); x.sc[id] = 1;
+  const sp = i => { try { const s = HF.kebunBuah.sprite(id, i); return s ? `<span class="k3ic">${s}</span>` : `<span class="k3ic"><span class="em">${i ? c.e : "🌱"}</span></span>` } catch (z) { return "" } };
+  M = { t: "sains", id };
+  modal(`<h3>📖 Kad Sains: ${esc(c.nm)}</h3><div class="stg4">${[0, 1, 2, 3].map(sp).join("")}</div><div class="k3n" style="display:flex;justify-content:space-around"><span>Benih</span><span>Tunas</span><span>Membesar</span><span>Berbuah</span></div><div class="fb">${esc(FACT[id] || FACTG[c.k] || "Tumbuhan perlu air, cahaya dan tanah yang baik.")}</div><div class="row"><button type="button" class="k3b" data-k3="faham">Faham ✓ +1 ⭐</button></div>`);
+  return true
+ };
+ const BUGS = [["ulat", "Ulat beluncas", 0, "p", "Ulat beluncas makan daun sehingga berlubang. Ulat ini nanti menjadi kepompong, kemudian rama-rama. Tangkap dan lepaskan jauh dari kebun."], ["siput", "Siput", 1, "p", "Siput makan pucuk dan daun muda waktu malam. Ambil dan jauhkan dari petak."],
+  ["lebah", "Lebah", 2, "k", "Lebah menghisap madu bunga dan membawa debunga. Tanpa lebah, cili dan timun tak jadi buah. Biarkan!"], ["rama", "Rama-rama", 3, "k", "Rama-rama membantu mendebungakan bunga. Ia tidak merosakkan tanaman. Biarkan."],
+  ["cacing", "Cacing tanah", 4, "k", "Cacing menggemburkan tanah dan membuat tanah subur. Kawan terbaik petani!"], ["kura", "Kumbang kura-kura", 5, "k", "Kumbang kura-kura makan kutu daun, perosak kecil. Ia membantu menjaga kebun."]];
+ const BEM = ["🐛", "🐌", "🐝", "🦋", "🪱", "🐞"];
+ const bugCard = i => {
+  const b = BUGS[i]; M = { t: "bug", i, ans: -1 };
+  modal(`<button type="button" class="x" data-k3="tutup" aria-label="Tutup">✕</button><h3>🔍 Kanta pembesar</h3><div class="med">${spr("makhluk", i, 86) || `<span style="font-size:64px">${BEM[i]}</span>`}</div><div class="qq" style="text-align:center">Haiwan ini kawan petani atau perosak tanaman?</div><div class="op"><button type="button" data-k3a="p">🐛 Perosak: tangkap</button><button type="button" data-k3a="k">💚 Kawan: biarkan</button></div><div class="fb" hidden></div><div class="row" hidden><button type="button" class="k3b" data-k3="faham2">Faham ✓</button></div>`);
+ };
+ /* kuiz of Atuk: maths of the kebun (made up each time), animals and plant science (a bank) */
+ const BANK = [
+  ["Haiwan manakah bertelur?", "ayam", "kucing", "lembu", "Ayam bertelur. Anak ayam menetas daripada telur."], ["Apakah yang tumbuhan perlukan untuk membesar?", "air, cahaya dan tanah", "gula-gula", "bunyi muzik", "Tumbuhan menggunakan cahaya matahari untuk membuat makanannya."],
+  ["Siapa yang membantu bunga menjadi buah?", "lebah", "siput", "ulat", "Lebah membawa debunga dari bunga ke bunga."], ["Bahagian pokok yang menyerap air dari tanah ialah?", "akar", "daun", "bunga", "Akar menyerap air dan garam mineral."],
+  ["Ulat beluncas akan menjadi apa?", "rama-rama", "lebah", "cacing", "Ulat menjadi kepompong, kemudian rama-rama."], ["Yang manakah buah yang tumbuh di bawah tanah?", "kacang tanah", "pisang", "jambu", "Kacang tanah membentuk buahnya di bawah tanah."],
+  ["Bila paling baik menyiram pokok?", "pagi atau petang", "tengah hari panas", "tidak perlu", "Pagi atau petang, air tidak cepat kering."], ["Haiwan manakah menggemburkan tanah?", "cacing", "burung", "siput", "Cacing membuat terowong kecil dalam tanah."],
+  ["Daun hijau kerana ada...", "klorofil", "gula", "garam", "Klorofil menangkap cahaya matahari."], ["Kangkung paling suka tempat yang...", "basah", "kering", "sejuk beku", "Kangkung tumbuh laju di tempat berair."],
+  ["Berapakah hari dalam seminggu?", "7", "5", "10", "Isnin hingga Ahad: tujuh hari."], ["Sisa sayur boleh dijadikan...", "kompos", "plastik", "kaca", "Kompos menyuburkan tanah."]
+ ];
+ const mathQ = () => {
+  const k = ri(0, 4); let q, a, u = "";
+  if (k === 0) { const n = ri(2, 5), m = ri(4, 9); q = `Kamu tuai ${n} batas kangkung. Setiap batas dapat ${m} ikat. Berapa ikat semua?`; a = n * m }
+  else if (k === 1) { const p = ri(2, 6), r = ri(2, 6); q = `Cili RM${p} dan terung RM${r}. Berapa jumlahnya (RM)?`; a = p + r }
+  else if (k === 2) { const p = ri(2, 9), b = [10, 20][ri(0, 1)]; q = `Beli benih RM${p}. Bayar RM${b}. Berapa baki (RM)?`; a = b - p }
+  else if (k === 3) { const m = ri(2, 6), n = ri(2, 4); q = `${m * n} biji tomato dibahagi sama banyak ke ${n} bakul. Berapa biji sebakul?`; a = m }
+  else { const n = [8, 12, 16, 20][ri(0, 3)]; q = `Separuh daripada ${n} petak sudah disiram. Berapa petak disiram?`; a = n / 2 }
+  const o = new Set([a]); while (o.size < 3) { const d = ri(1, 3) * (Math.random() < .5 ? -1 : 1), v = a + d; if (v > 0) o.add(v) }
+  return { q, ok: String(a), o: shuf([...o].map(String)), f: `Jawapan betul ialah ${a}.` }
+ };
+ const quizQ = kind => { if (kind === "mat") return mathQ(); const b = BANK[ri(0, BANK.length - 1)]; return { q: b[0], ok: b[1], o: shuf([b[1], b[2], b[3]]), f: b[4] } };
+ const quiz = kind => {
+  M = { t: "quiz", kind, Q: quizQ(kind), ans: false };
+  const Q = M.Q;
+  modal(`<button type="button" class="x" data-k3="tutup" aria-label="Tutup">✕</button><div class="ct">${spr("orang", 0, 96) || "<span style=\"font-size:56px\">👴</span>"}<div><h3>🎓 Kuiz Atuk: ${kind === "mat" ? "Matematik kebun" : "Haiwan dan sains"}</h3><div class="qq">${esc(Q.q)}</div></div></div><div class="op">${Q.o.map((v, i) => `<button type="button" data-k3q="${i}">${esc(v)}</button>`).join("")}</div><div class="fb" hidden></div><div class="row"><button type="button" class="k3b g" data-k3="langkau">Langkau ⏭</button><button type="button" class="k3b" data-k3="lagi" hidden>Soalan lagi ▶</button></div>`)
+ };
+ const tip = () => {
+  const x = X(), TIPS = ["Siram pagi atau petang supaya air tidak cepat kering.", "Cabut rumput kecil supaya tanaman tidak berebut makanan.", "Kulit sayur dan daun kering boleh dijadikan kompos.", "Tanam bunga di tepi petak. Lebah suka datang dan membantu sayur berbuah.", "Jangan siram daun waktu panas terik; titisan boleh membakar daun.", "Pilih benih ikut musim. Pokok buah sabar menunggu giliran."];
+  const got = x.td !== today(); if (got) { x.td = today(); star(1) }
+  M = { t: "tip" }; modal(`<h3>📺 Tips kebun Atuk</h3><div class="ct">${spr("orang", 0, 96)}<div class="fb" style="margin:0">${esc(TIPS[today() % TIPS.length])}</div></div><div class="k3n">${got ? "+1 ⭐ hari ini." : "Bintang tips hari ini sudah diambil."}</div><div class="row"><button type="button" class="k3b" data-k3="tutup">Tutup</button></div>`)
+ };
+ /* ---------- Pasar tani ---------- */
+ const NOTES = [5, 10, 20, 50, 100];
+ const pasarMake = (e, left) => {
+  const B = e.KR(), ids = Object.keys(B.b).filter(k => B.b[k] > 0 && e.CI[k]); if (!ids.length) return null;
+  const id = ids[ri(0, ids.length - 1)], c = e.CI[id], q = Math.min(B.b[id], ri(1, 4)), price = c2(q * c.v);
+  let paid = NOTES.find(n => n > price + .001) || 100; const ch = c2(paid - price);
+  const o = new Set([ch]); [.5, -.5, 1, -1, 2].forEach(d => { if (o.size < 3 && ch + d > 0) o.add(c2(ch + d)) });
+  return { id, q, price, paid, ch, o: shuf([...o]), who: [0, 1, 2, 3, 4][ri(1, 4)] }
+ };
+ const pasarStart = e => {
+  const x = X(), k = ekey(e), B = e.KR();
+  if (x.pd[k] === today()) { M = { t: "info" }; modal(`<h3>🧺 Pasar tani</h3><div class="fb">Gerai hari ini sudah ditutup. Esok dibuka semula!</div><div class="row"><button type="button" class="k3b" data-k3="tutup">Balik ke kebun</button></div>`); return }
+  const tot = Object.values(B.b).reduce((a, v) => a + (fin(v) ? v : 0), 0);
+  if (!tot) { M = { t: "info" }; modal(`<h3>🧺 Pasar tani</h3><div class="fb">Bakul kosong. Tuai hasil kebun dahulu, kemudian buka gerai.</div><div class="row"><button type="button" class="k3b" data-k3="tutup">Balik ke kebun</button></div>`); return }
+  M = { t: "pasar", e, n: Math.min(3, tot), i: 0, got: 0, exact: 0, C: null, done: false }; pasarNext()
+ };
+ const pasarNext = () => {
+  const e = M.e, C = pasarMake(e, 0);
+  if (!C || M.i >= M.n) { pasarEnd(); return }
+  M.C = C; M.ans = false;
+  const c = e.CI[C.id];
+  modal(`<button type="button" class="x" data-k3="tutup" aria-label="Tutup">✕</button><h3>🧺 Pasar tani · Pelanggan ${M.i + 1}/${M.n}</h3><div class="ct">${spr("orang", C.who, 120) || "<span style=\"font-size:64px\">🧑</span>"}<div><div class="k3n">${c.e} ${C.q} × ${esc(c.nm)} @ ${rmv(c.v)} = <b>${rmv(C.price)}</b></div><div class="qq">Saya beri ${rmv(C.paid)}. Berapa baki saya?</div></div></div><div class="op">${C.o.map((v, i) => `<button type="button" data-k3p="${i}">${rmv(v)}</button>`).join("")}</div><div class="fb" hidden></div><div class="row"><button type="button" class="k3b g" data-k3="p-langkau">Langkau ⏭</button><button type="button" class="k3b" data-k3="p-next" hidden>Pelanggan seterusnya ▶</button></div>`)
+ };
+ const pasarSell = (ok) => {
+  const e = M.e, C = M.C, B = e.KR(), x = X(), c = e.CI[C.id];
+  B.b[C.id] = Math.max(0, (B.b[C.id] || 0) - C.q); if (B.b[C.id] <= 0) delete B.b[C.id];
+  const base = c2(C.price * (ok ? 1 : .9)), tp = ok ? c2(C.price * .1) : 0, amt = c2(base + tp);
+  S.money = c2(S.money + amt); B.sold = (fin(B.sold) ? B.sold : 0) + amt; x.ps += amt; M.got += amt; if (ok) { M.exact++; star(1) } M.i++; return { amt, tp }
+ };
+ const pasarEnd = () => {
+  const x = X(), e = M.e; x.pd[ekey(e)] = today(); const got = M.got, ex = M.exact, n = M.i;
+  modal(`<h3>🧺 Pasar tani selesai!</h3><div class="fb">Jualan hari ini: <b>${rmv(got)}</b><br>⭐ ${ex} daripada ${n} pelanggan dilayan dengan tepat.</div><div class="row"><button type="button" class="k3b" data-k3="tutup">Balik ke kebun</button></div>`); M = { t: "info" }; sfx3("coin")
+ };
+ /* ---------- kanta: a creature in the kebun ---------- */
+ const bugPlace = () => {
+  try {
+   const k = kb(), e = eng(); if (!k || !e) return; const old = k.querySelector(".k3bug"); if (old) old.remove(); BG = null;
+   const B = e.KR(), w = k.querySelector(".world"), fg = k.querySelector(".fg"), tiles = k.querySelectorAll("[data-pt]"); if (!w || !fg || !tiles.length) return null;
+   const i = ri(0, tiles.length - 1), a = tiles[i].getBoundingClientRect(), r = w.getBoundingClientRect(), bi = ri(0, BUGS.length - 1);
+   const h = 30, s = document.createElement("span"); s.className = "k3bug"; s.dataset.k3bug = bi; s.setAttribute("role", "button"); s.setAttribute("aria-label", "Makhluk di kebun: ketik untuk kanta pembesar");
+   s.innerHTML = spr("makhluk", bi, h) || `<span style="font-size:26px">${BEM[bi]}</span>`; s.style.left = Math.round(a.left - r.left + a.width * (.2 + Math.random() * .5)) + "px"; s.style.top = Math.round(a.top - r.top + a.height * .35) + "px"; fg.appendChild(s); BG = { bi, life: 26 }; return bi
+  } catch (x) { f3(x); return null }
+ };
+ /* ---------- the tabs ---------- */
+ const seedRows = (e, F) => e.CR.filter(c => c.k === F.grp).map(c => { let s = ""; try { s = HF.kebunBuah.sprite(c.id, 3) } catch (z) { } return `<div class="k3r${F.seed === c.id ? " on" : ""}"><span class="k3ic">${s || `<span class="em">${c.e}</span>`}</span><span class="tx">${esc(c.nm)}${c.re ? ` <small style="display:inline">· berbuah semula</small>` : ""}<small>Benih ${rmv(c.cost)} · tumbuh ${c.gr} jam<br>Hasil ${c.n} × ${rmv(c.v)}</small></span><button type="button" data-k3sd="${c.id}"${S.money < c.cost ? " disabled" : ""}>${F.seed === c.id ? "✓ Dipilih" : "Pilih"}</button></div>` }).join("");
+ const k3render = () => {
+  try {
+   const k = kb(), e = eng(); if (!k || !e) return; const F = e.state(), x = X(), pn = k.querySelector(".pn"), c = k.querySelector(".k3c"); if (!pn || !c || !F) return;
+   pn.dataset.k3tab = T; k.querySelectorAll("[data-k3t]").forEach(b => b.classList.toggle("on", b.dataset.k3t === T));
+   const lv = lvlOf3(x.st), st = k.querySelector("[data-k3s]"); if (st) st.textContent = `⭐ ${x.st} · Tahap ${lv.L} · ${lv.pct}%`;
+   const wp = k.querySelector("[data-k3w]"); if (wp) wp.textContent = `💧 ${x.wl} ml`;
+   const B = e.KR(); let h = "";
+   if (T === "tanam") h = `<div class="k3n">Pilih benih, kemudian ketik petak kosong. Ketik petak kering untuk siram.</div>` + seedRows(e, F);
+   else if (T === "bakul") {
+    const L = e.CR.filter(cc => B.b[cc.id] > 0);
+    h = L.length ? L.map(cc => `<div class="k3r"><span class="k3ic"><span class="em">${cc.e}</span></span><span class="tx">${esc(cc.nm)} × ${B.b[cc.id]}<small>${rmv(c2(B.b[cc.id] * cc.v * .9))} di gerai</small></span><button type="button" class="o" data-k3j="${cc.id}">Jual</button></div>`).join("") : `<div class="k3n">Bakul kosong. Tuai hasil kebun dahulu.</div>`;
+    h += `<div class="k3n">Sayur dihantar ke dapur menjadi bahan; hidangan dimasak di dapur rumah.</div>`
+   } else if (T === "pasar") {
+    const closed = x.pd[ekey(e)] === today();
+    h = `<div class="k3r"><span class="tx">🧺 Pasar tani<small>${closed ? "Hari ini sudah ditutup. Esok dibuka lagi." : "Sehingga 3 pelanggan. Betul = harga penuh + tip + ⭐. Langkau = harga biasa."}</small></span><button type="button" data-k3="pasar"${closed ? " disabled" : ""}>Buka gerai</button></div><div class="k3n">Jualan pasar tani setakat ini: ${rmv(x.ps)}</div>`
+   } else if (T === "kebun") {
+    const n = B.p.filter(Boolean).length, other = e === HF.kebunRumah;
+    h = `<div class="k3r"><span class="tx">💧 Tangki air<small>${x.wl} / ${CAP} ml. Satu petak guna ${WCOST} ml. Hujan mengisi tangki.</small></span><button type="button" class="w" data-k3="isi"${x.wl >= CAP ? " disabled" : ""}>Isi air</button></div>` +
+     `<div class="k3r"><span class="tx">🔍 Kanta pembesar<small>Cari makhluk di kebun: kawan atau perosak?</small></span><button type="button" data-k3="kanta">Cari</button></div>` +
+     `<div class="k3r"><span class="tx">📒 Buku Serangga<small>${Object.keys(x.bug).length}/${BUGS.length} dikenali</small></span><button type="button" class="g" data-k3="buku">Buka</button></div>` +
+     `<div class="k3r"><span class="tx">${other ? "🌳 Kebun luar" : "🌱 Kebun rumah"}<small>${other ? "Kebun Buah Harmoni, kebun besar komuniti di Peta" : "Kembali ke laman rumah"}</small></span><button type="button" class="g" data-k3="pergi">Pergi</button></div>` +
+     `<div class="k3n">${n}/${B.p.length} petak ditanam · dituai ${B.tuai || 0} · jualan kebun ${rmv(B.sold || 0)}</div>`
+   } else if (T === "belajar") {
+    h = `<div class="k3r"><span class="tx">🎓 Kuiz Matematik kebun<small>Darab, tambah, baki. Boleh Langkau.</small></span><button type="button" data-k3q0="mat">Mula</button></div><div class="k3r"><span class="tx">🐓 Kuiz Haiwan dan sains<small>Tumbuhan, serangga, tanah.</small></span><button type="button" data-k3q0="sains">Mula</button></div><div class="k3r"><span class="tx">📺 Tips kebun Atuk<small>${x.td === today() ? "Sudah ditonton hari ini" : "Sekali sehari: +1 ⭐"}</small></span><button type="button" class="g" data-k3="tip">Tonton</button></div><div class="k3n">Bintang kuiz hari ini: ${x.qd === today() ? x.qn : 0}/6</div>`
+   }
+   if (c.dataset.h !== h) { c.innerHTML = h; c.dataset.h = h }
+  } catch (z) { f3(z) }
+ };
+ const setup = k => {
+  try {
+   const e = eng(); if (!e || !on()) return; k.classList.add("k3"); T = "tanam"; M = null; BG = null; bugT = 25 + Math.random() * 20; const x = X();
+   if (rainy()) x.wl = CAP;
+   const pn = k.querySelector(".pn"), top = k.querySelector(".top"); if (!pn || !top) return;
+   pn.insertAdjacentHTML("afterbegin", `<div class="k3t">${[["tanam", "🌱", "Tanam"], ["bakul", "🧺", "Bakul"], ["pasar", "🏪", "Pasar"], ["kebun", "🏡", "Kebun"], ["belajar", "⭐", "Belajar"]].map(a => `<button type="button" data-k3t="${a[0]}">${a[1]}<br>${a[2]}</button>`).join("")}</div>`);
+   pn.insertBefore(Object.assign(document.createElement("div"), { className: "k3c" }), pn.querySelector(".ac"));
+   top.insertAdjacentHTML("beforeend", `<span class="pill" data-k3s></span><span class="pill w" data-k3w></span>`);
+   k3render(); clearInterval(iv); iv = setInterval(tick, 1000);
+  } catch (z) { f3(z) }
+ };
+ const tick = () => {
+  try {
+   const k = kb(); if (!k) { clearInterval(iv); return } if (document.hidden || M) return;
+   if (BG) { BG.life--; if (BG.life <= 0) { const o = k.querySelector(".k3bug"); if (o) o.remove(); BG = null; bugT = 25 + Math.random() * 25 } }
+   else { bugT--; if (bugT <= 0) { bugPlace(); bugT = 30 + Math.random() * 25 } }
+  } catch (z) { f3(z) }
+ };
+ { const b = box(); if (b) new MutationObserver(() => { try { if (b.hidden) { clearInterval(iv); M = null; BG = null; return } const k = b.querySelector(".kb"); if (k && !k.classList.contains("k3") && on()) setup(k) } catch (z) { f3(z) } }).observe(b, { childList: true, attributes: true, attributeFilter: ["hidden"] }) }
+ /* ---------- clicks (the window, capture: before the kebun's own handler) ---------- */
+ const wet = e => { let n = 0; try { for (const p of e.KR().p) if (p && p.w === today()) n++ } catch (z) { } return n };
+ window.addEventListener("click", ev => {
+  try {
+   const t = ev.target; if (!on() || !t || !t.closest || !t.closest("#hfkbr")) return; const e = eng(); if (!e) return; const F = e.state(); if (!F || !kb()) return;
+   const x = X(), B = e.KR(), eat = () => { ev.stopPropagation(); ev.preventDefault() };
+   const tb = t.closest("[data-k3t]"); if (tb) { eat(); T = tb.dataset.k3t; k3render(); return }
+   const sd = t.closest("[data-k3sd]"); if (sd) { eat(); const c = e.CI[sd.dataset.k3sd]; if (!c) return; if (S.money < c.cost) { pop(`Duit tak cukup (${rmv(c.cost)}).`); return } F.seed = c.id; F.tool = "tanam"; refresh(); pop(`${c.e} ${c.nm}: ketik petak kosong untuk menanam.`); k3render(); return }
+   const jj = t.closest("[data-k3j]"); if (jj) { eat(); const c = e.CI[jj.dataset.k3j], n = B.b[c.id] || 0; if (n > 0) { const a = c2(n * c.v * .9); delete B.b[c.id]; S.money += a; B.sold = (fin(B.sold) ? B.sold : 0) + a; pop(`💰 Jual ${n} ${c.nm.toLowerCase()}: +${rmv(a)}`); sfx3("coin"); refresh(); try { renderNeeds() } catch (z) { } } k3render(); return }
+   const q0 = t.closest("[data-k3q0]"); if (q0) { eat(); quiz(q0.dataset.k3q0); return }
+   const bg = t.closest("[data-k3bug]"); if (bg) { eat(); const i = +bg.dataset.k3bug; bg.remove(); BG = null; bugT = 30 + Math.random() * 20; bugCard(i); return }
+   const a = t.closest("[data-k3a]"); if (a && M && M.t === "bug") {
+    eat(); if (M.ans >= 0) return; const b = BUGS[M.i], right = a.dataset.k3a === b[3]; M.ans = right ? 1 : 0; const m = kb().querySelector(".k3m");
+    m.querySelectorAll("[data-k3a]").forEach(bb => bb.classList.add(bb.dataset.k3a === b[3] ? "ok" : (bb === a ? "no" : "nx")));
+    const fb = m.querySelector(".fb"); fb.hidden = false; fb.innerHTML = `<b>${esc(b[1])}: ${b[3] === "p" ? "perosak" : "kawan"}.</b> ${esc(b[4])}${right ? "<br>Betul! +1 ⭐ +RM 1" : ""}`; m.querySelector(".row").hidden = false;
+    if (right) { star(1); S.money += 1 } x.bug[b[0]] = (x.bug[b[0]] || 0) + 1; return
+   }
+   const qa = t.closest("[data-k3q]"); if (qa && M && M.t === "quiz") {
+    eat(); if (M.ans) return; M.ans = true; const Q = M.Q, right = Q.o[+qa.dataset.k3q] === Q.ok, m = kb().querySelector(".k3m");
+    m.querySelectorAll("[data-k3q]").forEach(bb => bb.classList.add(Q.o[+bb.dataset.k3q] === Q.ok ? "ok" : (bb === qa ? "no" : "nx")));
+    let extra = ""; if (right) { if (x.qd !== today()) { x.qd = today(); x.qn = 0 } if (x.qn < 6) { x.qn++; star(1); extra = "<br>Betul! +1 ⭐" } else extra = "<br>Betul! (bintang kuiz hari ini sudah penuh)" } else extra = "<br>Tak mengapa, cuba lagi!";
+    const fb = m.querySelector(".fb"); fb.hidden = false; fb.innerHTML = esc(Q.f) + extra; m.querySelector("[data-k3=lagi]").hidden = false; const lk = m.querySelector("[data-k3=langkau]"); if (lk) lk.hidden = true; return
+   }
+   const pa = t.closest("[data-k3p]"); if (pa && M && M.t === "pasar") {
+    eat(); if (M.ans) return; M.ans = true; const C = M.C, right = C.o[+pa.dataset.k3p] === C.ch, m = kb().querySelector(".k3m");
+    m.querySelectorAll("[data-k3p]").forEach(bb => bb.classList.add(C.o[+bb.dataset.k3p] === C.ch ? "ok" : (bb === pa ? "no" : "nx")));
+    const r = pasarSell(right), fb = m.querySelector(".fb"); fb.hidden = false; fb.innerHTML = right ? `Betul! +${rmv(r.amt - r.tp)} · tip +${rmv(r.tp)} · +1 ⭐` : `Baki betul ${rmv(C.ch)}. Dijual ${rmv(r.amt)} (harga biasa).`; m.querySelector("[data-k3=p-next]").hidden = false; const lk = m.querySelector("[data-k3=p-langkau]"); if (lk) lk.hidden = true; return
+   }
+   const kk = t.closest("[data-k3]"); if (kk) {
+    eat(); const k = kk.dataset.k3;
+    if (k === "tutup") { if (M && M.t === "pasar" && M.i > 0 && !M.done) { M.done = true; pasarEnd(); return } closeM() }
+    else if (k === "faham") { star(1); closeM() }
+    else if (k === "faham2") closeM()
+    else if (k === "langkau") closeM()
+    else if (k === "lagi") quiz(M.kind)
+    else if (k === "pasar") pasarStart(e)
+    else if (k === "p-next") pasarNext()
+    else if (k === "p-langkau") { const r = pasarSell(false); pasarNext() }
+    else if (k === "isi") { x.wl = CAP; pop("💧 Tangki air penuh: 3000 ml."); sfx3("water"); k3render() }
+    else if (k === "kanta") { if (bugPlace() !== null) pop("🔍 Ada makhluk di kebun! Ketik ia."); else pop("Tiada petak untuk dilihat.") }
+    else if (k === "buku") { M = { t: "buku" }; modal(`<h3>📒 Buku Serangga</h3>${BUGS.map((b, i) => `<div class="k3r" style="margin-bottom:4px"><span class="k3ic" style="width:56px">${x.bug[b[0]] ? spr("makhluk", i, 40) : `<span class="em">❔</span>`}</span><span class="tx">${x.bug[b[0]] ? esc(b[1]) + " · " + (b[3] === "p" ? "perosak" : "kawan") : "Belum dikenali"}<small>${x.bug[b[0]] ? "Ditemui " + x.bug[b[0]] + " kali" : "Guna kanta pembesar"}</small></span></div>`).join("")}<div class="row"><button type="button" class="k3b" data-k3="tutup">Tutup</button></div>`) }
+    else if (k === "tip") tip()
+    else if (k === "pergi") { const to = e === HF.kebunRumah ? HF.kebunBuah : HF.kebunRumah; e.close(); setTimeout(() => { try { to.open() } catch (z) { f3(z) } }, 60) }
+    return
+   }
+   if (M && t.closest(".k3m") && !t.closest(".cd")) { eat(); return }
+   /* the old taps: water needs the tank */
+   const ac = t.closest("[data-ac]"), pt = t.closest("[data-pt]"); let want = false;
+   if (ac && ac.dataset.ac === "siramall") want = B.p.some(p => p && p.w !== today());
+   else if (pt) { const p = B.p[+pt.dataset.pt]; if (p) { e.adv(p); if (p.w !== today() && (F.tool === "siram" || (F.tool === "ketik" && e.ripeN(p) < 1))) want = true } }
+   const w0 = wet(e), h0 = B.tuai || 0, pl0 = B.p.map(p => p && p.c).join(",");
+   if (want) { if (x.wl < WCOST) { eat(); pop("💧 Tangki air kosong! Buka tab Kebun dan tekan Isi air."); return } }
+   setTimeout(() => {
+    try {
+     const e2 = eng(); if (!e2 || e2 !== e) return; const d = want ? wet(e2) - w0 : 0; if (d > 0) { x.wl = Math.max(0, x.wl - d * WCOST); if (x.wl < WCOST) pop("💧 Tangki air hampir habis. Isi di tab Kebun.", 2400) }
+     const dh = (e2.KR().tuai || 0) - h0; if (dh > 0) { x.hv += dh; while (x.hv >= 8) { x.hv -= 8; star(1) } }
+     if (!M) { const nu = e2.KR().p.find(p => p && !x.sc[p.c]); if (nu && T !== "pasar") sainsCard(e2, nu.c) }
+     k3render()
+    } catch (z) { f3(z) }
+   }, 30)
+  } catch (z) { f3(z) }
+ }, true);
+ HF.kebun203 = { X, T: () => T, tab: t => { T = t; k3render() }, modal: () => M, CAP, WCOST, BUGS, quizQ, bugPlace, bugCard, quiz, pasarStart, sainsCard, lvlOf3, k3render, setup };
+} catch (e) { try { HF.err = (HF.err || 0) + 1; console.warn("RKHF §340", e) } catch (x) { } }
+
+}
+
+/* ---------- §380. Buka Kedai: Sim membuka dan menjalankan kedai makanan (hf204; pemilik: "Buat macam ini untuk kedai kek, martabak, pizza dan sebagainya. Ada aktiviti syokkk, boleh buka kedai, dapat duit, layan pelanggan" dan "guna Hugging Face untuk lukisan").
+   Idea sahaja daripada permainan kedai makanan 2D (pelanggan datang dengan pesanan, masak di stesen, bungkus, serah, bayaran dan tip); semua lukisan baharu dalam cat air permainan ini (img/kedaimakan/, FLUX.2-klein-4B melalui Hugging Face), nama kedai dan jenama rekaan sendiri, mata wang RM, Bahasa Melayu.
+   - Lapan kedai di Peta (§381): Kedai Kek, Martabak, Pizza, Roti Canai, Burger, Kuih Muih, Aiskrim & Cendol, Nasi Lemak. Halal sahaja (ayam, daging, sayur, keju; tiada babi atau arak). Kad lot di Peta: "Buka kedai" (bayar modal sekali) atau "Masuk kedai".
+   - Satu hari kedai (§382-§385): skrin dua bahagian (kaunter dengan pelanggan watak lukisan sedia ada, belon pesanan, bar sabar, mesin tunai, balang tip, loceng; stesen masak). Pelanggan datang berturutan; ketik tiket, pilih adunan (kompor mula), ANGKAT dalam zon emas, taburkan topping, potong (ketik), masuk kotak, Serah, ambil bayaran dan tip.
+   - Tahap kedai, XP, menu dibuka ikut tahap, naik taraf (kompor, peralatan, perabot, papan nama dengan permata), kepuasan, permata (§384).
+   - Langkau / Auto-layan (§385): pendapatan purata tanpa bermain. Had harian: bersih RM 120 + 60 x tahap tertinggi sehari dan tiga sesi sehari, supaya wang permainan seimbang.
+   - Kemahiran Memasak: skillGain, zon emas lebih luas dan harga lebih baik dengan tahap Memasak. Kerjaya > Bisnes sendiri ada kad "Buka Kedai" (§386) ke lot di Peta.
+   RKHF.kedaiMakan = false: tiada lot, tiada kad Kerjaya (tingkah laku lama). Simpan: S.hfKM = { gem, cap:{d, earn, runs}, sh:{ jenis:{ on, lvl, xp, hari, rep, up:{kompor, alat, kerusi, papan}, tot:{pel, rm, tip} } }, sat } (pilihan; simpanan lama tiada; nilai rosak dibetulkan). ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };
+try {
+ if (HF.kedaiMakan === undefined) HF.kedaiMakan = true;
+ const on = () => HF.kedaiMakan !== false;
+ const KMA = /*KM:atlas*/ {"h":268,"c":{"atuk":["a",0,0,98,268],"nenek":["a",100,0,90,268],"makcik":["a",192,0,79,268],"adikm":["a",273,0,92,268],"adikf":["a",367,0,101,268],"hafiz":["a",470,0,95,268],"sasha":["b",0,0,89,268],"amir":["b",91,0,95,268],"aisyah":["b",188,0,90,268],"kokwai":["b",280,0,93,268],"meiling":["b",375,0,90,268],"murugan":["b",467,0,111,268]}} /*END:km*/;
+ const E = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+ const fin = v => typeof v === "number" && isFinite(v), obj = v => !!v && typeof v === "object" && !Array.isArray(v);
+ const num = (v, lo, hi, d) => fin(v) ? Math.max(lo, Math.min(hi, v)) : d;
+ const rm = v => "RM " + (Math.round(Math.abs(v) * 100) / 100).toLocaleString("en-MY", { maximumFractionDigits: 2 });
+ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick = a => a[Math.floor(Math.random() * a.length)];
+ const day = () => dayIdx();
+ const IMG = "img/kedaimakan/";
+ /* ---- ikon: lembaran 8 lajur x 4 baris (ikon-a: 0-31, ikon-b: 32-63) ---- */
+ const ico = (n, z) => typeof n === "string" ? `<span class="kme" style="font-size:${Math.round(z * .78)}px;width:${z}px;height:${z}px">${n}</span>` : `<i class="kmi" style="width:${z}px;height:${z}px;background:url(${IMG}ikon-${n < 32 ? "a" : "b"}.webp) ${-(n & 7) * z}px ${-((n % 32) >> 3) * z}px/${8 * z}px ${4 * z}px no-repeat"></i>`;
+ /* ---- topping dan bahan: [nama, ikon] ---- */
+ const TP = { krim: ["Krim putar", 10], strawberi: ["Strawberi", 8], cip: ["Cip coklat", 9], badam: ["Badam", 5], pisang: ["Pisang", 7], susu: ["Susu pekat", 6], coklat: ["Coklat", 4], mentega: ["Mentega", 0], gula: ["Gula", 1], keju: ["Keju parut", "🧀"], kacang: ["Kacang tanah", 5], kelapa: ["Kelapa parut", 13], ayam: ["Ayam", 14], rendang: ["Rendang", 15], sos: ["Sos tomato", "🍅"], capsi: ["Capsicum", "🫑"], cendawan: ["Cendawan", "🍄"], bawang: ["Bawang", "🧅"], telur: ["Telur", "🥚"], salad: ["Salad", "🥬"], timun: ["Timun", "🥒"], sambal: ["Sambal", "🌶️"], bilis: ["Ikan bilis", "🐟"], melaka: ["Gula melaka", "🍯"], jagung: ["Jagung", "🌽"], aiskrim: ["Aiskrim", 11], merah: ["Kacang merah", 15], jeli: ["Jeli pandan", 3], kari: ["Kari dhal", "🍲"], sardin: ["Sardin", "🥫"], daging: ["Daging cincang", 15], zaitun: ["Zaitun", 9], sirap: ["Sirap bunga", "🌸"], sayur: ["Sayur", "🥬"] };
+ /* ---- cara masak: s = saat hingga hangus, ic, nama alat ---- */
+ const CK = { bakar: { s: 8, ic: "🔥", nm: "Ketuhar", vb: "Bakar" }, goreng: { s: 6.5, ic: "🍳", nm: "Tawa", vb: "Masak" }, kukus: { s: 7.5, ic: "♨️", nm: "Pengukus", vb: "Kukus" }, sejuk: { s: 5.5, ic: "❄️", nm: "Pembeku", vb: "Sejukkan" } };
+ /* ---- lapan kedai: bases [id, nama, ikon]; items [id, nama, ikon hidangan, base, topping, hirisan, harga, tahap, cara?] ---- */
+ const TY = {
+  kek: { nm: "Kedai Kek Mekar Pagi", ic: "🎂", th: "kek", cook: "bakar", box: [48, "Kotak kek"], cost: 120, col: "#e8a0b4", pos: 0, bases: [["vanila", "Adunan vanila", 2], ["coklat", "Adunan coklat", 4], ["pandan", "Adunan pandan", 3]], tops: ["krim", "strawberi", "cip", "badam", "pisang", "susu"],
+   items: [["span", "Kek span strawberi", 16, "vanila", "krim,strawberi", 4, 9, 1], ["cup", "Cupcake krim", 18, "vanila", "krim", 0, 5, 1], ["coklat", "Kek coklat badam", 17, "coklat", "cip,badam", 6, 12, 2], ["pisang", "Kek pisang madu", 20, "pandan", "pisang,susu", 4, 10, 3], ["lapis", "Kek lapis pandan", 30, "pandan", "krim,badam", 6, 15, 4], ["jadi", "Kek hari jadi", 16, "vanila", "krim,strawberi,cip", 8, 24, 5]] },
+  martabak: { nm: "Martabak Manis Kenanga", ic: "🥞", th: "warung", cook: "goreng", box: [49, "Kotak kraf"], cost: 150, col: "#d9b27a", pos: 1, bases: [["manis", "Adunan manis", 3], ["telur", "Adunan telur", 2], ["pandan", "Adunan pandan", 3]], tops: ["mentega", "gula", "coklat", "keju", "kacang", "susu", "ayam", "bawang"],
+   items: [["kc", "Martabak coklat kacang", 21, "manis", "mentega,coklat,kacang", 4, 10, 1], ["ks", "Martabak keju susu", 19, "manis", "mentega,keju,susu", 4, 11, 1], ["pc", "Martabak pandan coklat", 21, "pandan", "mentega,coklat", 4, 12, 2], ["te", "Martabak telur ayam", 24, "telur", "ayam,bawang", 4, 13, 3], ["tk", "Martabak telur keju", 24, "telur", "ayam,keju,bawang", 4, 16, 4], ["sp", "Martabak istimewa", 21, "manis", "mentega,coklat,keju,kacang", 8, 22, 5]] },
+  pizza: { nm: "Pizza Selera Kampung", ic: "🍕", th: "warung", cook: "bakar", box: [50, "Kotak pizza"], cost: 200, col: "#c98e72", pos: 2, bases: [["nipis", "Doh nipis", 2], ["tebal", "Doh tebal", 3], ["gandum", "Doh gandum", 15]], tops: ["sos", "keju", "ayam", "daging", "capsi", "cendawan", "zaitun", "jagung"],
+   items: [["marg", "Pizza keju", 22, "nipis", "sos,keju", 4, 11, 1], ["ayam", "Pizza ayam", 22, "nipis", "sos,keju,ayam", 4, 14, 1], ["sayur", "Pizza sayur", 22, "gandum", "sos,keju,capsi,cendawan", 4, 13, 2], ["daging", "Pizza daging", 22, "tebal", "sos,keju,daging", 6, 17, 3], ["super", "Pizza ayam jagung", 22, "tebal", "sos,keju,ayam,jagung,capsi", 6, 20, 4], ["slice", "Pizza istimewa", 22, "gandum", "sos,keju,ayam,daging,zaitun", 8, 26, 5]] },
+  rotacanai: { nm: "Roti Canai Bintang", ic: "🫓", th: "warung", cook: "goreng", box: [52, "Bungkus kertas"], cost: 100, col: "#cfa772", pos: 3, bases: [["biasa", "Doh biasa", 3], ["telur", "Doh telur", 2], ["pisang", "Doh pisang", 7]], tops: ["kari", "mentega", "gula", "telur", "pisang", "susu", "sardin", "bawang"],
+   items: [["kosong", "Roti canai kosong", 25, "biasa", "kari", 0, 3.5, 1], ["telur", "Roti telur", 27, "telur", "telur,bawang,kari", 2, 5, 1], ["planta", "Roti planta gula", 25, "biasa", "mentega,gula", 2, 5, 2], ["pisang", "Roti pisang susu", 27, "pisang", "pisang,susu", 2, 7, 3], ["sardin", "Roti sardin", 27, "telur", "sardin,bawang,kari", 2, 9, 4], ["bom", "Roti bom", 27, "biasa", "mentega,gula,susu", 0, 6, 5]] },
+  burger: { nm: "Burger Bakar Seri", ic: "🍔", th: "warung", cook: "bakar", box: [52, "Bungkus kertas"], cost: 160, col: "#c9a06e", pos: 4, bases: [["biasa", "Roti burger", 23], ["bijan", "Roti bijan", 3], ["gandum", "Roti gandum", 15]], tops: ["ayam", "daging", "salad", "sos", "keju", "telur", "timun", "bawang"],
+   items: [["ayam", "Burger ayam", 28, "biasa", "ayam,salad,sos", 0, 7, 1], ["daging", "Burger daging", 28, "biasa", "daging,salad,sos", 0, 8, 1], ["telur", "Burger ayam telur", 28, "bijan", "ayam,telur,salad", 2, 9, 2], ["keju", "Burger daging keju", 28, "bijan", "daging,keju,salad,sos", 2, 11, 3], ["dua", "Burger dua lapis", 28, "gandum", "daging,daging,keju,salad,sos", 2, 14, 4], ["bakar", "Burger bakar istimewa", 28, "gandum", "ayam,daging,telur,keju,salad,sos", 2, 17, 5]] },
+  kuih: { nm: "Kuih Muih Pelangi", ic: "🍡", th: "ais", cook: "kukus", box: [51, "Bungkus daun"], cost: 110, col: "#a8cfa0", pos: 5, bases: [["beras", "Tepung beras", 1], ["pulut", "Pulut", 3], ["kentang", "Adunan ubi", 12]], tops: ["kelapa", "melaka", "merah", "pisang", "gula", "jeli", "kacang", "santan"],
+   items: [["ondeonde", "Onde-onde", 41, "beras", "melaka,kelapa", 0, 4, 1], ["serimuka", "Seri muka", 40, "pulut", "kelapa,jeli", 4, 5, 1], ["lapis", "Kuih lapis", 30, "beras", "kelapa,gula", 4, 6, 2, "kukus"], ["keria", "Kuih keria", 43, "kentang", "gula,melaka", 0, 5, 3, "goreng"], ["cekodok", "Cekodok pisang", 46, "beras", "pisang,gula", 0, 5, 4, "goreng"], ["karipap", "Karipap ayam", 31, "kentang", "ayam,bawang", 0, 7, 5, "goreng"]] },
+  ais: { nm: "Aiskrim & Cendol Teduh", ic: "🍧", th: "ais", cook: "sejuk", box: [53, "Cawan"], cost: 130, col: "#8fc4dc", pos: 6, bases: [["ais", "Ais hancur", 1], ["santan", "Santan", 2], ["susu", "Susu sejuk", 6]], tops: ["merah", "melaka", "jeli", "aiskrim", "jagung", "krim", "sirap", "kacang"],
+   items: [["cendol", "Cendol", 32, "santan", "jeli,merah,melaka", 0, 5, 1], ["akacang", "Ais kacang", 33, "ais", "merah,jagung,sirap", 0, 6, 1], ["kon", "Aiskrim kon", 37, "susu", "aiskrim", 0, 4, 2], ["kon2", "Aiskrim dua scoop", 34, "susu", "aiskrim,aiskrim,krim", 0, 7, 3], ["shake", "Milkshake", 38, "susu", "aiskrim,krim,sirap", 0, 8, 4], ["abc", "Ais batu campur istimewa", 33, "ais", "merah,jagung,jeli,melaka,aiskrim", 0, 10, 5]] },
+  nasi: { nm: "Nasi Lemak Sudut Pagi", ic: "🍛", th: "warung", cook: "kukus", box: [51, "Bungkus daun"], cost: 90, col: "#b9d49c", pos: 7, bases: [["biasa", "Nasi lemak", 1], ["pandan", "Nasi pandan", 3], ["pulut", "Nasi kunyit", 2]], tops: ["sambal", "bilis", "telur", "timun", "kacang", "ayam", "rendang", "sayur"],
+   items: [["biasa", "Nasi lemak biasa", 29, "biasa", "sambal,bilis,timun", 0, 3.5, 1], ["telur", "Nasi lemak telur", 29, "biasa", "sambal,bilis,telur,timun", 0, 5, 1], ["ayam", "Nasi lemak ayam", 29, "pandan", "sambal,ayam,timun", 0, 8, 2], ["rendang", "Nasi lemak rendang", 29, "pandan", "sambal,rendang,telur,timun", 0, 10, 3], ["kunyit", "Nasi kunyit ayam", 29, "pulut", "sambal,ayam,telur", 0, 11, 4], ["istimewa", "Nasi lemak istimewa", 29, "pandan", "sambal,bilis,kacang,ayam,telur,rendang", 0, 14, 5]] }
+ };
+ TP.santan = ["Santan", 2];
+ const KEYS = Object.keys(TY), LOTK = k => "km-" + k;
+ for (const k of KEYS) { const t = TY[k]; t.id = k; t.it = t.items.map(a => ({ id: a[0], nm: a[1], ic: a[2], base: a[3], tops: a[4].split(","), cut: a[5], rm: a[6], lv: a[7], ck: a[8] || t.cook })) }
+ HF.kmTY = TY;
+ const LVX = [0, 50, 130, 260, 440, 680], LVMAX = 6;
+ const UPN = { kompor: ["Kompor tambahan", "🔥", [150, 350], "satu kompor lagi"], alat: ["Peralatan lebih baik", "🍳", [120, 260, 520], "zon emas lebih luas"], kerusi: ["Perabot kedai", "🪑", [100, 220, 450], "pelanggan lebih sabar"], papan: ["Papan nama", "🪧", [3, 6, 10], "tip dan harga naik (guna permata)"] };
+ const PERS = { tua: [["atuk", "Pak Cik"], ["nenek", "Makcik"], ["makcik", "Makcik"]], remaja: [["adikm", "Adik"], ["adikf", "Adik"], ["hafiz", "Abang"], ["sasha", "Kakak"]], dewasa: [["amir", "Abang"], ["aisyah", "Kak"], ["kokwai", "Encik"], ["meiling", "Cik"], ["murugan", "Encik"]], pasangan: [[["amir", "aisyah"], "Pasangan"], [["kokwai", "meiling"], "Pasangan"], [["hafiz", "sasha"], "Pasangan"]] };
+ /* ---- simpanan ---- */
+ const peek = () => S.hfKM && typeof S.hfKM === "object" && !Array.isArray(S.hfKM) ? S.hfKM : null;
+ const KMS = () => { let o = S.hfKM; if (!obj(o)) o = S.hfKM = {}; o.gem = Math.floor(num(o.gem, 0, 99999, 0)); if (!obj(o.sh)) o.sh = {}; if (!obj(o.cap)) o.cap = {}; o.cap.d = Math.floor(num(o.cap.d, -1, 1e9, -1)); o.cap.earn = num(o.cap.earn, 0, 1e9, 0); o.cap.runs = Math.floor(num(o.cap.runs, 0, 99, 0)); o.sat = num(o.sat, 0, 100, 70); return o };
+ const healSh = (s, k) => { s.on = 1; s.lvl = Math.floor(num(s.lvl, 1, LVMAX, 1)); s.xp = Math.floor(num(s.xp, 0, 1e7, 0)); s.hari = Math.floor(num(s.hari, 0, 1e5, 0)); s.rep = num(s.rep, 0, 100, 50); if (!obj(s.up)) s.up = {}; for (const u in UPN) s.up[u] = Math.floor(num(s.up[u], 0, UPN[u][2].length, 0)); if (!obj(s.tot)) s.tot = {}; for (const f of ["pel", "rm", "tip"]) s.tot[f] = num(s.tot[f], 0, 1e9, 0); return s };
+ const shopOf = k => { const o = peek(), s = o && obj(o.sh) && o.sh[k]; return s && obj(s) && s.on ? healSh(s, k) : null };
+ const capMax = () => { const o = peek(); let m = 1; if (o && obj(o.sh)) for (const k in o.sh) { const s = shopOf(k); if (s) m = Math.max(m, s.lvl) } return 120 + 60 * m };
+ const capState = () => { const o = KMS(); if (o.cap.d !== day()) { o.cap.d = day(); o.cap.earn = 0; o.cap.runs = 0 } return o.cap };
+ const capLeft = () => Math.max(0, capMax() - capState().earn);
+ const lvOf = xp => { let l = 1; for (let i = 1; i < LVX.length; i++) if (xp >= LVX[i]) l = i + 1; return Math.min(LVMAX, l) };
+ const cookLv = s => Math.max(0, Math.min(5, Math.floor(((s && s.skills && s.skills.cooking) || 0) / 160)));
+ const who = () => { try { const s = act(); return s && !s.away && !s.visitFrom && ["teen", "adult", "elder"].includes(s.stage) && S.sims.includes(s) ? s : null } catch (e) { return null } };
+ HF.kmShop = shopOf; HF.kmCap = { max: capMax, left: capLeft };
+
+ /* ---------- §381. Lapan lot kedai di Peta (Pekan Niaga Harmoni): satu lot untuk setiap jenis kedai, dilukis dalam kod (bangunan kecil berbumbung belang), dengan pin dan kad seperti tempat lain (HF.mapPick, §107/§195).
+   Kad lot: "Buka kedai (modal RM ...)" atau "Masuk kedai" (butang data-km-entry). Pasport dicap kali pertama kedai dibuka. RKHF.kedaiMakan = false: lot dibuang pada lukisan Peta seterusnya. ---------- */
+ const POS0 = [[350, 925], [460, 925], [570, 925], [680, 925], [350, 1040], [460, 1040], [570, 1040], [680, 1040]];   /* Pekan, bawah: antara pantai dan restoran jeti, tiada tempat lain di situ */
+ const LOT = {};
+ for (const k of KEYS) { const t = TY[k]; LOT[LOTK(k)] = { k, name: t.nm, label: t.nm.split(" ").slice(0, 2).join(" "), icon: t.ic, pos: POS0[t.pos], col: t.col } }
+ HF.kmLots = LOT;
+ const sync = () => {
+  try {
+   const o = on();
+   for (const [pk, l] of Object.entries(LOT)) {
+    if (o) {
+     if (!PLACES[pk] || !PLACES[pk].__km) PLACES[pk] = { area: "both", name: l.name, icon: l.icon, acts: [], note: `Lot kedai makanan di Pekan Niaga Harmoni. Buka kedai, layan pelanggan dan dapat duit.`, __km: 1 };
+     WMPL[pk] = l.pos.slice(); WMN[pk] = l.label; if (typeof WMCAT !== "undefined") WMCAT[pk] = "food"
+    } else { delete PLACES[pk]; delete WMPL[pk]; delete WMN[pk]; if (typeof WMCAT !== "undefined") delete WMCAT[pk] }
+   }
+  } catch (e) { fail(e) }
+ };
+ sync();
+ const front = (k, col) => {
+  const aw = [0, 1, 2, 3, 4, 5].map(i => `<path d="M${-34 + i * 11.3} -26l11.3 0 3 12h-17.3z" fill="${i % 2 ? "#fff8ec" : col}" stroke="#6b4a36" stroke-width="1.2" stroke-linejoin="round"/>`).join("");
+  return `<rect x="-36" y="-52" width="72" height="50" rx="5" fill="#f3e3c4" stroke="#6b4a36" stroke-width="2"/><rect x="-36" y="-56" width="72" height="12" rx="4" fill="${col}" stroke="#6b4a36" stroke-width="2"/>${aw}<rect x="-8" y="-12" width="16" height="12" rx="2" fill="#9a7452" stroke="#6b4a36" stroke-width="1.2"/><rect x="-30" y="-12" width="14" height="10" rx="2" fill="#cfe6ea" stroke="#6b4a36" stroke-width="1.2"/><rect x="16" y="-12" width="14" height="10" rx="2" fill="#cfe6ea" stroke="#6b4a36" stroke-width="1.2"/><text x="0" y="-45" text-anchor="middle" font-size="11">${TY[k].ic}</text>`
+ };
+ if (typeof wmDecor === "function" && typeof wmTree === "function") {
+  const wd0 = wmDecor;
+  wmDecor = function (pk, x, y) {
+   const l = LOT[pk];
+   if (!l || !on()) return wd0.apply(this, arguments);
+   return `<g data-km-lot="${pk}"><rect x="${x - 50}" y="${y - 66}" width="100" height="92" rx="12" fill="#e6dcb4" stroke="#7a5a3a" stroke-width="2" stroke-dasharray="4 3"/>${wmTree(x - 44, y + 14, 6, "#548240")}${wmTree(x + 44, y + 16, 6, "#3d7140")}<g transform="translate(${x} ${y + 6})">${front(l.k, l.col)}</g></g>`
+  }
+ }
+ if (typeof renderMap === "function") {
+  const rm0 = renderMap;
+  renderMap = function () {
+   sync();
+   const r = rm0.apply(this, arguments);
+   try {
+    if (on()) {
+     const info = document.querySelector("#kmap .wminfo[data-wmpk]"), pk = info && info.dataset.wmpk;
+     if (info && LOT[pk] && !info.querySelector("[data-km-entry]")) {
+      const s = shopOf(LOT[pk].k);
+      info.insertAdjacentHTML("beforeend", `<div class="acts" style="margin-top:6px"><button class="btn pri" type="button" data-km-entry="${pk}" style="min-height:46px;width:100%">${s ? `Masuk kedai · tahap ${s.lvl}` : `Buka kedai · modal ${rm(TY[LOT[pk].k].cost)}`}</button></div>`)
+     }
+    }
+   } catch (e) { fail(e) }
+   return r
+  }
+ }
+ document.addEventListener("click", ev => {
+  try {
+   const b = ev.target.closest && ev.target.closest("[data-km-entry]");
+   if (b && on() && HF.km && HF.km.open) HF.km.open(LOT[b.dataset.kmEntry].k, "peta")
+  } catch (e) { fail(e) }
+ });
+ HF.kmMapAt = k => {
+  try {
+   const pk = LOTK(k);
+   if (!LOT[pk] || !on()) return false;
+   openMap(); wmSel = "pl:" + pk; renderMap();
+   requestAnimationFrame(() => { try { const g = document.querySelector(`#kmap g[data-wm-place="${pk}"]`); if (g && g.scrollIntoView) g.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }) } catch (e) { fail(e) } });
+   return true
+  } catch (e) { fail(e); return false }
+ };
+ /* ---------- §386. Kerjaya > Bisnes sendiri: kad "Buka Kedai" yang membuka Peta di lot (tiada yang diubah pada kad lain) ---------- */
+ if (typeof renderCareer === "function") {
+  const rc0 = renderCareer;
+  renderCareer = function () {
+   const r = rc0.apply(this, arguments);
+   try {
+    const el = $("#p-career"), me = act();
+    if (!el) return r;
+    const old = el.querySelector(".hfkmc"); if (old) old.remove();
+    if (!on() || !me || !["teen", "adult", "elder"].includes(me.stage)) return r;
+    const mine = KEYS.filter(k => shopOf(k)), o = peek();
+    const h = `<div class="hfkmc card"><p class="cap">🏪 Buka Kedai</p><div class="jobtitle">Kedai makanan sendiri</div><p class="hint" style="margin:2px 0 6px">Kedai kek, martabak, pizza, roti canai, burger, kuih muih, aiskrim &amp; cendol atau nasi lemak di Pekan Niaga Harmoni (Peta). Layan pelanggan, masak, bungkus, serah dan dapat duit serta tip. Kemahiran Memasak membantu. ${mine.length ? `Kedai anda: ${mine.map(k => TY[k].ic + " tahap " + shopOf(k).lvl).join(", ")}.` : "Belum ada kedai."}</p><div class="acts"><button class="btn pri" type="button" data-km-peta="${mine[0] || "kek"}" style="min-height:46px">Buka Peta di lot kedai</button></div></div>`;
+    const k = el.querySelector(".hfskc") || el.querySelector(".hfgbc") || el.querySelector(".hfkdc");
+    if (k) k.insertAdjacentHTML("afterend", h); else el.insertAdjacentHTML("afterbegin", h)
+   } catch (e) { fail(e) }
+   return r
+  }
+  document.addEventListener("click", ev => { try { const b = ev.target.closest && ev.target.closest("[data-km-peta]"); if (b && on()) HF.kmMapAt(b.dataset.kmPeta) } catch (e) { fail(e) } });
+ }
+
+ /* ---------- §382. Skrin Buka Kedai: pintu masuk (menu, naik taraf, Mula / Auto-layan), satu hari kedai (kaunter + stesen masak) dan kad hasil. Gambar dimuat hanya bila kedai dibuka (§383). ---------- */
+ const SW = {}; for (const k in KMA.c || {}) { const c = KMA.c[k]; SW[c[0]] = Math.max(SW[c[0]] || 0, c[1] + c[3] + 2) }
+ const PH = KMA.h || 268;
+ const snd = n => { try { sfx(n) } catch (e) { } };
+ const seen = {}, pre = u => { if (seen[u]) return; seen[u] = 1; try { const i = new Image(); i.decoding = "async"; i.src = u } catch (e) { } };
+ const preAll = ty => { for (const u of [IMG + "ikon-a.webp", IMG + "ikon-b.webp", IMG + "pelanggan-a.webp", IMG + "pelanggan-b.webp", IMG + "latar-" + ty.th + ".webp"]) pre(u) };
+ document.head.insertAdjacentHTML("beforeend", `<style id="hfkmcss">
+#hfkm{position:fixed;inset:0;z-index:63;display:flex;justify-content:center;background:rgba(36,28,22,.66);font-family:system-ui,sans-serif;color:#3b2e24;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#hfkm[hidden]{display:none}
+#hfkm .km{position:relative;width:100%;max-width:520px;height:100%;display:flex;flex-direction:column;background:#f6ecd8;overflow:hidden}
+#hfkm .kh{flex:none;display:flex;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top,0px) + 4px) 6px 4px;background:#e7d3ae;border-bottom:2px solid #b99565;font-size:12px;font-weight:700;flex-wrap:wrap}
+#hfkm .kh .p{display:flex;align-items:center;gap:4px;background:#fff8e8;border:1.5px solid #b99565;border-radius:999px;padding:2px 6px;min-height:26px;white-space:nowrap}
+#hfkm .kh .sat{flex:1;min-width:52px}#hfkm .kh .sat i{display:block;flex:1;height:8px;border-radius:5px;background:#e8dcc4;overflow:hidden;min-width:34px}#hfkm .kh .sat b{display:block;height:100%;background:#7bb06a;width:70%}
+#hfkm .kx{min-width:44px;min-height:44px;margin-left:auto;border:2px solid #b99565;border-radius:12px;background:#fff8e8;font-size:18px;font-weight:800;color:#6b4a36}
+#hfkm .kc{position:relative;flex:none;height:292px;overflow:hidden;background:#f4e8d0}
+#hfkm .kbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+#hfkm .kname{position:absolute;left:50%;top:8px;transform:translateX(-50%);max-width:70%;padding:3px 12px;border-radius:10px;background:rgba(255,248,232,.92);border:2px solid #b99565;font:700 13px var(--font-display,Georgia,serif);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hfkm .kopen{position:absolute;right:8px;top:36px;display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:800;color:#b0485e}
+#hfkm .kdesk{position:absolute;left:0;right:0;bottom:0;height:60px;background:linear-gradient(#f9f0de,#eadbbc);border-top:3px solid #b99565;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
+#hfkm .kdesk button,#hfkm .kdesk .kbal{position:relative;min-width:56px;min-height:52px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#5b4430;padding:0}
+#hfkm .kdesk b{font-size:11px}
+#hfkm .kbel{font-size:30px!important}
+#hfkm .kcus{position:absolute;left:0;right:0;top:0;bottom:56px}
+#hfkm .kcu{position:absolute;bottom:2px;width:32%;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:left .35s,opacity .35s,transform .3s}
+#hfkm .kmi{display:inline-block;flex:none;vertical-align:middle}#hfkm .kme{display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle}
+#hfkm .kcu.in{animation:kmin .45s ease-out}@keyframes kmin{from{transform:translateX(-60px);opacity:0}to{transform:none;opacity:1}}
+#hfkm .kcu.out{opacity:0;transform:translateX(50px)}
+#hfkm .kcu.sel .kspr{filter:drop-shadow(0 0 5px #ffe38a) drop-shadow(0 0 2px #ffd23f)}
+#hfkm .kbub{display:flex;gap:2px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:100%;min-height:34px;padding:3px 6px;border-radius:14px;background:#fffaf0;border:2px solid #b99565;box-shadow:0 2px 0 rgba(90,60,30,.18);position:relative;margin-bottom:5px}
+#hfkm .kbub:after{content:"";position:absolute;left:50%;bottom:-7px;width:10px;height:10px;background:#fffaf0;border-right:2px solid #b99565;border-bottom:2px solid #b99565;transform:translateX(-50%) rotate(45deg)}
+#hfkm .kbub .dn{opacity:.35;filter:grayscale(.6)}
+#hfkm .kbub button{min-height:44px;border:2px solid #7ba35f;border-radius:10px;background:#e6f4d8;font-weight:800;font-size:12px;color:#37552a;padding:0 8px}
+#hfkm .kbub button.tip{border-color:#c9a23d;background:#fff1c4;color:#6d5410}
+#hfkm .kspr{display:flex;align-items:flex-end;justify-content:center;gap:0}
+#hfkm .kspr i{display:block}
+#hfkm .kpat{width:62%;height:7px;border-radius:4px;background:#e0d2b4;border:1px solid #b99565;overflow:hidden;margin-top:2px}#hfkm .kpat b{display:block;height:100%;background:#7bb06a;width:100%}
+#hfkm .kpat.lo b{background:#d36a5c}
+#hfkm .kl{font-size:10px;font-weight:700;color:#6b4a36;text-shadow:0 0 3px #fff8e8,0 0 3px #fff8e8}
+#hfkm .kfl{position:absolute;z-index:5;pointer-events:none;font-weight:800;font-size:14px;color:#2f6a2a;text-shadow:0 0 3px #fff;animation:kmfl 1.1s ease-out forwards}@keyframes kmfl{to{transform:translateY(-38px);opacity:0}}
+#hfkm .ks{flex:1;min-height:0;overflow-y:auto;padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 10px);background:linear-gradient(#f6ecd8,#ecdcb8)}
+#hfkm .ks h4{margin:6px 0 3px;font-size:11px;letter-spacing:.04em;color:#8a6a46;text-transform:uppercase}
+#hfkm .kt{display:flex;gap:6px;overflow-x:auto;padding-bottom:3px}
+#hfkm .ktk{flex:none;min-width:84px;min-height:50px;border:2px solid #cdb88f;border-radius:10px;background:#fffaf0;padding:2px 6px;text-align:left;font-size:11px;font-weight:700;color:#5b4430}
+#hfkm .ktk.sel{border-color:#d9a520;background:#fff4cf}#hfkm .ktk .pb{display:block;height:4px;border-radius:2px;background:#e0d2b4;margin-top:3px;overflow:hidden}#hfkm .ktk .pb b{display:block;height:100%;background:#7bb06a}
+#hfkm .kit{display:flex;align-items:center;gap:6px;padding:3px 6px;margin:2px 0;border-radius:9px;background:#fffaf0;border:1.5px solid #dcc9a2;font-size:12px}
+#hfkm .kit small{display:block;color:#8a6a46;font-size:10.5px;line-height:1.25}#hfkm .kit .tg{margin-left:auto;font-size:10.5px;font-weight:800;color:#8a6a46;white-space:nowrap}
+#hfkm .kit.dn{background:#e6f4d8;border-color:#a9cf93}
+#hfkm .kcue{margin:4px 0;padding:4px 8px;border-radius:9px;background:#fff1c4;border:1.5px solid #e2c368;font-size:12px;font-weight:700;color:#6d5410}
+#hfkm .kk{display:flex;gap:6px}
+#hfkm .kslot{flex:1;min-height:76px;border:2px solid #8f7a64;border-radius:12px;background:#4a4540;color:#f4ead8;padding:4px 6px;display:flex;flex-direction:column;justify-content:space-between;font-size:11px;font-weight:700}
+#hfkm .kslot.e{background:#d9ccb6;color:#7a6650;border-style:dashed;align-items:center;justify-content:center;text-align:center}
+#hfkm .kbar{position:relative;height:12px;border-radius:7px;background:#2a2622;overflow:hidden;border:1px solid #1d1a17}
+#hfkm .kbar .z{position:absolute;top:0;bottom:0;background:rgba(112,200,96,.55);border-left:1px solid #9fe08e;border-right:1px solid #9fe08e}#hfkm .kbar b{position:absolute;left:0;top:0;bottom:0;background:#ecc24c;width:0}
+#hfkm .kbar b.hot{background:#d86a4a}
+#hfkm .kslot button,#hfkm .kb{min-height:44px;border:2px solid #b99565;border-radius:11px;background:#fff8e8;color:#5b4430;font-weight:800;font-size:12px;padding:0 10px}
+#hfkm .kslot button{min-height:34px;background:#8fcf78;border-color:#5f9a4a;color:#20401a}
+#hfkm .kbs{display:flex;gap:6px;flex-wrap:wrap}
+#hfkm .kbs .kb{flex:1;min-width:104px;display:flex;align-items:center;justify-content:center;gap:4px}
+#hfkm .kb:disabled,#hfkm .kb.off{opacity:.45}
+#hfkm .kp{min-height:118px;border:2px solid #b99565;border-radius:12px;background:#e7f0e0;padding:6px}
+#hfkm .kp .rak{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#hfkm .kp .rak button{min-height:58px;border:2px solid #b8cba8;border-radius:10px;background:#fbfdf6;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#4a5a3a;padding:2px}
+#hfkm .kp .rak button.d{background:#cfe8bd;border-color:#7ba35f}
+#hfkm .kp .rak button.bad{animation:kmsh .25s}@keyframes kmsh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#hfkm .kboard{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}
+#hfkm .kboard .bd{position:relative;width:100%;min-height:92px;border-radius:12px;background:#d6c196;border:2px solid #a98d5c;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#4a3a22}
+#hfkm .kboard .ln{position:absolute;top:8%;bottom:8%;width:2px;background:rgba(80,50,20,.55)}
+#hfkm .kserah{margin-top:6px}#hfkm .kserah .kb{width:100%;background:#8fcf78;border-color:#5f9a4a;color:#20401a;min-height:48px;font-size:14px}
+#hfkm .kft{display:flex;gap:6px;margin-top:8px}#hfkm .kft .kb{flex:1}
+#hfkm .kpn{position:absolute;inset:0;z-index:8;overflow-y:auto;background:linear-gradient(#f6ecd8,#ecdcb8);padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 22px}
+#hfkm .kpn h2{margin:0 0 4px;font:700 19px var(--font-display,Georgia,serif)}
+#hfkm .kpn .sub{font-size:12px;color:#8a6a46;margin:0 0 8px}
+#hfkm .kpn .big{width:100%;min-height:52px;border:2px solid #5f9a4a;border-radius:14px;background:#8fcf78;font-weight:800;font-size:15px;color:#20401a;margin:5px 0}
+#hfkm .kpn .big.alt{background:#fff8e8;border-color:#b99565;color:#5b4430;font-size:13px}
+#hfkm .kpn .row{display:flex;align-items:center;gap:8px;padding:5px 8px;margin:3px 0;border-radius:10px;background:#fffaf0;border:1.5px solid #dcc9a2;font-size:12.5px}
+#hfkm .kpn .row.lk{opacity:.5}#hfkm .kpn .row b{flex:1}#hfkm .kpn .row .kb{min-height:44px}
+#hfkm .kpn .xp{height:9px;border-radius:5px;background:#e0d2b4;overflow:hidden;margin:4px 0 8px}#hfkm .kpn .xp b{display:block;height:100%;background:#d9a520}
+#hfkm .kpn .hero{position:relative;height:112px;border-radius:14px;overflow:hidden;border:2px solid #b99565;margin-bottom:8px}#hfkm .kpn .hero img{width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+#hfkm .kpn .hero b{position:absolute;left:8px;bottom:6px;padding:2px 10px;border-radius:10px;background:rgba(255,248,232,.94);font:700 14px var(--font-display,Georgia,serif)}
+#hfkm .kpn .st{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:12.5px;margin:6px 0}#hfkm .kpn .st div{padding:5px 8px;background:#fffaf0;border:1.5px solid #dcc9a2;border-radius:9px}
+#hfkm .kpn h3{margin:12px 0 4px;font-size:13px;color:#7a5a38}
+#hfkm .kpips{letter-spacing:2px;color:#d9a520}
+@media (orientation:landscape) and (max-height:560px){
+ #hfkm .km{max-width:none;display:grid;grid-template-columns:46% 1fr;grid-template-rows:auto 1fr}
+ #hfkm .kc{grid-column:1;grid-row:1/3;height:auto}
+ #hfkm .kh{grid-column:2;grid-row:1}#hfkm .ks{grid-column:2;grid-row:2}
+ #hfkm .kcu{width:33%}
+}
+@media (prefers-reduced-motion:reduce){#hfkm .kcu.in,#hfkm .kfl{animation:none}}
+</style>`);
+ let G = null, TM = 0, PN = null;
+ const box = () => { let b = document.getElementById("hfkm"); if (!b) { document.body.insertAdjacentHTML("beforeend", `<div id="hfkm" hidden role="dialog" aria-label="Buka Kedai"></div>`); b = document.getElementById("hfkm") } return b };
+ HF.km = { fast: 1 };
+ const spr = (keys, z) => keys.map(k => { const c = KMA.c && KMA.c[k]; if (!c) return ""; const s = z / PH; return `<i style="width:${Math.round(c[3] * s)}px;height:${Math.round(c[4] * s)}px;background:url(${IMG}pelanggan-${c[0]}.webp) ${-Math.round(c[1] * s)}px ${-Math.round(c[2] * s)}px/${Math.round(SW[c[0]] * s)}px ${z}px no-repeat"></i>` }).join("");
+ const zone = () => { const u = G.sh.up.alat, c = cookLv(G.s); return [Math.max(.4, .56 - .03 * u - .01 * c), Math.min(.92, .8 + .03 * u + .01 * c)] };
+ const cookQ = p => { const [a, b] = zone(); return p < a ? Math.max(35, 100 - (a - p) * 140) : p > b ? Math.max(55, 100 - (p - b) * 200) : 100 };
+ const unit = (it, q) => { const sh = G ? G.sh : null, cl = G ? cookLv(G.s) : 0; return it.rm * (.55 + .6 * q / 100) * (1 + .02 * cl) * (1 + .04 * (sh ? sh.up.papan : 0)) };
+ const r5 = v => Math.round(v * 2) / 2;
+ /* ---- pesanan dan pelanggan ---- */
+ const mkCust = () => {
+  const sh = G.sh, ty = G.ty, elig = ty.it.filter(i => i.lv <= sh.lvl), r = Math.random();
+  const grp = r < .22 ? "tua" : r < .52 ? "remaja" : r < .84 ? "dewasa" : "pasangan", p = pick(PERS[grp]), sp = Array.isArray(p[0]) ? p[0] : [p[0]];
+  const nmax = Math.min(3, 1 + (sh.lvl >= 3 ? 1 : 0) + (sh.lvl >= 5 ? 1 : 0)), n = grp === "pasangan" ? Math.min(3, 2 + (Math.random() < .3 ? 1 : 0)) : rnd(1, nmax);
+  const spot = [0, 1, 2].find(i => !G.cust.some(c => c.st !== "gone" && c.spot === i)); if (spot === undefined) return null;
+  const pat = (52 + 12 * n) * (1 + .1 * sh.up.kerusi) * (grp === "tua" ? 1.15 : grp === "remaja" ? .95 : 1);
+  const c = { id: ++G.cid, sp, lbl: p[1], grp, spot, o: Array.from({ length: n }, () => ({ it: pick(elig), st: "wait", q: 0 })), pat, pmax: pat, st: "queue", fresh: 1 };
+  G.cust.push(c); G.spawned++; return c
+ };
+ const cOf = id => G.cust.find(c => c.id === id);
+ const live = () => G.cust.filter(c => c.st === "queue" || c.st === "pay");
+ const sel = () => { const c = cOf(G.sel); return c && c.st === "queue" ? c : null };
+ const autoSel = () => { if (!sel()) { const n = G.cust.find(c => c.st === "queue"); G.sel = n ? n.id : 0 } };
+ const ready = c => c.o.every(o => o.st === "box");
+ const nextWait = c => c.o.findIndex(o => o.st === "wait");
+ const topNeed = w => { const n = {}; for (const t of w.it.tops) n[t] = (n[t] || 0) + 1; return n };
+ const stageOf = w => w.ph;
+ /* ---- ikon bubble pesanan ---- */
+ const bubble = c => c.st === "pay" ? `<button type="button" data-kcol="${c.id}" ${c.cash ? "disabled" : ""}>${c.cash ? "✓ " : "💵 "}${rm(c.pay)}</button>${c.tip > 0 && !c.tipd ? `<button type="button" class="tip" data-ktip="${c.id}">🪙 +${rm(c.tip)}</button>` : ""}` : c.o.map(o => `<span class="${o.st === "box" ? "dn" : ""}">${ico(o.it.ic, 30)}</span>`).join("");
+ const renderCus = () => {
+  if (!G) return; const el = document.querySelector("#hfkm .kcus"); if (!el) return;
+  const SPX = [1, 34, 67];
+  const html = G.cust.filter(c => c.st !== "gone").map(c => `<div class="kcu${c.id === G.sel ? " sel" : ""}${c.fresh ? " in" : ""}" data-kc="${c.id}" style="left:${SPX[c.spot]}%"><div class="kbub">${bubble(c)}</div><div class="kspr">${spr(c.sp, 118)}</div><div class="kpat${c.pat / c.pmax < .3 ? " lo" : ""}"><b data-pat="${c.id}" style="width:${Math.max(0, c.pat / c.pmax * 100)}%"></b></div><span class="kl">${E(c.lbl)}</span></div>`).join("");
+  el.innerHTML = html; for (const c of G.cust) c.fresh = 0
+ };
+ const hud = () => {
+  const h = document.querySelector("#hfkm .kh"); if (!h || !G) return; const o = KMS();
+  const sat = G.sats.length ? G.sats.reduce((a, b) => a + b, 0) / G.sats.length : o.sat;
+  h.innerHTML = `<span class="p">${G.ty.ic} H${G.sh.hari + 1} · T${G.sh.lvl}</span><span class="p sat" title="Kepuasan ${Math.round(sat)}%">${sat >= 70 ? "😊" : sat >= 45 ? "😐" : "😟"}<i><b style="width:${Math.round(sat)}%"></b></i></span><span class="p">${rm(S.money)}</span><span class="p">💎 ${o.gem}</span><span class="p">👥 ${Math.min(G.total, G.done)}/${G.total}</span><button type="button" class="kx" data-kx aria-label="Tutup">✕</button>`
+ };
+ const cue = () => {
+  const c = sel(), bd = G.bd;
+  if (!c && !live().length) return "Menunggu pelanggan… ketik 🛎️ untuk memanggil pelanggan.";
+  if (bd) return bd.ph === "top" ? "Taburkan topping yang diminta tiket (ketik pada rak)." : bd.ph === "cut" ? "Ketik papan untuk memotong." : "Masukkan ke dalam kotak.";
+  if (c && ready(c)) return "Siap! Ketik “Serah pesanan”.";
+  if (G.slots.some(s => s.w && s.w.p >= cookZ()[0])) return "ANGKAT bila bar di zon hijau!";
+  if (c && nextWait(c) >= 0) return "Pilih adunan yang betul untuk mula memasak.";
+  return "Ketik tiket pelanggan, kemudian pilih adunan.";
+ };
+ const cookZ = () => zone();
+ const stationHtml = () => {
+  const c = sel(), ty = G.ty, K = CK[ty.cook];
+  let h = `<div class="kcue" data-cue>${cue()}</div><h4>Tiket pesanan</h4><div class="kt">${G.cust.filter(x => x.st === "queue").map(x => `<button type="button" class="ktk${x.id === G.sel ? " sel" : ""}" data-kt="${x.id}">${E(x.lbl)} · ${x.o.filter(o => o.st === "box").length}/${x.o.length}${x.o.map(o => ico(o.it.ic, 18)).join("")}<span class="pb"><b data-tpat="${x.id}" style="width:${Math.max(0, x.pat / x.pmax * 100)}%"></b></span></button>`).join("") || `<span class="kl">Tiada tiket</span>`}</div>`;
+  if (c) {
+   h += c.o.map((o, i) => { const it = o.it, bs = ty.bases.find(b => b[0] === it.base), w = G.slots.map(s => s.w).concat(G.bd).find(w => w && w.c === c && w.i === i);
+    const tg = o.st === "box" ? "✓ dalam kotak" : o.st === "papan" ? (w && w.ph === "top" ? "di papan: topping" : w && w.ph === "cut" ? "di papan: potong" : "di papan: kotak") : o.st === "cook" ? "sedang dimasak" : "belum mula";
+    return `<div class="kit${o.st === "box" ? " dn" : ""}">${ico(it.ic, 30)}<span><b>${E(it.nm)}</b><small>${E(bs ? bs[1] : "")} → ${K.vb} (${CK[it.ck].nm}) → ${it.tops.map(t => TP[t][0]).join(", ")}${it.cut ? " → " + it.cut + " hirisan" : ""} → ${ty.box[1].toLowerCase()}</small></span><span class="tg">${tg}</span></div>`
+   }).join("");
+  }
+  h += `<h4>Kompor · ${K.nm}</h4><div class="kk">${G.slots.map((s, i) => { const w = s.w; if (!w) return `<div class="kslot e" data-slot="${i}">${K.ic} ${K.nm} kosong</div>`; const [a, b] = zone(); return `<div class="kslot" data-slot="${i}"><span>${ico(w.it.ic, 22)} ${E(w.it.nm)}</span><div class="kbar"><i class="z" style="left:${a * 100}%;width:${(b - a) * 100}%"></i><b data-kp="${i}" style="width:${Math.min(100, w.p * 100)}%"></b></div><button type="button" data-kang="${i}">Angkat</button></div>` }).join("")}</div>`;
+  if (c && nextWait(c) >= 0) { const it = c.o[nextWait(c)].it; h += `<h4>Adunan untuk ${E(it.nm)}</h4><div class="kbs">${ty.bases.map(b => `<button type="button" class="kb" data-kbase="${b[0]}">${ico(b[2], 26)} ${E(b[1])}</button>`).join("")}</div>` }
+  h += `<h4>Papan</h4><div class="kp">${papan()}</div>`;
+  if (c && ready(c)) h += `<div class="kserah"><button type="button" class="kb" data-kserah="${c.id}">🤝 Serah pesanan kepada ${E(c.lbl)}</button></div>`;
+  h += `<div class="kft"><button type="button" class="kb" data-kskip>⚡ Langkau: Auto-layan baki hari</button></div>`;
+  return h
+ };
+ const papan = () => {
+  const w = G.bd; if (!w) return `<div class="kboard"><div class="bd">Papan kosong. Angkat makanan dari kompor.</div></div>`;
+  if (w.ph === "top") { const need = topNeed(w); return `<div class="kboard" style="align-items:stretch"><p class="kl" style="margin:0 0 4px">${ico(w.it.ic, 24)} ${E(w.it.nm)}: perlu ${w.it.tops.map(t => (w.put[t] || 0) >= need[t] ? `<s>${TP[t][0]}</s>` : TP[t][0]).join(", ")}</p><div class="rak">${G.ty.tops.map(t => `<button type="button" data-ktop="${t}" class="${(w.put[t] || 0) >= (need[t] || 0) && need[t] ? "d" : ""}">${ico(TP[t][1], 30)}${TP[t][0]}</button>`).join("")}</div></div>` }
+  if (w.ph === "cut") return `<div class="kboard"><button type="button" class="bd" data-kcut style="font-size:13px">${ico(w.it.ic, 56)}${[...Array(w.it.cut - 1)].map((_, i) => `<i class="ln" style="left:${(i + 1) / w.it.cut * 100}%;opacity:${i < w.cn ? 1 : .25}"></i>`).join("")}<span style="position:absolute;bottom:4px;right:8px">Potong ${w.cn}/${w.it.cut}</span></button></div>`;
+  return `<div class="kboard"><button type="button" class="kb" data-kbox style="min-height:64px;width:100%">${ico(G.ty.box[0], 40)} Masuk ${G.ty.box[1].toLowerCase()}</button></div>`
+ };
+ const stn = () => { const el = document.querySelector("#hfkm .ks"); if (!el || !G) return; const sc = el.scrollTop; el.innerHTML = stationHtml(); el.scrollTop = sc };
+ const dirty = () => { renderCus(); stn(); hud() };
+ const fl = (txt, el) => { try { const kc = document.querySelector("#hfkm .kc"); if (!kc) return; const r = el ? el.getBoundingClientRect() : kc.getBoundingClientRect(), k = kc.getBoundingClientRect(); kc.insertAdjacentHTML("beforeend", `<span class="kfl" style="left:${Math.max(4, r.left - k.left)}px;top:${Math.max(4, r.top - k.top)}px">${txt}</span>`); setTimeout(() => { const f = kc.querySelector(".kfl"); if (f) f.remove() }, 1200) } catch (e) { } };
+ /* ---- tindakan ---- */
+ const act0 = {
+  base(bid) {
+   const c = sel(); if (!c) return; const i = nextWait(c); if (i < 0) return; const si = G.slots.findIndex(s => !s.w);
+   if (si < 0) { toast(`${CK[G.ty.cook].ic} Semua kompor penuh. Angkat dahulu.`); return }
+   const it = c.o[i].it, w = { c, i, it, base: bid, p: 0, T: CK[it.ck].s * (.9 + .04 * it.lv), q: bid === it.base ? 100 : 72, err: 0, put: {}, cn: 0, ph: "cook" };
+   if (bid !== it.base) toast("Adunan tidak sepadan dengan tiket (mutu turun).");
+   G.slots[si].w = w; c.o[i].st = "cook"; snd("pop"); dirty()
+  },
+  angkat(si) {
+   const s = G.slots[si], w = s && s.w; if (!w) return; if (G.bd) { toast("Papan masih penuh. Siapkan dahulu."); return }
+   w.cq = cookQ(w.p); w.q = Math.max(20, w.q - (100 - w.cq) * .6); s.w = null; G.bd = w; w.c.o[w.i].st = "papan";
+   w.ph = w.it.tops.length ? "top" : w.it.cut ? "cut" : "box"; snd("pop"); dirty()
+  },
+  top(t) {
+   const w = G.bd; if (!w || w.ph !== "top") return; const need = topNeed(w);
+   if ((need[t] || 0) > (w.put[t] || 0)) { w.put[t] = (w.put[t] || 0) + 1; snd("pop"); if (w.it.tops.every(x => (w.put[x] || 0) >= need[x])) w.ph = w.it.cut ? "cut" : "box" }
+   else { w.err++; w.q = Math.max(20, w.q - 8); const b = document.querySelector(`#hfkm [data-ktop="${t}"]`); if (b) { b.classList.add("bad"); setTimeout(() => b.classList.remove("bad"), 300) } toast("Bukan itu! Topping salah (mutu turun)."); return }
+   stn()
+  },
+  cut() { const w = G.bd; if (!w || w.ph !== "cut") return; w.cn++; snd("pop"); if (w.cn >= w.it.cut) w.ph = "box"; stn() },
+  box() {
+   const w = G.bd; if (!w || w.ph !== "box") return; const c = w.c, o = c.o[w.i]; G.bd = null;
+   if (c.st !== "queue") { stn(); return } o.st = "box"; o.q = Math.round(w.q); snd("coin"); if (c.o.every(x => x.st === "box")) { c.rdy = 1; G.sel = c.id; snd("bell") } dirty()
+  },
+  serah(id) {
+   const c = cOf(id); if (!c || c.st !== "queue" || !ready(c)) return; c.st = "pay"; c.t0 = 6;
+   const gross = r5(c.o.reduce((a, o) => a + unit(o.it, o.q), 0)), cost = r5(c.o.reduce((a, o) => a + o.it.rm * .35, 0)), avq = c.o.reduce((a, o) => a + o.q, 0) / c.o.length, pr = Math.max(0, c.pat / c.pmax);
+   c.pay = gross; c.cost = cost; c.q = avq; c.sat = Math.round(Math.max(10, Math.min(100, .55 * avq + .45 * (30 + 70 * pr))));
+   c.tip = c.sat >= 72 ? Math.max(.5, r5(gross * (.08 + .17 * (c.sat - 72) / 28) * (1 + .1 * G.sh.up.papan))) : 0;
+   G.sats.push(c.sat); G.stats.n++; G.stats.gross += gross; G.stats.cost += cost; G.stats.items += c.o.length;
+   if (avq >= 95) { G.stats.perf++; G.streak++; if (G.streak % 3 === 0) { KMS().gem++; G.stats.gem++; toast("💎 +1 permata (tiga pesanan sempurna berturut-turut)!") } } else G.streak = 0;
+   G.xp += 6 + c.o.length * 2 + (avq >= 90 ? 3 : 0); G.sel = 0; autoSel(); snd("bell"); dirty()
+  },
+  collect(id) {
+   const c = cOf(id); if (!c || c.st !== "pay" || c.cash) return; c.cash = 1; const net = c.pay - c.cost, give = Math.max(0, Math.min(net, capLeft()));
+   if (give < net - .01) G.capped = 1; credit(give); G.stats.net += give; fl("+" + rm(give), document.querySelector(`#hfkm [data-kc="${id}"]`)); snd("coin"); if (!(c.tip > 0)) c.t0 = Math.min(c.t0, 1.2); else c.t0 = Math.min(c.t0, 4); dirty()
+  },
+  tip(id) {
+   const c = cOf(id); if (!c || c.st !== "pay" || c.tipd || !(c.tip > 0)) return; c.tipd = 1; if (!c.cash) act0.collect(id); const give = Math.max(0, Math.min(c.tip, capLeft())); credit(give); G.stats.tip += give; G.stats.net += give; fl("🪙 +" + rm(give), document.querySelector(`#hfkm [data-kc="${id}"]`)); snd("coin"); c.t0 = Math.min(c.t0, .8); dirty()
+  }
+ };
+ const credit = v => { if (v <= 0) return; S.money += v; const cp = capState(); cp.earn += v; G.sh.tot.rm += v };
+ const leave = (c, angry) => { c.st = "gone"; if (angry) { G.sats.push(0); G.stats.left++ } G.done++; for (const s of G.slots) if (s.w && s.w.c === c) s.w = null; if (G.bd && G.bd.c === c) G.bd = null; const el = document.querySelector(`#hfkm [data-kc="${c.id}"]`); if (el) el.classList.add("out"); G.nx = Math.min(G.nx, 3) };
+ const tick = () => {
+  if (!G || G.ph !== "play") return; const now = performance.now(); let dt = Math.min(.35, (now - G.last) / 1000) * (HF.km.fast || 1); G.last = now; if (document.hidden) return;
+  let ch = false;
+  G.nx -= dt; const q = G.cust.filter(c => c.st === "queue").length;
+  if (G.spawned < G.total && G.nx <= 0 && q < 3) { const c = mkCust(); if (c) { ch = true; snd("bell"); const b = document.querySelector("#hfkm .kbel"); if (b) { b.style.transform = "rotate(-18deg)"; setTimeout(() => { b.style.transform = "" }, 220) } } G.nx = Math.max(6, 12 - G.sh.lvl * .6) + Math.random() * 3 }
+  if (!G.cust.some(c => c.st === "queue") && G.spawned < G.total && G.nx > 4) G.nx = 4;
+  for (const c of G.cust) {
+   if (c.st === "queue") { c.pat -= dt; if (c.pat <= 0) { leave(c, true); ch = true; toast(`😞 ${c.lbl} pergi kerana lama menunggu.`) } }
+   else if (c.st === "pay") { c.t0 -= dt; if (c.t0 <= 0) { if (!c.cash) act0.collect(c.id); leave(c, false); ch = true } }
+  }
+  for (let i = 0; i < G.slots.length; i++) { const w = G.slots[i].w; if (!w) continue; w.p += dt / w.T; if (w.p >= 1) { G.slots[i].w = null; w.c.o[w.i].st = "wait"; toast(`🔥 ${w.it.nm} hangus! Mulakan semula.`); ch = true } }
+  if (G.spawned >= G.total && !G.cust.some(c => c.st === "queue" || c.st === "pay")) { endDay(); return }
+  if (ch) { autoSel(); dirty(); return }
+  for (const c of G.cust) { if (c.st !== "queue") continue; const f = Math.max(0, c.pat / c.pmax * 100), a = document.querySelector(`#hfkm [data-pat="${c.id}"]`), b = document.querySelector(`#hfkm [data-tpat="${c.id}"]`); if (a) { a.style.width = f + "%"; a.parentNode.classList.toggle("lo", f < 30) } if (b) b.style.width = f + "%" }
+  for (let i = 0; i < G.slots.length; i++) { const w = G.slots[i].w, e = document.querySelector(`#hfkm [data-kp="${i}"]`); if (w && e) { e.style.width = Math.min(100, w.p * 100) + "%"; e.classList.toggle("hot", w.p > zone()[1]) } }
+  const cu = document.querySelector("#hfkm [data-cue]"); if (cu) { const t = cue(); if (cu.textContent !== t) cu.textContent = t }
+ };
+
+ /* ---------- §383. Satu hari kedai: mula, tamat, hasil, XP dan tahap, ganjaran (tenaga, keseronokan, kemahiran Memasak, diari) ---------- */
+ const totalC = sh => 6 + 2 * sh.lvl + (sh.rep > 70 ? 1 : 0);
+ const dayEnd = (auto, note) => {
+  const sh = G.sh, st = G.stats, o = KMS(), lv0 = sh.lvl, avg = G.sats.length ? G.sats.reduce((a, b) => a + b, 0) / G.sats.length : 60;
+  sh.xp += Math.round(G.xp); sh.lvl = lvOf(sh.xp); sh.hari++; sh.tot.pel += st.n; sh.tot.tip += st.tip; sh.rep = Math.max(0, Math.min(100, sh.rep + (avg - 60) * .15)); o.sat = Math.round(avg);
+  let gems = st.gem; const up = sh.lvl - lv0; if (up > 0) { o.gem += 2 * up; gems += 2 * up }
+  try { const s = G.s; const N = (k, v) => { s.needs[k] = Math.max(0, Math.min(100, (s.needs[k] || 0) + v)) }; N("energy", -16); N("hunger", -6); N("fun", 10); skillGain(s, "cooking", 4 + st.n); try { setEmo(s, "gembira", 2, "menjaga kedai " + G.ty.nm) } catch (e) { } diary(`${G.ty.ic} ${s.name} menjaga ${G.ty.nm}: ${st.n} pelanggan, bersih ${rm(st.net)}${up > 0 ? ", kedai naik tahap " + sh.lvl : ""}.`) } catch (e) { fail(e) }
+  try { save() } catch (e) { }
+  const r = { auto: !!auto, note: note || "", n: st.n, left: st.left, gross: st.gross, cost: st.cost, tip: st.tip, net: st.net, sat: Math.round(avg), xp: Math.round(G.xp), up, lvl: sh.lvl, gems, perf: st.perf, capped: !!G.capped };
+  G.ph = "end"; G.res = r; return r
+ };
+ const resCard = () => {
+  const r = G.res, sh = G.sh, nx = LVX[sh.lvl] || null, ok = capState().runs < 3 && !G.noMore;
+  return `<div class="kpn" data-kres><h2>${G.ty.ic} ${r.auto ? "Auto-layan siap" : "Hari kedai tamat"}</h2><p class="sub">${E(G.ty.nm)} · hari ke-${sh.hari}${r.note ? " · " + E(r.note) : ""}</p>
+<div class="st"><div>👥 Dilayan: <b>${r.n}</b></div><div>😞 Pergi: <b>${r.left}</b></div><div>🧾 Jualan: <b>${rm(r.gross)}</b></div><div>🧂 Bahan: <b>−${rm(r.cost)}</b></div><div>🪙 Tip: <b>${rm(r.tip)}</b></div><div>😊 Kepuasan: <b>${r.sat}%</b></div><div>⭐ XP: <b>+${r.xp}</b></div><div>💎 Permata: <b>+${r.gems}</b></div></div>
+<div class="row" style="background:#e6f4d8;border-color:#a9cf93"><b>Masuk akaun (bersih)</b><b style="flex:none;font-size:17px">${rm(r.net)}</b></div>
+${r.up > 0 ? `<div class="row" style="background:#fff1c4"><b>🎉 Kedai naik ke tahap ${r.lvl}! Menu baharu dibuka, +2 permata.</b></div>` : ""}
+${r.capped ? `<p class="sub">Had harian tercapai: lebihan hari ini tidak dikira (RM ${capMax()} sehari). Esok lagi.</p>` : `<p class="sub">Tinggal had hari ini: ${rm(capLeft())} · sesi ${capState().runs}/3.</p>`}
+<div class="xp"><b style="width:${nx ? Math.min(100, (sh.xp - LVX[sh.lvl - 1]) / (nx - LVX[sh.lvl - 1]) * 100) : 100}%"></b></div>
+${ok ? `<button type="button" class="big" data-kintro>Kedai: menu dan naik taraf</button>` : ""}<button type="button" class="big alt" data-kx>Selesai</button></div>`
+ };
+ const showRes = () => { const k = document.querySelector("#hfkm .km"); if (!k) return; const o = k.querySelector(".kpn"); if (o) o.remove(); k.insertAdjacentHTML("beforeend", resCard()) };
+ const endDay = () => { clearInterval(TM); TM = 0; dayEnd(false); showRes(); snd("bell") };
+ const autoNet = (sh, ty, n) => { const el = ty.it.filter(i => i.lv <= sh.lvl), ap = el.reduce((a, i) => a + i.rm, 0) / el.length, srv = Math.round(n * .85), g = srv * 1.5 * ap * .85, c = srv * 1.5 * ap * .35; return { srv, gross: r5(g), cost: r5(c), net: Math.max(0, g - c) } };
+ const autoRest = (k, n, from) => {
+  const a = autoNet(G.sh, G.ty, n), give = Math.max(0, Math.min(a.net, capLeft())); if (give < a.net - .01) G.capped = 1; credit(give);
+  G.stats.n += a.srv; G.stats.gross += a.gross; G.stats.cost += a.cost; G.stats.net += give; G.xp += a.srv * 3.5; for (let i = 0; i < a.srv; i++) G.sats.push(64); G.stats.left += n - a.srv
+ };
+ const begin = (k, auto) => {
+  const s = who(), ty = TY[k], sh = shopOf(k); if (!s || !sh) return false;
+  if ((s.needs.energy || 0) < 15) { toast(`😴 ${String(s.name).split(" ")[0]} terlalu letih untuk menjaga kedai. Rehat dahulu.`); return false }
+  const cp = capState(); if (cp.runs >= 3) { toast("Kedai sudah dibuka tiga sesi hari ini. Esok lagi."); return false }
+  cp.runs++;
+  G = { k, ty, sh, s, ph: "play", cid: 0, cust: [], slots: [], bd: null, sel: 0, spawned: 0, done: 0, total: totalC(sh), nx: 1.5, sats: [], streak: 0, xp: 0, last: performance.now(), capped: 0, stats: { n: 0, left: 0, gross: 0, cost: 0, tip: 0, net: 0, perf: 0, gem: 0, items: 0 } };
+  for (let i = 0; i < 1 + sh.up.kompor; i++) G.slots.push({ w: null });
+  if (auto) { autoRest(k, G.total); dayEnd(true); G.done = G.total; mount(); showRes(); return true }
+  mount(); autoSel(); dirty(); clearInterval(TM); TM = setInterval(tick, 100); return true
+ };
+ const skipRest = () => {
+  if (!G || G.ph !== "play") return; clearInterval(TM); TM = 0; const rest = Math.max(0, G.total - G.done); autoRest(G.k, rest); dayEnd(true, "baki hari dilangkau"); showRes()
+ };
+ /* ---- pintu masuk kedai: menu, naik taraf, Mula / Auto-layan ---- */
+ const intro = k => {
+  const ty = TY[k], sh = shopOf(k), o = KMS(), cp = capState(), s = who();
+  const nx = sh ? LVX[sh.lvl] : null, pr = sh && nx ? Math.min(100, (sh.xp - LVX[sh.lvl - 1]) / (nx - LVX[sh.lvl - 1]) * 100) : 100;
+  const menu = ty.it.map(i => `<div class="row${sh && i.lv > sh.lvl || !sh && i.lv > 1 ? " lk" : ""}">${ico(i.ic, 32)}<b>${E(i.nm)}<br><small style="font-weight:500;color:#8a6a46">${E(i.tops.map(t => TP[t][0]).join(", "))}</small></b><span>${rm(i.rm)}</span>${i.lv > (sh ? sh.lvl : 1) ? `<span>🔒 T${i.lv}</span>` : ""}</div>`).join("");
+  const ups = sh ? Object.keys(UPN).map(u => { const n = sh.up[u], mx = UPN[u][2].length, c = UPN[u][2][n], gem = u === "papan"; return `<div class="row"><span style="font-size:22px">${UPN[u][1]}</span><b>${UPN[u][0]}<br><small style="font-weight:500;color:#8a6a46">${UPN[u][3]}</small><br><span class="kpips">${"●".repeat(n)}${"○".repeat(mx - n)}</span></b>${n >= mx ? "<span>Maksimum</span>" : `<button type="button" class="kb" data-kup="${u}" ${(gem ? o.gem : S.money) < c ? 'style="opacity:.55"' : ""}>${gem ? "💎 " + c : rm(c)}</button>`}</div>` }).join("") : "";
+  return `<div class="kpn" data-kintro-p="${k}"><button type="button" class="kx" data-kx aria-label="Tutup" style="position:absolute;z-index:3;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px)">✕</button>
+<div class="hero"><img src="${IMG}latar-${ty.th}.webp" alt=""><b>${ty.ic} ${E(ty.nm)}</b></div>
+${sh ? `<h2>Tahap ${sh.lvl} · hari ke-${sh.hari + 1}</h2><div class="xp"><b style="width:${pr}%"></b></div>
+<div class="st"><div>👥 Pelanggan: <b>${sh.tot.pel}</b></div><div>💰 Jumlah: <b>${rm(sh.tot.rm)}</b></div><div>😊 Kepuasan: <b>${Math.round(o.sat)}%</b></div><div>💎 Permata: <b>${o.gem}</b></div></div>
+<p class="sub">Hari ini: sesi ${cp.runs}/3 · tinggal had bersih ${rm(capLeft())}. ${totalC(sh)} pelanggan dijangka.${s ? "" : " Pilih Sim yang ada di rumah."}</p>
+<button type="button" class="big" data-kstart="${k}">▶ Mula hari ke-${sh.hari + 1}</button><button type="button" class="big alt" data-kauto="${k}">⚡ Auto-layan (pendapatan purata, tanpa bermain)</button>
+<h3>Naik taraf</h3>${ups}` : `<h2>Buka kedai baharu</h2><p class="sub">Lot kosong di Pekan Niaga Harmoni. Bayar modal sekali, kemudian layan pelanggan, masak, bungkus dan dapat duit serta tip. Menu bertambah setiap naik tahap.</p><button type="button" class="big" data-kbuy="${k}">Buka kedai · modal ${rm(ty.cost)}</button>`}
+<h3>Menu</h3>${menu}<button type="button" class="big alt" data-kx style="margin-top:12px">Tutup</button></div>`
+ };
+ const mount = () => {
+  const b = box(), ty = G.ty; preAll(ty);
+  b.innerHTML = `<div class="km" data-th="${ty.th}"><div class="kh"></div><div class="kc"><img class="kbg" src="${IMG}latar-${ty.th}.webp" alt=""><div class="kname">${ty.ic} ${E(ty.nm)}</div><div class="kopen">${ico(57, 40)}BUKA</div><div class="kcus"></div><div class="kdesk"><button type="button" data-kcash aria-label="Mesin tunai">${ico(56, 44)}<b>Mesin tunai</b></button><div class="kbal">${ico(55, 40)}<b data-ktipl>Balang tip</b></div><button type="button" class="kbel" data-kbel aria-label="Loceng">🛎️</button></div></div><div class="ks"></div></div>`;
+  b.hidden = false
+ };
+ const showIntro = k => { const b = box(); G = null; clearInterval(TM); TM = 0; const ty = TY[k]; preAll(ty); b.innerHTML = `<div class="km" data-th="${ty.th}"><div class="kh"><span class="p">${ty.ic} ${E(ty.nm)}</span></div>${intro(k)}</div>`; b.hidden = false; b.dataset.k = k };
+ const closeKm = () => {
+  clearInterval(TM); TM = 0; const b = document.getElementById("hfkm"); if (b) { b.hidden = true; b.innerHTML = "" } G = null;
+  try { renderAll() } catch (e) { } try { save() } catch (e) { }
+ };
+ const open = (k, from) => {
+  if (!on() || !TY[k]) return false; const s = who(); if (!s) { toast("Pilih Sim remaja atau dewasa yang ada di rumah untuk membuka kedai."); return false }
+  showIntro(k); HF.km.k = k; try { if (HF.suriStampPlace) HF.suriStampPlace(LOTK(k)) } catch (e) { fail(e) } return true
+ };
+ const buy = k => { const ty = TY[k]; if (shopOf(k)) return; if (S.money < ty.cost) { toast(`Wang tidak cukup (perlu ${rm(ty.cost)}).`); return } S.money -= ty.cost; const o = KMS(); o.sh[k] = healSh({ on: 1 }, k); try { diary(`${ty.ic} ${act().name} membuka ${ty.nm}.`) } catch (e) { } toast(`${ty.ic} ${ty.nm} dibuka! Semoga laris.`); snd("coin"); showIntro(k) };
+ const buyUp = u => {
+  const k = box().dataset.k, sh = shopOf(k), o = KMS(); if (!sh || !UPN[u]) return; const n = sh.up[u], c = UPN[u][2][n]; if (c === undefined) return;
+  if (u === "papan") { if (o.gem < c) { toast(`Permata tidak cukup (perlu ${c}). Dapat permata bila naik tahap atau tiga pesanan sempurna.`); return } o.gem -= c } else { if (S.money < c) { toast(`Wang tidak cukup (perlu ${rm(c)}).`); return } S.money -= c }
+  sh.up[u]++; snd("coin"); toast(`${UPN[u][1]} ${UPN[u][0]} dinaik taraf!`); showIntro(k)
+ };
+ document.addEventListener("click", ev => {
+  try {
+   const b = document.getElementById("hfkm"); if (!b || b.hidden || !b.contains(ev.target)) return; const t = ev.target.closest("button,[data-kc]"); if (!t) return; const d = t.dataset;
+   if (d.kx !== undefined) { if (G && G.ph === "play") { endDay(); return } closeKm(); return }
+   if (d.kstart) { begin(d.kstart, false); return } if (d.kauto) { begin(d.kauto, true); return } if (d.kbuy) { buy(d.kbuy); return } if (d.kup) { buyUp(d.kup); return }
+   if (d.kintro !== undefined) { showIntro(G.k); return }
+   if (!G || G.ph !== "play") return;
+   if (d.kc) { const c = cOf(+d.kc); if (c && c.st === "queue") { G.sel = c.id; if (ready(c)) act0.serah(c.id); else dirty() } return }
+   if (d.kt) { G.sel = +d.kt; dirty(); return } if (d.kbase) act0.base(d.kbase); else if (d.kang !== undefined) act0.angkat(+d.kang); else if (d.ktop) act0.top(d.ktop); else if (d.kcut !== undefined) act0.cut(); else if (d.kbox !== undefined) act0.box();
+   else if (d.kserah) act0.serah(+d.kserah); else if (d.kcol) act0.collect(+d.kcol); else if (d.ktip) act0.tip(+d.ktip); else if (d.kskip !== undefined) skipRest();
+   else if (d.kcash !== undefined) { const c = G.cust.find(x => x.st === "pay" && !x.cash); if (c) act0.collect(c.id) } else if (d.kbel !== undefined) { snd("bell"); if (G.spawned < G.total) G.nx = Math.min(G.nx, .3) }
+  } catch (e) { fail(e) }
+ }, true);
+ document.addEventListener("keydown", ev => { try { const b = document.getElementById("hfkm"); if (ev.key === "Escape" && b && !b.hidden) { if (G && G.ph === "play") endDay(); else closeKm() } } catch (e) { fail(e) } });
+ Object.assign(HF.km, { open, close: closeKm, buy, buyUp, begin, skipRest, endDay, mount, G: () => G, TY, shopOf, capLeft, capMax, autoNet, totalC, act: act0, sel, zone, cookQ, KMS,
+  state: () => G ? { ph: G.ph, k: G.k, lvl: G.sh.lvl, total: G.total, spawned: G.spawned, done: G.done, cust: G.cust.filter(c => c.st !== "gone").map(c => ({ id: c.id, st: c.st, n: c.o.length, spot: c.spot, rdy: ready(c) })), slots: G.slots.map(s => s.w ? { p: +s.w.p.toFixed(2), it: s.w.it.id } : null), bd: G.bd ? { ph: G.bd.ph, it: G.bd.it.id } : null, stats: G.stats, res: G.res || null, sats: G.sats.length } : null });
+ sync();
 } catch (e) { fail(e) }
 }
 
