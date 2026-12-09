@@ -22918,6 +22918,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf173", "9 Dis 2026", ["🗺️ Peta baharu: jalan untuk semua lot, sungai, air terjun dan lebih banyak pokok", "🌳 Hutan Harmoni di Peta", "🧱 Ubah dinding: pilih, tambah dan buang dinding, pintu dan tingkap, serta pratetap saiz bilik; disokong rumah model, Banglo bertingkat, Kampung 3D dan bilik sewa"]],
    ["hf172", "8 Dis 2026", ["🏪 Kedai mudah lebih mudah digunakan", "🌱 Kebun lagi: petak kebun segi empat", "🛏️ Bilik sewa lagi, dan susun atur Sederhana disusun semula", "🗺️ Peta lama dan ikon SVG baharu (Kebun Komuniti, 8 Kedai Makan)"]],
    ["hf170", "6 Dis 2026", ["🏘️ Kampung & Keluarga kini dibuka daripada pin Balai Raya di Peta", "🎓 Universiti & Kolej di Peta: tiga lot, aktiviti bergambar, syarat lulus peperiksaan, kawan dan jodoh kampus, kerja sambil belajar", "🌄 Skrin loading bergaya lukisan Ghibli, dan skrin loading untuk lot dan keluarga", "🗺️ Lot kosong di Peta lebih laju pada ketikan pertama"]],
    ["hf169", "6 Dis 2026", ["🏢 Gambar cat air bangunan Bilik sewa (blok lelaki dan wanita)", "💰 Sewa dikreditkan kepada Majlis, keluarga jiran atau tuan rumah (pemain)", "🛋️ Hias bilik sewa ikut susun atur lama dengan perabot 3D baharu"]],
@@ -45261,6 +45262,8 @@ try {
   else { S.lm3 = 2; LM.bad++; LM.log.push(key + ":GAGAL " + r); fail(new Error("lama " + key + " " + r)) }
   return r === true
  };
+ /* hf217: laying ANOTHER home (withHome) cleared S.hfBuka / S.hfAtap of the home being played (they are not among the fields withHome gives back): the openings were lost after a load */
+ const keepHB = fn => { const a = S.hfBuka, b = S.hfAtap; try { return fn() } finally { S.hfBuka = a; S.hfAtap = b } };
  /* the home that is played, then the others, one at a time */
  LM.step = () => {
   try {
@@ -45273,13 +45276,13 @@ try {
      else if (S.view !== v0) S.view = v0;
      return
     }
-    for (const k in S.homes || {}) { const H2 = S.homes[k]; if (!H2 || H2.lm3 > 0) continue; try { withHome(H2, () => { one(k, false) }) } catch (e) { fail(e); H2.lm3 = 2 } return }
+    for (const k in S.homes || {}) { const H2 = S.homes[k]; if (!H2 || H2.lm3 > 0) continue; try { keepHB(() => withHome(H2, () => { one(k, false) })) } catch (e) { fail(e); H2.lm3 = 2 } return }
    } finally { LM.busy = 0 }
   } catch (e) { fail(e) }
  };
  setInterval(LM.step, 700);
  /* hf147: a home about to be visited or switched to (a neighbour's home made on the first visit, or a stored home the tick has not reached yet) is laid BEFORE it is shown, so its old drawing never flashes */
- LM.first = k => { try { if (LM.off || LM.busy || !S || !S.sims) return; if (typeof isNbHome === "function" && isNbHome(k) && !(S.homes && S.homes[k])) ensureNbHome(k.slice(3)); const H2 = S.homes && S.homes[k]; if (!H2 || H2.lm3 > 0 || k === S.home) return; LM.busy = 1; try { withHome(H2, () => { one(k, false) }) } finally { LM.busy = 0 } } catch (e) { LM.busy = 0; fail(e) } };
+ LM.first = k => { try { if (LM.off || LM.busy || !S || !S.sims) return; if (typeof isNbHome === "function" && isNbHome(k) && !(S.homes && S.homes[k])) ensureNbHome(k.slice(3)); const H2 = S.homes && S.homes[k]; if (!H2 || H2.lm3 > 0 || k === S.home) return; LM.busy = 1; try { keepHB(() => withHome(H2, () => { one(k, false) })) } finally { LM.busy = 0 } } catch (e) { LM.busy = 0; fail(e) } };
  /* hf147: a person is never left off the floor. The game puts a person at DOOR before the model house has moved the door (doSwitch, a visit, coming home: DOOR was the old default (5, 5), a tile inside the Kampung 3D) and a save made like that keeps the place.
     LM.place() sets the door of the model that is on and moves every idle person whose tile cannot be walked on (reachTiles from the door) to the nearest tile that can. */
  LM.place = () => {
@@ -55198,5 +55201,1031 @@ try {
  } catch (e) { fail(e) } }, 2600);
  if (Z.on && !h0.apply580) { h0.apply580 = 1; const ap = h0.apply; h0.apply = function () { const r = ap.apply(this, arguments); try { if (r === true && arguments[1] !== true) S.sw580 = 1 } catch (e) { fail(e) } return r } }
 } catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
+/* ---------- §590–§609. Peta lama: jalan ke semua lot, sungai yang jelas, air terjun dan lebih banyak pokok (hf215; pemilik: "pastikan semua lot ada jalan raya lalu, dan letak sungai dan air terjun dan pokok-pokok")
+   Untuk Peta lama (hf211) sahaja; semuanya SVG vektor kecil dalam rentetan worldMapSVG, tiada gambar, tiada fail baharu, pointer-events:none pada semua hiasan (ketik tetap sampai ke pin).
+   Jalan (§591): lot yang dahulunya terasing diberi jalan yang bersambung ke rangkaian sedia ada (y=-150, x=730, x=890, y=200, y=615, y=1000): lapan Kedai Makan dan Bukit Diraja (Jalan Kedai Diraja: x=890 disambung ke utara dan satu lorong di antara dua baris kedai; kedai digeser 25-30 unit supaya lorong
+   lalu di hadapan kedua-dua baris, melalui HF.kmLots[].pos), tiga plot universiti (lorong y=-278 ke x=730), dua asrama (Jalan Asrama y=76), sembilan lot dan rumah taman perumahan yang jauh dari jalan (tiga lorong ke selatan di antara lajur: x=1015, 1115, 1215)
+   dan rumah kerabat di Kawasan Istana (lorong pendek). Sungai (§592): satu lengkung dari tebing utara ke laut dengan kecerunan satu (dahulu dua kecerunan bertemu pada y=0, ada jahitan), tebing pasir, riak, batu, rumpai dan muara berbuih; jambatan keretapi di y=228.
+   Air terjun (§593): tebing berbatu di hujung utara sungai, dua tingkat air, kolam dan kabus. Pokok (§594): kelompok, hutan kecil, pokok tepi jalan dan sungai, kira-kira 300 buah dalam ruang kosong (senarai tetap di bawah, dijana tools/peta-pokok.py), simbol <use>.
+   Bendera RKHF.petaJalan = false (atau localStorage rkhf_petajalan = "0"): Peta lama hf211 seperti dahulu. ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §590", e) } catch (e2) { } };
+try {
+ try { if (HF.petaJalan === undefined) HF.petaJalan = localStorage.getItem("rkhf_petajalan") === "0" ? false : true } catch (e) { if (HF.petaJalan === undefined) HF.petaJalan = true }
+ const ON = () => HF.petaJalan !== false;
+ const P5 = HF.p590 = { n: 0, ok: 0, miss: [], trees: 0 };
+ /* §591 jalan: [d, lebar]; gaya sama dengan §156 (tepi #e9dfca, tar #4f5257, sorotan, garis putus) */
+ const ROADS = [["M730 -278V-150", 11.5], ["M20 -278H730", 9.5], ["M890 -440V-150", 11.5], ["M890 -440H1196", 9.5], ["M1140 -150V-232", 7], ["M890 76H1780", 9.5], ["M1015 615V1000", 7], ["M1115 615V1000", 7], ["M1215 615V980", 7], ["M1572 -150V-190", 6]];
+ HF.p590.roads = ROADS;
+ const KM = { "km-kek": [935, -475], "km-martabak": [1020, -475], "km-pizza": [1105, -475], "km-rotacanai": [1190, -475], "km-burger": [935, -362], "km-kuih": [1020, -362], "km-ais": [1105, -362], "km-nasi": [1180, -362] };
+ const GESER = { "kebunkom": [600, 745], "dusun": [540, 826] }, ASAL = { "kebunkom": [592, 706], "dusun": [540, 790] };   /* Kebun Komuniti dahulu di bawah jalan y=674 (jalan melintas papan tandanya); Dusun Durian turun 36 supaya muat */
+ const POS0 = {};
+ const pos = () => {   /* sauh baharu bila bendera hidup, sauh hf211 bila mati; WMPL dikemas kini serta-merta (sync §381 / §505 membacanya semula pada setiap lukisan) */
+  try {
+   const L = HF.kmLots || {};
+   for (const k in KM) { const l = L[k]; if (!l) continue; if (!POS0[k]) POS0[k] = l.pos.slice(); l.pos = (ON() ? KM[k] : POS0[k]).slice(); if (typeof WMPL !== "undefined" && WMPL[k]) WMPL[k] = l.pos.slice() }
+   const kl = HF.kebunKomLot; if (kl && kl.pos) { kl.pos = (ON() ? GESER.kebunkom : ASAL.kebunkom).slice(); if (typeof WMPL !== "undefined" && WMPL.kebunkom) WMPL.kebunkom = kl.pos.slice() }
+   if (typeof WMPL !== "undefined" && WMPL.dusun) WMPL.dusun = (ON() ? GESER.dusun : ASAL.dusun).slice()
+  } catch (e) { fail(e) }
+ };
+ pos();
+ const roads = () => {
+  const ln = (c, w, ex) => ROADS.map(([d, W]) => `<path d="${d}" stroke="${c}" stroke-width="${w(W)}" fill="none" ${ex(W)}/>`).join("");
+  return `<g class="hf590r" data-hf590="jalan" pointer-events="none">${ln("#e9dfca", W => W + 7, () => 'stroke-linecap="round"')}${ln("#4f5257", W => W + 1.5, () => 'stroke-linecap="round" data-j590="1"')}${ln("#6a6e74", W => Math.max(2, W - 5), () => 'stroke-linecap="round" opacity=".55"')}${ln("#f6f1e4", W => W >= 9 ? 1.7 : 1.2, W => `stroke-dasharray="${W >= 9 ? "14 10" : "6 8"}" opacity=".9"`)}</g>`
+ };
+ /* §592 sungai: satu lengkung (empat kubik); gandar dan riak dikira daripadanya */
+ const RVS = [[786, -540, 786, -480, 786, -420, 786, -360], [786, -360, 768, -230, 834, -128, 810, 0], [810, 0, 780, 160, 860, 300, 820, 470], [820, 470, 780, 640, 780, 820, 840, 1060]];
+ const RVD = "M786 -540V-360C768 -230 834 -128 810 0C780 160 860 300 820 470S780 820 840 1060";
+ const PTS = []; { let L = 0, px = null, py = null; for (const s of RVS) for (let i = 0; i <= 40; i++) { const t = i / 40, u = 1 - t, x = u * u * u * s[0] + 3 * u * u * t * s[2] + 3 * u * t * t * s[4] + t * t * t * s[6], y = u * u * u * s[1] + 3 * u * u * t * s[3] + 3 * u * t * t * s[5] + t * t * t * s[7]; if (px !== null) { if (i === 0) continue; L += Math.hypot(x - px, y - py) } PTS.push([x, y, L]); px = x; py = y } }
+  const RLEN = PTS[PTS.length - 1][2];
+ const at = L => { let i = 1; while (i < PTS.length - 1 && PTS[i][2] < L) i++; const a = PTS[i - 1], b = PTS[i], k = (L - a[2]) / Math.max(1e-6, b[2] - a[2]), x = a[0] + (b[0] - a[0]) * k, y = a[1] + (b[1] - a[1]) * k, dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1; return [x, y, dx / d, dy / d] };
+ const xAtY = y => { let b = PTS[0]; for (const p of PTS) if (Math.abs(p[1] - y) < Math.abs(b[1] - y)) b = p; return b[0] };
+ const sungai = () => {
+  let o = "";
+  for (let L = 150; L < RLEN - 70; L += 46) {   /* riak: garis pendek sepanjang arus, selang-seli kiri / kanan */
+   const [x, y, tx, ty] = at(L), nx = -ty, ny = tx, k = ((L / 46 | 0) % 4), off = [-13, 9, -3, 14][k], x0 = x + nx * off, y0 = y + ny * off;
+   o += `<path d="M${(x0 - tx * 8).toFixed(1)} ${(y0 - ty * 8).toFixed(1)}L${(x0 + tx * 8).toFixed(1)} ${(y0 + ty * 8).toFixed(1)}" stroke="#eaf5f7" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>`
+  }
+  for (const L of [220, 430, 650, 860, 1010]) {   /* batu kecil di tepi arus, rumpai di tebing */
+   const [x, y, tx, ty] = at(L), nx = -ty, ny = tx, s = (L / 10 | 0) % 2 ? 1 : -1, bx = x + nx * 23 * s, by = y + ny * 23 * s;
+   o += `<ellipse cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" rx="6" ry="4" fill="#9a9487" stroke="#3b2a20" stroke-width=".9"/><path d="M${(bx - 4).toFixed(1)} ${(by - 2).toFixed(1)}q3 -2 6 0" stroke="#c9c4b6" stroke-width="1" fill="none"/>`
+  }
+  for (let L = 120; L < RLEN - 80; L += 58) {   /* rumpai buluh di kedua-dua tebing */
+   const [x, y, tx, ty] = at(L), nx = -ty, ny = tx, s = (L / 58 | 0) % 2 ? 1 : -1, off = 33 * s, bx = x + nx * off, by = y + ny * off;
+   o += `<path d="M${bx.toFixed(1)} ${by.toFixed(1)}v-9M${(bx - 3).toFixed(1)} ${(by + 1).toFixed(1)}l-2 -7M${(bx + 3).toFixed(1)} ${(by + 1).toFixed(1)}l2 -7" stroke="#4f8f3f" stroke-width="1.6" stroke-linecap="round" fill="none"/>`
+  }
+  const [mx, my] = at(RLEN - 30);   /* muara: buih dan beting pasir */
+  o += `<path d="M${(mx - 46).toFixed(1)} ${(my + 18).toFixed(1)}q10 -7 22 0t22 0t22 0t22 0" stroke="#eaf5f7" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".85"/><path d="M${(mx - 36).toFixed(1)} ${(my + 34).toFixed(1)}q10 -6 18 0t18 0t18 0t18 0" stroke="#eaf5f7" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".6"/>`;
+  return o + `<text font-size="11" font-weight="800" fill="#f4fbfd" stroke="#2f6f8f" stroke-width="3" paint-order="stroke" letter-spacing="3"><textPath href="#rv590" startOffset="${(RLEN * .58) | 0}">SUNGAI HARMONI</textPath></text>`
+ };
+ const jambatanKA = () => { const x = xAtY(228); return `<rect x="${(x - 52).toFixed(1)}" y="222" width="104" height="13" rx="3" fill="#d3d9df" stroke="#3b2a20" stroke-width="1.3"/><path d="M${(x - 52).toFixed(1)} 228.5H${(x + 52).toFixed(1)}" stroke="#8b5fbf" stroke-width="5" opacity=".8"/><path d="M${(x - 40).toFixed(1)} 235v8M${(x - 14).toFixed(1)} 235v8M${(x + 14).toFixed(1)} 235v8M${(x + 40).toFixed(1)} 235v8" stroke="#3b2a20" stroke-width="2.2" stroke-linecap="round"/>` };
+ /* §593 air terjun: tebing berbatu di hujung utara sungai (x 688-896, y -541 hingga -387), dua tingkat air ke kolam, kabus */
+ const AIRTERJUN = (() => {
+  const R = (d, f, w) => `<path d="${d}" fill="${f}" stroke="#3b2a20" stroke-width="${w || 1.3}" stroke-linejoin="round"/>`;
+  let o = `<g data-hf590="airterjun" pointer-events="none">`;
+  o += R("M688 -541H896V-518Q892 -496 878 -484Q872 -458 858 -440Q848 -424 828 -421L810 -410L790 -417L770 -411Q752 -416 740 -424Q716 -432 706 -456Q694 -484 688 -512Z", "#9a9487");
+  o += R("M688 -541H758V-512Q742 -500 728 -496Q710 -498 698 -506Q692 -510 688 -512Z", "#a9a395", 1) + R("M818 -541H896V-518Q890 -500 878 -494Q860 -498 846 -506Q828 -510 818 -520Z", "#a9a395", 1);
+  o += `<path d="M700 -510q14 5 32 -1M722 -486q10 5 24 0M850 -500q14 5 30 -1M860 -470q8 4 16 0M706 -462q10 4 22 0M722 -440q10 4 20 0M852 -450q8 4 14 0" stroke="#6f695d" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
+  o += `<path d="M768 -541V-522L764 -514H812L808 -522V-541Z" fill="#cfe6ee" stroke="#3b2a20" stroke-width="1"/>`;   /* tingkat 1 */
+  o += R("M754 -508Q788 -518 824 -508L820 -490Q788 -498 758 -490Z", "#8a8478", 1.1);   /* tebing tengah */
+  o += `<path d="M758 -494H819L830 -418H748Z" fill="#cfe6ee" stroke="#3b2a20" stroke-width="1"/>`;   /* tingkat 2 */
+  o += `<path d="M772 -538V-520M782 -538V-518M792 -536V-518M802 -538V-520M766 -490V-424M778 -492V-420M790 -492V-418M802 -492V-420M812 -490V-424" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".85"/><path d="M774 -530V-522M796 -528V-520M784 -484V-446M804 -482V-440" stroke="#79b6c9" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>`;
+  o += `<ellipse cx="788" cy="-402" rx="52" ry="13" fill="#6aaac2" stroke="#3b2a20" stroke-width="1.1"/><path d="M746 -403q8 -6 16 0t16 0t16 0t16 0t16 0t16 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"/><ellipse cx="788" cy="-416" rx="42" ry="8" fill="#fff" opacity=".55"/><ellipse cx="768" cy="-409" rx="15" ry="4.5" fill="#fff" opacity=".6"/><ellipse cx="810" cy="-408" rx="13" ry="4.5" fill="#fff" opacity=".6"/>`;
+  o += `<ellipse cx="736" cy="-394" rx="9" ry="5" fill="#8a8478" stroke="#3b2a20" stroke-width="1"/><ellipse cx="842" cy="-393" rx="10" ry="5" fill="#9a9487" stroke="#3b2a20" stroke-width="1"/><ellipse cx="830" cy="-387" rx="5" ry="3" fill="#8a8478" stroke="#3b2a20" stroke-width=".9"/>`;
+  o += `<g transform="translate(714 -531) scale(.8)"><ellipse cx="0" cy="11" rx="14" ry="5" fill="rgba(40,60,30,.25)"/><circle r="13" fill="#356b37"/><circle cx="1" r="12" fill="#2c5a32"/><circle cx="-4" cy="-4" r="6" fill="rgba(255,255,255,.14)"/></g><g transform="translate(868 -530) scale(.85)"><ellipse cx="0" cy="11" rx="14" ry="5" fill="rgba(40,60,30,.25)"/><circle r="13" fill="#3f7a3a"/><circle cx="1" r="12" fill="#2c5a32"/><circle cx="-4" cy="-4" r="6" fill="rgba(255,255,255,.14)"/></g>`;
+  o += `<text x="788" y="-372" text-anchor="middle" font-size="11" font-weight="800" fill="#463318" stroke="#f8f8f7" stroke-width="3" paint-order="stroke">Air Terjun Harmoni</text>`;
+  return o + `</g>`
+ })();
+ /* §594 pokok: simbol dan senarai tetap "x,y,jenis" (jenis: a bulat gelap, b bulat cerah, s kecil, c cemara, p kelapa, t besar) */
+ const SIMBOL = `<g id="p590a"><ellipse cx="0" cy="11" rx="14" ry="5" fill="rgba(40,60,30,.25)"/><circle r="13" fill="#356b37"/><circle cx="1" r="12" fill="#2c5a32"/><circle cx="-4" cy="-4" r="6" fill="rgba(255,255,255,.14)"/></g>` +
+  `<g id="p590b"><ellipse cx="0" cy="11" rx="14" ry="5" fill="rgba(40,60,30,.25)"/><circle r="13" fill="#4c9a42"/><circle cx="1" r="12" fill="#3f7a3a"/><circle cx="-4" cy="-4" r="6" fill="rgba(255,255,255,.16)"/></g>` +
+  `<g id="p590s"><ellipse cx="0" cy="7" rx="9" ry="3.4" fill="rgba(40,60,30,.25)"/><circle r="8.5" fill="#3f7a3a"/><circle cx=".6" r="7.8" fill="#356b37"/><circle cx="-2.6" cy="-2.6" r="3.8" fill="rgba(255,255,255,.14)"/></g>` +
+  `<g id="p590t"><ellipse cx="0" cy="15" rx="19" ry="6" fill="rgba(40,60,30,.25)"/><circle r="17" fill="#2f5e3c"/><circle cx="1.5" cy="0" r="15.5" fill="#356b37"/><circle cx="-5" cy="-5" r="8" fill="rgba(255,255,255,.13)"/></g>` +
+  `<g id="p590c"><ellipse cx="0" cy="11" rx="10" ry="3.6" fill="rgba(40,60,30,.25)"/><path d="M0 10v-3" stroke="#6a4a2a" stroke-width="3"/><path d="M0 -20L9 -6H-9Z" fill="#2c5a32"/><path d="M0 -13L11 3H-11Z" fill="#2f5e3c"/><path d="M0 -4L13 11H-13Z" fill="#356b37"/></g>` +
+  `<g id="p590p"><ellipse cx="2" cy="14" rx="11" ry="3.6" fill="rgba(40,60,30,.25)"/><path d="M0 14Q2 0 0 -8" stroke="#8a6a3a" stroke-width="2.6" fill="none"/>` + [0, 1, 2, 3, 4].map(j => { const a = -2.6 + j * .55; return `<path d="M0 -8q${(Math.cos(a) * 10).toFixed(1)} ${(Math.sin(a) * 6 - 2).toFixed(1)} ${(Math.cos(a) * 16).toFixed(1)} ${(Math.sin(a) * 10 + 6).toFixed(1)}" stroke="#3f8f3a" stroke-width="3.5" fill="none" stroke-linecap="round"/>` }).join("") + `</g>`;
+ const POKOK = /*POKOK590*/"28,-530,b;1664,-530,c;1686,-530,s;1710,-530,a;1745,-526,b;649,-525,a;586,-524,a;75,-523,t;128,-523,b;178,-523,a;610,-522,a;1770,-520,b;218,-519,c;539,-519,b;564,-514,b;50,-509,s;663,-508,s;1646,-504,b;137,-501,a;608,-500,s;1749,-500,b;1689,-496,c;37,-495,a;105,-494,c;652,-494,c;78,-482,b;19,-481,s;1709,-480,c;1733,-480,a;47,-473,c;100,-471,b;140,-471,s;1777,-469,t;154,-464,s;1687,-460,b;1718,-456,c;1756,-445,t;1734,-428,c;222,-410,s;1768,-400,a;229,-366,s;867,-339,s;68,-310,b;112,-309,a;256,-305,b;208,-303,a;358,-303,b;141,-298,s;854,-281,t;917,-275,b;208,-258,s;280,-257,s;441,-257,s;60,-256,s;109,-253,s;358,-251,a;45,-250,s;178,-243,a;33,-239,s;1071,-227,b;1199,-227,s;863,-221,b;17,-216,t;199,-216,b;1046,-212,b;1092,-208,b;1170,-203,a;1190,-192,b;1038,-187,c;983,-181,b;1090,-180,b;1066,-179,a;1113,-179,c;1300,-177,s;1448,-176,s;1216,-175,s;18,-125,s;384,-123,s;71,-121,s;90,-121,c;301,-121,b;1300,-121,b;1328,-121,b;1380,-121,s;37,-119,a;122,-119,c;160,-119,a;257,-119,b;231,-117,b;1401,-115,b;197,-112,s;867,-112,s;918,-112,b;179,-105,a;19,-93,b;1284,-89,c;1312,-89,b;203,-83,t;49,-82,c;1409,-80,b;1760,-80,s;756,-72,a;334,-71,b;1290,-62,c;1327,-56,b;1383,-56,a;1414,-56,s;345,-41,a;961,-40,b;1400,-40,a;1292,-39,s;187,-34,b;919,-32,a;1388,-21,c;1317,-15,c;1290,-14,a;1016,-12,a;1255,-12,b;1040,-11,a;993,-7,c;1420,-5,s;921,-3,b;1210,-1,a;1467,-1,s;950,0,a;1237,1,s;1326,1,s;1386,1,b;1446,3,a;120,18,a;565,18,a;967,20,a;1008,20,c;193,22,t;943,23,s;146,28,s;101,34,s;162,35,s;21,41,s;920,47,c;987,49,b;22,61,s;271,72,c;198,76,s;318,76,s;217,81,a;855,82,s;404,87,a;1648,97,s;752,99,s;862,104,b;1441,105,a;1507,105,a;1423,110,s;367,111,t;1386,111,c;405,113,b;30,116,b;1553,122,t;853,123,s;203,125,b;1484,125,a;1598,127,a;1515,130,b;1635,132,a;1397,135,t;1438,144,s;409,145,s;1583,146,b;1547,149,b;1500,150,a;1469,155,t;379,157,c;1642,159,c;1603,162,c;861,167,s;1386,169,a;1409,169,a;208,170,a;1569,170,a;402,171,b;1527,173,s;1484,174,s;473,225,s;100,226,s;683,227,s;31,230,b;596,230,a;71,252,b;30,256,b;1426,263,a;94,264,c;715,274,a;681,284,s;708,300,s;1759,339,s;1680,340,s;1756,381,s;1387,385,a;1461,386,b;750,391,s;685,392,s;714,395,s;766,401,a;696,405,s;739,414,a;708,432,c;770,433,b;730,446,a;1379,459,s;323,474,s;574,474,s;487,475,s;638,476,s;747,480,b;718,481,a;1758,501,s;1558,502,s;1621,502,s;166,543,s;383,544,s;857,551,s;866,583,s;166,586,s;710,598,c;746,601,b;727,624,c;862,636,c;248,650,b;844,654,s;861,663,a;842,676,s;18,705,a;104,705,a;56,708,a;1527,716,a;1751,719,s;851,720,a;37,737,s;1692,760,s;1612,765,a;1527,766,b;18,770,a;851,772,t;866,791,s;412,797,a;42,798,c;859,805,s;1378,809,s;18,814,b;415,820,a;434,832,c;348,833,s;858,835,t;269,837,a;143,843,c;324,847,a;63,848,c;392,851,a;168,853,b;361,855,t;111,856,c;282,862,b;431,862,a;213,867,s;24,868,b;59,871,s;189,876,c;863,876,c;148,883,a;299,883,c;259,884,b;327,889,b;51,890,a;1721,892,s;204,896,b;367,903,a;1686,903,c;341,904,s;1704,904,s;123,907,s;146,908,a;509,908,b;269,910,a;1665,910,s;87,911,a;866,927,s;1654,943,s"/*END:pokok590*/;
+ const pokok = () => {
+  let o = `<g data-hf590="pokok" pointer-events="none">`, n = 0; const KJ = { a: "p590a", b: "p590b", s: "p590s", t: "p590t", c: "p590c", p: "p590p" };
+  for (const e of POKOK.split(";")) { const f = e.split(","); if (f.length < 3) continue; o += `<use href="#${KJ[f[2]] || "p590a"}" x="${f[0]}" y="${f[1]}"/>`; n++ }
+  P5.trees = n; return o + `</g>`
+ };
+ const ELEM = {};   /* serpihan yang tidak berubah dibina sekali */
+ const bina = () => { if (!ELEM.r) { ELEM.r = roads(); ELEM.v = `<g data-hf590="sungai" pointer-events="none">${sungai()}</g>`; ELEM.k = jambatanKA(); ELEM.p = pokok(); ELEM.ATj = AIRTERJUN } return ELEM };
+ const cari = (s, re, nm) => { const m = re.exec(s); P5.n++; if (!m) { P5.miss.push(nm); return null } P5.ok++; return m };
+ const ubah = s => {
+  P5.n = 0; P5.ok = 0; P5.miss = []; const E = bina(); let m;
+  /* sungai: satu kecerunan (dahulu dua, bertemu pada y=0), tebing pasir di bawah, laluan untuk teks */
+  s = s.replace(/<defs>/, `<defs><linearGradient id="wmr590" gradientUnits="userSpaceOnUse" x1="0" y1="-540" x2="0" y2="1060"><stop offset="0" stop-color="#86c0d0"/><stop offset=".55" stop-color="#6aaac2"/><stop offset="1" stop-color="#4a8aac"/></linearGradient><path id="rv590" d="${RVD}"/>${SIMBOL}`);
+  let n0 = 0; s = s.replace(/stroke="url\(#wmr\)" stroke-width="54"/g, () => { n0++; return 'stroke="url(#wmr590)" stroke-width="54"' }); P5.n++; if (n0 === 2) P5.ok++; else P5.miss.push("sungai-gradien" + n0);
+  if ((m = cari(s, /<path d="M786 -540V-360C768 -230 834 -128 810 0" stroke="#3d7fa0" stroke-width="70"/, "sungai-atas"))) s = s.slice(0, m.index) + `<path d="${RVD}" stroke="#dfe6bc" stroke-width="82" fill="none" opacity=".55" data-hf590="tebing"/><path d="${RVD}" stroke="#c4d79a" stroke-width="72" fill="none" opacity=".5"/>` + s.slice(m.index);
+  /* selepas garis putus sungai bawah: riak, batu, rumpai, muara, nama; selepas garis putus sungai atas: air terjun */
+  if ((m = cari(s, /<path d="M786 -540V-360C768 -230 834 -128 810 0"[^>]*stroke-dasharray="8 14"[^>]*\/>/, "sungai-atas-putus"))) s = s.slice(0, m.index + m[0].length) + E.ATj + s.slice(m.index + m[0].length);
+  if ((m = cari(s, /<path d="M810 0C780 160 860 300 820 470S780 820 840 1060"[^>]*stroke-dasharray="8 14"[^>]*\/>/, "sungai-bawah-putus"))) s = s.slice(0, m.index + m[0].length) + E.v + s.slice(m.index + m[0].length);
+  if ((m = cari(s, /M700 228H1590" stroke="#8b5fbf"[^>]*\/>/, "keretapi"))) s = s.slice(0, m.index + m[0].length) + E.k + s.slice(m.index + m[0].length);
+  /* jalan dan pokok: selepas kumpulan jalan utama (yang kedua), di bawah semua pin */
+  const g1 = s.lastIndexOf('<g class="hf156r"'); P5.n++;
+  if (g1 < 0) P5.miss.push("jalan"); else { P5.ok++; const g2 = s.indexOf("</g>", g1) + 4; s = s.slice(0, g2) + E.r + E.p + s.slice(g2) }
+  return s
+ };
+ HF.p590.ubah = ubah;
+ if (typeof worldMapSVG === "function") {
+  const w0 = worldMapSVG;
+  worldMapSVG = function () {
+   pos();
+   const s0 = w0.apply(this, arguments);
+   if (typeof s0 !== "string" || !ON()) return s0;
+   try { return ubah(s0) } catch (e) { fail(e); return s0 }
+  }
+ }
+} catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
+}
+
+/* ---------- §600. Peta lama: Hutan Harmoni (hf219; pemilik: "Tambah Hutan Harmoni di peta")
+   Satu kawasan hutan hujan tropika di atas Peta lama hf215 (§590): blok hijau kosong di timur laut Bandar Harmoni, antara jalan y=76 dan y=200 dan antara jalan x=1355 dan x=1780 (tiada pin, jalan atau sungai di dalamnya).
+   Hutan tebal: kira-kira 100 pokok <use> berlapis (simbol baharu p600d pokok kanopi gelap dan p600f pakis, serta simbol §590) di atas tanah hutan yang lebih gelap; pokok §590 yang sedia ada di dalam blok digantikan.
+   Label kawasan HUTAN HARMONI (gaya KAMPUNG HARMONI, dilukis di atas pokok), beberapa burung kecil, satu denai dari jalan y=76 ke pin, dan satu pin "Hutan Harmoni" yang membuka kad ringkas (PLACES.hutan, kad maklumat sahaja: bukan
+   tempat Pasport, tiada urusan). Semua hiasan pointer-events:none; pin sendiri boleh diketik. Senarai pokok tetap, dijana tools/peta-hutan.py (benih tetap).
+   Bendera RKHF.petaHutan = false (atau localStorage rkhf_petahutan = "0"): Peta hf215. Hutan hanya bila RKHF.petaJalan (§590) juga hidup: ia memakai simbol dan pokok §590. ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §600", e) } catch (e2) { } };
+try {
+ try { if (HF.petaHutan === undefined) HF.petaHutan = localStorage.getItem("rkhf_petahutan") === "0" ? false : true } catch (e) { if (HF.petaHutan === undefined) HF.petaHutan = true }
+ const ON = () => HF.petaHutan !== false && HF.petaJalan !== false;
+ const P6 = HF.p600 = { n: 0, ok: 0, miss: [], trees: 0, removed: 0 };
+ const BLOK = [1366, 85, 1770, 187];   /* blok hijau kosong: x1, y1, x2, y2 (dalam tepi kerb jalan) */
+ const PIN = [1650, 138], DENAI = "M1618 82C1620 100 1646 104 1650 117", LABEL = [1488, 122];
+ const NOTE = "🌳 Hutan hujan tropika: pokok tinggi, 🐦 burung berkicau dan 💧 anak sungai jernih ke Sungai Harmoni.";   /* pendek: kad Peta memotong nota pada dua baris */
+ const SIMBOL = `<g id="p600d"><ellipse cx="0" cy="17" rx="21" ry="6.5" fill="rgba(30,50,30,.28)"/><circle r="19" fill="#27533a"/><circle cx="1.5" r="17.5" fill="#2c6039"/><circle cx="-6" cy="-6" r="9" fill="rgba(255,255,255,.12)"/><circle cx="7" cy="5" r="6" fill="rgba(20,50,30,.22)"/></g>` +
+  `<g id="p600f"><ellipse cx="0" cy="7" rx="10" ry="3.2" fill="rgba(30,50,30,.25)"/>` + [-1.2, -.6, 0, .6, 1.2].map(a => `<path d="M0 6Q${(a * 8).toFixed(1)} -4 ${(a * 12).toFixed(1)} ${(-3 + Math.abs(a) * 5).toFixed(1)}" stroke="#4f9a44" stroke-width="2.6" fill="none" stroke-linecap="round"/>`).join("") + `</g>`;
+ const POKOK = /*HUTAN600*/"1430,95,s;1477,95,f;1500,95,f;1530,95,s;1690,95,f;1741,95,s;1549,96,f;1601,96,s;1671,96,f;1759,96,f;1577,97,f;1708,97,s;1400,99,p;1410,99,s;1456,99,a;1518,99,b;1540,99,f;1718,99,f;1421,100,p;1561,100,b;1589,100,s;1699,100,s;1730,100,a;1381,101,a;1492,101,s;1662,102,f;1467,103,f;1684,103,s;1440,104,t;1746,104,a;1482,105,c;1712,106,f;1502,107,a;1531,108,a;1403,110,s;1756,110,s;1428,111,f;1516,111,f;1550,111,t;1580,112,t;1721,112,b;1736,112,f;1412,113,f;1467,113,f;1390,114,f;1381,115,f;1448,115,f;1488,116,a;1523,116,f;1562,117,s;1458,118,f;1730,119,f;1746,119,b;1436,120,f;1422,121,p;1515,121,s;1533,121,b;1412,122,f;1712,123,s;1503,125,t;1382,126,s;1447,126,a;1474,126,d;1564,126,s;1400,127,t;1576,127,a;1587,127,f;1757,127,f;1721,128,s;1436,129,f;1551,129,a;1521,130,f;1540,130,f;1415,131,f;1745,131,s;1489,132,s;1377,133,s;1530,133,f;1457,134,f;1736,134,f;1584,135,s;1428,137,a;1499,137,s;1752,137,f;1514,138,f;1444,139,a;1407,140,f;1416,140,f;1719,140,c;1490,141,f;1464,142,p;1390,143,a;1554,143,s;1478,144,b;1564,144,c;1589,144,f;1743,144,f;1529,145,b;1500,146,s;1543,146,a;1378,147,s;1425,149,s;1578,149,b;1711,149,f;1755,149,f;1436,150,f;1491,150,s;1734,150,c;1401,151,p;1512,151,f;1414,152,a;1720,152,s;1450,154,t;1389,156,f;1496,157,s;1424,158,f;1466,158,s;1480,158,p;1526,158,a;1564,158,s;1437,159,f;1538,159,s;1552,159,f;1588,159,f;1750,159,a;1716,161,f;1727,162,a;1406,163,a;1378,164,f;1510,164,f;1469,167,s;1532,167,f;1440,168,s;1577,168,a;1743,168,f;1392,169,f;1426,169,a;1458,169,a;1495,169,c;1483,170,f;1545,170,p;1757,170,s;1523,171,f;1564,172,p;1383,173,f;1715,173,s;1510,174,s;1589,174,f;1399,175,s;1415,175,s;1435,175,f;1446,175,s;1475,175,f;1736,175,f;1534,176,s;1725,176,s;1749,176,s"/*END:hutan600*/;
+ const burung = () => [[1520, 93, 1], [1546, 101, .8], [1600, 96, .9], [1706, 101, 1], [1730, 94, .8], [1752, 108, .7]].map(([x, y, k]) => `<path d="M${x - 6 * k} ${y}q${3 * k} ${-5 * k} ${6 * k} 0q${3 * k} ${-5 * k} ${6 * k} 0" stroke="#f4f8f6" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+ const lukis = () => {
+  const [x1, y1, x2, y2] = BLOK; let o = `<g data-hf600="hutan" pointer-events="none"><rect x="${x1 + 1}" y="${y1 + 1}" width="${x2 - x1 - 2}" height="${y2 - y1 - 2}" rx="14" fill="#3f7a3f" opacity=".55"/>`;
+  o += `<path d="${DENAI}" stroke="#a9a07c" stroke-width="8" fill="none" stroke-linecap="round"/><path d="${DENAI}" stroke="#d9cfa6" stroke-width="5" fill="none" stroke-linecap="round"/><path d="${DENAI}" stroke="#f3ecd2" stroke-width="1.2" fill="none" stroke-dasharray="4 5" stroke-linecap="round"/>`;
+  let n = 0; for (const e of POKOK.split(";")) { const f = e.split(","); if (f.length < 3) continue; o += `<use href="#${{ a: "p590a", b: "p590b", s: "p590s", t: "p590t", c: "p590c", p: "p590p", d: "p600d", f: "p600f" }[f[2]] || "p590a"}" x="${f[0]}" y="${f[1]}"/>`; n++ }
+  P6.trees = n;
+  o += burung() + `<text x="${LABEL[0]}" y="${LABEL[1]}" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" stroke="#1f4a25" stroke-width="6" paint-order="stroke" letter-spacing="2">HUTAN HARMONI</text>`;
+  return o + `</g>`
+ };
+ const pin = () => {
+  const sel = typeof wmSel !== "undefined" && wmSel === "pl:hutan", [x, y] = PIN;
+  return `<g class="wmp" data-wm-place="hutan" data-hf600="pin" role="button" tabindex="0" aria-label="Hutan Harmoni"><title>Hutan Harmoni</title><circle cx="${x}" cy="${y}" r="21" fill="#fff" stroke="${sel ? "#e46a5a" : "#d9a520"}" stroke-width="${sel ? 4 : 3}"/><text x="${x}" y="${y + 7}" text-anchor="middle" font-size="21">🌳</text><text x="${x}" y="${y + 38}" text-anchor="middle" font-size="11" font-weight="800" fill="#3a2a10" stroke="#fff" stroke-width="3" paint-order="stroke">Hutan Harmoni</text></g>`
+ };
+ const sync = () => { try { if (typeof PLACES === "undefined") return; if (ON()) { if (!PLACES.hutan) PLACES.hutan = { area: "bandar", name: "Hutan Harmoni", icon: "🌳", acts: [], note: NOTE, __hutan: 1 } } else if (PLACES.hutan && PLACES.hutan.__hutan) delete PLACES.hutan } catch (e) { fail(e) } };
+ HF.p600.sync = sync;
+ const ubah = s => {
+  P6.n = 0; P6.ok = 0; P6.miss = []; P6.removed = 0; let m;
+  P6.n++; if (s.indexOf("<defs>") >= 0) { P6.ok++; s = s.replace("<defs>", "<defs>" + SIMBOL) } else P6.miss.push("defs");
+  P6.n++; const a = s.indexOf('<g data-hf590="pokok"'), b = a < 0 ? -1 : s.indexOf("</g>", a);
+  if (b < 0) { P6.miss.push("pokok590"); return s }
+  P6.ok++;
+  /* pokok §590 di dalam blok digantikan oleh hutan */
+  const seg = s.slice(a, b).replace(/<use href="#p590[a-z]" x="(-?[\d.]+)" y="(-?[\d.]+)"\/>/g, (t, x, y) => { x = +x; y = +y; if (x > BLOK[0] - 14 && x < BLOK[2] + 14 && y > BLOK[1] - 14 && y < BLOK[3] + 20) { P6.removed++; return "" } return t });
+  return s.slice(0, a) + seg + "</g>" + lukis() + pin() + s.slice(b + 4)
+ };
+ if (typeof worldMapSVG === "function") {
+  const w0 = worldMapSVG;
+  worldMapSVG = function () {
+   sync();
+   const s0 = w0.apply(this, arguments);
+   if (typeof s0 !== "string" || !ON()) return s0;
+   try { return ubah(s0) } catch (e) { fail(e); return s0 }
+  }
+ }
+} catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
+}
+/* ---------- §610. Dinding sebagai tepi (hf216, PERINGKAT 1: model tepi + migrasi baca-sahaja + overlay nyahpepijat; pemilik: mod "Ubah dinding" untuk SEMUA rumah dan bilik).
+   The game already keeps its walls as EDGES of tiles (S.walls[f] = "v,x,y" / "h,x,y", the same names as the pieces of the sprite sheets; the openings the player builds are S.hfBuka, section 95), but nothing reads that as a PLAN: the model-house factory (§165),
+   the Kampung 3D (§164), the rented rooms (§175, §176, §330) and the room editor (§160) each keep their own tables. This layer reads them all into ONE model WITHOUT changing a single save, a single drawing or a single rule (nothing here writes S):
+     edge   "v,x,y" = the side of tile (x, y) that faces x- (between (x-1, y) and (x, y)); "h,x,y" = the side that faces y- (between (x, y-1) and (x, y)); ar "x-" / "y-" names it as a tile and a side (the game's own facings);
+     jenis  of a wall edge: "luar" (the outer shell: the "hid" edges of a model house, the outer edges of the Kampung 3D, the board's edge) or "sekat" (a partition); of a gap: "pintu";
+     buka   an opening is an ATTRIBUTE of an edge: "pintu" = a gap in a wall line that is closed at both ends and at most 3 tiles wide (the doorways the plans are drawn with, the front door of every house), or an edge the player marked "p" in Bina;
+            "tingkap" = a wall edge the player marked "t" in Bina. The windows painted inside the pictures of the model houses are NOT data (M.tingkapDilukis = true tells so);
+     bilik  the tiles are flood-filled with walls AND doorways closed: a piece that never reaches the board's edge, never holds the front door tile and is not a stair landing is a closed room; the rest is "luar" (yard, porch, step, balcony).
+   RKHF.dinding.baca(rumah) -> the model M ( rumah: omitted = the house on now; a string = the DEFAULT plan of a model house id / house type / "k3d" / "bilik" (the editor room); an object = a saved home S.homes[k] ),
+   .tepi(rumah, f), .bukaan(rumah, f), .bilik(rumah, f), .ruang(rumah, f) (rooms and "luar"), .sahih(rumah) -> { ok, isu: [{ kod, tahap: "ralat" | "amaran", mesej, ... }], ringkas }, .ascii(rumah, f) (a text plan for the notes and the scenes).
+   Flag RKHF.dinding (false or { on: false } = every call answers null / [] and nothing is drawn). The overlay (green edge grid, doorways orange, windows blue, room labels) is drawn ONLY with RKHF.dindingNyah = true or localStorage rkhf_dinding = 1: otherwise the
+   draw hook returns at once and the canvas and the DOM are exactly as before. Notes: tools/hf/dinding.md. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §610", e) } catch (e2) { } };
+ const MH = HF.mh, D = {};   /* D is the API object: HF.dinding = D below; the functions keep D so a test that sets HF.dinding = false still holds it */
+ D.v = "d616";
+ const on = () => HF.dinding !== false && !(HF.dinding && HF.dinding.on === false);
+ let lsOn = false; try { lsOn = localStorage.getItem("rkhf_dinding") === "1" } catch (e) { }
+ const nyahOn = () => on() && (HF.dindingNyah === true || lsOn);
+ const K = (x, y) => x + "," + y;
+ const P3 = e => { const p = String(e).split(","); return [p[0], +p[1], +p[2]] };
+ const sidesOf = e => { const [t, a, b] = P3(e); return t === "v" ? [[a - 1, b], [a, b]] : [[a, b - 1], [a, b]] };   /* the two tiles either side of an edge */
+ const arOf = e => P3(e)[0] === "v" ? "x-" : "y-";
+ const HANG = /^(aircond|kipas|kipassiling|tvwall|jamdinding|bingkai|batik|ampaian)$/;   /* pieces that hang on a wall or from the ceiling: they take no floor (the game's blockedSet leaves some of them out too) */
+ /* ---------- §611. Reading a house into a raw plan: { id, jenis, nama, N, f0, door, stair, lev: [{ f, wall: [edge], luar: Set, outs: Set("x,y") }], objs: [{ id, type, x, y, f, mh, kr, rot }], buka(f, e), sims, tingkapDilukis, def, h } ---------- */
+ const mhOn = () => { try { if (MH) for (const k in MH.houses) { const h = MH.houses[k]; if (h.on()) return h } } catch (e) { } return null };
+ const k3On = () => { try { return !!(HF.k3d && HF.k3d.isOn && HF.k3d.isOn()) } catch (e) { return false } };
+ const byType = t => { try { if (MH) for (const k in MH.houses) if (MH.houses[k].def.htype === t) return MH.houses[k] } catch (e) { } return null };
+ const outsOf = (h, lv) => { const s = new Set; const o = h.outs && h.outs[lv]; if (o) for (const t of o) s.add(K(t[0], t[1])); if (lv === 0 && h.W < h.N) for (let x = h.W; x < h.N; x++) for (let y = 0; y < h.N; y++) s.add(K(x, y)); return s };   /* the stair run, the pool, outside the storey; the columns beside a long house */
+ const objsRaw = a => (a || []).map(o => ({ id: o.id, type: o.type, x: o.x, y: o.y, f: o.f || 0, mh: o.mh || o.k3 || 0, kr: o.kr, rot: o.rot }));
+ const layRaw = (lay, k3) => (lay || []).map((a, i) => ({ id: -1 - i, type: a[0], x: a[1], y: a[2], f: k3 ? 0 : a[5] || 0, mh: a[4] || 0, kr: typeof a[3] === "string" ? a[3] : undefined, rot: typeof a[3] === "number" ? a[3] : 0 }));
+ const rawModel = (h, st) => {   /* a model house (§165): st = the state S (live) or null (the default plan) */
+  const d = h.def, lev = [];
+  for (let lv = 0; lv < h.FL.length; lv++) {
+   const f = h.FL[lv], part = st ? (st.walls[f] || []) : h.wallsL[lv].concat(Array.from(h.hidsL[lv]));
+   const luar = new Set(h.hidsL[lv]); if (lv === 0) for (const e of d.outer || []) luar.add(e);
+   lev.push({ f, wall: Array.from(new Set(part)), luar, outs: outsOf(h, lv) })
+  }
+  return { id: d.id, jenis: "rumah", nama: d.name, N: h.N, f0: 0, door: d.door.slice(), stair: d.stair ? { x: d.stair[0], y: d.stair[1] } : null, lev, objs: st ? objsRaw(st.objs) : layRaw(d.lay), tingkapDilukis: true, h, margin: d.margin || 0 }
+ };
+ const rawK3 = st => {   /* the Kampung 3D (§164): the partitions and the right-hand edge are data, the rest of the house is the picture */
+  const K3 = HF.k3d, luar = new Set(K3.HIDW), wall = st ? (st.walls[0] || []) : K3.WALLS.slice();
+  return { id: "k3d", jenis: "rumah", nama: "Rumah Kampung 3D", N: 10, f0: 0, door: K3.DOORT.slice(), stair: null, lev: [{ f: 0, wall: Array.from(new Set(wall)), luar, outs: new Set }], objs: st ? objsRaw(st.objs) : layRaw(K3.LAY, true), tingkapDilukis: true, h: null, margin: 0 }
+ };
+ const rawEditor = pk => {   /* the room of the rental building (§160, DIMS): a bare 6 x 6 room, the four walls closed, one window painted on the left wall (j = 0.6 .. 1.9), no door is drawn */
+  const gx = 6, gy = 6, wall = [], luar = new Set;
+  for (let i = 0; i < gx; i++) for (const e of ["h," + i + ",0", "h," + i + "," + gy]) { wall.push(e); luar.add(e) }
+  for (let j = 0; j < gy; j++) for (const e of ["v,0," + j, "v," + gx + "," + j]) { wall.push(e); luar.add(e) }
+  return { id: "bilik:" + (pk || "s"), jenis: "bilik", nama: "Bilik bangunan sewa (editor)", N: 6, f0: 0, door: null, stair: null, lev: [{ f: 0, wall, luar, outs: new Set }], objs: [], tingkapDilukis: false, h: null, margin: 0, tanpaPintu: true, tingkapKod: ["v,0,1"] }
+ };
+ const rawGeneric = (st, id) => {   /* a house with no table of its own (an old save with the plain plan, a saved home): its S.walls as they are; only the board's edge is the outer shell */
+  const n = st === S ? N : (st.gridN || (st.gridBig ? 12 : 10)), lev = [], nl = st === S ? nLevels() : (st.stair ? Math.max(2, Math.min(4, st.levels || 2)) : 1);
+  for (let i = 0; i < nl; i++) { const f = FLOORS[i], w = (st.walls && st.walls[f]) || [], luar = new Set; for (let k = 0; k < n; k++) for (const e of ["v,0," + k, "v," + n + "," + k, "h," + k + ",0", "h," + k + "," + n]) luar.add(e); lev.push({ f, wall: Array.from(new Set(w)), luar, outs: new Set }) }
+  return { id: id || "umum", jenis: "rumah", nama: "Rumah (pelan umum)", N: n, f0: 0, door: st === S ? [DOOR.x, DOOR.y] : [0, 5], stair: st.stair ? { x: st.stair.x, y: st.stair.y } : null, lev, objs: objsRaw(st.objs), tingkapDilukis: false, h: null, margin: 0 }
+ };
+ const readRaw = r => {
+  if (r == null || r === S) {
+   const h = mhOn(); if (h) { const R = rawModel(h, S); R.live = true; R.stair = S.stair ? { x: S.stair.x, y: S.stair.y } : R.stair; R.door = [DOOR.x, DOOR.y]; return R }
+   if (k3On()) { const R = rawK3(S); R.live = true; R.door = [DOOR.x, DOOR.y]; return R }
+   if (typeof isKamp === "function" && S.style === "estate") return null;   /* the estate (view 2) has no tile plan */
+   const R = rawGeneric(S, "umum"); R.live = true; return R
+  }
+  if (typeof r === "string") {
+   if (r === "k3d" || r === "kampung") return HF.k3d && HF.k3d.WALLS ? rawK3(null) : null;
+   if (r === "bilik" || /^bilik:/.test(r)) return rawEditor(r.split(":")[1]);
+   const h = (MH && MH.houses[r]) || byType(r); return h ? rawModel(h, null) : null
+  }
+  if (typeof r === "object" && r.walls) {
+   const h = (r.dalaman && MH && MH.houses[r.dalaman]) || (r.htype && byType(r.htype)); if (h && h.lv) { const R = rawModel(h, r); R.live = false; return R }
+   if (r.dalaman === "k3d" && HF.k3d && HF.k3d.WALLS) return rawK3(r);
+   return rawGeneric(r, "umum")
+  }
+  return null
+ };
+ /* ---------- §612. The model: edges, openings, rooms. M = { v, id, jenis, nama, N, door, stair, tingkapDilukis, aras: [ { f, ada(x, y), wall: Set, luar: Set, tepi: [], bukaan: [], ruang: [], bilik: [] } ], objs, live } ---------- */
+ const build = R => {
+  const N0 = R.N, ent = (R.live && R.door) ? R.door : R.door;
+  const M = { v: D.v, id: R.id, jenis: R.jenis, nama: R.nama, N: N0, door: R.door, stair: R.stair, tingkapDilukis: R.tingkapDilukis, margin: R.margin, tanpaPintu: !!R.tanpaPintu, aras: [], objs: R.objs, live: !!R.live, def: R.h ? R.h.def : null, h: R.h };
+  const bukaOf = (f, e) => { try { if (R.live && HF.binaRumah && S.hfBuka) return HF.binaRumah.bukaAt(f, e) } catch (x) { } return null };
+  let bid = 0;
+  for (const L of R.lev) {
+   const f = L.f, wall = new Set(L.wall), luarE = L.luar, outs = L.outs;
+   const ada = (x, y) => x >= 0 && y >= 0 && x < N0 && y < N0 && !outs.has(K(x, y));
+   const both = e => { const [a, b] = sidesOf(e); return ada(a[0], a[1]) && ada(b[0], b[1]) };
+   const A = { f, ada, wall, luar: luarE, outs, tepi: [], bukaan: [], ruang: [], bilik: [], gap: new Map, tingkapDilukis: R.tingkapDilukis };
+   /* 1. doorways: runs of absent edges on an interior line, closed at both ends (a wall, a non-floor side or the board), 1 to 3 edges wide */
+   const closedEnd = e => { const [t, a, b] = P3(e); if (a < 0 || b < 0 || a >= N0 && t === "h" || b >= N0 && t === "v") return true; return wall.has(e) || !both(e) };
+   const lineRuns = t => {
+    for (let c = 1; c < N0; c++) {
+     let run = [];
+     const flush = () => {
+      if (!run.length) return; const first = run[0], last = run[run.length - 1], [, a0, b0] = P3(first), [, a1, b1] = P3(last);
+      const bef = t === "v" ? "v," + c + "," + (b0 - 1) : "h," + (a0 - 1) + "," + c, aft = t === "v" ? "v," + c + "," + (b1 + 1) : "h," + (a1 + 1) + "," + c;
+      if (run.length <= 3 && closedEnd(bef) && closedEnd(aft)) { const id = "p" + (++bid); A.bukaan.push({ id, jenis: "pintu", sumber: "celah", f, tepi: run.slice(), lebar: run.length }); for (const e of run) A.gap.set(e, id) }
+      run = []
+     };
+     for (let s = 0; s < N0; s++) { const e = t === "v" ? "v," + c + "," + s : "h," + s + "," + c; if (!wall.has(e) && both(e)) run.push(e); else flush() }
+     flush()
+    }
+   };
+   lineRuns("v"); lineRuns("h");
+   /* a door the player marked "p" in Bina on a gap that is not a doorway of the plan (an open span) is a doorway of the plan too (width of the marked edges) */
+   if (R.live && S.hfBuka) { const m = HF.binaRumah && HF.binaRumah.bukaF(f, false); if (m) for (const e of Object.keys(m)) { if (m[e] === "p" && !A.gap.has(e) && !wall.has(e) && both(e)) { const id = "p" + (++bid); A.bukaan.push({ id, jenis: "pintu", sumber: "bina", f, tepi: [e], lebar: 1 }); A.gap.set(e, id) } } }
+   /* 2. windows: wall edges the player marked "t" (and the one the editor room paints) */
+   for (const e of wall) { const k = bukaOf(f, e); if (k === "t") { A.bukaan.push({ id: "t" + (++bid), jenis: "tingkap", sumber: "bina", f, tepi: [e], lebar: 1 }) } }
+   if (R.tingkapKod && f === 0) for (const e of R.tingkapKod) if (wall.has(e)) A.bukaan.push({ id: "t" + (++bid), jenis: "tingkap", sumber: "kod", f, tepi: [e], lebar: 1 });
+   /* 4. rooms: flood-fill with walls and doorways closed; a doorway with "luar" on both sides is no door at all (a gap in a fence of the yard): it is opened again and the fill is made once more */
+   const hid = R.h && R.h.noPlaceL && R.h.lv ? R.h.noPlaceL[R.h.lv(f)] : null;
+   const fix = new Set; for (const o of R.objs) if (o.f === f && o.mh) fix.add(K(o.x, o.y));   /* fixtures of the plan (o.mh: the kitchen counter, a washer): a gap whose every pair of tiles has one of them is a gap behind a counter, not a door */
+   for (const b of A.bukaan.slice()) if (b.jenis === "pintu" && b.sumber === "celah" && b.tepi.every(e => sidesOf(e).some(t => fix.has(K(t[0], t[1]))))) { A.bukaan.splice(A.bukaan.indexOf(b), 1); for (const e of b.tepi) A.gap.delete(e) }
+   const fill = () => {
+    const comp = new Map, comps = [], closedBetween = e => wall.has(e) || A.gap.has(e);
+    for (let x0 = 0; x0 < N0; x0++) for (let y0 = 0; y0 < N0; y0++) {
+     if (!ada(x0, y0) || comp.has(K(x0, y0))) continue;
+     const c = { id: "", f, petak: [], bocor: false, masuk: false, tangga: false }, q = [[x0, y0]]; comp.set(K(x0, y0), c);
+     while (q.length) {
+      const [x, y] = q.pop(); c.petak.push([x, y]);
+      if (f === R.f0 && ent && x === ent[0] && y === ent[1]) c.masuk = true;
+      if (R.stair && f !== R.f0 && x === R.stair.x && y === R.stair.y) c.tangga = true;
+      for (const [dx, dy, e] of [[1, 0, "v," + (x + 1) + "," + y], [-1, 0, "v," + x + "," + y], [0, 1, "h," + x + "," + (y + 1)], [0, -1, "h," + x + "," + y]]) {
+       const nx = x + dx, ny = y + dy;
+       if (nx < 0 || ny < 0 || nx >= N0 || ny >= N0) continue   /* the board's edge is always a wall (the game draws the back and left walls along it, the right and front ones are the cut-away): it closes the fill whether or not S.walls holds it */
+       if (!ada(nx, ny) || closedBetween(e) || comp.has(K(nx, ny))) continue;
+       comp.set(K(nx, ny), c); q.push([nx, ny])
+      }
+     }
+     comps.push(c)
+    }
+    for (const c of comps) { c.luar = c.bocor || c.masuk; c.tersorok = !c.luar && !c.tangga && ((!!hid && c.petak.every(p => hid.has(K(p[0], p[1])))) || c.petak.length < 2) }   /* a piece of tiles that are all "behind a wall or stair" (the plan's noPlace) or a single tile (a niche: the throne's alcove, a plant corner) is a ceruk (id "s.."), not a room */
+    return { comp, comps }
+   };
+   let fl = fill();
+   const sidesOfB = b => { const cs = []; for (const e of b.tepi) for (const t of sidesOf(e)) { const c = fl.comp.get(K(t[0], t[1])); if (c && !cs.includes(c)) cs.push(c) } return cs };
+   let pruned = 0; for (const b of A.bukaan.slice()) if (b.jenis === "pintu" && b.sumber === "celah") { const cs = sidesOfB(b); if (cs.length && cs.every(c => c.luar)) { A.bukaan.splice(A.bukaan.indexOf(b), 1); for (const e of b.tepi) A.gap.delete(e); pruned++ } }
+   if (pruned) { fl = fill(); for (const b of A.bukaan) if (b.jenis === "pintu") { const m = b.antara; void m } }
+   const comp = fl.comp, comps = fl.comps;
+   comps.sort((a, b) => (Math.min(...a.petak.map(p => p[1] * 100 + p[0]))) - (Math.min(...b.petak.map(p => p[1] * 100 + p[0]))));
+   let nb = 0, nl = 0;
+   for (const c of comps) {
+    c.id = c.luar ? "L" + (++nl) + (f ? "." + f : "") : c.tersorok ? "s" + (nb + nl + 1) + (f ? "." + f : "") : "b" + (++nb) + (f ? "." + f : "");
+    c.luas = c.petak.length; c.pusat = [c.petak.reduce((s, p) => s + p[0] + .5, 0) / c.luas, c.petak.reduce((s, p) => s + p[1] + .5, 0) / c.luas];
+    c.pintu = []; c.tingkap = []; c.perabot = 0; c.penghuni = 0; c.jiran = new Set
+   }
+   A.comp = comp; A.ruang = comps; A.bilik = comps.filter(c => !c.luar && !c.tersorok);
+   for (const b of A.bukaan) {
+    const cs = sidesOfB(b), sd = sidesOf(b.tepi[0]), ca = comp.get(K(sd[0][0], sd[0][1])), cb = comp.get(K(sd[1][0], sd[1][1]));
+    b.antara = [ca ? ca.id : null, cb ? cb.id : null];
+    if (b.jenis === "pintu") { b.utama = cs.some(c => c.luar) && cs.some(c => !c.luar && !c.tersorok); for (const c of cs) { c.pintu.push(b.id); for (const c2 of cs) if (c2 !== c) c.jiran.add(c2) } }
+    else for (const c of cs) c.tingkap.push(b.id)
+   }
+   for (const o of R.objs) if (o.f === f && !o.mh && !HANG.test(o.type)) { const c = comp.get(K(o.x, o.y)); if (c) c.perabot++ }
+   /* 3. the edge list (after the fill: a doorway that was opened again is not an edge) */
+   const tById = new Map; for (const b of A.bukaan) for (const e of b.tepi) tById.set(e, b);
+   for (const e of wall) { const [t, x, y] = P3(e); const b = tById.get(e); A.tepi.push({ k: e, t, x, y, ar: arOf(e), ada: true, jenis: luarE.has(e) ? "luar" : "sekat", buka: b && b.jenis === "tingkap" ? b.id : null }) }
+   for (const [e, id] of A.gap) { const [t, x, y] = P3(e); A.tepi.push({ k: e, t, x, y, ar: arOf(e), ada: false, jenis: "pintu", buka: id }) }
+   M.aras.push(A)
+  }
+  /* people: who stands in which piece (the house on now) */
+  if (R.live) { try { for (const s2 of S.sims || []) { if (s2.away) continue; const A = M.aras.find(a => a.f === (s2.f || 0)); if (!A) continue; const c = A.comp.get(K(Math.floor(s2.x), Math.floor(s2.y))); if (c) c.penghuni++ } } catch (e) { fail(e) } }
+  for (const A of M.aras) for (const o of R.objs) if (o.f === A.f && /bed$|^tilam$|^crib$/.test(o.type)) { const c = A.comp.get(K(o.x, o.y)); if (c) c.katil = (c.katil || 0) + 1 }
+  return M
+ };
+ const isM = r => r && typeof r === "object" && r.v === D.v && Array.isArray(r.aras);
+ const baca = r => { if (!on()) return null; if (isM(r)) return r; let R = null; try { R = readRaw(r) } catch (e) { fail(e); return null } if (!R) return null; try { return build(R) } catch (e) { fail(e); return null } };
+ const araf = (M, f) => f == null ? M.aras : M.aras.filter(a => a.f === f);
+ const pub = c => ({ id: c.id, f: c.f, luar: c.luar, bocor: c.bocor, masuk: c.masuk, tangga: c.tangga, petak: c.petak.slice(), luas: c.luas, pusat: c.pusat.slice(), pintu: c.pintu.slice(), tingkap: c.tingkap.slice(), jiran: Array.from(c.jiran).map(j => j.id), perabot: c.perabot, penghuni: c.penghuni, katil: c.katil || 0 });
+ D.baca = baca;
+ D.tepi = (r, f) => { const M = baca(r); return M ? [].concat(...araf(M, f).map(a => a.tepi.map(t => Object.assign({ f: a.f }, t)))) : [] };
+ D.bukaan = (r, f) => { const M = baca(r); return M ? [].concat(...araf(M, f).map(a => a.bukaan.map(b => Object.assign({}, b, { tepi: b.tepi.slice() })))) : [] };
+ D.ruang = (r, f) => { const M = baca(r); return M ? [].concat(...araf(M, f).map(a => a.ruang.map(pub))) : [] };
+ D.bilik = (r, f) => { const M = baca(r); return M ? [].concat(...araf(M, f).map(a => a.bilik.map(pub))) : [] };
+ /* ---------- §613. A text plan: one character per tile, edges between them ("#" wall, "+" doorway, "o" window, "." gap in an open span) ---------- */
+ D.ascii = (r, f) => {
+  const M = baca(r); if (!M) return ""; const out = [];
+  for (const A of araf(M, f)) {
+   out.push("[" + M.id + " aras " + A.f + " " + M.N + "x" + M.N + "; huruf = bilik tertutup, . = luar, ~ = bukan lantai, D = pintu rumah, T = tangga]");
+   const win = new Set; for (const b of A.bukaan) if (b.jenis === "tingkap") for (const e of b.tepi) win.add(e);
+   const ch = (e, h) => A.wall.has(e) ? (win.has(e) ? "o" : h ? "-" : "|") : A.gap.has(e) ? "d" : " ";
+   const lab = (x, y) => { if (!A.ada(x, y)) return "~"; if (M.door && A.f === 0 && x === M.door[0] && y === M.door[1]) return "D"; if (M.stair && A.f !== 0 && x === M.stair.x && y === M.stair.y) return "T"; const c = A.comp.get(K(x, y)); return c.luar ? "." : "abcdefghijklmnopqrstuvwxyz"[(parseInt(c.id.slice(1)) - 1) % 26] };
+   for (let y = 0; y <= M.N; y++) {
+    let l1 = ""; for (let x = 0; x < M.N; x++) l1 += "+" + ch("h," + x + "," + y, true); out.push(l1 + "+");
+    if (y === M.N) break;
+    let l2 = ""; for (let x = 0; x <= M.N; x++) { l2 += ch("v," + x + "," + y, false); if (x < M.N) l2 += lab(x, y) } out.push(l2)
+   }
+  }
+  return out.join("\n")
+ };
+ /* ---------- §620. sahih(): the four checks of the plan, on the plan of the house on now or on the default plan of a house ---------- */
+ D.sahih = r => {
+  const M = baca(r); if (!M) return null;
+  const isu = [], add = (kod, tahap, mesej, ex) => isu.push(Object.assign({ kod, tahap, mesej }, ex || {}));
+  const nb = M.aras.reduce((s, a) => s + a.bilik.length, 0);
+  let np = 0, nt = 0; for (const a of M.aras) for (const b of a.bukaan) b.jenis === "pintu" ? np++ : nt++;
+  /* 1. closed rooms: at least one, each reached by a doorway, and no tile of a room opens to a tile of another piece except through a doorway (the flood-fill and the walls agree) */
+  if (!nb) add("tiada-bilik", "ralat", "Tiada bilik tertutup: dinding luar tidak bersambung atau pintu terlalu lebar.");
+  for (const a of M.aras) for (const c of a.bilik) {
+   if (!c.pintu.length && !c.tangga && !M.tanpaPintu) add("bilik-tanpa-pintu", "ralat", "Bilik " + c.id + " (" + c.luas + " petak) tiada pintu.", { bilik: c.id, f: a.f });
+   for (const [x, y] of c.petak) for (const [dx, dy, e] of [[1, 0, "v," + (x + 1) + "," + y], [-1, 0, "v," + x + "," + y], [0, 1, "h," + x + "," + (y + 1)], [0, -1, "h," + x + "," + y]]) {
+    const nx = x + dx, ny = y + dy; if (!a.ada(nx, ny)) continue
+    const c2 = a.comp.get(K(nx, ny)); if (c2 !== c && !a.wall.has(e) && !a.gap.has(e)) add("bilik-tak-tertutup", "ralat", "Tepi " + e + " tidak tertutup antara " + c.id + " dan " + c2.id + ".", { tepi: e, f: a.f })
+   }
+  }
+  /* 2. every doorway has access: the tile either side is a floor tile that nothing blocks (at least one pair of a wide doorway) */
+  const blk = f => { const s2 = new Set; try { if (M.live) for (const k of blockedSet(f)) s2.add(k); else throw 0 } catch (e) { s2.clear(); for (const o of M.objs) if (o.f === f && !HANG.test(o.type)) s2.add(K(o.x, o.y)) } return s2 };
+  const BL = {}; for (const a of M.aras) BL[a.f] = blk(a.f);
+  for (const a of M.aras) {
+   const tutup = new Set;
+   for (const b of a.bukaan) if (b.jenis === "pintu" && !b.tepi.some(e => sidesOf(e).every(([x, y]) => a.ada(x, y) && !BL[a.f].has(K(x, y))))) tutup.add(b.id);
+   for (const b of a.bukaan) if (tutup.has(b.id)) {   /* a blocked doorway is an error when it leaves a room without a way in, a warning when the room has another doorway free */
+    const cs = Array.from(new Set(b.tepi.map(e => sidesOf(e).map(t => a.comp.get(K(t[0], t[1])))).flat())).filter(c => c && !c.luar && !c.tersorok), kunci = cs.some(c => !c.tangga && c.pintu.every(id => tutup.has(id)));
+    add("pintu-tiada-akses", kunci ? "ralat" : "amaran", "Pintu " + b.id + " (" + b.tepi.join(" ") + ") tertutup oleh perabot atau bukan lantai" + (kunci ? ": bilik tiada jalan masuk." : "."), { bukaan: b.id, f: a.f })
+   }
+  }
+  /* 3. furniture at least 0.25 tile from the walls (right and front outer walls) and never through the left and back ones: the footprint boxes of §168b (only where the house has an exact table, def.fp; the others are measured in pixels by modelrumah_semua.mjs) */
+  let diukur = 0, tidakDiukur = 0;
+  try {
+   const h = M.h; if (h && h.def.fp && MH && MH.sbox) {
+    const MG = .25, gapOf = (a, b) => {   /* returns [gap right/front, gap left/back] of the box b against the outer edges of the level a */
+     let r = 9, l = 9;
+     for (const e of a.luar) { if (!a.wall.has(e)) continue; const [t, p, q] = P3(e);
+      if (t === "v") { if (b[3] > q + .05 && b[2] < q + .95) { if (p >= b[1] - .02) r = Math.min(r, p - b[1]); else if (p <= b[0] + .02) l = Math.min(l, b[0] - p); else { r = Math.min(r, -1) } } }
+      else { if (b[1] > p + .05 && b[0] < p + .95) { if (q >= b[3] - .02) r = Math.min(r, q - b[3]); else if (q <= b[2] + .02) l = Math.min(l, b[2] - q); else { r = Math.min(r, -1) } } } }
+     return [r, l] };
+    for (const o of M.objs) {
+     if (o.mh || HANG.test(o.type) || /^(plant|monstera|shower|toilet)$/.test(o.type) || (window.RKBed && RKBed.beds && RKBed.beds[o.type])) continue;
+     const a = M.aras.find(z => z.f === o.f); if (!a) continue;
+     const f4 = h.F4 && h.F4.has(o.type), key2 = f4 ? o.type + "|" + (o.kr || "y+") : o.type + "|-";
+     let bx = MH.sbox(h, key2); if (!bx) { tidakDiukur++; continue } if (!f4 && o.rot) bx = [bx[2], bx[3], bx[0], bx[1]];
+     const b = [o.x + bx[0], o.x + bx[1], o.y + bx[2], o.y + bx[3]], [r, l] = gapOf(a, b); diukur++;
+     if (r < MG - .005 || l < -.05) add("perabot-dinding", h.def.margin ? "ralat" : "amaran", o.type + " (" + o.x + "," + o.y + ") jarak ke dinding luar kanan/depan " + r.toFixed(2) + ", kiri/belakang " + l.toFixed(2) + " (perlu >= " + MG + " dan >= -0.05).", { jenis: o.type, x: o.x, y: o.y, f: o.f, kanan: +r.toFixed(3), kiri: +l.toFixed(3) })
+    }
+   }
+  } catch (e) { fail(e); add("sahih-ralat", "amaran", "Semakan perabot tidak dapat dijalankan: " + (e && e.message)) }
+  /* 4. no inhabited room is cut off: every room with a person (or a bed) is reached from the front door through doorways, open spans and the stair (a blocked doorway cuts it off) */
+  try {
+   const reach = new Set, A0 = M.aras.find(a => a.f === 0);
+   const goTile = (a, sx, sy) => {   /* tiles reachable from (sx, sy) on a level: walls closed, furniture blocks (doorways are free tiles) */
+    const seen = new Set([K(sx, sy)]), q = [[sx, sy]], bl = BL[a.f];
+    while (q.length) { const [x, y] = q.shift(); for (const [dx, dy, e] of [[1, 0, "v," + (x + 1) + "," + y], [-1, 0, "v," + x + "," + y], [0, 1, "h," + x + "," + (y + 1)], [0, -1, "h," + x + "," + y]]) { const nx = x + dx, ny = y + dy; if (!a.ada(nx, ny) || seen.has(K(nx, ny)) || a.wall.has(e)) continue; if (bl.has(K(nx, ny)) && !(M.stair && nx === M.stair.x && ny === M.stair.y)) continue; seen.add(K(nx, ny)); q.push([nx, ny]) } }
+    return seen };
+   if (A0 && M.door) { const t0 = goTile(A0, M.door[0], M.door[1]); for (const k of t0) reach.add("0|" + k);
+    if (M.stair && M.aras.length > 1) { const sk = K(M.stair.x, M.stair.y); if (t0.has(sk)) for (const a of M.aras) if (a.f !== 0) { const t1 = goTile(a, M.stair.x, M.stair.y); for (const k of t1) reach.add(a.f + "|" + k) } } }
+   if (M.door) for (const a of M.aras) for (const c of a.bilik) if (c.penghuni || c.katil) {
+    const ok = c.petak.some(p => reach.has(a.f + "|" + K(p[0], p[1])));   /* a free tile of the room the front door reaches */
+    if (!ok) add("bilik-terputus", "ralat", "Bilik " + c.id + " berpenghuni/ada katil tetapi tidak dapat dicapai dari pintu rumah.", { bilik: c.id, f: a.f, penghuni: c.penghuni })
+   }
+  } catch (e) { fail(e); add("sahih-ralat", "amaran", "Semakan sambungan tidak dapat dijalankan: " + (e && e.message)) }
+  return { ok: !isu.some(i => i.tahap === "ralat"), isu, ringkas: { id: M.id, bilik: nb, pintu: np, tingkap: nt, perabotDiukur: diukur, perabotTidakDiukur: tidakDiukur, aras: M.aras.length } }
+ };
+ /* ---------- §630. The debug overlay: only with RKHF.dindingNyah = true or localStorage rkhf_dinding = 1 (otherwise the hook below returns at once and nothing is drawn) ---------- */
+ let sig0 = "", M0 = null;
+ const liveM = V => { const sg = V + "|" + (S.walls[V] || []).join(";") + "|" + DOOR.x + "," + DOOR.y + "|" + (S.stair ? S.stair.x + "," + S.stair.y : "") + "|" + S.objs.length + "|" + (S.hfBuka ? JSON.stringify(S.hfBuka.f[V] || "") : "") + "|" + S.dalaman; if (sg !== sig0 || !M0) { sig0 = sg; M0 = baca(null) } return M0 };   /* (a null answer, flag off at that moment, is not kept) */
+ const lukis = V => {
+  const M = liveM(V); const A = M && M.aras.find(a => a.f === V); if (!A) return;
+  ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
+  const seg = (e, z) => { const [t, x, y] = P3(e), a = t === "v" ? P(x, y, z) : P(x, y, z), b = t === "v" ? P(x, y + 1, z) : P(x + 1, y, z); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]) };
+  ctx.strokeStyle = "rgba(40,170,80,.28)"; ctx.lineWidth = 1; ctx.beginPath();   /* the grid: every tile edge of the floor */
+  for (let x = 0; x <= M.N; x++) for (let y = 0; y <= M.N; y++) { if (x < M.N && (A.ada(x, y) || A.ada(x, y - 1))) seg("h," + x + "," + y, .01); if (y < M.N && (A.ada(x, y) || A.ada(x - 1, y))) seg("v," + x + "," + y, .01) }
+  ctx.stroke();
+  const win = new Set; for (const b of A.bukaan) if (b.jenis === "tingkap") for (const e of b.tepi) win.add(e);
+  for (const e of A.wall) {   /* walls: a translucent green strip up the edge and a bright line on the floor and at the top; luar = darker */
+   const [t, x, y] = P3(e), a0 = P(x, y, 0), b0 = t === "v" ? P(x, y + 1, 0) : P(x + 1, y, 0), a1 = t === "v" ? P(x, y, .32) : P(x, y, .32), b1 = t === "v" ? P(x, y + 1, .32) : P(x + 1, y, .32);
+   ctx.fillStyle = A.luar.has(e) ? "rgba(20,130,60,.38)" : "rgba(60,200,100,.34)"; ctx.beginPath(); ctx.moveTo(a0[0], a0[1]); ctx.lineTo(b0[0], b0[1]); ctx.lineTo(b1[0], b1[1]); ctx.lineTo(a1[0], a1[1]); ctx.closePath(); ctx.fill();
+   ctx.strokeStyle = win.has(e) ? "rgba(40,120,255,.95)" : "rgba(10,150,60,.95)"; ctx.lineWidth = win.has(e) ? 4 : 2.4; ctx.beginPath(); seg(e, .01); ctx.stroke(); ctx.beginPath(); seg(e, .32); ctx.stroke()
+  }
+  ctx.strokeStyle = "rgba(255,150,20,.98)"; ctx.lineWidth = 4; ctx.beginPath(); for (const e of A.gap.keys()) seg(e, .02); ctx.stroke();
+  ctx.font = "bold " + Math.max(9, Math.round(TW * .2)) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.fillStyle = "rgba(10,90,40,1)";
+  for (const c of A.ruang) { const p = P(c.pusat[0], c.pusat[1], .02), tx = c.luar ? c.id : c.id + " · " + c.luas; ctx.strokeText(tx, p[0], p[1]); ctx.fillText(tx, p[0], p[1]) }
+  ctx.restore()
+ };
+ if (typeof HOUSEX !== "undefined") HOUSEX.push((ents, V, ts) => { if (!lsOn && HF.dindingNyah !== true) return; if (!nyahOn()) return; ents.push({ d: 1e5, f: () => { try { lukis(V) } catch (e) { fail(e) } } }) });
+ D.nyah = v => { if (v === undefined) return nyahOn(); HF.dindingNyah = !!v; try { redrawNow() } catch (e) { } return nyahOn() };
+ HF.dinding = D;
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §610", e) } catch (e2) { } }
+/* ---------- §640. Ubah dinding (hf217, PERINGKAT 2: the editing mode for the wall EDGES; owner: "mod Ubah dinding untuk SEMUA rumah dan bilik", started with the rented rooms and the houses whose windows are not baked into the picture).
+   Ideas (not code) from the study of openPlan3D (tools/hf/dinding.md): select a wall, a handle at each end and one in the middle (the middle pushes the wall across by whole tiles), the walls that touch it follow, a green / red preview before the finger lifts, a drawer of round buttons on the phone, a light undo.
+   The game keeps its walls as tile EDGES (RKHF.dinding, §610-§630); this mode edits them in place: S.walls[f] and the openings S.hfBuka (a door "p" = an edge with no wall, a window "t" = a wall edge; §95), with the prices of Bina (RKHF.binaRumah.harga: wall RM 15, door RM 60, window RM 45; a wall taken down gives RM 8 back, an opening 70%).
+   Flag RKHF.ubahDinding (false or { on: false } = no button, no mode; default true). Button "Ubah dinding" in the Bina panel (section 95's second row) only for a house that is SUPPORTED (RKHF.ud.sokong()) and only once the house has been drawn (the draw of a model house is skipped behind a cover / the warm-up).
+   WHO: the three rented rooms (mr3d, sd3d, mw3d: the shell is a picture, its partition and every wall the player builds are data) and the houses with no model of their own (an old plain plan: the windows are data). Not yet: the Kampung 3D and the other model houses (the outer shell and the windows are painted in the picture; two or more storeys: the stair and the links between levels), the estate: RKHF.ud.sokong() answers why.
+   WHAT: select a wall (a run of edges in one line, a doorway in it belongs to it), drag an end (it lengthens or shortens; a wall that meets it at a corner follows), drag the middle (pushes the wall across by whole tiles; the walls that meet its ends stretch or shrink), add a wall (drag from tile corner to tile corner), take a wall away, door and window (tap an edge; drag one to move it; a wall carries its window and its door when it is pushed), undo (20 steps, copies of the edges only), Siap / Batal.
+   EVERY step is checked on the plan (RKHF.dinding.sahih(): no room cut off from the front door, no door shut, no room without a way in; the game's floorOk: nobody stuck), furniture that would be left outside a closed room is moved to the nearest free tile of a room or the step is refused, and a refused step says why in one short line. Nothing is written to S unless the step is valid, so a save made in the middle of the mode is always a valid plan.
+   Notes: tools/hf/dinding.md section 4. Scene: tools/qa/scenes/ubahdinding640.mjs. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §640", e) } catch (e2) { } };
+ if (HF.ubahDinding === undefined) HF.ubahDinding = true;
+ /* hf218 (PERINGKAT 3, §660-§699): one flag per part, each default true; false = exactly the behaviour of hf217. udPratetap = room size presets (§660); udModel = the other model houses (§670); udTingkat = houses of more than one storey (§680); udKampung = the Kampung 3D (§690) */
+ for (const k of ["udPratetap", "udModel", "udTingkat", "udKampung"]) if (HF[k] === undefined) HF[k] = true;
+ const fl3 = k => HF[k] !== false && !(HF[k] && HF[k].on === false);
+ const UD = {}; UD.v = "u660"; UD.aktif = false;
+ const on = () => HF.ubahDinding !== false && !(HF.ubahDinding && HF.ubahDinding.on === false);
+ const MH = HF.mh, BR = HF.binaRumah;
+ const K = (x, y) => x + "," + y;
+ const P3 = e => { const p = String(e).split(","); return [p[0], +p[1], +p[2]] };
+ const lc = e => { const [t, a, b] = P3(e); return t === "v" ? { t, c: a, s: b } : { t, c: b, s: a } };   /* line (type, coordinate) and position along it */
+ const mk = (t, c, s) => t === "v" ? "v," + c + "," + s : "h," + s + "," + c;
+ const oth = t => t === "v" ? "h" : "v";
+ const sidesOf = e => { const [t, a, b] = P3(e); return t === "v" ? [[a - 1, b], [a, b]] : [[a, b - 1], [a, b]] };
+ const HANG = /^(aircond|kipas|kipassiling|tvwall|jamdinding|bingkai|batik|ampaian)$/;
+ const HRG = () => (BR && BR.harga) || { p: 60, t: 45, dinding: 15 };
+ const RW = 8, RO = .7, MAXU = 20;
+ const free = () => !!S.freeBuild;
+ const rm = n => "RM " + Math.abs(Math.round(n)).toLocaleString("en-MY");
+ /* ---------- §641. Who is supported (and why not) ---------- */
+ const ID_SEWA = /^(mr3d|sd3d|mw3d)$/;
+ UD.sokong = () => {
+  try {
+   if (!on()) return { ok: false, kod: "mati", sebab: "Ubah dinding dimatikan." };
+   if (!HF.dinding || HF.dinding === false || (HF.dinding && HF.dinding.on === false)) return { ok: false, kod: "tiada-model", sebab: "Model dinding dimatikan." };
+   if (typeof isKamp === "function" && S.style === "estate") return { ok: false, kod: "estet", sebab: "Estet tiada pelan petak: ubah dinding tidak berkenaan." };
+   const M = HF.dinding.baca(); if (!M) return { ok: false, kod: "tiada-model", sebab: "Pelan rumah tidak dapat dibaca." };
+   const bt = M.aras.length > 1 || (S.levels || 1) > 1 || S.stair;   /* more than one storey (§680) */
+   if (bt && !fl3("udTingkat")) return { ok: false, kod: "bertingkat", sebab: "Rumah berbilang tingkat belum disokong: tangga dan pautan antara tingkat mesti sentiasa konsisten (peringkat 3)." };
+   if (bt && !M.aras.some(a => a.f === S.view)) return { ok: false, kod: "aras", sebab: "Pilih satu tingkat rumah dahulu, kemudian ubah dindingnya." };
+   if (M.id === "k3d" && !(fl3("udKampung") || (HF.udLagi && HF.udLagi.k3d))) return { ok: false, kod: "k3d", sebab: "Rumah Kampung 3D belum disokong: kulit luar dan tingkapnya dilukis dalam gambar." };
+   if (M.h) { if (ID_SEWA.test(M.id) || (HF.udLagi && HF.udLagi[M.id])) return { ok: true, kod: "sewa", id: M.id }; if (fl3("udModel")) return { ok: true, kod: "model", id: M.id }; return { ok: false, kod: "model", sebab: "Rumah ini belum disokong: dinding luar dan tingkapnya dilukis dalam gambar (hanya Bilik Sewa dan rumah pelan biasa buat masa ini)." } }
+   if (M.id === "k3d") return { ok: true, kod: "k3d", id: "k3d" };
+   if (M.jenis === "bilik") return { ok: false, kod: "editor", sebab: "Bilik editor bangunan sewa tidak disimpan sebagai pelan." };
+   if (S.view !== 0 && !bt) return { ok: false, kod: "aras", sebab: "Ubah dinding hanya di tingkat bawah." };
+   return { ok: true, kod: "umum", id: M.id }
+  } catch (e) { fail(e); return { ok: false, kod: "ralat", sebab: "Ubah dinding tidak dapat disemak." } }
+ };
+ /* the house has been DRAWN (the draw of a model house is skipped behind the loading cover, the warm-up and other modes) */
+ let lastDraw = 0;
+ UD.bersedia = () => {
+  try {
+   if (HF.warmQuiet || HF.spaOn || HF.skOn) return { ok: false, sebab: "Rumah masih dimuatkan." };
+   if (document.querySelector(".lt-title")) return { ok: false, sebab: "Tunggu paparan pembuka habis." };
+   const c = document.getElementById("cac"); if (c && c.style.display !== "none" && !c.hidden && c.offsetParent) return { ok: false, sebab: "Tutup penyunting watak dahulu." };
+   if (performance.now() - lastDraw > 2500) return { ok: false, sebab: "Rumah belum siap dilukis." };
+   return { ok: true }
+  } catch (e) { fail(e); return { ok: false, sebab: "Rumah belum siap." } }
+ };
+ /* ---------- §642. The plan of one level: st = { W: Set of wall edges, B: { edge: "p" | "t" } }; the context C of the house on now ---------- */
+ let C = null;
+ const mkC = f => {
+  const M = HF.dinding.baca(), A = M.aras.find(a => a.f === f); if (!A) return null;
+  const h = M.h || null, lv = h && h.lv ? h.lv(f) : -1;
+  const k3 = M.id === "k3d" && !h && !!(HF.k3d && HF.k3d.PART);   /* §690: the Kampung 3D keeps its partitions (PART) as pieces of the picture's sheet, its outer shell (HIDW) is the picture */
+  const defW = new Set(h && lv >= 0 ? h.wallsL[lv] : k3 ? HF.k3d.PART : []);
+  return { f, N: M.N, ada: A.ada, luar: new Set(A.luar), model: !!h || k3, h, k3, defW, sewa: !!(h && ID_SEWA.test(M.id)), baru: (!!h && !ID_SEWA.test(M.id)) || k3, noPlace: h && lv >= 0 && h.noPlaceL ? h.noPlaceL[lv] : null, hids: h && lv >= 0 ? h.hidsL[lv] : null, tingkapDilukis: M.tingkapDilukis, id: M.id, lv, stair: M.stair, luas: (() => { let n = 0; for (let x = 0; x < M.N; x++) for (let y = 0; y < M.N; y++) if (A.ada(x, y)) n++; return n })() }
+ };
+ const boleh = e => {   /* an edge the player may build on: inside the board, floor tiles on both sides, not the outer shell of a picture */
+  const [t, a, b] = P3(e), N0 = C.N;
+  if (!(t === "v" ? a > 0 && a < N0 && b >= 0 && b < N0 : b > 0 && b < N0 && a >= 0 && a < N0)) return false;
+  const [s0, s1] = sidesOf(e); if (!C.ada(s0[0], s0[1]) || !C.ada(s1[0], s1[1])) return false;
+  if (C.k3 && Math.max(s0[0], s1[0]) >= 7) return false;   /* §690: the yard strip (columns 7-9: the pondok, the hens, the trees) is the picture, not floor of the house */
+  return !C.luar.has(e)
+ };
+ const tingkapOK = e => !(C.model && C.defW.has(e));   /* the pieces of a picture-house's own partitions have no hole for a window */
+ const stNow = () => { try { pastikan() } catch (e) { } const m = BR.bukaF(C.f, false) || {}; return { W: new Set(S.walls[C.f] || []), B: Object.assign({}, m) } };
+ const cp = st => ({ W: new Set(st.W), B: Object.assign({}, st.B) });
+ /* runs: edges in one line, a doorway (up to 3 absent edges between two walls) belongs to the wall; a wall that meets another one (a corner, a T) ends there */
+ const runsOf = st => {
+  const W = st.W, lines = new Map(), runs = [];
+  const add = e => { const L = lc(e), key = L.t + L.c; let o = lines.get(key); if (!o) lines.set(key, o = { t: L.t, c: L.c, pos: [] }); o.pos.push(L.s) };
+  for (const e of W) if (boleh(e)) add(e);
+  for (const e of Object.keys(st.B)) if (st.B[e] === "p" && !W.has(e) && boleh(e)) add(e);   /* a door is part of its wall, also at its end */
+  for (const L of lines.values()) {
+   L.pos.sort((a, b) => a - b); const tp = oth(L.t), arm = v => W.has(mk(tp, v, L.c - 1)) || W.has(mk(tp, v, L.c));
+   let i = 0;
+   while (i < L.pos.length) {
+    const a = L.pos[i]; let b = a + 1; const mem = [a]; let j = i + 1;
+    while (j < L.pos.length) {
+     const p = L.pos[j]; if (p - b > 3) break;
+     let cut = false; for (let v = b; v <= p; v++) if (arm(v)) { cut = true; break }
+     for (let x = b; x < p && !cut; x++) if (W.has(mk(L.t, L.c, x))) cut = true;
+     if (cut) break; mem.push(p); b = p + 1; j++
+    }
+    i = j;
+    const walls = mem.map(s => mk(L.t, L.c, s)).filter(e => W.has(e)); if (!walls.length) continue;
+    const gaps = []; for (let s = a; s < b; s++) { const e = mk(L.t, L.c, s); if (!W.has(e)) gaps.push(e) }
+    runs.push({ t: L.t, c: L.c, a, b, mem, walls, gaps, n: walls.length })
+   }
+  }
+  return runs
+ };
+ const runAt = (runs, e) => { const L = lc(e); return runs.find(r => r.t === L.t && r.c === L.c && L.s >= r.a && L.s < r.b) || null };
+ const dropMark = (st, e, out) => { if (st.B[e]) { out.refund += free() ? 0 : Math.round((st.B[e] === "p" ? HRG().p : HRG().t) * RO); delete st.B[e]; out.marks++ } };
+ /* ---------- §643. The operations (pure: they answer { st, kos, ghost, info } or { err } ) ---------- */
+ const slide = (st0, run, k) => {
+  if (!k) return { err: "Tiada perubahan." };
+  const t = run.t, c = run.c, c2 = c + k, tp = oth(t), st = cp(st0), out = { st, kos: 0, refund: 0, marks: 0, ghost: [], dari: run, mula: c, ke: c2 };
+  for (let s = run.a; s < run.b; s++) out.ghost.push(mk(t, c2, s));
+  const lo = Math.min(c, c2), hi = Math.max(c, c2);
+  for (let cc = lo; cc <= hi; cc++) { if (cc === c) continue; for (let s = run.a; s < run.b; s++) if (st.W.has(mk(t, cc, s))) return { err: "Ada dinding lain di laluan itu.", ghost: out.ghost } }
+  for (let s = run.a; s < run.b; s++) { const e2 = mk(t, c2, s); if (!boleh(e2)) return { err: "Dinding tidak boleh dialih ke luar bilik.", ghost: out.ghost } }
+  for (let s = run.a; s < run.b; s++) {
+   const e1 = mk(t, c, s), e2 = mk(t, c2, s);
+   if (st.W.has(e1)) { st.W.delete(e1); st.W.add(e2) }
+   const m = st.B[e1]; if (m) { delete st.B[e1]; if (m === "t" && !tingkapOK(e2)) return { err: "Tingkap tidak boleh dialih ke dinding bergambar.", ghost: out.ghost }; st.B[e2] = m }
+  }
+  let add = 0, del = 0;
+  for (const v of [run.a, run.b]) {
+   const eM = mk(tp, v, c - 1), eP = mk(tp, v, c), hasM = st.W.has(eM), hasP = st.W.has(eP);
+   if (hasM === hasP) continue;
+   const span = []; if (k > 0) for (let j = c; j < c2; j++) span.push(mk(tp, v, j)); else for (let j = c2; j < c; j++) span.push(mk(tp, v, j));
+   const ext = k > 0 ? hasM : hasP;   /* the arm lies behind the wall: it grows; ahead of it: it is eaten */
+   for (const e of span) {
+    if (ext) { if (!st.W.has(e)) { if (!boleh(e)) return { err: "Dinding yang bersambung tidak boleh dipanjangkan di situ.", ghost: out.ghost }; st.W.add(e); add++ } out.ghost.push(e) }
+    else if (st.W.has(e)) { if (!boleh(e)) return { err: "Dinding luar bergambar tidak boleh dipendekkan.", ghost: out.ghost }; st.W.delete(e); del++; dropMark(st, e, out) }
+    else dropMark(st, e, out)
+   }
+  }
+  out.kos = free() ? 0 : add * HRG().dinding - del * RW; out.kos -= out.refund; out.info = { tambah: add, buang: del };
+  out.sel = mk(t, c2, run.mem[0]);
+  return out
+ };
+ const extend = (st0, run, end, d, runs) => {   /* end "a" / "b"; d > 0 lengthens, d < 0 shortens */
+  if (!d) return { err: "Tiada perubahan." };
+  const t = run.t, c = run.c, tp = oth(t), v = end === "b" ? run.b : run.a, W = st0.W;
+  const eM = mk(tp, v, c - 1), eP = mk(tp, v, c), hasM = W.has(eM), hasP = W.has(eP);
+  if (hasM !== hasP) {   /* a corner: the wall that meets this end moves with it */
+   const nb = runAt(runs, hasM ? eM : eP);
+   if (nb) { const r = slide(st0, nb, end === "b" ? d : -d); if (r.st) { const ke = run.mem.map(s => mk(t, c, s)).find(e => r.st.W.has(e)); if (ke) r.sel = ke; r.corner = true } return r }
+  }
+  const st = cp(st0), out = { st, kos: 0, refund: 0, marks: 0, ghost: [], dari: run }; let add = 0, del = 0;
+  const posOut = []; if (d > 0) for (let i = 0; i < d; i++) posOut.push(end === "b" ? run.b + i : run.a - 1 - i); else for (let i = 0; i < -d; i++) posOut.push(end === "b" ? run.b - 1 - i : run.a + i);
+  for (const s of posOut) out.ghost.push(mk(t, c, s));
+  if (d > 0) { for (const s of posOut) { const e = mk(t, c, s); if (!st.W.has(e)) { if (!boleh(e)) return { err: "Dinding tidak boleh dipanjangkan ke situ.", ghost: out.ghost }; st.W.add(e); add++ } } }
+  else { for (const s of posOut) { const e = mk(t, c, s); if (st.W.has(e)) { st.W.delete(e); del++ } dropMark(st, e, out) } if (del >= run.n) return { err: "Gunakan Buang untuk meroboh seluruh dinding.", ghost: out.ghost } }
+  out.kos = (free() ? 0 : add * HRG().dinding - del * RW) - out.refund; out.info = { tambah: add, buang: del };
+  const keep = run.mem.find(s => st.W.has(mk(t, c, s))); out.sel = keep !== undefined ? mk(t, c, keep) : null;
+  return out
+ };
+ const tambahGaris = (st0, t, c, s0, s1) => {   /* a line of walls from s0 to s1 (positions along line t, c) */
+  const lo = Math.min(s0, s1), hi = Math.max(s0, s1), st = cp(st0), out = { st, kos: 0, refund: 0, marks: 0, ghost: [] }; let add = 0;
+  for (let s = lo; s < hi; s++) { const e = mk(t, c, s); out.ghost.push(e); if (st.W.has(e)) continue; if (!boleh(e)) return { err: "Dinding tidak boleh dibina di situ.", ghost: out.ghost }; st.W.add(e); if (st.B[e] === "p") delete st.B[e]; add++ }
+  if (!add) return { err: "Dinding sudah ada di situ.", ghost: out.ghost };
+  out.kos = free() ? 0 : add * HRG().dinding; out.info = { tambah: add, buang: 0 }; out.sel = out.ghost.find(e => st.W.has(e)); return out
+ };
+ const buangRun = (st0, run) => {
+  const st = cp(st0), out = { st, kos: 0, refund: 0, marks: 0, ghost: run.walls.slice() }; let del = 0;
+  for (const e of run.walls) { st.W.delete(e); del++; dropMark(st, e, out) } for (const e of run.gaps) dropMark(st, e, out);
+  out.kos = (free() ? 0 : -del * RW) - out.refund; out.info = { tambah: 0, buang: del }; out.sel = null; return out
+ };
+ const buangTepi = (st0, e) => {
+  if (!st0.W.has(e)) return { err: "Tiada dinding di situ.", ghost: [e] }; if (!boleh(e)) return { err: "Dinding luar bergambar tidak boleh dibuang.", ghost: [e] };
+  const st = cp(st0), out = { st, kos: 0, refund: 0, marks: 0, ghost: [e] }; st.W.delete(e); dropMark(st, e, out); out.kos = (free() ? 0 : -RW) - out.refund; out.info = { tambah: 0, buang: 1 }; out.sel = null; return out
+ };
+ /* openings: a door "p" is an edge with NO wall (a doorway of a wall; the wall edge is taken down), a window "t" is a wall edge */
+ const inSpan = (st, e) => { const L = lc(e), W = st.W; let lo = false, hi = false; for (let i = 1; i <= 3; i++) { if (W.has(mk(L.t, L.c, L.s - i))) { lo = true; break } } for (let i = 1; i <= 3; i++) { if (W.has(mk(L.t, L.c, L.s + i))) { hi = true; break } } return lo && hi };
+ const bukaPintu = (st0, e) => {
+  const st = cp(st0), out = { st, kos: 0, refund: 0, marks: 0, ghost: [e] };
+  if (!boleh(e)) return { err: "Pintu hanya boleh di dinding dalam bilik.", ghost: [e] };
+  if (st.B[e] === "p") {   /* take the door away: the wall comes back when the edge lies between two walls of its line */
+   delete st.B[e]; if (inSpan(st, e)) st.W.add(e); out.kos = free() ? 0 : -Math.round(HRG().p * RO); out.sel = null; out.info = { pintu: -1 }; return out }
+  if (!st.W.has(e) && !inSpan(st, e)) return { err: "Ketik tepat pada dinding untuk pasang pintu.", ghost: [e] };
+  if (st.B[e] === "t") delete st.B[e];
+  st.W.delete(e); st.B[e] = "p"; out.kos = free() ? 0 : HRG().p; out.info = { pintu: 1 }; return out
+ };
+ const bukaTingkap = (st0, e) => {
+  const st = cp(st0), out = { st, kos: 0, refund: 0, marks: 0, ghost: [e] };
+  if (st.B[e] === "t") { delete st.B[e]; out.kos = free() ? 0 : -Math.round(HRG().t * RO); out.info = { tingkap: -1 }; return out }
+  if (!st.W.has(e)) return { err: "Tingkap mesti di dinding.", ghost: [e] };
+  if (!boleh(e)) return { err: "Tingkap tidak boleh dipasang di dinding luar bergambar.", ghost: [e] };
+  if (!tingkapOK(e)) return { err: "Dinding sekat bilik ini dilukis dalam gambar: tiada tempat untuk tingkap di situ.", ghost: [e] };
+  st.B[e] = "t"; out.kos = free() ? 0 : HRG().t; out.info = { tingkap: 1 }; return out
+ };
+ const alihBuka = (st0, e1, e2, jenis) => {   /* a door / window moved to another edge (free) */
+  if (e1 === e2) return { err: "Tiada perubahan.", ghost: [e2] };
+  const st = cp(st0), out = { st, kos: 0, refund: 0, marks: 0, ghost: [e2] };
+  if (!boleh(e2)) return { err: "Tidak boleh di situ.", ghost: [e2] };
+  if (jenis === "t") { if (!st.W.has(e2)) return { err: "Tingkap mesti di dinding.", ghost: [e2] }; if (!tingkapOK(e2)) return { err: "Dinding bergambar tidak boleh ada tingkap.", ghost: [e2] }; if (st.B[e2]) return { err: "Sudah ada bukaan di situ.", ghost: [e2] }; delete st.B[e1]; st.B[e2] = "t"; return out }
+  if (st.B[e2]) return { err: "Sudah ada bukaan di situ.", ghost: [e2] };
+  if (!st.W.has(e2)) return { err: "Pintu mesti di dinding.", ghost: [e2] };
+  delete st.B[e1]; if (inSpan(st, e1)) st.W.add(e1); st.W.delete(e2); st.B[e2] = "p"; return out
+ };
+ UD._op = { slide, extend, tambahGaris, buangRun, buangTepi, bukaPintu, bukaTingkap, alihBuka, runsOf, runAt, mk, lc };
+ /* ---------- §644. Checking a step on the plan, applying it, undo, finishing ---------- */
+ let base = null, awal = null, undoSt = [], aktifSel = null;
+ const errCount = sh => { const o = {}; for (const i of (sh && sh.isu) || []) if (i.tahap === "ralat") o[i.kod] = (o[i.kod] || 0) + 1; return o };
+ const MSG = { "bilik-terputus": "Bilik berpenghuni akan terputus daripada pintu rumah.", "bilik-tanpa-pintu": "Sebuah bilik akan tiada pintu.", "pintu-tiada-akses": "Pintu akan tertutup tanpa jalan masuk.", "tiada-bilik": "Rumah akan tiada bilik tertutup.", "bilik-tak-tertutup": "Bilik tidak tertutup.", "perabot-dinding": "Perabot terlalu dekat dinding (kurang 0.25 petak)." };
+ const objsF = () => S.objs.filter(o => o.f === C.f);
+ const closedMap = M => { const A = M.aras.find(a => a.f === C.f), mp = new Map(); for (const o of objsF()) if (!o.mh && !HANG.test(o.type)) { const c = A.comp.get(K(o.x, o.y)); mp.set(o.id, !!c && !c.luar && !c.tersorok) } return mp };
+ /* §680: rooms of this level that no doorway leads to from where people come in (the front door on the ground floor, the stair landing above): the plan may not get more of them than it had */
+ const cutCount = M => {
+  const A = M && M.aras.find(a => a.f === C.f); if (!A) return 0;
+  const start = A.ruang.filter(c => C.f === 0 ? c.masuk : c.tangga); if (!start.length) return 0;
+  const seen = new Set(start), q = start.slice();
+  while (q.length) { const c = q.pop(); for (const j of c.jiran) if (!seen.has(j)) { seen.add(j); q.push(j) } }
+  return A.bilik.filter(c => !seen.has(c)).length
+ };
+ const tanda = () => { const M = HF.dinding.baca(); base = { err: errCount(HF.dinding.sahih()), closed: M ? closedMap(M) : new Map(), cut: cutCount(M) } };
+ const salinan = () => ({ W: (S.walls[C.f] || []).slice(), hb: S.hfBuka === undefined ? undefined : JSON.stringify(S.hfBuka), objs: objsF().map(o => [o.id, o.x, o.y]), money: S.money });
+ /* the game's own old-house migration (laying the other homes, withHome) may wipe S.hfBuka of the home being played; while the mode is on, and for a while after Siap, the last committed openings are put back */
+ let hjRef = null; const pastikan = () => { const r = hjRef; if (!r || !S || (!UD.aktif && Date.now() > r.till)) return; if (r.j !== undefined && S.hfBuka === undefined && BR.houseKey() === r.k) { S.hfBuka = JSON.parse(r.j); if (!UD.aktif) { try { save() } catch (e) { } } try { BR.bump() } catch (e) { } } };
+ const jaga = ms => { try { hjRef = { k: BR.houseKey(), j: S.hfBuka === undefined ? undefined : JSON.stringify(S.hfBuka), till: Date.now() + (ms || 30000) } } catch (e) { } };
+ const pulih = s => {
+  S.walls[C.f] = s.W.slice(); S.hfBuka = s.hb === undefined ? undefined : JSON.parse(s.hb);
+  const by = new Map(S.objs.map(o => [o.id, o])); for (const [id, x, y] of s.objs) { const o = by.get(id); if (o) { o.x = x; o.y = y } } S.money = s.money; jaga()
+ };
+ const tulis = st => { S.walls[C.f] = Array.from(st.W); const m = BR.bukaF(C.f, true); for (const k of Object.keys(m)) delete m[k]; Object.assign(m, st.B) };
+ const segiPindah = (M, need) => {   /* the nearest free tile of a closed room for each piece left outside (null = no place) */
+  const A = M.aras.find(a => a.f === C.f), taken = new Set(blockedSet(C.f)), moves = [], sp = C.h && C.h.def && C.h.def.spare ? C.h.def.spare.map(p => K(p[0], p[1])) : [];
+  const okT = (x, y) => { const k = K(x, y); if (!A.ada(x, y) || taken.has(k)) return false; const c = A.comp.get(k); if (!c || c.luar || c.tersorok) return false; if (C.noPlace && C.noPlace.has(k)) return false; if (C.hids && (C.hids.has("h," + x + "," + (y + 1)) || C.hids.has("v," + (x + 1) + "," + y))) return false; if (x === DOOR.x && y === DOOR.y) return false; return !sp.includes(k) };
+  for (const o of need) {
+   if (o.mh) return null;
+   let best = null, bd = 1e9; for (let x = 0; x < C.N; x++) for (let y = 0; y < C.N; y++) if (okT(x, y)) { const d = Math.abs(x - o.x) + Math.abs(y - o.y); if (d < bd) { bd = d; best = [x, y] } }
+   if (!best) return null; taken.add(K(best[0], best[1])); moves.push([o, best[0], best[1]])
+  }
+  return moves
+ };
+ /* a step: r = the answer of an operation (st, kos, ...); { ok, msg, moves } and S is as it was unless keep && ok */
+ const semak = (r, keep) => {
+  if (!r || r.err || !r.st) return { ok: false, msg: (r && r.err) || "Tiada perubahan." };
+  if (!free() && S.money - r.kos < 0) return { ok: false, msg: "Duit tak cukup (" + rm(r.kos) + ")." };
+  const snap = salinan(); let res = { ok: false, msg: "Tidak sah." };
+  try {
+   tulis(r.st);
+   const M = HF.dinding.baca();
+   if (!M) { res.msg = "Pelan tidak dapat dibaca." }
+   else {
+    const A = M.aras.find(a => a.f === C.f), moves = []; let tolak = null;
+    {
+     const need = objsF().filter(o => !o.mh && !HANG.test(o.type) && base.closed.get(o.id) === true && (() => { const c = A.comp.get(K(o.x, o.y)); return !c || c.tersorok })());   /* a piece of a closed room now off the floor or shut in a niche of under 2 tiles */
+     if (need.length) { const mv = segiPindah(M, need); if (!mv) tolak = "Perabot akan terkeluar bilik dan tiada petak kosong untuk dipindahkan."; else for (const [o, x, y] of mv) { moves.push({ o, x0: o.x, y0: o.y, x, y }); o.x = x; o.y = y } }
+    }
+    if (!tolak && !floorOk(C.f, blockedSet(C.f), new Set(S.walls[C.f]))) tolak = "Dinding itu akan menghalang laluan atau perabot.";
+    if (!tolak) { const sh = HF.dinding.sahih(), e1 = errCount(sh); for (const kod of Object.keys(e1)) if (e1[kod] > (base.err[kod] || 0)) { tolak = MSG[kod] || ("Pelan tidak sah: " + kod); break } }
+    if (!tolak && (C.baru || C.stair) && cutCount(M) > (base.cut || 0)) tolak = C.f !== 0 ? "Sebuah bilik di tingkat ini akan terputus daripada tangga." : "Sebuah bilik akan terputus daripada pintu rumah.";
+    res = tolak ? { ok: false, msg: tolak } : { ok: true, moves }
+   }
+  } catch (e) { fail(e); res = { ok: false, msg: "Perubahan tidak dapat disemak." } }
+  if (!(keep && res.ok)) pulih(snap);
+  return res
+ };
+ let msgT = null;
+ const info = (txt, tone) => { UD.msg = { txt, tone: tone || "" }; if (UD.aktif) { try { const el = document.getElementById("udmsg"); if (el) { el.textContent = txt; el.dataset.tone = tone || "" } } catch (e) { } } };
+ const segar = () => { try { LCACHE.clear() } catch (e) { } try { for (const s2 of S.sims || []) if (s2.f === C.f) s2.path = [] } catch (e) { } try { redrawNow() } catch (e) { } };
+ const buat = (r, ket) => {
+  const prev = salinan(), v = semak(r, true);
+  if (!v.ok) { info(v.msg, "tidak"); try { toast(v.msg) } catch (e) { } UD.akhir = { ok: false, msg: v.msg }; return false }
+  if (!free()) S.money -= r.kos;
+  undoSt.push(prev); if (undoSt.length > MAXU) undoSt.shift();
+  jaga(); tanda(); if ("sel" in r) aktifSel = r.sel || null;
+  let tx = ket || "Dinding diubah"; if (r.kos) tx += " · " + (r.kos > 0 ? "−" : "+") + rm(r.kos); if (v.moves.length) tx += " · " + v.moves.length + " perabot dipindahkan";
+  info(tx, "ok"); try { toast(tx) } catch (e) { } try { sfx("coin") } catch (e) { }
+  UD.akhir = { ok: true, msg: tx, moves: v.moves.map(m => [m.o.id, m.x0, m.y0, m.x, m.y]) };
+  segar(); try { renderTop() } catch (e) { } render(); return true
+ };
+ UD.undo = () => { if (!UD.aktif || !undoSt.length) { info("Tiada langkah untuk dibatalkan.", ""); return false } pulih(undoSt.pop()); tanda(); aktifSel = null; info("Satu langkah dibatalkan.", "ok"); segar(); try { renderTop() } catch (e) { } render(); return true };
+ /* ---------- §645. Entering and leaving ---------- */
+ let cvTA = "", tangani = null;
+ UD.masuk = (tunggu) => {
+  const s = UD.sokong(); if (!s.ok) { try { toast(s.sebab) } catch (e) { } return false }
+  if (UD.aktif) return true;
+  if (mode !== "buy") { try { toast("Buka Bina dahulu.") } catch (e) { } return false }
+  const b = UD.bersedia(); if (!b.ok) { if (tunggu !== false) { let n = 0; const iv = setInterval(() => { n++; try { const b2 = UD.bersedia(); if (b2.ok) { clearInterval(iv); UD.masuk(false) } else if (n > 12) { clearInterval(iv); toast(b2.sebab + " Cuba lagi sekejap.") } } catch (e) { clearInterval(iv); fail(e) } }, 300) } else { try { toast(b.sebab) } catch (e) { } } return false }
+  try {
+   C = mkC(S.view); if (!C) { toast("Pelan tingkat ini tidak dapat dibaca."); return false }
+   try { setPlacing(null) } catch (e) { } try { wallStart = null } catch (e) { }
+   awal = salinan(); awal.hbFull = S.hfBuka === undefined ? undefined : JSON.stringify(S.hfBuka); awal.hb = awal.hbFull; undoSt = []; aktifSel = null; tanda(); jaga();
+   UD.aktif = true; UD.alat = "pilih"; drag = null; bSel = null; info("Ketik dinding untuk pilih. Seret pemegang untuk ubah." + (C.baru ? " Dinding luar dikunci (tingkapnya dilukis dalam gambar)." : ""), "");
+   try { cvTA = cv.style.touchAction; cv.style.touchAction = "none"; cv.dataset.ud = "1"; document.body.classList.add("udon") } catch (e) { }
+   try { const pb = $("#placebar"); if (pb) pb.hidden = true } catch (e) { }
+   render(); segar(); return true
+  } catch (e) { fail(e); UD.aktif = false; return false }
+ };
+ const keluar = () => { UD.aktif = false; drag = null; aktifSel = null; bSel = null; try { cv.style.touchAction = cvTA || ""; delete cv.dataset.ud; document.body.classList.remove("udon") } catch (e) { } try { cv.style.cursor = "" } catch (e) { } };
+ UD.siap = () => {
+  if (!UD.aktif) return false;
+  try { BR.prune && BR.prune() } catch (e) { } try { if (S.hfBuka && (!S.hfBuka.f || !Object.keys(S.hfBuka.f).some(f => S.hfBuka.f[f] && Object.keys(S.hfBuka.f[f]).length)) && awal.hbFull === undefined) S.hfBuka = undefined } catch (e) { }
+  jaga(30000); const n = undoSt.length; keluar(); segar(); try { renderBuy() } catch (e) { } try { renderTop() } catch (e) { }
+  try { toast(n ? "Dinding disimpan." : "Tiada perubahan.") } catch (e) { } try { save() } catch (e) { fail(e) } return true
+ };
+ UD.batal = () => {
+  if (!UD.aktif) return false;
+  pulih(awal); keluar(); segar(); try { renderBuy() } catch (e) { } try { renderTop() } catch (e) { }
+  try { toast("Perubahan dinding dibatalkan.") } catch (e) { } return true
+ };
+ /* ---------- §650. The panel (a drawer of round buttons), the pointer, the drawing ---------- */
+ let drag = null;
+ document.head.insertAdjacentHTML("beforeend", `<style>
+.udp{display:block}
+body.udon #p-buy>:not(.udp){display:none!important}
+.udp .cap{margin:0 0 6px}
+.udmsg{min-height:2.4em;margin:0 0 6px;padding:8px 10px;border-radius:12px;background:#fff8ea;border:1px solid var(--line,#d8c9ad);font:600 .8rem/1.3 system-ui;color:#5a4535}
+.udmsg[data-tone=ok]{background:#e6f4e4;border-color:#9ccf9a;color:#245a2a}
+.udmsg[data-tone=tidak]{background:#fbe5e1;border-color:#e2a198;color:#8a2a1c}
+.udbar{display:flex;flex-wrap:wrap;gap:6px 4px;justify-content:center;margin:2px 0}
+.udi{display:flex;flex-direction:column;align-items:center;width:58px}
+.udi small{margin-top:3px;font:700 .62rem/1.1 system-ui;color:#5a4535;text-align:center}
+.udb{width:48px;height:48px;border-radius:50%;border:2px solid var(--line,#d8c9ad);background:var(--chip,#f3ead7);font-size:1.35rem;line-height:1;color:#3b2a20;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.udb[aria-pressed=true]{background:#3b2a20;color:#fff6dc;border-color:#3b2a20}
+.udb:disabled{opacity:.4}
+.udb.siap{background:#2f6b4f;color:#fff;border-color:#2f6b4f}
+.udb.batal{background:#9b3b2c;color:#fff;border-color:#9b3b2c}
+.udk{margin:4px 0 0;font:600 .74rem system-ui;color:#7a6650;text-align:center}
+.udno{flex:1 1 100%;font:600 .74rem/1.3 system-ui;color:#7a6650;background:#fff8ea;border:1px dashed var(--line,#d8c9ad);border-radius:12px;padding:6px 10px}
+</style>`);
+ const PRA_IK = { kecil: "▫️", sederhana: "◻️", besar: "⬜" }, PRA_NM = { kecil: "Kecil", sederhana: "Sedang", besar: "Besar" };
+ const PIL = { bilik: ["🏠", "Bilik"], pilih: ["👆", "Pilih"], tambah: ["➕", "Tambah"], pintu: ["🚪", "Pintu"], tingkap: ["🪟", "Tingkap"] };
+ const HINTS = { pilih: "Ketik dinding untuk pilih; seret bulatan di hujung atau di tengah.", tambah: "Seret dari satu sudut petak ke sudut lain untuk bina dinding (RM " + 15 + " seketul).", pintu: "Ketik dinding untuk pasang pintu; ketik pintu untuk buang; seret pintu ke tempat lain.", tingkap: "Ketik dinding untuk pasang tingkap; seret tingkap ke tempat lain.", bilik: "Ketik satu bilik tertutup, kemudian pilih Kecil, Sederhana atau Besar." };
+ let lastHtml = "";
+ const selRun = () => { if (!aktifSel || !C) return null; const L = lc(aktifSel); return runsOf(stNow()).find(r => r.t === L.t && r.c === L.c && L.s >= r.a && L.s < r.b) || null };
+ const render = () => {
+  if (!UD.aktif) return;
+  const box = document.getElementById("p-buy"); if (!box) return;
+  const r = selRun(), ar = r ? (r.t === "h" ? ["↗", "↙"] : ["↖", "↘"]) : ["◀", "▶"], kos = awal ? awal.money - S.money : 0;
+  const bt = (id, ic, lb, ex) => `<div class="udi"><button type="button" class="udb ${ex && ex.cls || ""}" data-ud="${id}" aria-label="${lb}" ${ex && ex.dis ? "disabled" : ""} ${ex && ex.pr !== undefined ? `aria-pressed="${ex.pr}"` : ""}>${ic}</button><small>${lb}</small></div>`;
+  let h = `<div class="udp"><div class="udmsg" id="udmsg" role="status" aria-live="polite" data-tone="${esc((UD.msg && UD.msg.tone) || "")}">${esc((UD.msg && UD.msg.txt) || "")}</div><div class="udbar" role="group" aria-label="Alat ubah dinding">`;
+  for (const k of ["pilih", "tambah", "pintu", "tingkap"].concat(praOn() ? ["bilik"] : [])) h += bt("alat-" + k, PIL[k][0], PIL[k][1], { pr: UD.alat === k });
+  h += bt("buang", "🗑️", "Buang", { dis: !r }) + bt("tolakM", ar[0], "Tolak " + ar[0], { dis: !r }) + bt("tolakP", ar[1], "Tolak " + ar[1], { dis: !r });
+  if (praOn() && UD.alat === "bilik") for (const k of ["kecil", "sederhana", "besar"]) { const t = praUk(k); h += bt("pra-" + k, PRA_IK[k], PRA_NM[k] + " " + t[0] + "×" + t[1], { dis: !bSel }) }
+  h += bt("undo", "↶", "Undur" + (undoSt.length ? " (" + undoSt.length + ")" : ""), { dis: !undoSt.length }) + bt("siap", "✓", "Siap", { cls: "siap" }) + bt("batal", "✕", "Batal", { cls: "batal" });
+  h += `</div><p class="udk">Wang RM ${Math.round(S.money).toLocaleString("en-MY")} · ${kos >= 0 ? "kos RM " + Math.round(kos).toLocaleString("en-MY") : "balik RM " + Math.round(-kos).toLocaleString("en-MY")}${free() ? " (bina percuma)" : ""}</p></div>`;
+  if (h === lastHtml && box.querySelector(".udp")) return;
+  lastHtml = h; box.hidden = false; box.innerHTML = h;
+  box.querySelectorAll("[data-ud]").forEach(b => b.onclick = ev => { ev.preventDefault(); try { tindak(b.dataset.ud) } catch (e) { fail(e) } })
+ };
+ const tindak = id => {
+  if (!UD.aktif) return;
+  if (id.indexOf("alat-") === 0) { UD.alat = id.slice(5); drag = null; info(HINTS[UD.alat], ""); render(); segar(); return }
+  const r = selRun();
+  if (id === "tolakM" || id === "tolakP") { if (!r) return; const k = id === "tolakM" ? -1 : 1; buat(slide(stNow(), r, k), "Dinding ditolak"); return }
+  if (id === "buang") { if (!r) return; buat(buangRun(stNow(), r), "Dinding dirobohkan"); return }
+  if (id.indexOf("pra-") === 0) { UD.pratetap(id.slice(4)); return }
+  if (id === "undo") return UD.undo();
+  if (id === "siap") return UD.siap();
+  if (id === "batal") return UD.batal()
+ };
+ { const rb = renderBuy; renderBuy = function () { if (UD.aktif) { try { render(); return } catch (e) { fail(e) } } return rb.apply(this, arguments) } }
+ /* the button in Bina (section 95's second row) */
+ if (BR && BR.rowX) {
+  BR.rowX.push(() => { try { if (!on()) return ""; const s = UD.sokong(); if (s.ok) return `<button type="button" data-brx="ubahdinding" aria-label="Ubah dinding" style="min-height:44px">✏️ Ubah dinding</button>`; if (s.kod === "mati" || s.kod === "estet" || s.kod === "editor") return ""; return `<span class="udno" data-udno="${s.kod}">✏️ Ubah dinding: belum disokong. ${esc(s.sebab)}</span>` } catch (e) { fail(e); return "" } });
+  (BR.rowOn = BR.rowOn || []).push(d => { const b = d.querySelector("[data-brx=ubahdinding]"); if (b) b.onclick = () => { try { UD.masuk() } catch (e) { fail(e) } } })
+ }
+ /* geometry on the screen */
+ const rel = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] };
+ const vx = (t, c, s) => t === "v" ? [c, s] : [s, c];   /* the corner at position s of the line (t, c) */
+ const segPt = (e, z) => { const [t, a, b] = P3(e), p0 = P(a, b, z), p1 = t === "v" ? P(a, b + 1, z) : P(a + 1, b, z); return [p0, p1] };
+ const dSeg = (px, py, p0, p1) => { const dx = p1[0] - p0[0], dy = p1[1] - p0[1], L = dx * dx + dy * dy; let u = L ? ((px - p0[0]) * dx + (py - p0[1]) * dy) / L : 0; u = Math.max(0, Math.min(1, u)); const qx = p0[0] + u * dx, qy = p0[1] + u * dy; return Math.hypot(px - qx, py - qy) };
+ const dEdge = (e, mx, my) => { let b = 1e9; for (const z of [.02, .2, .4]) { const [p0, p1] = segPt(e, z); b = Math.min(b, dSeg(mx, my, p0, p1)) } return b };
+ const nearest = (list, mx, my, rad) => { let best = null, bd = rad; for (const e of list) { const d = dEdge(e, mx, my); if (d < bd) { bd = d; best = e } } return best };
+ const handles = run => {
+  if (!run) return [];
+  const mid = (run.a + run.b) / 2, mk2 = (k, s) => { const [x, y] = vx(run.t, run.c, s), p = P(x, y, .02); return { k, x: p[0], y: p[1], w: [x, y] } };
+  return [mk2("a", run.a), mk2("b", run.b), mk2("m", mid)]
+ };
+ UD.pegang = () => { const r = selRun(), b = cv.getBoundingClientRect(); return handles(r).map(h => ({ k: h.k, x: Math.round(b.left + h.x), y: Math.round(b.top + h.y) })) };   /* QA: handle positions in client pixels */
+ UD.titik = (e) => { const [p0, p1] = segPt(e, .1), b = cv.getBoundingClientRect(); return { x: Math.round(b.left + (p0[0] + p1[0]) / 2), y: Math.round(b.top + (p0[1] + p1[1]) / 2) } };   /* QA: the middle of an edge in client pixels */
+ UD.sudut = (x, y) => { const p = P(x, y, .02), b = cv.getBoundingClientRect(); return { x: Math.round(b.left + p[0]), y: Math.round(b.top + p[1]) } };
+ const HIT = 26;
+ const walls = () => Array.from(stNow().W);
+ const pilihTepi = (mx, my) => nearest(walls(), mx, my, HIT);
+ const edgesBuka = () => { const st = stNow(); const l = []; for (const e of st.W) if (boleh(e)) l.push(e); for (const e of Object.keys(st.B)) if (st.B[e] === "p" && !st.W.has(e) && boleh(e)) l.push(e); return l };
+ const tepiKosong = (mx, my) => { const out = []; for (let x = 0; x <= C.N; x++) for (let y = 0; y <= C.N; y++) { if (x < C.N) out.push("h," + x + "," + y); if (y < C.N) out.push("v," + x + "," + y) } return nearest(out.filter(boleh), mx, my, HIT) };
+ const dunia = (mx, my) => { try { return toWorld(mx, my) } catch (e) { return [0, 0] } };
+ /* what a drag does at this moment (an operation, its check) */
+ const hitung = () => {
+  if (!drag) return;
+  const w = dunia(drag.m[0], drag.m[1]); let r = null;
+  const st = stNow();
+  if (drag.kind === "m") { const run = drag.run, dv = run.t === "h" ? w[1] - drag.w0[1] : w[0] - drag.w0[0]; drag.k = Math.round(dv); r = drag.k ? slide(st, run, drag.k) : null }
+  else if (drag.kind === "a" || drag.kind === "b") { const run = drag.run, dv = run.t === "h" ? w[0] - drag.w0[0] : w[1] - drag.w0[1], d = Math.round(dv) * (drag.kind === "b" ? 1 : -1); drag.k = d; r = d ? extend(st, run, drag.kind, d, runsOf(st)) : null }
+  else if (drag.kind === "tambah") {
+   const v1 = [Math.max(0, Math.min(C.N, Math.round(w[0]))), Math.max(0, Math.min(C.N, Math.round(w[1])))], dx = v1[0] - drag.v0[0], dy = v1[1] - drag.v0[1];
+   if (dx === 0 && dy === 0) { drag.k = 0; r = null } else { drag.k = 1; r = Math.abs(dx) >= Math.abs(dy) ? tambahGaris(st, "h", drag.v0[1], drag.v0[0], v1[0]) : tambahGaris(st, "v", drag.v0[0], drag.v0[1], v1[1]) }
+  }
+  else if (drag.kind === "buka") { const e1 = nearest(edgesBuka(), drag.m[0], drag.m[1], 60); drag.e1 = e1; r = e1 && e1 !== drag.e0 ? alihBuka(st, drag.e0, e1, drag.jenis) : null; drag.k = r ? 1 : 0 }
+  drag.r = r; drag.v = r ? semak(r, false) : null;
+  if (r) { const v = drag.v; if (v.ok) info((drag.kind === "tambah" ? "Dinding baharu" : "Boleh") + (r.kos ? " · " + (r.kos > 0 ? "−" : "+") + rm(r.kos) : "") + " — lepas untuk sahkan.", "ok"); else info(v.msg, "tidak") }
+  try { redrawNow() } catch (e) { }
+ };
+ const onDown = ev => {
+  const [mx, my] = rel(ev), st = stNow(), runs = runsOf(st);
+  drag = null; const al = UD.alat;
+  if (al === "pilih") {
+   const r = selRun(), hs = handles(r); let hit = null, bd = HIT;
+   for (const h of hs) { const d = Math.hypot(h.x - mx, h.y - my) - (h.k === "m" ? 4 : 0); if (d < bd) { bd = d; hit = h } }
+   if (hit) { drag = { kind: hit.k, run: r, w0: dunia(mx, my), m: [mx, my], id: ev.pointerId, k: 0 }; return }
+   const e = pilihTepi(mx, my);
+   if (e) { if (boleh(e)) { const rr = runAt(runs, e); aktifSel = rr ? e : null; if (rr) info("Dinding dipilih: " + rr.n + " petak" + (rr.gaps.length ? ", ada pintu" : "") + ". Seret bulatan untuk ubah.", "") } else { aktifSel = null; kunciT = { e, till: Date.now() + 2500 }; try { setTimeout(() => { try { redrawNow() } catch (e3) { } }, 2600) } catch (e3) { } info(C.luar.has(e) ? (C.baru || C.sewa ? "Dinding luar ini dikunci: tingkap dan kulitnya dilukis dalam gambar rumah. Dinding dalam boleh diubah." : "Dinding luar ini dilukis dalam gambar: tidak boleh dialih.") : C.k3 && e.length && Math.max(sidesOf(e)[0][0], sidesOf(e)[1][0]) >= 7 ? "Laman dan pondok itu dilukis dalam gambar: tidak boleh diubah." : "Dinding ini tidak boleh diubah.", "tidak") } }
+   else { aktifSel = null; info(HINTS.pilih, "") }
+   render(); try { redrawNow() } catch (e2) { } return
+  }
+  if (al === "bilik") { const w = dunia(mx, my); UD.bilikPilih(Math.floor(w[0]), Math.floor(w[1])); try { redrawNow() } catch (e2) { } return }
+  if (al === "tambah") { const w = dunia(mx, my); drag = { kind: "tambah", v0: [Math.max(0, Math.min(C.N, Math.round(w[0]))), Math.max(0, Math.min(C.N, Math.round(w[1])))], m: [mx, my], t0: [mx, my], id: ev.pointerId, k: 0 }; return }
+  if (al === "pintu" || al === "tingkap") {
+   const mark = al === "pintu" ? "p" : "t", e = nearest(edgesBuka(), mx, my, HIT);
+   if (!e) { info("Ketik tepat pada dinding.", "tidak"); return }
+   drag = { kind: "buka", jenis: mark, e0: e, has: st.B[e] === mark, m: [mx, my], t0: [mx, my], id: ev.pointerId, k: 0 }
+  }
+ };
+ const onMove = ev => { if (!drag || (drag.id !== undefined && ev.pointerId !== drag.id)) return; drag.m = rel(ev); hitung() };
+ const onUp = ev => {
+  const d = drag; if (!d || (d.id !== undefined && ev.pointerId !== d.id)) return; drag = null;
+  d.m = rel(ev); drag = d; hitung(); drag = null;
+  if (d.kind === "m" || d.kind === "a" || d.kind === "b") { if (d.k && d.r) { if (d.v && d.v.ok) buat(d.r, d.kind === "m" ? "Dinding ditolak" : "Dinding diubah"); else { const m2 = (d.v && d.v.msg) || d.r.err || ""; info(m2, "tidak"); try { toast(m2) } catch (e) { } } } try { redrawNow() } catch (e) { } return }
+  if (d.kind === "tambah") {
+   if (d.k && d.r) { buat(d.r, "Dinding dibina"); return }
+   const mv = Math.hypot(d.m[0] - d.t0[0], d.m[1] - d.t0[1]); if (mv < 12) { const e = tepiKosong(d.m[0], d.m[1]); if (e) { const [t, a, b] = P3(e); const L = lc(e); buat(tambahGaris(stNow(), L.t, L.c, L.s, L.s + 1), "Dinding dibina") } else info("Ketik pada garis antara petak.", "tidak") }
+   try { redrawNow() } catch (e) { } return
+  }
+  if (d.kind === "buka") {
+   if (d.k && d.r) { if (d.v && d.v.ok) buat(d.r, d.jenis === "p" ? "Pintu dialih" : "Tingkap dialih"); else { const m2 = (d.v && d.v.msg) || d.r.err; info(m2, "tidak"); try { toast(m2) } catch (e) { } } return }
+   const mv = Math.hypot(d.m[0] - d.t0[0], d.m[1] - d.t0[1]); if (mv < 14) { const r = d.jenis === "p" ? bukaPintu(stNow(), d.e0) : bukaTingkap(stNow(), d.e0); buat(r, d.jenis === "p" ? (r.info && r.info.pintu > 0 ? "Pintu dipasang" : "Pintu dibuang") : (r.info && r.info.tingkap > 0 ? "Tingkap dipasang" : "Tingkap dibuang")) }
+   try { redrawNow() } catch (e) { }
+  }
+ };
+ /* the events: while the mode is on, the canvas belongs to it (pointer, mouse, touch and click do not reach the game) */
+ const HOST = cv.parentNode || document;
+ const BLOK = ["mousedown", "mouseup", "click", "dblclick", "touchstart", "touchmove", "touchend", "touchcancel", "contextmenu", "pointerleave"];
+ const inCv = ev => ev.target === cv;
+ tangani = ev => {
+  if (!UD.aktif || !inCv(ev)) return;
+  ev.stopImmediatePropagation(); if (ev.cancelable) ev.preventDefault();
+  try {
+   if (ev.type === "pointerdown") { if (ev.pointerType === "mouse" && ev.button !== 0) return; try { cv.setPointerCapture(ev.pointerId) } catch (e) { } onDown(ev) }
+   else if (ev.type === "pointermove") onMove(ev);
+   else if (ev.type === "pointerup") onUp(ev);
+   else if (ev.type === "pointercancel") { drag = null; try { redrawNow() } catch (e) { } }
+  } catch (e) { fail(e) }
+ };
+ for (const t of ["pointerdown", "pointermove", "pointerup", "pointercancel"].concat(BLOK)) HOST.addEventListener(t, ev => { if (ev.type.indexOf("pointer") === 0 && ev.type !== "pointerleave") tangani(ev); else if (UD.aktif && inCv(ev)) { ev.stopImmediatePropagation(); if (ev.cancelable) ev.preventDefault() } }, { capture: true, passive: false });
+ window.addEventListener("keydown", ev => { if (!UD.aktif) return; if (ev.key === "Escape") { ev.stopImmediatePropagation(); UD.batal() } else if ((ev.ctrlKey || ev.metaKey) && (ev.key === "z" || ev.key === "Z")) { ev.stopImmediatePropagation(); ev.preventDefault(); UD.undo() } }, true);
+ /* leaving Bina (or the level) while the mode is on: the plan is valid at every step, so it is kept (Siap) */
+ { const st0 = setTab; setTab = function (t) { try { if (UD.aktif && t !== "buy") UD.siap() } catch (e) { fail(e) } return st0.apply(this, arguments) } }
+ setInterval(() => { try { if (UD.aktif && (mode !== "buy" || S.view !== C.f)) UD.siap() } catch (e) { fail(e) } }, 400);
+ setInterval(() => { try { pastikan() } catch (e) { fail(e) } }, 100);
+ /* the drawing: on top of the house (depth 1e5), the walls that can be edited, the selected wall with its handles, the ghost of a drag */
+ const line = (e, z, col, lw) => { const [p0, p1] = segPt(e, z); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke() };
+ const face = (e, h, col) => { const [t, a, b] = P3(e), q0 = P(a, b, .01), q1 = t === "v" ? P(a, b + 1, .01) : P(a + 1, b, .01), q2 = t === "v" ? P(a, b + 1, h) : P(a + 1, b, h), q3 = P(a, b, h); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); ctx.lineTo(q3[0], q3[1]); ctx.closePath(); ctx.fill() };
+ const lukisUD = () => {
+  if (!UD.aktif || !C) return;
+  const st = stNow(), runs = runsOf(st), sel = selRun();
+  ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
+  for (const e of st.W) { if (boleh(e)) line(e, .01, "rgba(40,150,210,.9)", 2.5); else line(e, .01, "rgba(120,110,100,.55)", 2) }
+  for (const e of Object.keys(st.B)) if (st.B[e] === "p") line(e, .02, "rgba(255,150,20,.95)", 4); else if (st.B[e] === "t") line(e, .3, "rgba(40,120,255,.95)", 5);
+  if (sel) { for (const e of sel.walls) { face(e, .34, "rgba(255,205,60,.45)"); line(e, .01, "rgba(255,190,30,1)", 5); line(e, .34, "rgba(255,190,30,1)", 3) } for (const e of sel.gaps) line(e, .02, "rgba(255,150,20,1)", 5) }
+  if (drag && drag.r && drag.r.ghost) {
+   const ok = !!(drag.v && drag.v.ok), col = ok ? "rgba(30,190,90,.95)" : "rgba(225,55,45,.95)", fc = ok ? "rgba(30,190,90,.4)" : "rgba(225,55,45,.4)";
+   if (drag.r.dari) for (const e of drag.r.dari.walls) { line(e, .01, "rgba(255,255,255,.7)", 2) }
+   for (const e of drag.r.ghost) { face(e, .34, fc); line(e, .01, col, 6); line(e, .34, col, 3) }
+   if (drag.v) { const txt = drag.v.ok ? "✓" + (drag.r.kos ? " " + (drag.r.kos > 0 ? "−" : "+") + rm(drag.r.kos) : "") : "✕ " + drag.v.msg, m = drag.m; ctx.font = "700 13px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; const wTx = Math.min(ctx.measureText(txt).width + 14, cv.clientWidth - 8), x = Math.max(wTx / 2 + 4, Math.min(cv.clientWidth - wTx / 2 - 4, m[0])), y = Math.max(16, m[1] - 40); ctx.fillStyle = drag.v.ok ? "rgba(20,120,60,.95)" : "rgba(170,40,30,.95)"; ctx.fillRect(x - wTx / 2, y - 11, wTx, 22); ctx.fillStyle = "#fff"; ctx.fillText(txt, x, y, wTx - 8) }
+  }
+  if (kunciT && Date.now() < kunciT.till) { const [q0, q1] = segPt(kunciT.e, .2), mx2 = (q0[0] + q1[0]) / 2, my2 = (q0[1] + q1[1]) / 2; ctx.font = "20px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.beginPath(); ctx.arc(mx2, my2, 15, 0, 7); ctx.fill(); ctx.strokeStyle = "rgba(120,110,100,.9)"; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = "#3b2a20"; ctx.fillText("🔒", mx2, my2 + 1) }
+  if (bSel && UD.alat === "bilik") { ctx.fillStyle = "rgba(60,140,230,.30)"; ctx.strokeStyle = "rgba(40,110,200,.95)"; ctx.lineWidth = 2; for (const [tx, ty] of bSel.petak) { const q0 = P(tx, ty, .02), q1 = P(tx + 1, ty, .02), q2 = P(tx + 1, ty + 1, .02), q3 = P(tx, ty + 1, .02); ctx.beginPath(); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); ctx.lineTo(q3[0], q3[1]); ctx.closePath(); ctx.fill() } const pc = P(bSel.x0 + bSel.w / 2, bSel.y0 + bSel.h / 2, .02), tx2 = bSel.w + "×" + bSel.h; ctx.font = "700 14px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.strokeText(tx2, pc[0], pc[1]); ctx.fillStyle = "rgba(20,70,150,1)"; ctx.fillText(tx2, pc[0], pc[1]) }
+  if (sel && UD.alat === "pilih") for (const h of handles(sel)) {
+   ctx.beginPath(); if (h.k === "m") { ctx.moveTo(h.x, h.y - 18); ctx.lineTo(h.x + 18, h.y); ctx.lineTo(h.x, h.y + 18); ctx.lineTo(h.x - 18, h.y); ctx.closePath() } else ctx.arc(h.x, h.y, 16, 0, 7);
+   ctx.fillStyle = "rgba(255,255,255,.96)"; ctx.fill(); ctx.strokeStyle = h.k === "m" ? "rgba(40,110,200,1)" : "rgba(220,120,20,1)"; ctx.lineWidth = 3.5; ctx.stroke();
+   ctx.fillStyle = ctx.strokeStyle; ctx.font = "700 15px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(h.k === "m" ? "✥" : "↔", h.x, h.y + 1)
+  }
+  ctx.restore()
+ };
+ if (typeof HOUSEX !== "undefined") HOUSEX.push((ents, V, ts) => { lastDraw = performance.now(); if (UD.aktif && V === (C && C.f)) ents.push({ d: 1e5 + 1, f: () => { try { lukisUD() } catch (e) { fail(e) } } }) });
+ UD.HIT = HIT;
+ UD.stat = () => ({ aktif: UD.aktif, alat: UD.alat, sel: aktifSel, undo: undoSt.length, kos: awal ? awal.money - S.money : 0, msg: UD.msg && UD.msg.txt, drag: !!drag, pratonton: drag && drag.v ? { ok: drag.v.ok, msg: drag.v.msg || "", ghost: drag.r && drag.r.ghost ? drag.r.ghost.slice() : [] } : null });
+ UD.pilih = e => { aktifSel = e; render(); try { redrawNow() } catch (x) { } };
+ UD.run = () => { const r = selRun(); return r ? { t: r.t, c: r.c, a: r.a, b: r.b, n: r.n, walls: r.walls.slice(), gaps: r.gaps.slice() } : null };
+ UD.alatSet = a => tindak("alat-" + a);
+ UD.klik = id => tindak(id);
+ UD.runs = () => { if (!C) return []; return runsOf(stNow()).map(r => ({ t: r.t, c: r.c, a: r.a, b: r.b, n: r.n, walls: r.walls.slice(), gaps: r.gaps.slice() })) };
+ /* QA / scripts: the same operations without a finger. cuba* = the check only (nothing changes), the others act (return { ok, msg }) */
+ const bagi = (r, ket, tulis2) => { if (!UD.aktif) return { ok: false, msg: "Mod tidak aktif." }; if (!tulis2) { const v = semak(r, false); return { ok: v.ok, msg: v.ok ? "" : v.msg, kos: r && r.kos, moves: v.moves && v.moves.length } } const ok = buat(r, ket); return { ok, msg: UD.akhir && UD.akhir.msg, moves: UD.akhir && UD.akhir.moves } };
+ const runSel = () => { const r = selRun(); return r };
+ UD.tolak = (k, cuba) => { const r = runSel(); return r ? bagi(slide(stNow(), r, k), "Dinding ditolak", !cuba) : { ok: false, msg: "Pilih dinding dahulu." } };
+ UD.hujung = (end, d, cuba) => { const r = runSel(); const st = stNow(); return r ? bagi(extend(st, r, end, d, runsOf(st)), "Dinding diubah", !cuba) : { ok: false, msg: "Pilih dinding dahulu." } };
+ UD.tambah = (t, c, s0, s1, cuba) => bagi(tambahGaris(stNow(), t, c, s0, s1), "Dinding dibina", !cuba);
+ UD.buang = (cuba) => { const r = runSel(); return r ? bagi(buangRun(stNow(), r), "Dinding dirobohkan", !cuba) : { ok: false, msg: "Pilih dinding dahulu." } };
+ UD.buangTepi = (e, cuba) => bagi(buangTepi(stNow(), e), "Dinding dirobohkan", !cuba);
+ UD.pintu = (e, cuba) => bagi(bukaPintu(stNow(), e), "Pintu", !cuba);
+ UD.tingkap = (e, cuba) => bagi(bukaTingkap(stNow(), e), "Tingkap", !cuba);
+ UD.alih = (e1, e2, jenis, cuba) => bagi(alihBuka(stNow(), e1, e2, jenis), "Bukaan dialih", !cuba);
+ UD.pelan = () => { const st = stNow(); return { W: Array.from(st.W), B: st.B } };
+ /* ---------- §660. Room size presets (hf218, PERINGKAT 3: one tap makes a closed room Kecil / Sederhana / Besar by pushing its movable walls; flag RKHF.udPratetap, false = no tool, no buttons).
+   The tool "Bilik": tap a room (a closed room of the plan, a rectangle) and it is shown shaded with its size. A preset is a target size in tiles (the board of a small house: 2x2, 3x3, 4x3; a big house, N >= 15: 3x3, 4x4, 6x4; the long side of the target goes along the long side of the room). Each of the two directions is made by pushing ONE wall of the room across (the far wall; the near one when the far one cannot move): the walls
+   that meet it stretch or shrink (the same slide() as the middle handle), so both directions are ONE step: one check on the plan (the same semak(): sahih(), floorOk, furniture moved or refused, rooms cut off), one undo, one price. A wall of the outer shell (a picture) never moves; a wall shared by a longer line than the room's own side is not moved either (it would change the next room). When the exact size does not fit the nearest size that does is made and the line says so. ---------- */
+ const PRA = { kecil: [2, 2], sederhana: [3, 3], besar: [4, 3] }, PRA_B = { kecil: [3, 3], sederhana: [4, 4], besar: [6, 4] };
+ let bSel = null, kunciT = null;
+ const praOn = () => fl3("udPratetap");
+ const praUk = nama => ((C && C.luas >= 120) ? PRA_B : PRA)[nama];   /* the big set for a house of 120 floor tiles or more on the level */
+ const bilikDari = (x, y) => {   /* the closed room at tile (x, y) of the plan on now */
+  const M = HF.dinding.baca(); if (!M || !C) return { err: "Pelan tidak dapat dibaca." };
+  const A = M.aras.find(a => a.f === C.f); if (!A) return { err: "Pelan tingkat ini tidak dapat dibaca." };
+  const c = A.comp.get(K(x, y)); if (!c) return { err: "Ketik di dalam bilik." };
+  if (c.luar || c.tersorok) return { err: c.luar ? "Itu bukan bilik tertutup (ruang pintu masuk atau luar)." : "Ruang terlalu kecil untuk jadi bilik." };
+  let x0 = 99, y0 = 99, x1 = -1, y1 = -1; for (const [px, py] of c.petak) { x0 = Math.min(x0, px); y0 = Math.min(y0, py); x1 = Math.max(x1, px); y1 = Math.max(y1, py) }
+  const w = x1 - x0 + 1, h = y1 - y0 + 1;
+  if (C.k3 && x1 >= 7) return { err: "Laman dan pondok bukan bilik rumah: dilukis dalam gambar." };
+  if (w * h !== c.petak.length) return { err: "Bilik " + c.id + " bukan segi empat (bentuk L atau T): pratetap hanya untuk bilik segi empat.", id: c.id };
+  return { id: c.id, x0, y0, x1, y1, w, h, luas: c.luas, petak: c.petak.map(p => [p[0], p[1]]) }
+ };
+ UD.bilikPilih = (x, y) => {
+  if (!UD.aktif) return { ok: false, msg: "Mod tidak aktif." };
+  const b = bilikDari(x, y); if (b.err) { bSel = null; info(b.err, "tidak"); try { render() } catch (e) { } return { ok: false, msg: b.err } }
+  bSel = b; info("Bilik " + b.w + "×" + b.h + " petak. Pilih Kecil, Sederhana atau Besar.", ""); try { render() } catch (e) { } try { redrawNow() } catch (e) { }
+  return { ok: true, id: b.id, w: b.w, h: b.h }
+ };
+ UD.bilikInfo = () => bSel ? { id: bSel.id, x0: bSel.x0, y0: bSel.y0, x1: bSel.x1, y1: bSel.y1, w: bSel.w, h: bSel.h } : null;
+ /* the movable side of a room in one direction: the run of walls that is exactly the room's side (st = the plan), or null */
+ const sisiRun = (st, b, ax, tinggi) => {
+  const runs = runsOf(st);
+  const c = ax === "x" ? (tinggi ? b.x1 + 1 : b.x0) : (tinggi ? b.y1 + 1 : b.y0), t = ax === "x" ? "v" : "h", s0 = ax === "x" ? b.y0 : b.x0, s1 = (ax === "x" ? b.y1 : b.x1) + 1;
+  let r = null; for (let s = s0; s < s1 && !r; s++) { const e = mk(t, c, s); if (st.W.has(e)) r = runAt(runs, e) }
+  if (!r || r.t !== t || r.c !== c || r.a < s0 || r.b > s1) return null;   /* the run lies within the room's side (the rest of the side is a doorway) */
+  if (!r.walls.every(boleh)) return null;
+  return r
+ };
+ /* one direction of a preset: from the room's size to n; the candidates (the far wall pushed, the near wall pushed) as answers of slide() */
+ const gesers = (st, b, ax, n) => {
+  const n0 = ax === "x" ? b.w : b.h, d = n - n0; if (!d) return [{ st, kos: 0, refund: 0, marks: 0, ghost: [], info: { tambah: 0, buang: 0 }, tiada: true }];
+  const out = [];
+  for (const tinggi of [true, false]) { const run = sisiRun(st, b, ax, tinggi); if (!run) continue; const r = slide(st, run, tinggi ? d : -d); if (r.st) { r.tinggi = tinggi; out.push(r) } }
+  return out
+ };
+ const kotakBaru = (b, ax, n, r) => { const k = { x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, w: b.w, h: b.h }; if (r.tiada) return k; if (ax === "x") { if (r.tinggi) k.x1 = k.x0 + n - 1; else k.x0 = k.x1 - n + 1; k.w = n } else { if (r.tinggi) k.y1 = k.y0 + n - 1; else k.y0 = k.y1 - n + 1; k.h = n } return k };
+ const ukurBilik = (st, x, y, w, h) => {   /* read the plan again with st: the room at (x, y) must be a rectangle w x h */
+  const snap = salinan(); let uk = null;
+  try { tulis(st); const M = HF.dinding.baca(), A = M && M.aras.find(a => a.f === C.f), c = A && A.comp.get(K(x, y)); if (c && !c.luar && !c.tersorok && c.petak.length === w * h) { let ax0 = 99, ay0 = 99, ax1 = -1, ay1 = -1; for (const p of c.petak) { ax0 = Math.min(ax0, p[0]); ay0 = Math.min(ay0, p[1]); ax1 = Math.max(ax1, p[0]); ay1 = Math.max(ay1, p[1]) } if (ax1 - ax0 + 1 === w && ay1 - ay0 + 1 === h) uk = { x0: ax0, y0: ay0, x1: ax1, y1: ay1 } } } catch (e) { fail(e) }
+  pulih(snap); return uk
+ };
+ /* the whole preset as ONE step: { r (for buat), w, h } for the size nearest the target that the plan accepts, or { err } */
+ const SEMUA = "Saiz itu tidak muat.";
+ const rancang = (b, wT, hT) => {
+  const st0 = stNow(); let lastMsg = SEMUA;
+  const dw = wT < b.w ? -1 : 1, dh = hT < b.h ? -1 : 1;
+  for (let w = wT; dw < 0 ? w <= b.w : w >= b.w; w -= dw) for (let h = hT; dh < 0 ? h <= b.h : h >= b.h; h -= dh) {
+   if (w === b.w && h === b.h) return { err: lastMsg === SEMUA ? "Bilik ini sudah " + b.w + "×" + b.h + " petak: tiada saiz yang muat." : lastMsg };
+   if (w < 2 || h < 2) continue;
+   for (const r1 of gesers(st0, b, "x", w)) {
+    const b1 = kotakBaru(b, "x", w, r1);
+    for (const r2 of gesers(r1.st, b1, "y", h)) {
+     const b2 = kotakBaru(b1, "y", h, r2);
+     const comp = { st: r2.st, kos: (r1.kos || 0) + (r2.kos || 0), refund: (r1.refund || 0) + (r2.refund || 0), marks: (r1.marks || 0) + (r2.marks || 0), ghost: (r1.ghost || []).concat(r2.ghost || []), info: { tambah: ((r1.info && r1.info.tambah) || 0) + ((r2.info && r2.info.tambah) || 0), buang: ((r1.info && r1.info.buang) || 0) + ((r2.info && r2.info.buang) || 0) }, sel: null };
+     const uk = ukurBilik(comp.st, b2.x0, b2.y0, w, h);
+     if (!uk) { lastMsg = "Dinding bilik tidak dapat ditolak ke saiz itu (dinding luar bergambar atau bersambung)."; continue }
+     const v = semak(comp, false); if (!v.ok) { lastMsg = v.msg; continue }
+     return { r: comp, w, h, box: uk, tepat: w === wT && h === hT, moves: v.moves && v.moves.length }
+    }
+   }
+  }
+  return { err: lastMsg }
+ };
+ UD.pratetap = (nama, cuba) => {
+  if (!UD.aktif) return { ok: false, msg: "Mod tidak aktif." };
+  if (!praOn()) return { ok: false, msg: "Pratetap saiz dimatikan." };
+  if (!bSel) return { ok: false, msg: "Pilih bilik dahulu (alat Bilik, ketik di dalam bilik)." };
+  const t = praUk(nama); if (!t) return { ok: false, msg: "Pratetap tidak dikenali." };
+  const b0 = bilikDari(bSel.x0, bSel.y0); if (b0.err) { bSel = null; return { ok: false, msg: b0.err } }
+  bSel = b0;
+  const panjangX = b0.w >= b0.h, wT = panjangX ? Math.max(t[0], t[1]) : Math.min(t[0], t[1]), hT = panjangX ? Math.min(t[0], t[1]) : Math.max(t[0], t[1]);
+  const p = rancang(b0, wT, hT); if (p.err) { info(p.err, "tidak"); try { toast(p.err) } catch (e) { } UD.akhir = { ok: false, msg: p.err }; return { ok: false, msg: p.err, dari: [b0.w, b0.h] } }
+  if (cuba) return { ok: true, w: p.w, h: p.h, tepat: p.tepat, kos: p.r.kos, dari: [b0.w, b0.h] };
+  const ket = "Bilik " + b0.w + "×" + b0.h + " → " + p.w + "×" + p.h + (p.tepat ? "" : " (saiz terdekat yang muat)");
+  const ok = buat(p.r, ket);
+  if (ok) { const b2 = bilikDari(p.box.x0, p.box.y0); bSel = b2.err ? null : b2; try { render() } catch (e) { } return { ok: true, w: p.w, h: p.h, tepat: p.tepat, dari: [b0.w, b0.h], msg: UD.akhir && UD.akhir.msg } }
+  return { ok: false, msg: UD.akhir && UD.akhir.msg, dari: [b0.w, b0.h] }
+ };
+ UD._pra = { gesers, ukurBilik, sisiRun, rancang, kotakBaru, bilikDari, stNow, runsOf };
+ UD.putus = () => { try { return cutCount(HF.dinding.baca()) } catch (e) { return -1 } };   /* QA: closed rooms of the level that no doorway leads to from the entry (§680) */
+ UD.boleh = e => { try { return !!C && boleh(e) } catch (x) { return false } };   /* QA: may the edge be built on / changed (not the picture's shell, not the yard strip of the Kampung 3D, floor on both sides) */
+ UD.konteks = () => C ? { f: C.f, N: C.N, baru: !!C.baru, k3: !!C.k3, model: !!C.model, stair: !!C.stair, luas: C.luas, defW: Array.from(C.defW), luar: Array.from(C.luar) } : null;
+ HF.ud = UD;
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §640", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
