@@ -22918,6 +22918,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf174", "9 Dis 2026", ["🧱 Ubah dinding peringkat 4: Bahagi bilik Sederhana, kecilkan Mewah dengan Alih perabot, sentuh telefon lebih selesa", "📱 Paparan iPhone dibaiki: satu lajur, tidak mengecil (?diag=1 untuk semakan)", "👨‍👩‍👧 Ubah gaya di tab Keluarga tidak lagi terkeluar (memori dikurangkan) dan skrin Ubah rupa lebih selesa di telefon"]],
    ["hf173", "9 Dis 2026", ["🗺️ Peta baharu: jalan untuk semua lot, sungai, air terjun dan lebih banyak pokok", "🌳 Hutan Harmoni di Peta", "🧱 Ubah dinding: pilih, tambah dan buang dinding, pintu dan tingkap, serta pratetap saiz bilik; disokong rumah model, Banglo bertingkat, Kampung 3D dan bilik sewa"]],
    ["hf172", "8 Dis 2026", ["🏪 Kedai mudah lebih mudah digunakan", "🌱 Kebun lagi: petak kebun segi empat", "🛏️ Bilik sewa lagi, dan susun atur Sederhana disusun semula", "🗺️ Peta lama dan ikon SVG baharu (Kebun Komuniti, 8 Kedai Makan)"]],
    ["hf170", "6 Dis 2026", ["🏘️ Kampung & Keluarga kini dibuka daripada pin Balai Raya di Peta", "🎓 Universiti & Kolej di Peta: tiga lot, aktiviti bergambar, syarat lulus peperiksaan, kawan dan jodoh kampus, kerja sambil belajar", "🌄 Skrin loading bergaya lukisan Ghibli, dan skrin loading untuk lot dan keluarga", "🗺️ Lot kosong di Peta lebih laju pada ketikan pertama"]],
@@ -55658,7 +55659,7 @@ try {
  const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §640", e) } catch (e2) { } };
  if (HF.ubahDinding === undefined) HF.ubahDinding = true;
  /* hf218 (PERINGKAT 3, §660-§699): one flag per part, each default true; false = exactly the behaviour of hf217. udPratetap = room size presets (§660); udModel = the other model houses (§670); udTingkat = houses of more than one storey (§680); udKampung = the Kampung 3D (§690) */
- for (const k of ["udPratetap", "udModel", "udTingkat", "udKampung"]) if (HF[k] === undefined) HF[k] = true;
+ for (const k of ["udPratetap", "udModel", "udTingkat", "udKampung", "udSewaBahagi", "udAlih", "udSentuh", "udEstet"]) if (HF[k] === undefined) HF[k] = true;   /* hf221 (PERINGKAT 4, §700-§739): udSewaBahagi (§700 one divider wall as a preset), udAlih (§710 move the furniture that is in the way, shown first, one undo), udSentuh (§720 touch: bigger handles, a shorter drawer, clearer lines), udEstet (§730 the estate / the area view: a clear line instead of nothing); false = exactly hf173 */
  const fl3 = k => HF[k] !== false && !(HF[k] && HF[k].on === false);
  const UD = {}; UD.v = "u660"; UD.aktif = false;
  const on = () => HF.ubahDinding !== false && !(HF.ubahDinding && HF.ubahDinding.on === false);
@@ -55680,16 +55681,16 @@ try {
   try {
    if (!on()) return { ok: false, kod: "mati", sebab: "Ubah dinding dimatikan." };
    if (!HF.dinding || HF.dinding === false || (HF.dinding && HF.dinding.on === false)) return { ok: false, kod: "tiada-model", sebab: "Model dinding dimatikan." };
-   if (typeof isKamp === "function" && S.style === "estate") return { ok: false, kod: "estet", sebab: "Estet tiada pelan petak: ubah dinding tidak berkenaan." };
+   if (typeof isKamp === "function" && S.style === "estate" && !(fl3("udEstet") && HF.dinding.baca() && HF.dinding.baca().h)) return { ok: false, kod: "estet", sebab: fl3("udEstet") ? "Rumah estet belum disokong: ia tiada pelan petak sendiri, jadi dindingnya belum boleh diubah." : "Estet tiada pelan petak: ubah dinding tidak berkenaan." };
    const M = HF.dinding.baca(); if (!M) return { ok: false, kod: "tiada-model", sebab: "Pelan rumah tidak dapat dibaca." };
    const bt = M.aras.length > 1 || (S.levels || 1) > 1 || S.stair;   /* more than one storey (§680) */
    if (bt && !fl3("udTingkat")) return { ok: false, kod: "bertingkat", sebab: "Rumah berbilang tingkat belum disokong: tangga dan pautan antara tingkat mesti sentiasa konsisten (peringkat 3)." };
-   if (bt && !M.aras.some(a => a.f === S.view)) return { ok: false, kod: "aras", sebab: "Pilih satu tingkat rumah dahulu, kemudian ubah dindingnya." };
+   if (bt && !M.aras.some(a => a.f === S.view)) return { ok: false, kod: "aras", sebab: fl3("udEstet") ? "Paparan Kawasan ialah halaman dan jalan di luar rumah: ubah dinding belum disokong di sini. Pilih tab Bawah atau satu Tingkat dahulu, kemudian ubah dindingnya." : "Pilih satu tingkat rumah dahulu, kemudian ubah dindingnya." };
    if (M.id === "k3d" && !(fl3("udKampung") || (HF.udLagi && HF.udLagi.k3d))) return { ok: false, kod: "k3d", sebab: "Rumah Kampung 3D belum disokong: kulit luar dan tingkapnya dilukis dalam gambar." };
    if (M.h) { if (ID_SEWA.test(M.id) || (HF.udLagi && HF.udLagi[M.id])) return { ok: true, kod: "sewa", id: M.id }; if (fl3("udModel")) return { ok: true, kod: "model", id: M.id }; return { ok: false, kod: "model", sebab: "Rumah ini belum disokong: dinding luar dan tingkapnya dilukis dalam gambar (hanya Bilik Sewa dan rumah pelan biasa buat masa ini)." } }
    if (M.id === "k3d") return { ok: true, kod: "k3d", id: "k3d" };
    if (M.jenis === "bilik") return { ok: false, kod: "editor", sebab: "Bilik editor bangunan sewa tidak disimpan sebagai pelan." };
-   if (S.view !== 0 && !bt) return { ok: false, kod: "aras", sebab: "Ubah dinding hanya di tingkat bawah." };
+   if (S.view !== 0 && !bt) return { ok: false, kod: "aras", sebab: fl3("udEstet") && !M.aras.some(a => a.f === S.view) ? "Paparan Kawasan ialah halaman dan jalan di luar rumah: ubah dinding belum disokong di sini. Buka paparan Bawah." : "Ubah dinding hanya di tingkat bawah." };
    return { ok: true, kod: "umum", id: M.id }
   } catch (e) { fail(e); return { ok: false, kod: "ralat", sebab: "Ubah dinding tidak dapat disemak." } }
  };
@@ -55875,7 +55876,7 @@ try {
   return moves
  };
  /* a step: r = the answer of an operation (st, kos, ...); { ok, msg, moves } and S is as it was unless keep && ok */
- const semak = (r, keep) => {
+ const semak = (r, keep, opt) => {
   if (!r || r.err || !r.st) return { ok: false, msg: (r && r.err) || "Tiada perubahan." };
   if (!free() && S.money - r.kos < 0) return { ok: false, msg: "Duit tak cukup (" + rm(r.kos) + ")." };
   const snap = salinan(); let res = { ok: false, msg: "Tidak sah." };
@@ -55884,15 +55885,16 @@ try {
    const M = HF.dinding.baca();
    if (!M) { res.msg = "Pelan tidak dapat dibaca." }
    else {
-    const A = M.aras.find(a => a.f === C.f), moves = []; let tolak = null;
+    const A = M.aras.find(a => a.f === C.f), moves = [], AL = fl3("udAlih"); let tolak = null, tawar = null;
+    if (AL && opt && opt.alih) { const by = new Map(S.objs.map(o => [o.id, o])); for (const [id, x, y] of opt.alih) { const o = by.get(id); if (o && (o.x !== x || o.y !== y)) { moves.push({ o, x0: o.x, y0: o.y, x, y }); o.x = x; o.y = y } } }   /* §710: the pieces the player agreed to have moved */
     {
      const need = objsF().filter(o => !o.mh && !HANG.test(o.type) && base.closed.get(o.id) === true && (() => { const c = A.comp.get(K(o.x, o.y)); return !c || c.tersorok })());   /* a piece of a closed room now off the floor or shut in a niche of under 2 tiles */
-     if (need.length) { const mv = segiPindah(M, need); if (!mv) tolak = "Perabot akan terkeluar bilik dan tiada petak kosong untuk dipindahkan."; else for (const [o, x, y] of mv) { moves.push({ o, x0: o.x, y0: o.y, x, y }); o.x = x; o.y = y } }
+     if (need.length) { const mv = segiPindah(M, need); if (!mv) tolak = AL ? "Perabot akan terkeluar bilik dan tiada petak kosong untuk dipindahkan: " + senarai(need.map(o => o.type)) + ". Alihkan atau jual dahulu." : "Perabot akan terkeluar bilik dan tiada petak kosong untuk dipindahkan."; else for (const [o, x, y] of mv) { moves.push({ o, x0: o.x, y0: o.y, x, y }); o.x = x; o.y = y } }
     }
-    if (!tolak && !floorOk(C.f, blockedSet(C.f), new Set(S.walls[C.f]))) tolak = "Dinding itu akan menghalang laluan atau perabot.";
+    if (!tolak && !floorOk(C.f, blockedSet(C.f), new Set(S.walls[C.f]))) { tolak = "Dinding itu akan menghalang laluan atau perabot."; if (AL && opt && opt.cepat) tolak += " Lepas jari untuk lihat perabot yang menghalang."; else if (AL) { try { const p = rancangAlih(M, moves, !!(opt && opt.alih), new Set(Array.from(r.st.W).filter(e => !snap.W.includes(e)))); if (p.ok) { tawar = p; tolak = "Dinding itu akan menghalang " + senarai(p.nama) + ". Pindahkan ke petak sah? Ketik Alih perabot." + (p.sisa && p.sisa.length ? " (" + senarai(p.sisa) + " dekat dinding)." : "") } else tolak = p.sebab || tolak } catch (e) { fail(e) } } }
     if (!tolak) { const sh = HF.dinding.sahih(), e1 = errCount(sh); for (const kod of Object.keys(e1)) if (e1[kod] > (base.err[kod] || 0)) { tolak = MSG[kod] || ("Pelan tidak sah: " + kod); break } }
     if (!tolak && (C.baru || C.stair) && cutCount(M) > (base.cut || 0)) tolak = C.f !== 0 ? "Sebuah bilik di tingkat ini akan terputus daripada tangga." : "Sebuah bilik akan terputus daripada pintu rumah.";
-    res = tolak ? { ok: false, msg: tolak } : { ok: true, moves }
+    res = tolak ? { ok: false, msg: tolak, tawar } : { ok: true, moves }
    }
   } catch (e) { fail(e); res = { ok: false, msg: "Perubahan tidak dapat disemak." } }
   if (!(keep && res.ok)) pulih(snap);
@@ -55901,9 +55903,10 @@ try {
  let msgT = null;
  const info = (txt, tone) => { UD.msg = { txt, tone: tone || "" }; if (UD.aktif) { try { const el = document.getElementById("udmsg"); if (el) { el.textContent = txt; el.dataset.tone = tone || "" } } catch (e) { } } };
  const segar = () => { try { LCACHE.clear() } catch (e) { } try { for (const s2 of S.sims || []) if (s2.f === C.f) s2.path = [] } catch (e) { } try { redrawNow() } catch (e) { } };
- const buat = (r, ket) => {
-  const prev = salinan(), v = semak(r, true);
-  if (!v.ok) { info(v.msg, "tidak"); try { toast(v.msg) } catch (e) { } UD.akhir = { ok: false, msg: v.msg }; return false }
+ const buat = (r, ket, alih) => {
+  const prev = salinan(), v = semak(r, true, alih ? { alih } : null);
+  if (!v.ok) { info(v.msg, "tidak"); try { toast(v.msg) } catch (e) { } UD.akhir = { ok: false, msg: v.msg }; setTawar(r, ket, v); return false }
+  UD.tawar = null;
   if (!free()) S.money -= r.kos;
   undoSt.push(prev); if (undoSt.length > MAXU) undoSt.shift();
   jaga(); tanda(); if ("sel" in r) aktifSel = r.sel || null;
@@ -55912,7 +55915,7 @@ try {
   UD.akhir = { ok: true, msg: tx, moves: v.moves.map(m => [m.o.id, m.x0, m.y0, m.x, m.y]) };
   segar(); try { renderTop() } catch (e) { } render(); return true
  };
- UD.undo = () => { if (!UD.aktif || !undoSt.length) { info("Tiada langkah untuk dibatalkan.", ""); return false } pulih(undoSt.pop()); tanda(); aktifSel = null; info("Satu langkah dibatalkan.", "ok"); segar(); try { renderTop() } catch (e) { } render(); return true };
+ UD.undo = () => { UD.tawar = null; if (!UD.aktif || !undoSt.length) { info("Tiada langkah untuk dibatalkan.", ""); return false } pulih(undoSt.pop()); tanda(); aktifSel = null; info("Satu langkah dibatalkan.", "ok"); segar(); try { renderTop() } catch (e) { } render(); return true };
  /* ---------- §645. Entering and leaving ---------- */
  let cvTA = "", tangani = null;
  UD.masuk = (tunggu) => {
@@ -55925,12 +55928,12 @@ try {
    try { setPlacing(null) } catch (e) { } try { wallStart = null } catch (e) { }
    awal = salinan(); awal.hbFull = S.hfBuka === undefined ? undefined : JSON.stringify(S.hfBuka); awal.hb = awal.hbFull; undoSt = []; aktifSel = null; tanda(); jaga();
    UD.aktif = true; UD.alat = "pilih"; drag = null; bSel = null; info("Ketik dinding untuk pilih. Seret pemegang untuk ubah." + (C.baru ? " Dinding luar dikunci (tingkapnya dilukis dalam gambar)." : ""), "");
-   try { cvTA = cv.style.touchAction; cv.style.touchAction = "none"; cv.dataset.ud = "1"; document.body.classList.add("udon") } catch (e) { }
+   try { cvTA = cv.style.touchAction; cv.style.touchAction = "none"; cv.dataset.ud = "1"; document.body.classList.add("udon"); if (fl3("udSentuh")) { document.body.classList.add("udsen"); window.scrollTo(0, 0) } } catch (e) { }
    try { const pb = $("#placebar"); if (pb) pb.hidden = true } catch (e) { }
    render(); segar(); return true
   } catch (e) { fail(e); UD.aktif = false; return false }
  };
- const keluar = () => { UD.aktif = false; drag = null; aktifSel = null; bSel = null; try { cv.style.touchAction = cvTA || ""; delete cv.dataset.ud; document.body.classList.remove("udon") } catch (e) { } try { cv.style.cursor = "" } catch (e) { } };
+ const keluar = () => { UD.tawar = null; UD.aktif = false; drag = null; aktifSel = null; bSel = null; try { cv.style.touchAction = cvTA || ""; delete cv.dataset.ud; document.body.classList.remove("udon"); document.body.classList.remove("udsen") } catch (e) { } try { cv.style.cursor = "" } catch (e) { } };
  UD.siap = () => {
   if (!UD.aktif) return false;
   try { BR.prune && BR.prune() } catch (e) { } try { if (S.hfBuka && (!S.hfBuka.f || !Object.keys(S.hfBuka.f).some(f => S.hfBuka.f[f] && Object.keys(S.hfBuka.f[f]).length)) && awal.hbFull === undefined) S.hfBuka = undefined } catch (e) { }
@@ -55948,6 +55951,7 @@ try {
 .udp{display:block}
 body.udon #p-buy>:not(.udp){display:none!important}
 .udp .cap{margin:0 0 6px}
+body.udsen #now{display:none!important}
 .udmsg{min-height:2.4em;margin:0 0 6px;padding:8px 10px;border-radius:12px;background:#fff8ea;border:1px solid var(--line,#d8c9ad);font:600 .8rem/1.3 system-ui;color:#5a4535}
 .udmsg[data-tone=ok]{background:#e6f4e4;border-color:#9ccf9a;color:#245a2a}
 .udmsg[data-tone=tidak]{background:#fbe5e1;border-color:#e2a198;color:#8a2a1c}
@@ -55960,6 +55964,16 @@ body.udon #p-buy>:not(.udp){display:none!important}
 .udb.siap{background:#2f6b4f;color:#fff;border-color:#2f6b4f}
 .udb.batal{background:#9b3b2c;color:#fff;border-color:#9b3b2c}
 .udk{margin:4px 0 0;font:600 .74rem system-ui;color:#7a6650;text-align:center}
+.udp.sen .udmsg{min-height:2.2em;margin:0 0 4px;padding:6px 10px}
+.udp.sen .udk{margin:2px 0 0;font-size:.7rem}
+.udp.sen .udbar{margin:0;gap:2px 4px}
+.udp.sen .udi{width:60px}
+.udact,.udtw{display:flex;gap:6px;margin:0 0 4px}
+.udw{flex:1 1 0;min-height:48px;border-radius:24px;border:2px solid var(--line,#d8c9ad);background:var(--chip,#f3ead7);font:700 .9rem system-ui;color:#3b2a20;padding:0 8px;cursor:pointer;touch-action:manipulation;display:flex;align-items:center;justify-content:center;gap:5px}
+.udw:disabled{opacity:.4}
+.udw.siap{background:#2f6b4f;color:#fff;border-color:#2f6b4f}
+.udw.batal{background:#6b4a8a;color:#fff;border-color:#6b4a8a}
+.udw.ok{background:#2a6f8f;color:#fff;border-color:#2a6f8f}
 .udno{flex:1 1 100%;font:600 .74rem/1.3 system-ui;color:#7a6650;background:#fff8ea;border:1px dashed var(--line,#d8c9ad);border-radius:12px;padding:6px 10px}
 </style>`);
  const PRA_IK = { kecil: "▫️", sederhana: "◻️", besar: "⬜" }, PRA_NM = { kecil: "Kecil", sederhana: "Sedang", besar: "Besar" };
@@ -55970,20 +55984,37 @@ body.udon #p-buy>:not(.udp){display:none!important}
  const render = () => {
   if (!UD.aktif) return;
   const box = document.getElementById("p-buy"); if (!box) return;
-  const r = selRun(), ar = r ? (r.t === "h" ? ["↗", "↙"] : ["↖", "↘"]) : ["◀", "▶"], kos = awal ? awal.money - S.money : 0;
+  const sen = fl3("udSentuh"), r = selRun(), ar = r ? (r.t === "h" ? ["↗", "↙"] : ["↖", "↘"]) : ["◀", "▶"], kos = awal ? awal.money - S.money : 0;
   const bt = (id, ic, lb, ex) => `<div class="udi"><button type="button" class="udb ${ex && ex.cls || ""}" data-ud="${id}" aria-label="${lb}" ${ex && ex.dis ? "disabled" : ""} ${ex && ex.pr !== undefined ? `aria-pressed="${ex.pr}"` : ""}>${ic}</button><small>${lb}</small></div>`;
-  let h = `<div class="udp"><div class="udmsg" id="udmsg" role="status" aria-live="polite" data-tone="${esc((UD.msg && UD.msg.tone) || "")}">${esc((UD.msg && UD.msg.txt) || "")}</div><div class="udbar" role="group" aria-label="Alat ubah dinding">`;
+  let h = `<div class="udp${sen ? " sen" : ""}"><div class="udmsg" id="udmsg" role="status" aria-live="polite" data-tone="${esc((UD.msg && UD.msg.tone) || "")}">${esc((UD.msg && UD.msg.txt) || "")}</div>`;
+  if (UD.tawar && fl3("udAlih")) h += `<div class="udtw" role="group" aria-label="Alih perabot"><button type="button" class="udw ok" data-ud="alih">🪑 Alih perabot (${UD.tawar.alih.length})</button><button type="button" class="udw" data-ud="alih-tak">Tak jadi</button></div>`;
+  const pw = (id, ic, lb, cls, dis) => `<button type="button" class="udw ${cls || ""}" data-ud="${id}" aria-label="${lb}" ${dis ? "disabled" : ""}><span aria-hidden="true">${ic}</span> ${lb}</button>`;
+  const undoLb = "Undur" + (undoSt.length ? " (" + undoSt.length + ")" : "");
+  if (sen) h += `<div class="udact" role="group" aria-label="Undur, batal atau siap">${pw("undo", "↶", undoLb, "", !undoSt.length)}${pw("batal", "✕", "Batal", "batal")}${pw("siap", "✓", "Siap", "siap")}</div>`;
+  h += `<div class="udbar" role="group" aria-label="Alat ubah dinding">`;
   for (const k of ["pilih", "tambah", "pintu", "tingkap"].concat(praOn() ? ["bilik"] : [])) h += bt("alat-" + k, PIL[k][0], PIL[k][1], { pr: UD.alat === k });
-  h += bt("buang", "🗑️", "Buang", { dis: !r }) + bt("tolakM", ar[0], "Tolak " + ar[0], { dis: !r }) + bt("tolakP", ar[1], "Tolak " + ar[1], { dis: !r });
-  if (praOn() && UD.alat === "bilik") for (const k of ["kecil", "sederhana", "besar"]) { const t = praUk(k); h += bt("pra-" + k, PRA_IK[k], PRA_NM[k] + " " + t[0] + "×" + t[1], { dis: !bSel }) }
-  h += bt("undo", "↶", "Undur" + (undoSt.length ? " (" + undoSt.length + ")" : ""), { dis: !undoSt.length }) + bt("siap", "✓", "Siap", { cls: "siap" }) + bt("batal", "✕", "Batal", { cls: "batal" });
-  h += `</div><p class="udk">Wang RM ${Math.round(S.money).toLocaleString("en-MY")} · ${kos >= 0 ? "kos RM " + Math.round(kos).toLocaleString("en-MY") : "balik RM " + Math.round(-kos).toLocaleString("en-MY")}${free() ? " (bina percuma)" : ""}</p></div>`;
+  if (!sen) h += bt("buang", "🗑️", "Buang", { dis: !r }) + bt("tolakM", ar[0], "Tolak " + ar[0], { dis: !r }) + bt("tolakP", ar[1], "Tolak " + ar[1], { dis: !r });
+  if (!sen && praOn() && UD.alat === "bilik") for (const k of ["kecil", "sederhana", "besar"]) { const t = praUk(k); h += bt("pra-" + k, PRA_IK[k], PRA_NM[k] + " " + t[0] + "×" + t[1], { dis: !bSel }) }
+  if (!sen && bahOn() && praOn() && UD.alat === "bilik") h += bt("bahagi", "🧱", "Bahagi", { dis: !bSel });
+  if (!sen) h += bt("undo", "↶", "Undur" + (undoSt.length ? " (" + undoSt.length + ")" : ""), { dis: !undoSt.length }) + bt("siap", "✓", "Siap", { cls: "siap" }) + bt("batal", "✕", "Batal", { cls: "batal" });
+  h += `</div>`;
+  if (sen) {
+   h += `<div class="udbar ctx" role="group" aria-label="${UD.alat === "bilik" ? "Saiz bilik" : "Dinding dipilih"}">`;
+   if (UD.alat === "bilik" && praOn()) { for (const k of ["kecil", "sederhana", "besar"]) { const t = praUk(k); h += bt("pra-" + k, PRA_IK[k], PRA_NM[k] + " " + t[0] + "×" + t[1], { dis: !bSel }) } if (bahOn()) h += bt("bahagi", "🧱", "Bahagi", { dis: !bSel }) }
+   else h += bt("buang", "🗑️", "Buang", { dis: !r }) + bt("tolakM", ar[0], "Tolak " + ar[0], { dis: !r }) + bt("tolakP", ar[1], "Tolak " + ar[1], { dis: !r });
+   h += `</div>`
+  }
+  h += `<p class="udk">Wang RM ${Math.round(S.money).toLocaleString("en-MY")} · ${kos >= 0 ? "kos RM " + Math.round(kos).toLocaleString("en-MY") : "balik RM " + Math.round(-kos).toLocaleString("en-MY")}${free() ? " (bina percuma)" : ""}</p></div>`;
   if (h === lastHtml && box.querySelector(".udp")) return;
   lastHtml = h; box.hidden = false; box.innerHTML = h;
   box.querySelectorAll("[data-ud]").forEach(b => b.onclick = ev => { ev.preventDefault(); try { tindak(b.dataset.ud) } catch (e) { fail(e) } })
  };
  const tindak = id => {
   if (!UD.aktif) return;
+  if (id === "alih") return UD.alihOk();
+  if (id === "alih-tak") { UD.tawar = null; info("Tiada perabot dialih.", ""); render(); segar(); return }
+  if (id === "bahagi") return UD.bahagi();
+  UD.tawar = null;
   if (id.indexOf("alat-") === 0) { UD.alat = id.slice(5); drag = null; info(HINTS[UD.alat], ""); render(); segar(); return }
   const r = selRun();
   if (id === "tolakM" || id === "tolakP") { if (!r) return; const k = id === "tolakM" ? -1 : 1; buat(slide(stNow(), r, k), "Dinding ditolak"); return }
@@ -55996,7 +56027,7 @@ body.udon #p-buy>:not(.udp){display:none!important}
  { const rb = renderBuy; renderBuy = function () { if (UD.aktif) { try { render(); return } catch (e) { fail(e) } } return rb.apply(this, arguments) } }
  /* the button in Bina (section 95's second row) */
  if (BR && BR.rowX) {
-  BR.rowX.push(() => { try { if (!on()) return ""; const s = UD.sokong(); if (s.ok) return `<button type="button" data-brx="ubahdinding" aria-label="Ubah dinding" style="min-height:44px">✏️ Ubah dinding</button>`; if (s.kod === "mati" || s.kod === "estet" || s.kod === "editor") return ""; return `<span class="udno" data-udno="${s.kod}">✏️ Ubah dinding: belum disokong. ${esc(s.sebab)}</span>` } catch (e) { fail(e); return "" } });
+  BR.rowX.push(() => { try { if (!on()) return ""; const s = UD.sokong(); if (s.ok) return `<button type="button" data-brx="ubahdinding" aria-label="Ubah dinding" style="min-height:44px">✏️ Ubah dinding</button>`; if (s.kod === "mati" || (!fl3("udEstet") && (s.kod === "estet" || s.kod === "editor"))) return ""; return `<span class="udno" data-udno="${s.kod}">✏️ Ubah dinding: belum disokong. ${esc(s.sebab)}</span>` } catch (e) { fail(e); return "" } });
   (BR.rowOn = BR.rowOn || []).push(d => { const b = d.querySelector("[data-brx=ubahdinding]"); if (b) b.onclick = () => { try { UD.masuk() } catch (e) { fail(e) } } })
  }
  /* geometry on the screen */
@@ -56009,7 +56040,12 @@ body.udon #p-buy>:not(.udp){display:none!important}
  const handles = run => {
   if (!run) return [];
   const mid = (run.a + run.b) / 2, mk2 = (k, s) => { const [x, y] = vx(run.t, run.c, s), p = P(x, y, .02); return { k, x: p[0], y: p[1], w: [x, y] } };
-  return [mk2("a", run.a), mk2("b", run.b), mk2("m", mid)]
+  const hs = [mk2("a", run.a), mk2("b", run.b), mk2("m", mid)];
+  if (fl3("udSentuh")) {   /* §720: the end handles stand a little beyond the ends of the wall, far enough that the three centres are >= 44 px apart (a short wall on a phone) */
+   const m = hs[2], len = Math.hypot(hs[0].x - hs[1].x, hs[0].y - hs[1].y), off = Math.max(18, Math.min(34, 46 - len / 2));
+   for (const h of hs.slice(0, 2)) { const dx = h.x - m.x, dy = h.y - m.y, L = Math.hypot(dx, dy) || 1; h.cx = h.x; h.cy = h.y; h.x += dx / L * off; h.y += dy / L * off }
+  }
+  return hs
  };
  UD.pegang = () => { const r = selRun(), b = cv.getBoundingClientRect(); return handles(r).map(h => ({ k: h.k, x: Math.round(b.left + h.x), y: Math.round(b.top + h.y) })) };   /* QA: handle positions in client pixels */
  UD.titik = (e) => { const [p0, p1] = segPt(e, .1), b = cv.getBoundingClientRect(); return { x: Math.round(b.left + (p0[0] + p1[0]) / 2), y: Math.round(b.top + (p0[1] + p1[1]) / 2) } };   /* QA: the middle of an edge in client pixels */
@@ -56032,15 +56068,16 @@ body.udon #p-buy>:not(.udp){display:none!important}
    if (dx === 0 && dy === 0) { drag.k = 0; r = null } else { drag.k = 1; r = Math.abs(dx) >= Math.abs(dy) ? tambahGaris(st, "h", drag.v0[1], drag.v0[0], v1[0]) : tambahGaris(st, "v", drag.v0[0], drag.v0[1], v1[1]) }
   }
   else if (drag.kind === "buka") { const e1 = nearest(edgesBuka(), drag.m[0], drag.m[1], 60); drag.e1 = e1; r = e1 && e1 !== drag.e0 ? alihBuka(st, drag.e0, e1, drag.jenis) : null; drag.k = r ? 1 : 0 }
-  drag.r = r; drag.v = r ? semak(r, false) : null;
+  drag.r = r; drag.v = r ? semak(r, false, { cepat: true }) : null;
   if (r) { const v = drag.v; if (v.ok) info((drag.kind === "tambah" ? "Dinding baharu" : "Boleh") + (r.kos ? " · " + (r.kos > 0 ? "−" : "+") + rm(r.kos) : "") + " — lepas untuk sahkan.", "ok"); else info(v.msg, "tidak") }
   try { redrawNow() } catch (e) { }
  };
  const onDown = ev => {
   const [mx, my] = rel(ev), st = stNow(), runs = runsOf(st);
-  drag = null; const al = UD.alat;
+  drag = null; const al = UD.alat; if (UD.tawar) { UD.tawar = null; render() }
   if (al === "pilih") {
    const r = selRun(), hs = handles(r); let hit = null, bd = HIT;
+   if (fl3("udSentuh")) bd = HIT + 6;
    for (const h of hs) { const d = Math.hypot(h.x - mx, h.y - my) - (h.k === "m" ? 4 : 0); if (d < bd) { bd = d; hit = h } }
    if (hit) { drag = { kind: hit.k, run: r, w0: dunia(mx, my), m: [mx, my], id: ev.pointerId, k: 0 }; return }
    const e = pilihTepi(mx, my);
@@ -56060,14 +56097,15 @@ body.udon #p-buy>:not(.udp){display:none!important}
  const onUp = ev => {
   const d = drag; if (!d || (d.id !== undefined && ev.pointerId !== d.id)) return; drag = null;
   d.m = rel(ev); drag = d; hitung(); drag = null;
-  if (d.kind === "m" || d.kind === "a" || d.kind === "b") { if (d.k && d.r) { if (d.v && d.v.ok) buat(d.r, d.kind === "m" ? "Dinding ditolak" : "Dinding diubah"); else { const m2 = (d.v && d.v.msg) || d.r.err || ""; info(m2, "tidak"); try { toast(m2) } catch (e) { } } } try { redrawNow() } catch (e) { } return }
+  if (d.r && d.v && !d.v.ok && fl3("udAlih")) { try { d.v = semak(d.r, false) } catch (e) { fail(e) } }   /* §710: on release the full check (it looks for the pieces to move); while dragging only the quick one */
+  if (d.kind === "m" || d.kind === "a" || d.kind === "b") { if (d.k && d.r) { if (d.v && d.v.ok) buat(d.r, d.kind === "m" ? "Dinding ditolak" : "Dinding diubah"); else { const m2 = (d.v && d.v.msg) || d.r.err || ""; info(m2, "tidak"); try { toast(m2) } catch (e) { } setTawar(d.r, d.kind === "m" ? "Dinding ditolak" : "Dinding diubah", d.v) } } try { redrawNow() } catch (e) { } return }
   if (d.kind === "tambah") {
    if (d.k && d.r) { buat(d.r, "Dinding dibina"); return }
    const mv = Math.hypot(d.m[0] - d.t0[0], d.m[1] - d.t0[1]); if (mv < 12) { const e = tepiKosong(d.m[0], d.m[1]); if (e) { const [t, a, b] = P3(e); const L = lc(e); buat(tambahGaris(stNow(), L.t, L.c, L.s, L.s + 1), "Dinding dibina") } else info("Ketik pada garis antara petak.", "tidak") }
    try { redrawNow() } catch (e) { } return
   }
   if (d.kind === "buka") {
-   if (d.k && d.r) { if (d.v && d.v.ok) buat(d.r, d.jenis === "p" ? "Pintu dialih" : "Tingkap dialih"); else { const m2 = (d.v && d.v.msg) || d.r.err; info(m2, "tidak"); try { toast(m2) } catch (e) { } } return }
+   if (d.k && d.r) { if (d.v && d.v.ok) buat(d.r, d.jenis === "p" ? "Pintu dialih" : "Tingkap dialih"); else { const m2 = (d.v && d.v.msg) || d.r.err; info(m2, "tidak"); try { toast(m2) } catch (e) { } setTawar(d.r, d.jenis === "p" ? "Pintu dialih" : "Tingkap dialih", d.v) } return }
    const mv = Math.hypot(d.m[0] - d.t0[0], d.m[1] - d.t0[1]); if (mv < 14) { const r = d.jenis === "p" ? bukaPintu(stNow(), d.e0) : bukaTingkap(stNow(), d.e0); buat(r, d.jenis === "p" ? (r.info && r.info.pintu > 0 ? "Pintu dipasang" : "Pintu dibuang") : (r.info && r.info.tingkap > 0 ? "Tingkap dipasang" : "Tingkap dibuang")) }
    try { redrawNow() } catch (e) { }
   }
@@ -56109,9 +56147,12 @@ body.udon #p-buy>:not(.udp){display:none!important}
    if (drag.v) { const txt = drag.v.ok ? "✓" + (drag.r.kos ? " " + (drag.r.kos > 0 ? "−" : "+") + rm(drag.r.kos) : "") : "✕ " + drag.v.msg, m = drag.m; ctx.font = "700 13px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; const wTx = Math.min(ctx.measureText(txt).width + 14, cv.clientWidth - 8), x = Math.max(wTx / 2 + 4, Math.min(cv.clientWidth - wTx / 2 - 4, m[0])), y = Math.max(16, m[1] - 40); ctx.fillStyle = drag.v.ok ? "rgba(20,120,60,.95)" : "rgba(170,40,30,.95)"; ctx.fillRect(x - wTx / 2, y - 11, wTx, 22); ctx.fillStyle = "#fff"; ctx.fillText(txt, x, y, wTx - 8) }
   }
   if (kunciT && Date.now() < kunciT.till) { const [q0, q1] = segPt(kunciT.e, .2), mx2 = (q0[0] + q1[0]) / 2, my2 = (q0[1] + q1[1]) / 2; ctx.font = "20px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.beginPath(); ctx.arc(mx2, my2, 15, 0, 7); ctx.fill(); ctx.strokeStyle = "rgba(120,110,100,.9)"; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = "#3b2a20"; ctx.fillText("🔒", mx2, my2 + 1) }
-  if (bSel && UD.alat === "bilik") { ctx.fillStyle = "rgba(60,140,230,.30)"; ctx.strokeStyle = "rgba(40,110,200,.95)"; ctx.lineWidth = 2; for (const [tx, ty] of bSel.petak) { const q0 = P(tx, ty, .02), q1 = P(tx + 1, ty, .02), q2 = P(tx + 1, ty + 1, .02), q3 = P(tx, ty + 1, .02); ctx.beginPath(); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); ctx.lineTo(q3[0], q3[1]); ctx.closePath(); ctx.fill() } const pc = P(bSel.x0 + bSel.w / 2, bSel.y0 + bSel.h / 2, .02), tx2 = bSel.w + "×" + bSel.h; ctx.font = "700 14px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.strokeText(tx2, pc[0], pc[1]); ctx.fillStyle = "rgba(20,70,150,1)"; ctx.fillText(tx2, pc[0], pc[1]) }
+  if (bSel && UD.alat === "bilik") { ctx.fillStyle = "rgba(60,140,230,.30)"; ctx.strokeStyle = "rgba(40,110,200,.95)"; ctx.lineWidth = 2; for (const [tx, ty] of bSel.petak) { const q0 = P(tx, ty, .02), q1 = P(tx + 1, ty, .02), q2 = P(tx + 1, ty + 1, .02), q3 = P(tx, ty + 1, .02); ctx.beginPath(); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); ctx.lineTo(q3[0], q3[1]); ctx.closePath(); ctx.fill() } const pc = P(bSel.x0 + bSel.w / 2, bSel.y0 + bSel.h / 2, .02), tx2 = bSel.bentuk ? bSel.luas + " petak" : bSel.w + "×" + bSel.h; ctx.font = "700 14px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.strokeText(tx2, pc[0], pc[1]); ctx.fillStyle = "rgba(20,70,150,1)"; ctx.fillText(tx2, pc[0], pc[1]) }
+  if (UD.tawar && fl3("udAlih")) { try { lukisTawar() } catch (e) { fail(e) } }
   if (sel && UD.alat === "pilih") for (const h of handles(sel)) {
-   ctx.beginPath(); if (h.k === "m") { ctx.moveTo(h.x, h.y - 18); ctx.lineTo(h.x + 18, h.y); ctx.lineTo(h.x, h.y + 18); ctx.lineTo(h.x - 18, h.y); ctx.closePath() } else ctx.arc(h.x, h.y, 16, 0, 7);
+   const rd = fl3("udSentuh") ? 22 : 16, dm = fl3("udSentuh") ? 26 : 18;
+   if (h.cx !== undefined) { ctx.beginPath(); ctx.moveTo(h.cx, h.cy); ctx.lineTo(h.x, h.y); ctx.strokeStyle = "rgba(220,120,20,.8)"; ctx.lineWidth = 3; ctx.stroke() }
+   ctx.beginPath(); if (h.k === "m") { ctx.moveTo(h.x, h.y - dm); ctx.lineTo(h.x + dm, h.y); ctx.lineTo(h.x, h.y + dm); ctx.lineTo(h.x - dm, h.y); ctx.closePath() } else ctx.arc(h.x, h.y, rd, 0, 7);
    ctx.fillStyle = "rgba(255,255,255,.96)"; ctx.fill(); ctx.strokeStyle = h.k === "m" ? "rgba(40,110,200,1)" : "rgba(220,120,20,1)"; ctx.lineWidth = 3.5; ctx.stroke();
    ctx.fillStyle = ctx.strokeStyle; ctx.font = "700 15px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(h.k === "m" ? "✥" : "↔", h.x, h.y + 1)
   }
@@ -56119,7 +56160,7 @@ body.udon #p-buy>:not(.udp){display:none!important}
  };
  if (typeof HOUSEX !== "undefined") HOUSEX.push((ents, V, ts) => { lastDraw = performance.now(); if (UD.aktif && V === (C && C.f)) ents.push({ d: 1e5 + 1, f: () => { try { lukisUD() } catch (e) { fail(e) } } }) });
  UD.HIT = HIT;
- UD.stat = () => ({ aktif: UD.aktif, alat: UD.alat, sel: aktifSel, undo: undoSt.length, kos: awal ? awal.money - S.money : 0, msg: UD.msg && UD.msg.txt, drag: !!drag, pratonton: drag && drag.v ? { ok: drag.v.ok, msg: drag.v.msg || "", ghost: drag.r && drag.r.ghost ? drag.r.ghost.slice() : [] } : null });
+ UD.stat = () => ({ tawar: UD.tawar ? UD.tawar.alih.length : 0, aktif: UD.aktif, alat: UD.alat, sel: aktifSel, undo: undoSt.length, kos: awal ? awal.money - S.money : 0, msg: UD.msg && UD.msg.txt, drag: !!drag, pratonton: drag && drag.v ? { ok: drag.v.ok, msg: drag.v.msg || "", ghost: drag.r && drag.r.ghost ? drag.r.ghost.slice() : [] } : null });
  UD.pilih = e => { aktifSel = e; render(); try { redrawNow() } catch (x) { } };
  UD.run = () => { const r = selRun(); return r ? { t: r.t, c: r.c, a: r.a, b: r.b, n: r.n, walls: r.walls.slice(), gaps: r.gaps.slice() } : null };
  UD.alatSet = a => tindak("alat-" + a);
@@ -56152,16 +56193,16 @@ body.udon #p-buy>:not(.udp){display:none!important}
   let x0 = 99, y0 = 99, x1 = -1, y1 = -1; for (const [px, py] of c.petak) { x0 = Math.min(x0, px); y0 = Math.min(y0, py); x1 = Math.max(x1, px); y1 = Math.max(y1, py) }
   const w = x1 - x0 + 1, h = y1 - y0 + 1;
   if (C.k3 && x1 >= 7) return { err: "Laman dan pondok bukan bilik rumah: dilukis dalam gambar." };
-  if (w * h !== c.petak.length) return { err: "Bilik " + c.id + " bukan segi empat (bentuk L atau T): pratetap hanya untuk bilik segi empat.", id: c.id };
+  if (w * h !== c.petak.length) { if (fl3("udSewaBahagi")) return { id: c.id, x0, y0, x1, y1, w, h, luas: c.luas, petak: c.petak.map(p => [p[0], p[1]]), bentuk: "L" }; return { err: "Bilik " + c.id + " bukan segi empat (bentuk L atau T): pratetap hanya untuk bilik segi empat.", id: c.id } }
   return { id: c.id, x0, y0, x1, y1, w, h, luas: c.luas, petak: c.petak.map(p => [p[0], p[1]]) }
  };
  UD.bilikPilih = (x, y) => {
   if (!UD.aktif) return { ok: false, msg: "Mod tidak aktif." };
   const b = bilikDari(x, y); if (b.err) { bSel = null; info(b.err, "tidak"); try { render() } catch (e) { } return { ok: false, msg: b.err } }
-  bSel = b; info("Bilik " + b.w + "×" + b.h + " petak. Pilih Kecil, Sederhana atau Besar.", ""); try { render() } catch (e) { } try { redrawNow() } catch (e) { }
+  bSel = b; info(b.bentuk ? "Bilik " + b.id + " berbentuk L atau T (" + b.luas + " petak). Saiz Kecil, Sedang, Besar hanya untuk bilik segi empat; guna Bahagi." : "Bilik " + b.w + "×" + b.h + " petak. Pilih Kecil, Sederhana atau Besar" + (fl3("udSewaBahagi") ? ", atau Bahagi (satu dinding dan satu pintu)." : "."), ""); try { render() } catch (e) { } try { redrawNow() } catch (e) { }
   return { ok: true, id: b.id, w: b.w, h: b.h }
  };
- UD.bilikInfo = () => bSel ? { id: bSel.id, x0: bSel.x0, y0: bSel.y0, x1: bSel.x1, y1: bSel.y1, w: bSel.w, h: bSel.h } : null;
+ UD.bilikInfo = () => bSel ? { bentuk: bSel.bentuk || "", id: bSel.id, x0: bSel.x0, y0: bSel.y0, x1: bSel.x1, y1: bSel.y1, w: bSel.w, h: bSel.h } : null;
  /* the movable side of a room in one direction: the run of walls that is exactly the room's side (st = the plan), or null */
  const sisiRun = (st, b, ax, tinggi) => {
   const runs = runsOf(st);
@@ -56199,7 +56240,7 @@ body.udon #p-buy>:not(.udp){display:none!important}
      const comp = { st: r2.st, kos: (r1.kos || 0) + (r2.kos || 0), refund: (r1.refund || 0) + (r2.refund || 0), marks: (r1.marks || 0) + (r2.marks || 0), ghost: (r1.ghost || []).concat(r2.ghost || []), info: { tambah: ((r1.info && r1.info.tambah) || 0) + ((r2.info && r2.info.tambah) || 0), buang: ((r1.info && r1.info.buang) || 0) + ((r2.info && r2.info.buang) || 0) }, sel: null };
      const uk = ukurBilik(comp.st, b2.x0, b2.y0, w, h);
      if (!uk) { lastMsg = "Dinding bilik tidak dapat ditolak ke saiz itu (dinding luar bergambar atau bersambung)."; continue }
-     const v = semak(comp, false); if (!v.ok) { lastMsg = v.msg; continue }
+     const v = semak(comp, false, { cepat: true }); if (!v.ok) { lastMsg = v.msg; continue }
      return { r: comp, w, h, box: uk, tepat: w === wT && h === hT, moves: v.moves && v.moves.length }
     }
    }
@@ -56213,6 +56254,7 @@ body.udon #p-buy>:not(.udp){display:none!important}
   const t = praUk(nama); if (!t) return { ok: false, msg: "Pratetap tidak dikenali." };
   const b0 = bilikDari(bSel.x0, bSel.y0); if (b0.err) { bSel = null; return { ok: false, msg: b0.err } }
   bSel = b0;
+  if (b0.bentuk) { const m = "Bilik " + b0.id + " berbentuk L atau T: pratetap saiz hanya untuk bilik segi empat. Guna Bahagi."; info(m, "tidak"); return { ok: false, msg: m } }
   const panjangX = b0.w >= b0.h, wT = panjangX ? Math.max(t[0], t[1]) : Math.min(t[0], t[1]), hT = panjangX ? Math.min(t[0], t[1]) : Math.max(t[0], t[1]);
   const p = rancang(b0, wT, hT); if (p.err) { info(p.err, "tidak"); try { toast(p.err) } catch (e) { } UD.akhir = { ok: false, msg: p.err }; return { ok: false, msg: p.err, dari: [b0.w, b0.h] } }
   if (cuba) return { ok: true, w: p.w, h: p.h, tepat: p.tepat, kos: p.r.kos, dari: [b0.w, b0.h] };
@@ -56225,7 +56267,321 @@ body.udon #p-buy>:not(.udp){display:none!important}
  UD.putus = () => { try { return cutCount(HF.dinding.baca()) } catch (e) { return -1 } };   /* QA: closed rooms of the level that no doorway leads to from the entry (§680) */
  UD.boleh = e => { try { return !!C && boleh(e) } catch (x) { return false } };   /* QA: may the edge be built on / changed (not the picture's shell, not the yard strip of the Kampung 3D, floor on both sides) */
  UD.konteks = () => C ? { f: C.f, N: C.N, baru: !!C.baru, k3: !!C.k3, model: !!C.model, stair: !!C.stair, luas: C.luas, defW: Array.from(C.defW), luar: Array.from(C.luar) } : null;
+ /* ---------- §700. Pembahagi: ONE divider wall as a preset (hf221, PERINGKAT 4; flag RKHF.udSewaBahagi, false = no button "Bahagi", a room that is not a rectangle gives the old message).
+   WHY: the Bilik Sewa Sederhana is ONE closed room of 5 x 5 tiles whose every outer wall is the picture (locked) and whose bathroom corner is open to the south, so the size presets of §660 (which push a wall of the room) have nothing to push: "tiada pratetap yang muat". Making the whole room bigger or smaller is not possible either (the shell and the furniture table of hf213 are measured to it). What is safe is ONE wall across a part of the room with ONE door: the tool "Bilik" then offers "Bahagi" (a wall from wall to wall, a door of one tile in it).
+   HOW: every straight run of free edges inside the room (positions a..z of line h / v, c) is tried with each edge as the door (an edge marked "p": the same door as the tool Pintu); it must split the room's tiles into TWO parts of at least 4 tiles and 2 x 2, and every piece with a measured footprint (def.fp, the same boxes as sahih() section 620) must keep >= 0.25 tile from the new wall on its right / front side and never be crossed by it (the rule of hf213 for the outer walls, applied to the new wall). The step then goes through the same semak() as every other step (sahih, floorOk, cutCount) and must move NO piece (the layout of hf213 stays: nothing is moved, nothing is added). The best candidate: the larger smaller part first, then the cheaper, then the door nearest the middle. When none fits the line names the pieces that are in the way. ---------- */
+ const bahOn = () => fl3("udSewaBahagi");
+ const NAMA = { stove: "Dapur", fridge: "Peti sejuk", almari: "Almari", bed: "Katil", kingbed: "Katil besar", lamp: "Lampu", dining: "Meja makan", plant: "Pokok", mejabelajar: "Meja belajar", bookshelf: "Rak buku", tv: "TV", sofa: "Sofa", mejakopi: "Meja kopi", toilet: "Tandas", shower: "Pancuran", bathtub: "Tab mandi", aircond: "Penyaman udara", kerusirotan: "Kerusi rotan", mesinbasuh: "Mesin basuh" };
+ const nm = t => NAMA[t] || t;
+ const senarai = a => { const u = Array.from(new Set(a.map(nm))); return u.length < 2 ? u.join("") : u.slice(0, -1).join(", ") + " dan " + u[u.length - 1] };
+ const TETAP = /^(sofa|tv|mejakopi|toilet|shower|bathtub)$/;   /* the TV group (the sofa faces the TV) and the wet fixtures are never moved by the plan */
+ const KECUALI = /^(plant|monstera|shower|toilet)$/;   /* the same exceptions as sahih() */
+ const bedLike = t => { try { return !!(window.RKBed && RKBed.beds && RKBed.beds[t]) } catch (e) { return false } };
+ const bergerak = o => !o.mh && !HANG.test(o.type) && !TETAP.test(o.type) && !bedLike(o.type);
+ const fpInfo = M => {
+  const h = M && M.h; if (!(h && h.def && h.def.fp && MH && MH.sbox)) return null;
+  const box = (o, x, y) => { const f4 = h.F4 && h.F4.has(o.type), key2 = f4 ? o.type + "|" + (o.kr || "y+") : o.type + "|-"; let bx = MH.sbox(h, key2); if (!bx) return null; if (!f4 && o.rot) bx = [bx[2], bx[3], bx[0], bx[1]]; return [x + bx[0], x + bx[1], y + bx[2], y + bx[3]] };
+  return { h, box }
+ };
+ const diukur = o => !o.mh && !HANG.test(o.type) && !KECUALI.test(o.type) && !bedLike(o.type);
+ /* distance of a footprint box [x0, x1, y0, y1] to the walls of a set of edges: [right / front, left / back] (the rule of sahih(): >= 0.25 and >= -0.05; -1 = the wall goes through the box) */
+ const jarakTembok = (b, edges) => {
+  let r = 9, l = 9;
+  for (const e of edges) { const [t, p, q] = P3(e);
+   if (t === "v") { if (b[3] > q + .05 && b[2] < q + .95) { if (p >= b[1] - .02) r = Math.min(r, p - b[1]); else if (p <= b[0] + .02) l = Math.min(l, b[0] - p); else r = Math.min(r, -1) } }
+   else { if (b[1] > p + .05 && b[0] < p + .95) { if (q >= b[3] - .02) r = Math.min(r, q - b[3]); else if (q <= b[2] + .02) l = Math.min(l, b[2] - q); else r = Math.min(r, -1) } } }
+  return [r, l]
+ };
+ const jarakOK = rl => rl[0] >= .245 && rl[1] >= -.05;
+ const celah = (b, b2) => Math.max(b[0] - b2[1], b2[0] - b[1], b[2] - b2[3], b2[2] - b[3]);
+ const bahagiBanyak = (T, W) => {   /* the parts of the tile set T when the walls are W: [[keys...], ...] */
+  const seen = new Set, parts = [];
+  for (const k0 of T) { if (seen.has(k0)) continue; const part = [k0]; seen.add(k0); const q = [k0]; while (q.length) { const [x, y] = q.pop().split(",").map(Number); for (const [dx, dy, e] of [[1, 0, "v," + (x + 1) + "," + y], [-1, 0, "v," + x + "," + y], [0, 1, "h," + x + "," + (y + 1)], [0, -1, "h," + x + "," + y]]) { const k = K(x + dx, y + dy); if (!T.has(k) || seen.has(k) || W.has(e)) continue; seen.add(k); part.push(k); q.push(k) } } parts.push(part) }
+  return parts
+ };
+ const dimKeys = keys => { let x0 = 99, y0 = 99, x1 = -1, y1 = -1; for (const k of keys) { const [x, y] = k.split(",").map(Number); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y) } return [x1 - x0 + 1, y1 - y0 + 1] };
+ const rancangBahagi = b => {
+  const M = HF.dinding.baca(), A = M && M.aras.find(a => a.f === C.f); if (!A) return { err: "Pelan tidak dapat dibaca." };
+  const c0 = A.comp.get(K(b.petak[0][0], b.petak[0][1])); if (!c0 || c0.luar || c0.tersorok) return { err: "Itu bukan bilik tertutup." };
+  const T = new Set(c0.petak.map(p => K(p[0], p[1]))), st0 = stNow(), fp = fpInfo(M);
+  const kotak = fp ? objsF().filter(diukur).map(o => ({ o, b: fp.box(o, o.x, o.y) })).filter(z => z.b) : [];
+  const cal = [], wet = new Set(objsF().filter(o => /^(toilet|shower|bathtub)$/.test(o.type)).map(o => K(o.x, o.y))); let nPisah = 0;
+  for (const t of ["h", "v"]) for (let c = 1; c < C.N; c++) {
+   const bebas = s => { const e = mk(t, c, s); if (st0.W.has(e) || st0.B[e]) return false; const [p0, p1] = sidesOf(e); return T.has(K(p0[0], p0[1])) && T.has(K(p1[0], p1[1])) };
+   for (let a = 0; a < C.N; a++) { if (!bebas(a)) continue;
+    for (let z = a + 1; z < C.N && bebas(z); z++) {
+     const E = []; for (let s = a; s <= z; s++) E.push(mk(t, c, s));
+     const W2 = new Set(st0.W); for (const e of E) W2.add(e);
+     const pt = bahagiBanyak(T, W2); if (pt.length !== 2) continue;
+     const dm = pt.map(dimKeys); if (pt.some((p, i) => p.length < 4 || Math.min(dm[i][0], dm[i][1]) < 2)) continue;
+     nPisah++;
+     for (let g = a; g <= z; g++) {
+      const dinding = E.filter((e, i) => a + i !== g), pintu = E[g - a];
+      const salah = []; for (const z2 of kotak) if (!jarakOK(jarakTembok(z2.b, dinding))) salah.push(z2.o.type);
+      const mid = (a + z) / 2, sz = Math.min(pt[0].length, pt[1].length), wn = pt.map(p => p.filter(k => wet.has(k)).length), basah = (wn[0] > 0) !== (wn[1] > 0) && wn[pt[0].length <= pt[1].length ? 0 : 1] > 0 ? 1 : 0;   /* the smaller part holds the toilet / shower (a closed bathroom) and the larger one none */
+      cal.push({ t, c, a, z, g, dinding, pintu, salah, sz, basah, kos: dinding.length * HRG().dinding + HRG().p, jauh: Math.abs(g - mid), luas: pt.map(p => p.length) })
+     }
+    }
+   }
+  }
+  if (!cal.length) return { err: "Tiada tempat untuk satu dinding pembahagi dalam bilik ini (setiap bahagian mesti sekurang-kurangnya 4 petak dan 2×2)." };
+  const bersih = cal.filter(z => !z.salah.length).sort((p, q) => q.basah - p.basah || q.sz - p.sz || p.kos - q.kos || p.jauh - q.jauh);
+  if (!bersih.length) { const baik = cal.slice().sort((p, q) => p.salah.length - q.salah.length)[0]; return { err: "Tiada tempat selamat untuk dinding pembahagi: " + senarai(baik.salah) + " terlalu dekat atau akan terpotong (perlu sekurang-kurangnya 0.25 petak dari dinding). Alihkan perabot itu sendiri dahulu, atau guna Alih perabot.", salah: baik.salah } }
+  let alasan = "Dinding pembahagi tidak sah.";
+  for (const z of bersih.slice(0, 14)) {
+   const st = cp(st0); for (const e of z.dinding) st.W.add(e); st.B[z.pintu] = "p";
+   const comp = { st, kos: free() ? 0 : z.kos, refund: 0, marks: 0, ghost: z.dinding.concat([z.pintu]), info: { tambah: z.dinding.length, buang: 0, pintu: 1 }, sel: null };
+   const v = semak(comp, false, { cepat: true }); if (!v.ok) { alasan = v.msg; continue }
+   if (v.moves && v.moves.length) { alasan = "Dinding itu memerlukan perabot dialihkan: susunan bilik dikekalkan."; continue }
+   return { r: comp, luas: z.luas, cal: z, tepat: true }
+  }
+  return { err: alasan }
+ };
+ UD.bahagi = cuba => {
+  if (!UD.aktif) return { ok: false, msg: "Mod tidak aktif." };
+  if (!bahOn()) return { ok: false, msg: "Pembahagi dimatikan." };
+  if (!bSel) { const m = "Pilih bilik dahulu (alat Bilik, ketik di dalam bilik)."; info(m, "tidak"); return { ok: false, msg: m } }
+  const p = rancangBahagi(bSel); if (p.err) { info(p.err, "tidak"); try { toast(p.err) } catch (e) { } UD.akhir = { ok: false, msg: p.err }; return { ok: false, msg: p.err, salah: p.salah || null } }
+  if (cuba) return { ok: true, luas: p.luas, kos: p.r.kos, garis: p.cal.t + "," + p.cal.c + ":" + p.cal.a + "-" + p.cal.z, pintu: p.cal.pintu };
+  const ok = buat(p.r, "Bilik dibahagi " + p.luas[0] + " + " + p.luas[1] + " petak (satu dinding, satu pintu)");
+  if (ok) { bSel = null; try { render() } catch (e) { } return { ok: true, luas: p.luas, msg: UD.akhir && UD.akhir.msg, pintu: p.cal.pintu, dinding: p.cal.dinding } }
+  return { ok: false, msg: UD.akhir && UD.akhir.msg }
+ };
+ /* ---------- §710. Alih perabot (hf221, PERINGKAT 4; flag RKHF.udAlih, false = the old line "Dinding itu akan menghalang laluan atau perabot." and nothing else).
+   WHY: pushing the partition of the Bilik Sewa Mewah, or closing a doorway, is refused when a piece shuts a pocket of the floor in or leaves nobody a way to a piece ("Dinding itu akan menghalang laluan atau perabot."), and the player cannot tell which piece. NOW: the refusal names the pieces and, when a plan exists, OFFERS it: the pieces that must stand elsewhere, each to a FREE tile of a closed room (not the door tile, not a no-place tile, >= 0.25 tile from every wall and >= 0.1 tile from every other piece where the footprints are measured), found by a beam search (at most 4 pieces, never the TV group, the sofa, a bed or a wet fixture) that lowers the count of shut-in floor tiles to zero, and among the plans that do it keeps the fewest pieces that stand less than 0.25 tile from a NEW wall (the line tells which are left; the pieces that are MOVED always land >= 0.25 tile from every wall). The offer is SHOWN (an arrow from each piece's tile to its new tile, tiles outlined in blue and teal) with the buttons "Alih perabot" and "Tak jadi"; "Alih perabot" makes the wall step AND the moves as ONE step (the same semak(): sahih, floorOk, cutCount, money), one undo (Undur). Nothing is added, nothing is sold; when no plan exists the line says which pieces are in the way and why nothing can be done. ---------- */
+ const prob = () => {   /* how much of the floor of the level is shut in: { n, tak: Set of tiles } (the same walk as floorOk, counted) */
+  const f = C.f, bl = blockedSet(f), ws = new Set(S.walls[f]), entry = f === 0 ? [DOOR.x, DOOR.y] : S.stair ? [S.stair.x, S.stair.y] : null;
+  if (!entry) return { n: 0, tak: new Set };
+  const seen = new Set([K(entry[0], entry[1])]), q = [entry];
+  while (q.length) { const [x, y] = q.shift(); for (const [dx, dy] of D4) { const nx = x + dx, ny = y + dy, k = K(nx, ny); if (nx < 0 || ny < 0 || nx >= N || ny >= N || seen.has(k) || bl.has(k) || wallBetween(ws, x, y, nx, ny)) continue; seen.add(k); q.push([nx, ny]) } }
+  const tak = new Set; let n = 0;
+  for (let x = 0; x < C.N; x++) for (let y = 0; y < C.N; y++) if (C.ada(x, y) && !bl.has(K(x, y)) && !seen.has(K(x, y))) { n++; tak.add(K(x, y)) }
+  for (const k of bl) { const [x, y] = k.split(",").map(Number); if (!C.ada(x, y)) continue; let ok = false; for (const [dx, dy] of D4) { if (seen.has(K(x + dx, y + dy)) && !wallBetween(ws, x, y, x + dx, y + dy)) ok = true } if (!ok) { n++; tak.add(k) } }
+  return { n, tak }
+ };
+ const penghalang = tak => { const out = []; for (const o of objsF()) { if (HANG.test(o.type)) continue; let hit = tak.has(K(o.x, o.y)); if (!hit) for (const [dx, dy] of D4) if (tak.has(K(o.x + dx, o.y + dy))) hit = true; if (hit) out.push(o) } return out };
+ /* the pieces with a measured footprint that are not 0.25 tile from a NEW wall (or are crossed by it) */
+ const marginBaru = (M, baru) => { const fp = fpInfo(M); if (!fp || !baru || !baru.size) return []; const arr = Array.from(baru); return objsF().filter(o => diukur(o)).filter(o => { const b = fp.box(o, o.x, o.y); return b && !jarakOK(jarakTembok(b, arr)) }) };
+ const rancangAlih = (M, moves0, sudah, baru) => {
+  if (sudah) return { ok: false, sebab: null };
+  const A = M.aras.find(a => a.f === C.f), ws0 = new Set(S.walls[C.f]), fp = fpInfo(M), sp = C.h && C.h.def && C.h.def.spare ? C.h.def.spare.map(p => K(p[0], p[1])) : [];
+  const mov = objsF().filter(bergerak), allW = Array.from(ws0), ambang = new Set;
+  for (const k of (C.noPlace ? Array.from(C.noPlace) : []).concat([K(DOOR.x, DOOR.y)])) { const [x, y] = k.split(",").map(Number); ambang.add(k); for (const [dx, dy] of D4) ambang.add(K(x + dx, y + dy)) }
+  const okT = (o, x, y, taken) => {
+   const k = K(x, y); if (!A.ada(x, y) || taken.has(k)) return false;
+   const c = A.comp.get(k); if (!c || c.luar || c.tersorok) return false;
+   if (C.noPlace && C.noPlace.has(k)) return false;
+   if (C.hids && (C.hids.has("h," + x + "," + (y + 1)) || C.hids.has("v," + (x + 1) + "," + y))) return false;
+   if (x === DOOR.x && y === DOOR.y) return false; if (sp.includes(k)) return false;
+   if (fp && diukur(o)) {
+    const b = fp.box(o, x, y); if (b) {
+     if (!jarakOK(jarakTembok(b, allW))) return false;
+     for (const o2 of objsF()) { if (o2 === o || !diukur(o2)) continue; const b2 = fp.box(o2, o2.x, o2.y); if (b2 && celah(b, b2) < .1) return false }
+    }
+   }
+   return true
+  };
+  const objs = objsF(), base = new Map(objs.map(o => [o.id, [o.x, o.y]])), baseObj = new Map(objs.map(o => [o.id, o]));
+  const pasang = mv => { for (const o of objs) { const q = mv.get(o.id) || base.get(o.id); o.x = q[0]; o.y = q[1] } };
+  const nilai = () => { const p = prob(); return { n: p.n, m: marginBaru(M, baru).length, tak: p.tak } };   /* shut-in floor tiles (must reach 0) and the pieces left too near a new wall (kept as low as possible, told to the player) */
+  const p0 = nilai(); UD.diag = { n0: p0.n, tak: Array.from(p0.tak), dicuba: 0 };
+  let beam = [{ mv: new Map, n: p0.n, m: p0.m, sc: 0 }], jumpa = null;   /* beam search: at most 4 pieces, the 6 best states of each round (the fewest shut-in tiles and too-near pieces, then the shortest moves) */
+  for (let d = 0; d < 4 && !jumpa; d++) {
+   const next = [], seen = new Set;
+   for (const st of beam) {
+    pasang(st.mv); const taken = new Set(blockedSet(C.f)); for (const o2 of objs) taken.add(K(o2.x, o2.y));   /* also the tile of a hung unit: a piece is not put beneath it */
+    for (const o of mov) {
+     if (st.mv.size >= 4 && !st.mv.has(o.id)) continue;
+     for (let x = 0; x < C.N; x++) for (let y = 0; y < C.N; y++) {
+      if (x === o.x && y === o.y) continue; if (!okT(o, x, y, taken)) continue;
+      const x0 = o.x, y0 = o.y; o.x = x; o.y = y; const p1 = nilai(); o.x = x0; o.y = y0; UD.diag.dicuba++;
+      const mv = new Map(st.mv); mv.set(o.id, [x, y]); const key = Array.from(mv).map(a => a[0] + ":" + a[1].join(",")).sort().join("|"); if (seen.has(key)) continue; seen.add(key);
+      next.push({ mv, n: p1.n, m: p1.m, sc: st.sc + Math.abs(x - base.get(o.id)[0]) + Math.abs(y - base.get(o.id)[1]) + (ambang.has(K(x, y)) ? 6 : 0) })   /* a tile in front of the doorway only when nothing else will do */
+     }
+    }
+   }
+   next.sort((a, b) => a.n - b.n || a.m - b.m || a.sc - b.sc);
+   for (const c of next) { if (c.n > 0) break; pasang(c.mv); if (floorOk(C.f, blockedSet(C.f), ws0)) { jumpa = c; break } }
+   beam = next.filter(c => c.n < Math.max(1, p0.n)).slice(0, 6); if (!beam.length) break
+  }
+  let lulus = !!jumpa, blk = [];
+  let sisa = [];
+  if (jumpa) { pasang(jumpa.mv); sisa = marginBaru(M, baru) } else { pasang(new Map); blk = penghalang(p0.tak) }
+  const fin = new Map(), asal = new Map();
+  for (const m of moves0) { asal.set(m.o.id, [m.x0, m.y0, m.o.type]); fin.set(m.o.id, m.o) }
+  if (jumpa) for (const [id] of jumpa.mv) { const o = baseObj.get(id); if (!asal.has(id)) asal.set(id, [base.get(id)[0], base.get(id)[1], o.type]); fin.set(id, o) }
+  const alih = [], lalu = [], nama = [];
+  if (lulus) for (const [id, o] of fin) { const a = asal.get(id); if (a[0] === o.x && a[1] === o.y) continue; alih.push([id, o.x, o.y]); lalu.push([a[2], a[0], a[1], o.x, o.y]); nama.push(a[2]) }
+  pasang(new Map);
+  if (!lulus) return { ok: false, sebab: "Dinding itu akan menghalang laluan atau perabot" + (blk.length ? ": " + senarai(blk.map(o => o.type)) + " menutup jalan. Tiada petak kosong yang sah untuk memindahkannya, jadi alihkan sendiri dahulu atau pilih dinding lain." : ".") };
+  if (!alih.length) return { ok: false, sebab: null };
+  return { ok: true, alih, lalu, nama, sisa: sisa.map(o => o.type) }
+ };
+ const setTawar = (r, ket, v) => {
+  UD.tawar = v && v.tawar && fl3("udAlih") ? { r, ket: ket || "Dinding diubah", alih: v.tawar.alih, lalu: v.tawar.lalu, nama: v.tawar.nama, sisa: v.tawar.sisa || [] } : null;
+  try { render(); redrawNow() } catch (e) { }
+ };
+ UD.alihOk = cuba => {
+  const t = UD.tawar; if (!UD.aktif || !t) { info("Tiada perabot untuk dialih.", ""); return { ok: false, msg: "Tiada tawaran." } }
+  if (cuba) { const v = semak(t.r, false, { alih: t.alih }); return { ok: v.ok, msg: v.ok ? "" : v.msg, moves: v.moves && v.moves.length } }
+  const ket = (t.ket || "Dinding diubah") + " + alih perabot"; UD.tawar = null;
+  const ok = buat(t.r, ket, t.alih); try { render(); redrawNow() } catch (e) { }
+  return { ok, msg: UD.akhir && UD.akhir.msg, moves: UD.akhir && UD.akhir.moves }
+ };
+ UD.tawarInfo = () => UD.tawar ? { alih: UD.tawar.alih.map(a => a.slice()), lalu: UD.tawar.lalu.map(a => a.slice()), nama: UD.tawar.nama.slice(), sisa: (UD.tawar.sisa || []).slice() } : null;
+ const lukisTawar = () => {
+  const t = UD.tawar; if (!t || !t.lalu) return;
+  const tile = (x, y, fill, stroke) => { const q = [P(x, y, .02), P(x + 1, y, .02), P(x + 1, y + 1, .02), P(x, y + 1, .02)]; ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]); for (let i = 1; i < 4; i++) ctx.lineTo(q[i][0], q[i][1]); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = 2.5; ctx.stroke() };
+  for (const [ty, x0, y0, x, y] of t.lalu) {
+   tile(x0, y0, "rgba(60,110,200,.25)", "rgba(40,90,190,.95)"); tile(x, y, "rgba(30,160,150,.40)", "rgba(20,130,120,1)");
+   const a = P(x0 + .5, y0 + .5, .2), b = P(x + .5, y + .5, .2), ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+   ctx.strokeStyle = "rgba(20,110,130,1)"; ctx.fillStyle = "rgba(20,110,130,1)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+   ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(b[0] - 11 * Math.cos(ang - .5), b[1] - 11 * Math.sin(ang - .5)); ctx.lineTo(b[0] - 11 * Math.cos(ang + .5), b[1] - 11 * Math.sin(ang + .5)); ctx.closePath(); ctx.fill();
+   ctx.font = "700 12px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.strokeText(nm(ty), b[0], b[1] - 12); ctx.fillStyle = "rgba(15,70,90,1)"; ctx.fillText(nm(ty), b[0], b[1] - 12)
+  }
+ };
+ UD._lukisTawar = lukisTawar;
  HF.ud = UD;
 } catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §640", e) } catch (e2) { } }
+
+/* ---------- §720. iPhone "nampak kecil" (hf222). Pemilik: di iPhone (Safari biasa juga) permainan dipaparkan seperti halaman desktop dua lajur ~980px yang dikecilkan ~0.4x.
+   Bukti (tools/qa/scenes/iphone222.mjs): pada 390x844 / 430x932 (isMobile, DPR 3, UA iPhone) susun atur, Peta, Bina dan Ubah dinding semuanya satu lajur, scrollWidth == innerWidth, visualViewport.scale == 1;
+   susun atur dua lajur pada lebar 980 sama persis dengan tangkapan skrin pemilik, jadi yang berlaku ialah viewport susun atur ~980px (iOS: "Request Desktop Website" atau kandungan lebih lebar daripada skrin -> shrink-to-fit,
+   dan lebar susun atur membesar hingga pecahan min-width:960px aktif). Kod ini: (a) meta viewport memakai minimum-scale=1 (iOS tidak lagi mengecilkan halaman untuk muatkan kandungan lebar; zum cubit masih dibenarkan);
+   (b) html{overflow-x:clip} dan max-width pada pembungkus di skrin <=700px; (c) jika telefon (sisi pendek skrin <=500, ada sentuhan) tetapi lebar susun atur >12% melebihi lebar peranti atau skala <0.9, meta viewport ditulis semula
+   ke lebar peranti, <html> diberi class hf-tel dan susun atur dipaksa satu lajur; disemak semula bila resize / orientationchange / selepas muat.
+   Bendera RKHF.telefonPaksa = false (atau localStorage rkhf_telefonpaksa = "0"): tingkah laku lama (tiada (b), tiada (c)). RKHF.telefon.semak(o) untuk QA (o: {dev, iw, sc} mengatasi ukuran). ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §720", e) } catch (e2) { } };
+ if (HF.telefonPaksa === undefined) HF.telefonPaksa = (() => { try { return localStorage.getItem("rkhf_telefonpaksa") !== "0" } catch (e) { return true } })();
+ const de = document.documentElement, mv = () => document.querySelector("meta[name=viewport]");
+ const orig = (() => { const m = mv(); return m ? m.getAttribute("content") : null })();
+ const st = document.createElement("style"); st.id = "hf-tel-css";
+ st.textContent = "@media (max-width:700px){html{overflow-x:clip;width:100%;max-width:100vw}body{overflow-x:clip;width:100%;max-width:100vw}.layout{max-width:100vw;grid-template-columns:minmax(0,1fr)!important}#rkload.lg{width:100%;max-width:100vw;left:0;right:0}}html.hf-tel{overflow-x:clip}html.hf-tel body{overflow-x:clip;max-width:100%}html.hf-tel .layout{grid-template-columns:minmax(0,1fr)!important}";   /* overflow-x:clip (not hidden): body stays no scroll container, so the sticky bars keep working */
+ const devW = () => { try { const a = Math.min(screen.width || 0, screen.height || 0), b = Math.max(screen.width || 0, screen.height || 0); const land = screen.orientation && screen.orientation.type ? /landscape/.test(screen.orientation.type) : Math.abs(+window.orientation || 0) === 90; return land ? b : a } catch (e) { return 0 } };
+ const semak = o => {
+  o = o || {};
+  const on = HF.telefonPaksa !== false, dev = o.dev || devW(), iw = o.iw || innerWidth, sc = o.sc || (window.visualViewport ? visualViewport.scale : 1);
+  const short = Math.min(screen.width || 9999, screen.height || 9999), phone = o.dev ? true : (short > 0 && short <= 500 && (navigator.maxTouchPoints > 0));
+  if (on && !st.isConnected) { try { document.head.appendChild(st) } catch (e) { } } else if (!on && st.isConnected) st.remove();
+  const salah = on && phone && dev > 0 && (iw > dev * 1.12 || sc < 0.9), m = mv();
+  if (salah) { de.classList.add("hf-tel"); if (m) { const c = "width=" + dev + ",initial-scale=1,minimum-scale=1,viewport-fit=cover"; if (m.getAttribute("content") !== c) m.setAttribute("content", c) } }
+  else { de.classList.remove("hf-tel"); if (m && orig !== null && m.getAttribute("content") !== orig && !(o.keep)) m.setAttribute("content", orig) }
+  return { aktif: !!salah, dev, iw, sc, phone, on, meta: m ? m.getAttribute("content") : null }
+ };
+ HF.telefon = { semak };
+ /* RKHF.telefonDiag (bendera; localStorage rkhf_telefondiag="0" mematikan): jalur kecil di bawah skrin hanya bila URL ada ?diag=1; pemilik tangkap skrin untuk baca lebar sebenar */
+ if (HF.telefonDiag === undefined) HF.telefonDiag = (() => { try { return localStorage.getItem("rkhf_telefondiag") !== "0" } catch (e) { return true } })();
+ try {
+  if (HF.telefonDiag && /[?&]diag=1(&|$)/.test(location.search)) {
+   const d = document.createElement("div"); d.id = "hf-diag";
+   d.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:rgba(0,0,0,.82);color:#8f8;font:11px/1.35 ui-monospace,Menlo,monospace;padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));pointer-events:none;white-space:pre-wrap;word-break:break-all";
+   const up = () => { try { const v = window.visualViewport, m = mv();
+     d.textContent = "innerW " + innerWidth + " clientW " + de.clientWidth + " scrollW " + de.scrollWidth + " bodyScrollW " + (document.body ? document.body.scrollWidth : "-") + "\nvv.scale " + (v ? v.scale.toFixed(3) : "-") + " vv.w " + (v ? Math.round(v.width) : "-") + " dpr " + devicePixelRatio + " screen " + screen.width + "x" + screen.height + "\nhf-tel " + de.classList.contains("hf-tel") + " tel " + (HF.telefonPaksa !== false) + "\nmeta " + (m ? m.getAttribute("content") : "tiada") + "\nUA " + navigator.userAgent.slice(0, 90) } catch (e) { d.textContent = "diag ralat " + e } };
+   const pasang = () => { if (!d.isConnected) (document.body || de).appendChild(d); up() };
+   pasang(); addEventListener("resize", up); addEventListener("orientationchange", () => setTimeout(up, 300)); if (window.visualViewport) visualViewport.addEventListener("resize", up); setInterval(() => { pasang() }, 1000);
+  }
+ } catch (e) { fail(e) }
+ const jalan = () => { try { semak() } catch (e) { fail(e) } };
+ jalan(); addEventListener("resize", jalan); addEventListener("orientationchange", () => { setTimeout(jalan, 200); setTimeout(jalan, 900) }); addEventListener("load", jalan);
+ [400, 1500, 4000].forEach(t => setTimeout(jalan, t));
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §720", e) } catch (e2) { } }
+
+/* ---------- §730. hf223: "Ubah gaya" in the Keluarga tab sent the game back to the title (owner, iPhone: "terus terkeluar"; for every family member).
+   Cause: the Keluarga tab draws the head of every neighbour in its list (nbAvatar -> pntHead), each from its own painted sheet and mask (25 MB
+   decoded each), so the tab alone asks for ~56 sheets (~1.35 GB counted by RKHF.pntStat) and the sheet cache keeps what was asked for in the last
+   8 s (PNT.keepMs) whatever the budget; pressing Ubah gaya then opens the creator (preview, outfit chips, 1024 px close-up canvases) on top of that
+   burst, and iOS Safari ends a page that grows past its memory (the page is opened again at the title screen: no error, no reload code in the game).
+   Fix: while the Keluarga tab or the creator is up the sheet cache works to a small budget with a short keep time (2 s instead of 8 s), the cache
+   is trimmed at once when the creator opens and again a little after the tab or the creator has drawn; the baked heads are kept (PH), only the
+   sheets are let go, and asked for again they come from the browser's cache. Back to the normal budget when another tab is shown and the creator is shut.
+   Bendera RKHF.ubahGaya223 = { on, mb, keep }; on = false: the old behaviour (8 s keep, the usual budget). Tests: tools/qa/scenes/ubahgaya223.mjs. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const UG = HF.ubahGaya223 = { on: true, mb: 160, keep: 2000, lo: 0, n: 0 };
+ const P = () => HF.PNT, ok = () => { try { return UG.on !== false && !!P() && P().keepMs != null } catch (e) { return false } };
+ const lo = () => { try { if (!ok()) return; const p = P(); if (!UG.lo) { UG.lo = 1; UG.cap0 = p.cap; UG.keep0 = p.keepMs } p.keepMs = UG.keep; p.cap = Math.min(UG.cap0, UG.mb * 1048576) } catch (e) { HF.err = (HF.err || 0) + 1 } };
+ const hi = () => { try { if (!UG.lo) return; UG.lo = 0; const p = P(); p.keepMs = UG.keep0; p.cap = UG.cap0 } catch (e) { HF.err = (HF.err || 0) + 1 } };
+ const trim = () => { try { if (ok() && UG.lo && HF.pntCap) { UG.n++; HF.pntCap(Math.round(P().cap / 1048576)) } } catch (e) { HF.err = (HF.err || 0) + 1 } };
+ const later = () => { setTimeout(trim, UG.keep + 200); setTimeout(trim, 4500) };
+ const rf = renderFamily;
+ renderFamily = function () { const r = rf.apply(this, arguments); try { if (ok() && tab === "family") { lo(); later() } } catch (e) { HF.err = (HF.err || 0) + 1 } return r };
+ const st = setTab;
+ setTab = function (t) { try { if (ok() && t !== "family" && !cac) hi() } catch (e) { HF.err = (HF.err || 0) + 1 } return st.apply(this, arguments) };
+ const oc = openCAC;
+ openCAC = function () { try { if (ok()) { lo(); trim() } } catch (e) { HF.err = (HF.err || 0) + 1 } const r = oc.apply(this, arguments); try { if (ok()) later() } catch (e) { HF.err = (HF.err || 0) + 1 } return r };
+ const cc = closeCAC;
+ closeCAC = function () { const r = cc.apply(this, arguments); try { if (ok() && tab !== "family") hi() } catch (e) { HF.err = (HF.err || 0) + 1 } return r };
+ if (!UG.on) hi();
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §730", e) } catch (e2) { } }
+
+/* ---------- §731. hf223: the Keluarga tab no longer draws every neighbour's head at once (owner: "Baikkan ubah gaya").
+   The list of neighbours (nbAvatar, ~26 people) asked for a painted sheet and mask for each of them in the same moment (~56 sheets, 1.3 GB counted by
+   RKHF.pntStat, the peak of §730 that is left). Now, while the tab is being drawn, each neighbour gets a quiet blank (as the painted portraits do while they
+   are cut) and the heads are put in one at a time, only for the ones on screen (or just below it), every 350 ms, at most two at a time; the baked
+   heads are kept, so a person scrolled to a second time is drawn at once. Bendera RKHF.keluargaMalas731 = { on, ms }; on = false: all at once, as before.
+   Tests: tools/qa/scenes/ubahgaya223.mjs. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const KM = HF.keluargaMalas731 = { on: true, ms: 350, gate: 0, n: 0, tm: 0 };
+ const f7 = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §731", e) } catch (x) { } };
+ const nv = nbAvatar, rf = renderFamily;
+ nbAvatar = function (id) {
+  if (KM.on !== false && KM.gate) return `<span class="av pt" data-ugnb="${id}"><span class="pnthw"></span></span>`;
+  return nv.apply(this, arguments)
+ };
+ const vis = el => { try { if (!el.isConnected) return false; const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0 && b.bottom > -120 && b.top < innerHeight + 160 } catch (e) { return true } };
+ const tick = () => {
+  KM.tm = 0;
+  try {
+   const all = document.querySelectorAll("[data-ugnb]"); if (!all.length) return;
+   /* at most two heads being cut at a time (a head still waiting for its sheet shows as data-pw): the next one is let in when one has arrived */
+   if (document.querySelectorAll(".av.pt [data-pw]").length < 2) {
+    for (const el of all) { if (!el.isConnected) continue; if (vis(el)) { const id = +el.dataset.ugnb; let h = ""; try { h = nv(id) } catch (e) { f7(e) } if (h) { el.outerHTML = h; KM.n++ } else el.removeAttribute("data-ugnb"); break } }
+   }
+  } catch (e) { f7(e) }
+  if (document.querySelector("[data-ugnb]")) KM.tm = setTimeout(tick, KM.ms)
+ };
+ renderFamily = function () {
+  KM.gate = KM.on !== false ? 1 : 0;
+  let r; try { r = rf.apply(this, arguments) } finally { KM.gate = 0 }
+  try { if (KM.on !== false && !KM.tm && document.querySelector("[data-ugnb]")) KM.tm = setTimeout(tick, 60) } catch (e) { f7(e) }
+  return r
+ };
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §731", e) } catch (e2) { } }
+
+/* ---------- §732. hf223: Ubah rupa (the creator) on a phone (owner: "Baikkan ubah gaya"). No new feature, only comfort at 390 x 844: every button, chip, tab,
+   segment and field is at least 44 px high, the colour dots have a 44 px touch area (the dot itself 26 px, as painted), the sticky head (Rawak, Batal,
+   Simpan rupa) loses its small caption line so the preview and the options keep more of the screen, and the spacing between chips is wider so a
+   thumb does not hit the neighbour. Bendera RKHF.cacSelesa732 = { on }; on = false: the creator as before. Tests: tools/qa/scenes/ubahgaya223.mjs. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const CS = HF.cacSelesa732 = { on: true };
+ { const st = document.createElement("style"); st.id = "hf732css";
+  st.textContent = `
+@media (max-width:859px){
+.cac.ug732 .btn,.cac.ug732 .seg button,.cac.ug732 .cac-tabs button,.cac.ug732 button.chip,.cac.ug732 .field input,.cac.ug732 input[type=text],.cac.ug732 input[type=search]{min-height:44px;box-sizing:border-box}
+.cac.ug732 .seg button,.cac.ug732 .cac-tabs button{padding-top:0;padding-bottom:0}
+.cac.ug732 button.chip{padding:0 14px;display:inline-flex;align-items:center;justify-content:center}
+.cac.ug732 .chips{gap:8px}
+.cac.ug732 .sw{gap:0;align-items:center}
+.cac.ug732 .sw label.cust{width:44px;height:44px;min-width:44px;padding:7px;box-sizing:border-box;background-clip:content-box;border-radius:50%;position:relative;display:inline-flex;align-items:center;justify-content:center}
+.cac.ug732 .sw label.cust input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.cac.ug732 .sw button{width:44px;height:44px;min-width:44px;padding:7px;box-sizing:border-box;background-clip:content-box;border-radius:50%}
+.cac.ug732 input[type=color]{min-width:44px;min-height:44px;box-sizing:border-box}
+.cac.ug732 label.toggle{min-height:44px;display:flex;align-items:center}
+.cac.ug732 .cac-head{padding-top:4px;padding-bottom:4px}
+.cac.ug732 .cac-head .cap{display:none}
+.cac.ug732 .cac-head h2{font-size:1.3rem;margin:0 0 4px}
+.cac.ug732 .cac-head .acts{gap:8px}
+}`;
+  document.head.appendChild(st) }
+ const rc = renderCAC;
+ renderCAC = function () {
+  const r = rc.apply(this, arguments);
+  try { const el = document.getElementById("cac"); if (el) el.classList.toggle("ug732", CS.on !== false) } catch (e) { HF.err = (HF.err || 0) + 1 }
+  return r
+ };
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §732", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
