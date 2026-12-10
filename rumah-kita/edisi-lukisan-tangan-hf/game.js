@@ -22918,6 +22918,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf175", "9 Dis 2026", ["📱 Paparan iPhone dibaiki: halaman kini diterbitkan dengan tetapan skrin telefon yang betul, jadi permainan tidak lagi mengecil di iPhone"]],
    ["hf174", "9 Dis 2026", ["🧱 Ubah dinding peringkat 4: Bahagi bilik Sederhana, kecilkan Mewah dengan Alih perabot, sentuh telefon lebih selesa", "📱 Paparan iPhone dibaiki: satu lajur, tidak mengecil (?diag=1 untuk semakan)", "👨‍👩‍👧 Ubah gaya di tab Keluarga tidak lagi terkeluar (memori dikurangkan) dan skrin Ubah rupa lebih selesa di telefon"]],
    ["hf173", "9 Dis 2026", ["🗺️ Peta baharu: jalan untuk semua lot, sungai, air terjun dan lebih banyak pokok", "🌳 Hutan Harmoni di Peta", "🧱 Ubah dinding: pilih, tambah dan buang dinding, pintu dan tingkap, serta pratetap saiz bilik; disokong rumah model, Banglo bertingkat, Kampung 3D dan bilik sewa"]],
    ["hf172", "8 Dis 2026", ["🏪 Kedai mudah lebih mudah digunakan", "🌱 Kebun lagi: petak kebun segi empat", "🛏️ Bilik sewa lagi, dan susun atur Sederhana disusun semula", "🗺️ Peta lama dan ikon SVG baharu (Kebun Komuniti, 8 Kedai Makan)"]],
@@ -56454,7 +56455,9 @@ body.udsen #now{display:none!important}
 try {
  const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §720", e) } catch (e2) { } };
  if (HF.telefonPaksa === undefined) HF.telefonPaksa = (() => { try { return localStorage.getItem("rkhf_telefonpaksa") !== "0" } catch (e) { return true } })();
- const de = document.documentElement, mv = () => document.querySelector("meta[name=viewport]");
+ const de = document.documentElement, MV_STD = "width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover";
+ /* hf225: the public page once had NO <head> and no viewport meta (publish_build.py stripped the skeleton): iOS laid it out at 980 px. If the meta is missing it is created here */
+ const mv = () => { let m = document.querySelector("meta[name=viewport]"); if (!m && HF.telefonPaksa !== false) { try { m = document.createElement("meta"); m.name = "viewport"; m.content = MV_STD; (document.head || de).appendChild(m); HF.metaDibuat = true } catch (e) { m = null } } return m };
  const orig = (() => { const m = mv(); return m ? m.getAttribute("content") : null })();
  const st = document.createElement("style"); st.id = "hf-tel-css";
  st.textContent = "@media (max-width:700px){html{overflow-x:clip;width:100%;max-width:100vw}body{overflow-x:clip;width:100%;max-width:100vw}.layout{max-width:100vw;grid-template-columns:minmax(0,1fr)!important}#rkload.lg{width:100%;max-width:100vw;left:0;right:0}}html.hf-tel{overflow-x:clip}html.hf-tel body{overflow-x:clip;max-width:100%}html.hf-tel .layout{grid-template-columns:minmax(0,1fr)!important}";   /* overflow-x:clip (not hidden): body stays no scroll container, so the sticky bars keep working */
@@ -56476,8 +56479,9 @@ try {
   if (HF.telefonDiag && /[?&]diag=1(&|$)/.test(location.search)) {
    const d = document.createElement("div"); d.id = "hf-diag";
    d.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:rgba(0,0,0,.82);color:#8f8;font:11px/1.35 ui-monospace,Menlo,monospace;padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));pointer-events:none;white-space:pre-wrap;word-break:break-all";
+   const lebar = () => { let b = null, br = 0; for (const e of document.querySelectorAll("body *")) { const r = e.getBoundingClientRect(); if (r.width > 0 && r.right > br && e !== d) { br = r.right; b = e } } return b ? b.tagName.toLowerCase() + (b.id ? "#" + b.id : "") + (typeof b.className === "string" && b.className ? "." + b.className.split(" ")[0] : "") + " w" + Math.round(b.getBoundingClientRect().width) + " r" + Math.round(br) : "-" };
    const up = () => { try { const v = window.visualViewport, m = mv();
-     d.textContent = "innerW " + innerWidth + " clientW " + de.clientWidth + " scrollW " + de.scrollWidth + " bodyScrollW " + (document.body ? document.body.scrollWidth : "-") + "\nvv.scale " + (v ? v.scale.toFixed(3) : "-") + " vv.w " + (v ? Math.round(v.width) : "-") + " dpr " + devicePixelRatio + " screen " + screen.width + "x" + screen.height + "\nhf-tel " + de.classList.contains("hf-tel") + " tel " + (HF.telefonPaksa !== false) + "\nmeta " + (m ? m.getAttribute("content") : "tiada") + "\nUA " + navigator.userAgent.slice(0, 90) } catch (e) { d.textContent = "diag ralat " + e } };
+     d.textContent = "innerW " + innerWidth + " clientW " + de.clientWidth + " scrollW " + de.scrollWidth + " bodyScrollW " + (document.body ? document.body.scrollWidth : "-") + "\nvv.scale " + (v ? v.scale.toFixed(3) : "-") + " vv.w " + (v ? Math.round(v.width) : "-") + " dpr " + devicePixelRatio + " screen " + screen.width + "x" + screen.height + "\nhf-tel " + de.classList.contains("hf-tel") + " tel " + (HF.telefonPaksa !== false) + " metaDibuat " + !!HF.metaDibuat + " compat " + document.compatMode + "\nterlebar " + lebar() + "\nmeta " + (m ? m.getAttribute("content") : "tiada") + "\nUA " + navigator.userAgent.slice(0, 90) } catch (e) { d.textContent = "diag ralat " + e } };
    const pasang = () => { if (!d.isConnected) (document.body || de).appendChild(d); up() };
    pasang(); addEventListener("resize", up); addEventListener("orientationchange", () => setTimeout(up, 300)); if (window.visualViewport) visualViewport.addEventListener("resize", up); setInterval(() => { pasang() }, 1000);
   }
