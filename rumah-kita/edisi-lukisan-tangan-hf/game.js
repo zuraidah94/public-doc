@@ -22918,6 +22918,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf176", "10 Dis 2026", ["🛋️ Rumah Kampung 3D: butang Susun ikut pelan 3D tidak lagi menggandakan perabot (ada pilihan Kekalkan perabot saya)", "🗺️ Peta: siang dan malam kini sama di seluruh peta, senja dan subuh berubah perlahan", "🎭 Drama Puteri & Rakyat Biasa tidak lagi berhenti senyap bila watak utama sudah tiada"]],
    ["hf175", "9 Dis 2026", ["📱 Paparan iPhone dibaiki: halaman kini diterbitkan dengan tetapan skrin telefon yang betul, jadi permainan tidak lagi mengecil di iPhone"]],
    ["hf174", "9 Dis 2026", ["🧱 Ubah dinding peringkat 4: Bahagi bilik Sederhana, kecilkan Mewah dengan Alih perabot, sentuh telefon lebih selesa", "📱 Paparan iPhone dibaiki: satu lajur, tidak mengecil (?diag=1 untuk semakan)", "👨‍👩‍👧 Ubah gaya di tab Keluarga tidak lagi terkeluar (memori dikurangkan) dan skrin Ubah rupa lebih selesa di telefon"]],
    ["hf173", "9 Dis 2026", ["🗺️ Peta baharu: jalan untuk semua lot, sungai, air terjun dan lebih banyak pokok", "🌳 Hutan Harmoni di Peta", "🧱 Ubah dinding: pilih, tambah dan buang dinding, pintu dan tingkap, serta pratetap saiz bilik; disokong rumah model, Banglo bertingkat, Kampung 3D dan bilik sewa"]],
@@ -56587,5 +56588,180 @@ try {
   return r
  };
 } catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §732", e) } catch (e2) { } }
+
+/* ---------- §750 (hf227, hari100x): the Drama Harmoni "Puteri & Rakyat Biasa" arc (and any arc whose lead princess is kept in c2.pid) read liveSim(c2.pid).name on every step. If the princess has died, moved away or left the household between two steps (the 100-day run ages the family fast), liveSim is null, the step throws "Cannot read properties of null (reading 'name')", DZ_dramaShow logs console.error and the arc is dropped with no word to the player. Fix: before showing a step, if c2.pid names a person who no longer exists, end the arc quietly with a diary line and a toast. Flag RKHF.dramaCast750 = { on }; on = false: as before (console.error and the arc dropped). Tests: tools/qa/scenes/hari100x_drama.mjs. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const DC = HF.dramaCast750 = { on: true, ended: 0 };
+ if (typeof DZ_dramaShow === "function") {
+  const dz = DZ_dramaShow;
+  DZ_dramaShow = function (force) {
+   try {
+    const c2 = DC.on !== false && S.drama && S.drama.on;
+    if (c2 && c2.pid != null && !liveSim(c2.pid)) {
+     const A = DZ_ARCS[c2.a];
+     S.drama.on = null; S.drama.last = S.t; DC.ended++;
+     try { diary("🎭 " + (A ? A.t : "Drama") + " tamat: watak utamanya sudah tiada.") } catch (e) { }
+     try { toast("🎭 Drama tamat: watak utamanya sudah tiada.") } catch (e) { }
+     return
+    }
+   } catch (e) { HF.err = (HF.err || 0) + 1 }
+   return dz.apply(this, arguments)
+  };
+ }
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §750", e) } catch (e2) { } }
+/* ---------- §760 (hf228; aduan pemilik, iPhone, tab Bina: "Bila tekan susun atur 3d duplicate banyak perabot").
+   Punca (disahkan dengan tools/qa/scenes/hias228.mjs): di Rumah Kampung 3D, kad "Hias" > "Susun ikut pelan 3D" (§252) memanggil HF.lama.lay("k3d", false), iaitu fungsi PINDAH RUMAH LAMA §178: strip() mengasingkan SEMUA perabot (termasuk set pelan yang sudah ada)
+   ke "stash", K3.apply(true) meletak set pelan baharu (katil, almari, TV, sofa, meja makan ... bukan petak "k3"), kemudian putBack() meletak balik SEMUA perabot stash (hanya fridge, stove, shower, toilet dilangkau sebagai DUP) di petak sah terdekat, dan yang tak muat ditukar tunai 60 %.
+   Hasilnya setiap tekan menambah satu set penuh: contoh 21 perabot -> 41 -> 42 -> 44 (TV 1 -> 5, katil 1 -> 6) dan wang naik sendiri setiap tekan (+RM 828, +RM 1,836, +RM 1,992). Rumah model 3D lain (Teres, Flat, Banglo, Istana, Apartmen, Berkembar, Bunian, Bilik sewa) memakai HF.hiasSet251 (§250) yang menggantikan perabot tingkat itu
+   dan tidak menambah: disahkan tiada pendua dan wang tidak berubah selepas tiga tekan; yang bertambah hanya Kampung 3D.
+   Pembaikan (RKHF.hias760, true; false = perangai lama): (1) "Susun ikut pelan 3D" di Kampung 3D kini idempoten: K3.apply(true) sahaja (ia sendiri membuang semua perabot tingkat itu lalu meletak set pelan; tiada putBack, tiada tunai, tiada caj; katil bayi berpenghuni kekal dan bayi di katilnya),
+   sama dasar dengan §253 (percuma dan perabot lama diganti tanpa wang) maka menekan berkali-kali memberi keadaan yang sama; (2) pilihan baharu "Kekalkan perabot saya" (sama seperti §250): dinding pelan dipulihkan, perabot di luar pelan dialihkan ke petak sah terdekat, tiada yang dibuang atau ditambah, percuma;
+   (3) dua pengaktifan dalam 0.9 saat (sentuh dua kali di iPhone) dijadikan satu. Butang Batal Bina mengembalikan keadaan sebelum tekan (tangkapan bState). Perpindahan rumah lama §178 (lay() dalaman) tidak berubah. ---------- */
+window.RKHF.hias760 = true;
+try {
+ const HF = window.RKHF, LM = HF && HF.lama, K3 = HF && HF.k3d; if (!LM || !LM.lay || !K3 || !K3.apply) throw new Error("hias760");
+ const fail = e => { try { HF.err = (HF.err || 0) + 1; console.warn("RKHF §760", e) } catch (e2) { } };
+ const live = () => HF.hias760 !== false && !(HF.hias760 && HF.hias760.on === false);
+ const X = HF.hias760st = { n: 0, t: 0, last: null };
+ const isCribB = o => o.type === "crib" && (S.sims || []).some(b => isBaby(b) && b.crib === o.id);
+ const babies = () => { for (const b of S.sims || []) if (isBaby(b)) { const c = (S.objs || []).find(o => o.id === b.crib); if (c) { b.x = c.x + .5; b.y = c.y + .5; b.f = c.f || 0 } } };
+ const refresh = () => { try { LCACHE.clear() } catch (e) { } try { if (window.RKDal) RKDal.v++ } catch (e) { } try { resize() } catch (e) { } try { renderAll() } catch (e) { } try { renderFloors() } catch (e) { } try { renderTop() } catch (e) { } try { redrawNow() } catch (e) { } };
+ const quick = () => { const t = Date.now(); if (t - X.t < 900) return true; X.t = t; return false };
+ /* option 1: the plan's own set, once, whatever is on the floor now (idempotent) */
+ X.set = () => {
+  if (quick()) return true;
+  const dal = S.dalaman, v0 = S.view; let r = "?";
+  try { S.view = 0; delete S.dalaman; r = K3.apply(true) } catch (e) { r = String(e && e.message || e) } finally { if (r !== true) { S.dalaman = dal; S.view = v0 } }
+  if (r !== true) return r;
+  babies(); X.n++; X.last = { mode: "set", n: S.objs.length }; refresh(); return true
+ };
+ /* option 2: the walls of the plan, the pieces kept (moved to a valid tile when they stand on one that is not; none added or sold) */
+ X.keep = () => {
+  if (quick()) return 0;
+  const f = 0, ws0 = S.walls[f];
+  S.walls[f] = K3.WALLS.slice();
+  const mine = (S.objs || []).filter(o => (o.f || 0) === f && !o.k3 && !o.mh && !o.wl && !isCribB(o));
+  const occ = blockedSet(f); for (const o of mine) occ.delete(key(o.x, o.y));
+  for (const o of (S.objs || [])) if ((o.f || 0) === f && !mine.includes(o)) occ.add(key(o.x, o.y));
+  const ws = wallSet(f);
+  const valid = (o, x, y, bl) => x >= 0 && y >= 0 && x < N && y < N && !bl.has(key(x, y)) && !(x === DOOR.x && y === DOOR.y) && (x < 7 || (K3.YARDOK && K3.YARDOK.has(o.type)));
+  let moved = 0, stuck = 0;
+  for (const o of mine) {
+   const k = key(o.x, o.y), b1 = new Set(occ); b1.add(k);
+   if (valid(o, o.x, o.y, occ) && floorOk(f, b1, ws)) { occ.add(k); continue }
+   const T = []; for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) T.push([x, y, (x - o.x) * (x - o.x) + (y - o.y) * (y - o.y)]);
+   T.sort((a, b) => a[2] - b[2] || a[1] - b[1] || a[0] - b[0]);
+   let to = null; for (const t of T) { if (!valid(o, t[0], t[1], occ)) continue; const b2 = new Set(occ); b2.add(key(t[0], t[1])); if (!floorOk(f, b2, ws)) continue; to = t; break }
+   if (!to) { stuck++; occ.add(k); continue }
+   o.x = to[0]; o.y = to[1]; occ.add(key(to[0], to[1])); moved++
+  }
+  babies(); X.n++; X.last = { mode: "keep", moved, stuck }; refresh(); return moved
+ };
+ /* the old Hias of the Kampung 3D (§252) calls LM.lay("k3d", false): that is the migration of an old home, which puts every piece back on top of the new set */
+ if (!LM.lay760) {
+  LM.lay760 = 1; const lay0 = LM.lay;
+  LM.lay = function (h, quiet) {
+   if (!live() || h !== "k3d" || quiet !== false || S.visiting || S.dalaman !== "k3d") return lay0.apply(this, arguments);
+   try { return X.set() } catch (e) { fail(e); return String(e && e.message || e) }
+  };
+ }
+ /* the sheet: the second option */
+ { const olp = openLayoutPicker; openLayoutPicker = function (f) {
+   const r = olp.apply(this, arguments);
+   try {
+    if (!live() || S.visiting || S.dalaman !== "k3d") return r;
+    const el = $("#choice"), b0 = el && !el.hidden && el.querySelector("[data-h252]"); if (!b0 || el.querySelector("[data-h760]")) return r;
+    const c0 = b0.closest(".card"), hint = c0 && c0.querySelector(".hint");
+    if (hint) hint.textContent = "Set perabot ikut model 3D rumah kampung · PERCUMA (perabot lama diganti tanpa bayaran; pilih \"Kekalkan perabot saya\" untuk menyimpannya). Katil bayi berpenghuni kekal.";
+    const k = document.createElement("div"); k.className = "card";
+    k.innerHTML = `<div class="row"><div><b>🧱 Kekalkan perabot saya</b><p class="hint">Dinding dipulihkan ikut pelan 3D. Perabot di luar pelan dialihkan ke petak sah terdekat, tiada yang dibuang atau ditambah. Percuma.</p></div><button class="btn" data-h760="keep">Pilih</button></div>`;
+    (c0 || b0).after(k);
+    k.querySelector("[data-h760]").onclick = () => { try { const n = X.keep(); el.hidden = true; S.view = 0; resize(); renderFloors(); renderAll(); toast(`🪄 Rumah kampung: dinding ikut pelan 3D${n ? `, ${n} perabot dialihkan ke petak sah` : ", semua perabot sudah di petak sah"}.`) } catch (e) { fail(e) } };
+   } catch (e) { fail(e) }
+   return r
+  } }
+} catch (e) { try { console.warn("RKHF §760", e) } catch (e2) { } }
+/* ---------- §770. hf229: siang dan malam pada Peta sama di seluruh peta (pemilik, iPhone, "Selasa malam": "Siang dan malam separuh2 / Patut kena sama").
+   Punca (diukur pada Peta, jam 21:00): lapisan malam asal (rect 1800x1100, fill #0e1a3a, opacity .42, di game.js "worldMapSVG" malam) dilukis SEBELUM semua pin dan hanya
+   dari y=0 hingga y=1100. (1) Pewarnaan semula cat air (bahagian 7, LT.mapColours) menukar fill itu kepada #162245, jadi regex §152 (hf130, yang memanjangkan rect ke atas untuk
+   jalur Pekan Harmoni, y -540 hingga 0) tidak lagi memadankannya: Pekan Harmoni kekal siang penuh, Kampung Harmoni dan ke bawah gelap, dengan tepi keras pada y=0.
+   (2) Jalur bawah (y 1100 hingga 1400: KL, Kuching, Kuala Pilah, Kampung Bunian, taman) tidak pernah dilitup. (3) Rect itu duduk di bawah pin, rumah dan label: ia
+   menggelapkan tanah dan jalan sahaja. (4) Malam ialah suis 19:30 / 06:18 (opacity terus .42), tiada senja atau subuh, tidak sama dengan adegan rumah (darkness()).
+   Pembaikan: pembalut worldMapSVG paling luar (selepas semua lapisan lain) membuang rect malam asal (apa pun warna / ukurannya) dan meletakkan SATU lapisan masa di atas
+   seluruh viewBox (y -540 hingga 1400, di atas tanah, jalan, sungai, pokok, pin, rumah, label, jalur destinasi; di bawah kertas / bingkai). Tahapnya ialah darkness(hourF())
+   permainan sendiri (0 pada 07:00-18:00, naik ke .42 pada 20:00, turun ke 0 pada 07:00: sama dengan adegan rumah), ditambah rona jingga senja sebelum gelap (16:00-18:36, .09 puncak,
+   sama dengan adegan Bandar). Cahaya Istana (waktu malam) dilunturkan mengikut tahap yang sama. Selagi Peta dibuka, satu pemasa 1.5 s mengemas kini opacity lapisan itu di tempat
+   (tiada lukisan semula, tiada gulungan atau zum terjejas) supaya subuh dan senja bertukar perlahan-lahan. Label: lapisan di atas label akan merendahkan kontras isi / garis teks (halo putih menjadi kelabu); jadi warna isi dan garis setiap label berhalo
+   (text paint-order="stroke"): warna yang lebih cerah (isi atau garis) dikira terlebih dahulu supaya selepas lapisan ia kembali dekat warna siang (putih ditutup pada 255),
+   warna yang lebih gelap dibiarkan (lapisan menggelapkannya lagi): kontras kekal tinggi. Dikira semula di tempat bila tahap berubah (data-f770 / data-s770 menyimpan warna asal). Diukur oleh tools/qa/scenes/petamalam229.mjs. Berfungsi sama untuk Peta jalan (§590), Peta lama (RKHF.petaJalan = false) dan Hutan Harmoni (§600). Tiada varian Peta
+   Bunian yang berasingan: pin Kampung Bunian ialah sebahagian daripada Peta yang sama dan tertakluk pada lapisan yang sama.
+   Bendera RKHF.petaMalam = false (atau localStorage rkhf_petamalam = "0"): lapisan malam asal seperti hf175. Tiada perubahan simpanan. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { try { HF.err = (HF.err || 0) + 1; console.warn("RKHF §770", e) } catch (e2) { } };
+ try { if (HF.petaMalam === undefined) HF.petaMalam = localStorage.getItem("rkhf_petamalam") === "0" ? false : true } catch (e) { if (HF.petaMalam === undefined) HF.petaMalam = true }
+ const ON = () => HF.petaMalam !== false;
+ const P7 = HF.p770 = { n: 0, strip: 0, upd: 0, dk: 0, warm: 0, lbl: 0 };
+ const DKMAX = .42, WARM = "#ff963c", NITE = "#162245";
+ /* tahap semasa mengikut jam permainan: [gelap, jingga] */
+ const lvl = h => {
+  if (h === undefined) h = hourF();
+  const dk = typeof darkness === "function" ? darkness(h) : (h >= 19.5 || h < 6.3 ? DKMAX : 0);
+  const wm = h >= 16 && h < 18.6 ? .09 * Math.sin((h - 16) / 2.6 * Math.PI) : 0;
+  return [+dk.toFixed(3), +wm.toFixed(3)]
+ };
+ P7.lvl = lvl;
+ const NT = [0x16, 0x22, 0x45], HEX6 = /^#[0-9a-f]{6}$/i;
+ /* warna label yang selepas lapisan malam (tahap dk) kembali sedekat mungkin kepada warna asal */
+ const comp = (c, dk) => { if (!dk || !HEX6.test(c)) return c; let o = "#"; for (let i = 0; i < 3; i++) { const v = (parseInt(c.slice(1 + 2 * i, 3 + 2 * i), 16) - NT[i] * dk) / (1 - dk); o += Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0") } return o };
+ const lm = c => .2126 * parseInt(c.slice(1, 3), 16) + .7152 * parseInt(c.slice(3, 5), 16) + .0722 * parseInt(c.slice(5, 7), 16);
+ /* [isi, garis] selepas pelarasan: yang lebih cerah dikira terlebih dahulu, yang lebih gelap kekal */
+ const pair = (f, s0, dk) => HEX6.test(f) && HEX6.test(s0) ? (lm(f) >= lm(s0) ? [comp(f, dk), s0] : [f, comp(s0, dk)]) : [f, s0];
+ P7.comp = comp; P7.pair = pair;
+ const RE_NITE = /<rect\b(?=[^>]*\bwidth="1800")(?=[^>]*\bopacity="\.42")(?=[^>]*\bpointer-events="none")(?![^>]*\bfilter=)(?![^>]*fill="url)[^>]*\/>/g;
+ if (typeof worldMapSVG === "function") {
+  const w0 = worldMapSVG;
+  worldMapSVG = function () {
+   const s0 = w0.apply(this, arguments);
+   if (typeof s0 !== "string" || !ON() || s0.indexOf("data-rkstub") >= 0) return s0;
+   try {
+    const vb = /viewBox="(-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+)"/.exec(s0); if (!vb) return s0;
+    let s = s0, n0 = 0;
+    s = s.replace(RE_NITE, () => { n0++; return "" });
+    P7.strip += n0;
+    const [dk, wm] = lvl(), R = `x="${vb[1]}" y="${vb[2]}" width="${vb[3]}" height="${vb[4]}"`;
+    const ov = `<g data-hf770="1" pointer-events="none"><rect data-hf770="w" ${R} fill="${WARM}" opacity="${wm}"/><rect data-hf770="n" ${R} fill="${NITE}" opacity="${dk}"/></g>`;
+    let at = s.indexOf('fill="url(#ltpp)"'); at = at > 0 ? s.lastIndexOf("<rect", at) : -1;
+    if (at < 0) at = s.lastIndexOf("</svg>"); if (at < 0) return s0;
+    s = s.slice(0, at) + ov + s.slice(at);
+    s = s.replace('<g pointer-events="none"><defs><radialGradient id="wmglow">', () => `<g pointer-events="none" data-hf770g="1" opacity="${Math.min(1, dk / DKMAX).toFixed(3)}"><defs><radialGradient id="wmglow">`);
+    s = s.replace(/<text\b[^>]*\bpaint-order="stroke"[^>]*>/g, t => {
+     const fm = /\bfill="(#[0-9a-fA-F]{6})"/.exec(t), sm = /\bstroke="(#[0-9a-fA-F]{6})"/.exec(t); if (!fm || !sm) return t;
+     const [f1, s1] = pair(fm[1], sm[1], dk); P7.lbl++;
+     return t.replace(fm[0], `fill="${f1}" data-f770="${fm[1]}"`).replace(sm[0], `stroke="${s1}" data-s770="${sm[1]}"`)
+    });
+    P7.n++; P7.dk = dk; P7.warm = wm;
+    return s
+   } catch (e) { fail(e); return s0 }
+  }
+ }
+ /* subuh dan senja bertukar perlahan-lahan selagi Peta dibuka: kemas kini di tempat, tanpa lukisan semula */
+ const upd = () => {
+  try {
+   if (!ON()) return;
+   const k = document.getElementById("kmap"); if (!k || k.hidden) return;
+   const g = k.querySelector('g[data-hf770="1"]'); if (!g) return;
+   const [dk, wm] = lvl();
+   const a = g.querySelector('rect[data-hf770="n"]'), b = g.querySelector('rect[data-hf770="w"]');
+   if (a && b && +a.getAttribute("opacity") === dk && +b.getAttribute("opacity") === wm) return;
+   P7.upd++; P7.dk = dk; P7.warm = wm;
+   if (a) a.setAttribute("opacity", dk); if (b) b.setAttribute("opacity", wm);
+   for (const t of k.querySelectorAll("text[data-f770]")) { const [f1, s1] = pair(t.getAttribute("data-f770"), t.getAttribute("data-s770"), dk); t.setAttribute("fill", f1); t.setAttribute("stroke", s1) }
+   const gl = k.querySelector("g[data-hf770g]"); if (gl) gl.setAttribute("opacity", Math.min(1, dk / DKMAX).toFixed(3))
+  } catch (e) { fail(e) }
+ };
+ P7.upd1 = upd;
+ setInterval(upd, 1500)
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §770", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
