@@ -22918,6 +22918,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf177", "11 Dis 2026", ["☕ Menu mamak halal: teh tarik, roti canai, nasi lemak bungkus dan lain-lain, dengan harga dan kesan pada lapar, tenaga dan mood", "⚽ Lepak mamak tengok bola: TV besar, jiran bersorak, pilih pasukan, mood naik bila menang", "🎨 Diorama lukisan tangan untuk kedai mamak"]],
    ["hf176", "10 Dis 2026", ["🛋️ Rumah Kampung 3D: butang Susun ikut pelan 3D tidak lagi menggandakan perabot (ada pilihan Kekalkan perabot saya)", "🗺️ Peta: siang dan malam kini sama di seluruh peta, senja dan subuh berubah perlahan", "🎭 Drama Puteri & Rakyat Biasa tidak lagi berhenti senyap bila watak utama sudah tiada"]],
    ["hf175", "9 Dis 2026", ["📱 Paparan iPhone dibaiki: halaman kini diterbitkan dengan tetapan skrin telefon yang betul, jadi permainan tidak lagi mengecil di iPhone"]],
    ["hf174", "9 Dis 2026", ["🧱 Ubah dinding peringkat 4: Bahagi bilik Sederhana, kecilkan Mewah dengan Alih perabot, sentuh telefon lebih selesa", "📱 Paparan iPhone dibaiki: satu lajur, tidak mengecil (?diag=1 untuk semakan)", "👨‍👩‍👧 Ubah gaya di tab Keluarga tidak lagi terkeluar (memori dikurangkan) dan skrin Ubah rupa lebih selesa di telefon"]],
@@ -56763,5 +56764,461 @@ try {
  P7.upd1 = upd;
  setInterval(upd, 1500)
 } catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §770", e) } catch (e2) { } }
+
+/* ---------- §780. hf231: Lepak mamak tengok bola (RKHF.lepakBola) dan Menu mamak dengan kesan (RKHF.menuMamak) (pemilik: "aktiviti sosial di kedai mamak, TV besar menayang bola, kerusi plastik, ramai jiran bersorak"; "menu halal: teh tarik, teh O ais limau, milo, roti canai, roti telur, roti tisu, nasi lemak bungkus, dll, setiap item ada harga dan kesan pada tenaga / lapar / mood").
+   Tempat sedia ada: Restoran Mamak 24 Jam (PLACES.mamak, Bandar / Pekan Harmoni, §156) dengan dua kegiatan sedia ada ERR.mamak (teh tarik dan roti canai, RM 8) dan ERR.bola (tonton bola, 20:00-01:00, RM 10); tiada tempat, perabot atau kegiatan baharu ditambah, kedua-duanya disambung semula.
+   Bila pemain menekan kegiatan itu (enqueue, ketikan sebenar sahaja; AI / simpanan lama kekal perangai lama), panel baharu (#hfm780) dibuka dahulu:
+   (1) Bola: TV besar menayang perlawanan malam itu (dua pasukan rekaan sahaja daripada enam, tiada nama / lambang sebenar; pasangan dan keputusan ikut nombor malam, bukan rawak setiap kali), skor bergerak mengikut minit, kerusi plastik biru / hijau, lapan jiran (potret permainan) bersorak bila pasukan mereka jaringkan gol. Pemain pilih pasukan sokongan dan sehingga tiga jiran untuk ditemani.
+       Kos RM 10 + RM 4 setiap jiran (teh tarik jiran), tempoh 1 jam 30 min (ERR.bola, 20:00-01:00 lama), sekali setiap malam perlawanan. Bila Teman pulang: Sosial +22 (+6 setiap jiran, had +40), Tenaga -8; pasukan menang: Seronok +20 dan dMood 4 jam (Puas hati +10); seri: Seronok +6; kalah: Seronok -6 (turun sedikit). Hubungan setiap jiran yang ditemani +6 / +4 / +3 (menang / seri / kalah).
+   (2) Menu: sepuluh item halal (teh tarik, teh O ais limau, malt coklat ais, roti canai, roti telur, roti tisu, nasi lemak bungkus, mee goreng mamak, roti bakar kaya, mi goreng segera) dengan harga RM dan kesan Lapar / Tenaga / Mood (bar Seronok) pada kad; pesanan sehingga lima, jumlah, tempoh 30 min + 6 min setiap item. Harga ditolak oleh pengendali kegiatan permainan sendiri (arrive), kesan dikenakan bila pulang (errandReturn); Sosial +8 lepak. Tiada stok / pantri disentuh. Hasil sebenar (sebelum -> selepas) dipaparkan dan disimpan di S.hf231.last.
+   "milo" dalam permintaan ditulis "malt coklat ais" (tiada jenama sebenar). Simpanan: S.hf231 = { nite, last } (pilihan; simpanan lama tiada medan itu). Bendera: RKHF.lepakBola / RKHF.menuMamak = false (atau localStorage rkhf_lepakbola / rkhf_menumamak = "0") -> ERR.mamak / ERR.bola dan label seperti hf230, tiada panel. Diukur oleh tools/qa/scenes/mamak231.mjs. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { try { HF.err = (HF.err || 0) + 1; console.warn("RKHF §780", e) } catch (e2) { } };
+ const off0 = k => { try { return localStorage.getItem(k) === "0" } catch (e) { return false } };
+ if (HF.lepakBola === undefined) HF.lepakBola = !off0("rkhf_lepakbola");
+ if (HF.menuMamak === undefined) HF.menuMamak = !off0("rkhf_menumamak");
+ const bolaOn = () => HF.lepakBola !== false, menuOn = () => HF.menuMamak !== false;
+ const M = HF.m780 = { opened: 0, goes: 0, bola: 0, menu: 0, fast: false, last: null };
+ const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+ const st = () => S.hf231 || (S.hf231 = { nite: -1, last: null });
+ const NAMA = { bola: "Lepak mamak tengok bola (bersama jiran)", mamak: "Menu mamak (makan & minum)" };
+ /* ----- data ----- */
+ const TEAMS = [{ n: "Rimba Hijau FC", s: "RIM", c: "#2f8f5b" }, { n: "Laut Biru FC", s: "LAU", c: "#2f6fb5" }, { n: "Awan Ungu FC", s: "AWU", c: "#6a4fb0" }, { n: "Tasik Kaca FC", s: "TAS", c: "#1f9aa0" }, { n: "Bukit Kelabu FC", s: "BUK", c: "#5b6b7a" }, { n: "Embun Putih FC", s: "EMB", c: "#cfd8dc" }];
+ const PAIRS = []; for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) PAIRS.push([i, j]);
+ const BOLA = { cost: 10, per: 4, dur: 90, soc: 22, socPer: 6, socMax: 40, en: -8, win: 20, draw: 6, lose: -6, buff: 4, rel: [6, 4, 3], maxJ: 3 };
+ const MENU = [
+  ["tehtarik", "🧋", "Teh tarik", 3, 8, 7, 6, "Berbuih, ditarik tinggi-tinggi"],
+  ["tehoais", "🍋", "Teh O ais limau", 3, 4, 9, 7, "Sejuk, perahan limau segar"],
+  ["malt", "🥤", "Malt coklat ais", 4, 10, 10, 8, "Minuman malt coklat sejuk"],
+  ["rcanai", "🫓", "Roti canai", 3, 16, 5, 4, "Bersama kuah dal"],
+  ["rtelur", "🍳", "Roti telur", 4, 22, 6, 4, "Roti canai berisi telur"],
+  ["rtisu", "🥞", "Roti tisu", 6, 14, 8, 14, "Nipis, manis, tinggi menara"],
+  ["nlemak", "🍛", "Nasi lemak bungkus", 5, 30, 8, 6, "Sambal, telur, timun, ikan bilis"],
+  ["mgoreng", "🍜", "Mee goreng mamak", 7, 34, 6, 6, "Mi kuning goreng bersama kicap"],
+  ["rbakar", "🍞", "Roti bakar kaya", 4, 14, 6, 6, "Dua keping, kaya dan mentega"],
+  ["migoreng", "🍝", "Mi goreng segera", 6, 26, 5, 5, "Pedas sederhana, telur mata"]
+ ].map(([id, e, n, p, h, en, fu, note]) => ({ id, e: (typeof DISH !== "undefined" && DISH[{ tehtarik: "tehtarik", rcanai: "roticanai", nlemak: "nasilemak", mgoreng: "megoreng" }[id]] || {}).e || e, n, p, h, en, fu, note }));
+ const MAXO = 5, MSOC = 8;
+ const menuDur = n => 30 + 6 * n;
+ M.MENU = MENU; M.TEAMS = TEAMS; M.BOLA = BOLA;
+ /* ----- perlawanan: tetap mengikut nombor malam ----- */
+ const rng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } };
+ const pois = (r, l) => { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= r() } while (p > L && k < 8); return Math.min(5, k - 1) };
+ const nightKey = () => hourF() < 5 ? dayIdx() - 1 : dayIdx();
+ const matchOf = nk => {
+  const r = rng(nk * 7919 + 104729), pr = PAIRS[((nk * 7) % 15 + 15) % 15];
+  const ga = pois(r, 1.35), gb = pois(r, 1.15), ev = [];
+  for (let i = 0; i < ga; i++) ev.push({ m: 3 + Math.floor(r() * 86), s: 0 });
+  for (let i = 0; i < gb; i++) ev.push({ m: 3 + Math.floor(r() * 86), s: 1 });
+  ev.sort((x, y) => x.m - y.m);
+  return { nk, t: pr, g: [ga, gb], ev };
+ };
+ M.matchOf = matchOf; M.nightKey = nightKey;
+ const outcome = (m, team) => { const a = m.g[team], b = m.g[1 - team]; return a > b ? "win" : a < b ? "lose" : "draw" };
+ M.outcome = outcome;
+ /* ----- jiran ----- */
+ const ROYAL = /^(sultan|permaisuri|tengku|chepuan|dtkk|mkn|pku|datuk$)/;
+ const folks = () => {
+  const L = [];
+  try {
+   for (const n of (S.nb || [])) {
+    const d = nbDef(n.id); if (!d || !d.name || ROYAL.test(n.id)) continue;
+    const sg = d.stage || "adult"; if (!["teen", "adult", "elder"].includes(sg)) continue;
+    L.push({ id: n.id, name: String(d.name).split(" ")[0], full: d.name, rel: +n.rel || 0, sg })
+   }
+  } catch (e) { fail(e) }
+  L.sort((a, b) => b.rel - a.rel || (a.id < b.id ? -1 : 1));
+  return L
+ };
+ const pcache = {};
+ const face = (id, sg) => {
+  try { return pcache[id] || (pcache[id] = portrait(nbAp(id), sg || "adult", "thumb", "casual", "m8" + id)) } catch (e) { return `<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#b9c4c0"/></svg>` }
+ };
+ /* ----- panel ----- */
+ const css = () => {
+  if (document.getElementById("hfm780css")) return;
+  const st1 = document.createElement("style"); st1.id = "hfm780css";
+  st1.textContent = `#hfm780{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;background:rgba(24,38,44,.55);padding:8px;touch-action:manipulation}
+#hfm780[hidden]{display:none}#hfm780 .m8p{width:100%;max-width:460px;max-height:96vh;overflow:auto;background:#f5f4ee;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.35);padding:12px 12px 14px;font:14px system-ui;color:#233238;box-sizing:border-box}
+#hfm780 *{box-sizing:border-box}#hfm780 h2{margin:0;font:800 1.08rem Georgia,serif;flex:1}#hfm780 .m8h{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#hfm780 .m8x{border:0;background:#e3e9e6;border-radius:999px;width:44px;height:44px;font-size:17px;cursor:pointer;color:#233238}
+#hfm780 .m8sub{font-size:.76rem;color:#546a68;margin:2px 0 6px}
+#hfm780 .m8sc{position:relative;height:272px;border-radius:14px;overflow:hidden;background:linear-gradient(#dbe4e1 0,#c7d3cf 54%,#aeb8b3 54%,#a3ada8 100%);box-shadow:inset 0 0 0 1px #9aa8a3}
+#hfm780 .m8sign{position:absolute;left:8px;top:6px;background:#1f4d4a;color:#f4f8f6;font:800 .6rem system-ui;letter-spacing:.06em;padding:3px 7px;border-radius:5px;z-index:3}
+#hfm780 .m8tv{position:absolute;left:50%;top:14px;width:208px;height:116px;transform:translateX(-50%);background:#161e22;border-radius:9px;padding:5px;box-shadow:0 4px 0 #0e1417,0 8px 14px rgba(0,0,0,.28);z-index:2}
+#hfm780 .m8tv svg{width:100%;height:100%;display:block;border-radius:5px}
+#hfm780 .m8sb{position:absolute;left:50%;transform:translateX(-50%);top:9px;white-space:nowrap;background:rgba(14,22,26,.86);color:#fff;font:800 .8rem system-ui;padding:2px 7px;border-radius:6px;display:flex;gap:6px;align-items:center;letter-spacing:.02em}
+#hfm780 .m8sb i{font-style:normal;width:9px;height:9px;border-radius:50%;display:inline-block}#hfm780 .m8mn{position:absolute;left:10px;bottom:9px;background:rgba(14,22,26,.86);color:#9fe0d0;font:800 .68rem system-ui;padding:1px 6px;border-radius:5px}
+#hfm780 .m8lv{position:absolute;right:10px;bottom:9px;background:#2c8a82;color:#fff;font:800 .5rem system-ui;padding:2px 5px;border-radius:4px;letter-spacing:.06em}
+#hfm780 .m8gol{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);background:#f4faf8;color:#1f6a62;font:900 1.1rem system-ui;padding:3px 12px;border-radius:8px;opacity:0;transition:all .25s;pointer-events:none}
+#hfm780 .m8gol.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#hfm780 .m8fan{position:absolute;width:56px;height:84px;transform:translateX(-50%);z-index:1}
+#hfm780 .m8fan.r1{z-index:1}#hfm780 .m8fan.r2{z-index:2}
+#hfm780 .m8ch{position:absolute;left:5px;right:5px;top:36px;height:44px;border-radius:9px 9px 5px 5px;background:var(--ch,#3a86a8);box-shadow:inset 0 -8px 0 rgba(0,0,0,.14)}
+#hfm780 .m8ch:after{content:"";position:absolute;left:7px;right:7px;bottom:-4px;height:6px;border-left:3px solid #5d6b72;border-right:3px solid #5d6b72}
+#hfm780 .m8av{position:absolute;left:8px;top:0;width:40px;height:40px;border-radius:50%;z-index:2;transition:transform .2s}
+#hfm780 .m8bd{position:absolute;left:7px;top:34px;width:42px;height:32px;border-radius:12px 12px 6px 6px;background:var(--tc,#2f8f5b);z-index:1}
+#hfm780 .m8ar{position:absolute;top:3px;width:8px;height:20px;border-radius:5px;background:var(--sk,#d8b08c);transform-origin:50% 4px;transition:transform .2s;z-index:3}
+#hfm780 .m8ar.l{left:-5px;transform:rotate(14deg)}#hfm780 .m8ar.r{right:-5px;transform:rotate(-14deg)}
+#hfm780 .m8fan.up .m8av{animation:m8hop .42s ease-in-out infinite}#hfm780 .m8fan.up .m8ar.l{transform:rotate(172deg);animation:m8wl .42s ease-in-out infinite alternate}#hfm780 .m8fan.up .m8ar.r{transform:rotate(-172deg);animation:m8wr .42s ease-in-out infinite alternate}
+#hfm780 .m8fan.dn .m8av{transform:translateY(5px) rotate(-9deg)}
+#hfm780 .m8nm{position:absolute;left:-4px;right:-4px;top:67px;text-align:center;font:800 .6rem system-ui;color:#fff;text-shadow:0 1px 2px #123,0 0 3px #123;z-index:4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes m8hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@keyframes m8wl{from{transform:rotate(160deg)}to{transform:rotate(186deg)}}@keyframes m8wr{from{transform:rotate(-160deg)}to{transform:rotate(-186deg)}}
+#hfm780 .m8ball{animation:m8mv 2.6s ease-in-out infinite alternate}#hfm780 .m8scn.stop .m8ball,#hfm780 .m8scn.stop .m8pl{animation-play-state:paused}
+#hfm780 .m8pl{animation:m8pm 2.1s ease-in-out infinite alternate}@keyframes m8mv{from{transform:translate(0,0)}to{transform:translate(46px,10px)}}@keyframes m8pm{from{transform:translate(-4px,0)}to{transform:translate(5px,3px)}}
+#hfm780 .m8b{min-height:48px;min-width:48px;border:0;border-radius:12px;background:#2b6f6a;color:#fff;font:800 .88rem system-ui;padding:8px 12px;cursor:pointer;touch-action:manipulation}
+#hfm780 .m8b:disabled{background:#c5cfcc;color:#667a77}#hfm780 .m8b.big{width:100%;margin-top:8px}#hfm780 .m8b.alt{background:#e3e9e6;color:#233238}
+#hfm780 .m8tms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+#hfm780 .m8tm{min-height:52px;border:2px solid #cfd9d6;border-radius:12px;background:#fff;color:#233238;font:800 .8rem system-ui;padding:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;touch-action:manipulation}
+#hfm780 .m8tm[aria-pressed=true]{border-color:#2b6f6a;background:#e6f2ef;box-shadow:0 0 0 2px #2b6f6a33}#hfm780 .m8tm i{width:14px;height:14px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1px #0003}
+#hfm780 .m8chs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+#hfm780 .m8jr{min-height:56px;border:2px solid #cfd9d6;border-radius:12px;background:#fff;color:#233238;font:700 .72rem system-ui;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;touch-action:manipulation}
+#hfm780 .m8jr[aria-pressed=true]{border-color:#2b6f6a;background:#e6f2ef}#hfm780 .m8jr .av{width:30px;height:30px}
+#hfm780 .m8sum{font-size:.8rem;background:#fff;border-radius:12px;padding:8px 10px;margin-top:6px;box-shadow:inset 0 0 0 1px #dbe3e0;line-height:1.5}
+#hfm780 .m8sum b{color:#1f5e59}#hfm780 .m8res{font:900 1rem Georgia,serif;text-align:center;margin:8px 0 2px}
+#hfm780 .m8chip{display:inline-block;font:800 .66rem system-ui;border-radius:999px;padding:2px 7px;margin:1px 2px 1px 0;background:#e3efec;color:#1f5e59}#hfm780 .m8chip.n{background:#e7e8f2;color:#4a4f86}
+#hfm780 .m8it{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:2px 8px;min-height:60px;padding:6px 8px;background:#fff;border-radius:12px;margin:5px 0;box-shadow:inset 0 0 0 1px #dbe3e0}
+#hfm780 .m8it .e{font-size:1.5rem;width:34px;text-align:center}#hfm780 .m8it .cs{grid-column:1/3;display:flex;flex-wrap:wrap;gap:2px}#hfm780 .m8it .m8q{grid-column:3}#hfm780 .m8it .tx{flex:1;min-width:0}#hfm780 .m8it .tx b{font-size:.84rem}#hfm780 .m8it .tx small{display:block;color:#546a68;font-size:.66rem}
+#hfm780 .m8it .pr{font:900 .86rem system-ui;color:#1f5e59;white-space:nowrap}
+#hfm780 .m8q{display:flex;align-items:center;gap:2px}#hfm780 .m8q button{width:44px;height:44px;border:0;border-radius:10px;background:#2b6f6a;color:#fff;font:900 1.2rem system-ui;cursor:pointer;touch-action:manipulation}
+#hfm780 .m8q button:disabled{background:#c5cfcc}#hfm780 .m8q span{min-width:20px;text-align:center;font:800 .9rem system-ui}
+#hfm780 .m8bn{height:96px;border-radius:14px;background:linear-gradient(#dbe4e1,#c0cdc8);position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px #9aa8a3}
+#hfm780 .m8st{font-size:.72rem;color:#546a68;margin:4px 0}#hfm780 .m8stk{position:sticky;bottom:-14px;background:#f5f4ee;padding:6px 0 2px;margin-top:4px;z-index:5}
+@media (prefers-reduced-motion:reduce){#hfm780 .m8fan.up .m8av,#hfm780 .m8fan.up .m8ar,#hfm780 .m8ball,#hfm780 .m8pl{animation:none}}`;
+  document.head.appendChild(st1)
+ };
+ const root = () => { let e = document.getElementById("hfm780"); if (!e) { e = document.createElement("div"); e.id = "hfm780"; e.hidden = true; e.setAttribute("role", "dialog"); e.setAttribute("aria-modal", "true"); document.body.appendChild(e) } return e };
+ let P = null, tmr = 0;
+ const stopLive = () => { if (tmr) { clearInterval(tmr); tmr = 0 } };
+ const close = () => { stopLive(); const e = root(); e.hidden = true; e.innerHTML = ""; P = null; HF.m780On = false };
+ const rm = n => "RM " + n;
+ const sgn = n => (n > 0 ? "+" : "") + n;
+ /* pitch + players on the TV (drawn in code) */
+ const pitch = (c0, c1) => `<svg viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true"><rect width="160" height="90" fill="#3f9a5a"/><rect x="0" y="0" width="160" height="90" fill="none"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<rect x="${i * 20}" y="0" width="10" height="90" fill="#46a763" opacity=".55"/>`).join("")}<g fill="none" stroke="#e9f6ee" stroke-width="1.2" opacity=".9"><rect x="6" y="6" width="148" height="78"/><line x1="80" y1="6" x2="80" y2="84"/><circle cx="80" cy="45" r="11"/><rect x="6" y="28" width="20" height="34"/><rect x="134" y="28" width="20" height="34"/></g><g>${[[28, 30], [34, 52], [50, 40], [56, 62], [48, 20]].map(([x, y], i) => `<circle class="m8pl" style="animation-delay:${i * .3}s" cx="${x}" cy="${y}" r="3.3" fill="${c0}" stroke="#0004" stroke-width=".6"/>`).join("")}${[[130, 32], [124, 52], [108, 42], [102, 64], [112, 22]].map(([x, y], i) => `<circle class="m8pl" style="animation-delay:${i * .37}s" cx="${x}" cy="${y}" r="3.3" fill="${c1}" stroke="#0004" stroke-width=".6"/>`).join("")}<circle class="m8ball" cx="72" cy="40" r="2.6" fill="#fff" stroke="#222" stroke-width=".7"/></g></svg>`;
+ const SKIN = ["#e0b894", "#c99673", "#a9714b", "#e7c4a2", "#9a6548"];
+ const CHC = ["#3a86a8", "#4d9a7f", "#6c7fc0"];
+ /* the room: TV, plastic chairs, eight neighbours */
+ const fanSpots = [[20, 134, "r1"], [50, 134, "r1"], [80, 134, "r1"], [10, 186, "r2"], [30, 186, "r2"], [50, 186, "r2"], [70, 186, "r2"], [90, 186, "r2"]];
+ const scene = (p, live) => {
+  const m = p.m, T0 = TEAMS[m.t[0]], T1 = TEAMS[m.t[1]], all = folks(), by = {};
+  for (const f of all) by[f.id] = f;
+  const comp = (p.comp || []).map(i => by[i]).filter(Boolean);
+  const others = all.filter(f => !(p.comp || []).includes(f.id)).slice(0, 12);
+  const crowd = comp.concat(others).slice(0, 8);
+  const r = rng(m.nk * 31 + 7);
+  const side = crowd.map(f => (p.comp || []).includes(f.id) ? (p.team === undefined ? 0 : p.team) : (r() < .5 ? 0 : 1));
+  p.fans = crowd.map((f, i) => ({ id: f.id, side: side[i] }));
+  const fan = (f, i) => {
+   const [x, y, rw] = fanSpots[i], sd = side[i], tc = TEAMS[m.t[sd]].c, nm = (p.comp || []).includes(f.id) ? esc(f.name) : "";
+   return `<div class="m8fan ${rw}" data-m8f="${i}" data-sd="${sd}" style="left:${x}%;top:${y}px;--ch:${CHC[i % 3]};--tc:${tc};--sk:${SKIN[(f.id.length + i) % 5]}"><span class="m8ch"></span><span class="av pt m8av">${face(f.id, f.sg)}</span><span class="m8bd"><i class="m8ar l"></i><i class="m8ar r"></i></span>${nm ? `<span class="m8nm">${nm}</span>` : ""}</div>`
+  };
+  const sc = live || p.done ? p.sc : [0, 0], mn = live ? 0 : (p.done ? 90 : 0);
+  return `<div class="m8sc m8scn ${live ? "" : "stop"}" aria-label="Kedai mamak: TV besar menayang bola, kerusi plastik dan jiran bersorak"><span class="m8sign">MAMAK 24 JAM</span><div class="m8tv">${pitch(T0.c, T1.c)}<div class="m8sb"><i style="background:${T0.c}"></i><span id="m8s0">${T0.s} ${sc[0]}</span><span>-</span><span id="m8s1">${sc[1]} ${T1.s}</span><i style="background:${T1.c}"></i></div><span class="m8mn" id="m8mn">${mn}'</span><span class="m8lv">${live ? "LANGSUNG" : p.done ? "TAMAT" : "SEBENTAR LAGI"}</span><span class="m8gol" id="m8gol">GOL!</span></div>${crowd.map(fan).join("")}</div>`
+ };
+ const needsNow = s2 => `Lapar ${Math.round(s2.needs.hunger)} · Tenaga ${Math.round(s2.needs.energy)} · Seronok ${Math.round(s2.needs.fun)} · Mood ${Math.round(mood(s2))}`;
+ const head = (title, s2) => `<div class="m8h"><h2>${title}</h2><button type="button" class="m8x" data-m8x="1" aria-label="Tutup">✕</button></div><p class="m8sub">${esc(s2.name)} · ${needsNow(s2)} · Wang RM ${Math.floor(S.money)}</p>`;
+ const outTxt = { win: "MENANG", draw: "SERI", lose: "KALAH" };
+ const bolaWhy = (s2, p) => {
+  const st0 = st(), nk = nightKey();
+  if (!errOpen("bola")) return "Siaran malam: 20:00–01:00";
+  if (st0.nite === nk) return "Sudah tonton perlawanan malam ini";
+  if (s2.queue && s2.queue.some(q => q.hf231 && q.hf231.k === "bola")) return "Sudah dalam senarai tugasan";
+  if (S.money < bolaCost(p)) return "Wang tidak cukup (RM " + bolaCost(p) + ")";
+  return ""
+ };
+ const bolaCost = p => BOLA.cost + BOLA.per * (p.comp || []).length;
+ const bolaEst = p => { const n = (p.comp || []).length; return { soc: Math.min(BOLA.socMax, BOLA.soc + BOLA.socPer * n), n } };
+ const renderBola = () => {
+  const p = P, s2 = p.s2, m = p.m, T = TEAMS, fl = folks().slice(0, 6), why = bolaWhy(s2, p), n = (p.comp || []).length, e = bolaEst(p);
+  let h = head("⚽ Lepak mamak tengok bola", s2);
+  if (p.mode === "live" || p.mode === "done") {
+   h += scene(p, p.mode === "live");
+   if (p.mode === "done") {
+    const o = outcome(m, p.team), mine = T[m.t[p.team]];
+    h += `<div class="m8res">${esc(T[m.t[0]].n)} ${m.g[0]} - ${m.g[1]} ${esc(T[m.t[1]].n)}</div><p class="m8sub" style="text-align:center">Anda sokong ${esc(mine.n)}: <b>${outTxt[o]}</b></p>` + (p.hasil ? hasilHTML(p.hasil) : `<div class="m8sum">Bila ${esc(s2.name)} pulang (kira-kira 1 jam 30 min + perjalanan): Sosial +${e.soc}, Tenaga ${BOLA.en}, Seronok ${sgn(BOLA[o])}${o === "win" ? ", mood naik " + BOLA.buff + " jam" : ""}${n ? `, hubungan ${n} jiran +${BOLA.rel[o === "win" ? 0 : o === "draw" ? 1 : 2]}` : ""}.</div>`) + `<button type="button" class="m8b big" data-m8x="1">Tutup</button>`
+   } else h += `<p class="m8sub" style="text-align:center">Siaran langsung: ${esc(T[m.t[0]].n)} lawan ${esc(T[m.t[1]].n)} (pasukan rekaan)</p>`;
+   return h
+  }
+  h += scene(p, false);
+  h += `<p class="m8sub" style="margin-top:8px"><b>Perlawanan malam ini (Liga Harmoni, pasukan rekaan):</b> ${esc(T[m.t[0]].n)} lawan ${esc(T[m.t[1]].n)}. Kedai mamak, kerusi plastik, TV besar, ramai jiran datang bersorak.</p>
+<p class="m8sub" style="margin:2px 0"><b>1. Pilih pasukan sokongan</b></p><div class="m8tms">${[0, 1].map(i => `<button type="button" class="m8tm" data-m8tm="${i}" aria-pressed="${p.team === i}"><i style="background:${T[m.t[i]].c}"></i>${esc(T[m.t[i]].n)}</button>`).join("")}</div>
+<p class="m8sub" style="margin:2px 0"><b>2. Ajak jiran (sehingga ${BOLA.maxJ}, RM ${BOLA.per} setiap orang)</b></p><div class="m8chs">${fl.map(f => `<button type="button" class="m8jr" data-m8jr="${f.id}" aria-pressed="${(p.comp || []).includes(f.id)}"><span class="av pt">${face(f.id, f.sg)}</span>${esc(f.name)}</button>`).join("") || '<span class="m8sub">Tiada jiran dikenali lagi.</span>'}</div>
+<div class="m8stk"><div class="m8sum" style="margin-top:0"><b>Kos:</b> RM ${bolaCost(p)} (RM ${BOLA.cost}${n ? ` + RM ${BOLA.per} x ${n} jiran` : ""}) · <b>Tempoh:</b> 1 jam 30 min di mamak + perjalanan · <b>Waktu:</b> 20:00–01:00, sekali setiap malam.<br><b>Kesan:</b> Sosial +${e.soc}, Tenaga ${BOLA.en}. Pasukan menang: Seronok +${BOLA.win} dan mood naik ${BOLA.buff} jam. Seri: Seronok +${BOLA.draw}. Kalah: Seronok ${BOLA.lose}. Hubungan jiran yang ditemani naik.</div>
+<button type="button" class="m8b big" data-m8go="1" ${why || p.team === undefined ? "disabled" : ""}>${why ? esc(why) : p.team === undefined ? "Pilih pasukan dahulu" : `Pergi tengok bola · ${rm(bolaCost(p))}`}</button></div>`;
+  return h
+ };
+ const hasilHTML = hh => `<div class="m8sum"><b>Hasil sebenar:</b><br>${hh.lines.map(l => esc(l)).join("<br>")}</div>`;
+ const bnr = () => `<div class="m8bn"><svg viewBox="0 0 360 96" width="100%" height="96" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect y="62" width="360" height="34" fill="#b4beb9"/><rect x="0" y="58" width="360" height="9" fill="#7c8a85"/><rect x="20" y="8" width="130" height="22" rx="4" fill="#1f4d4a"/><text x="85" y="23" text-anchor="middle" font-size="11" font-weight="800" fill="#f4f8f6" font-family="system-ui" letter-spacing="1">MAMAK 24 JAM</text><rect x="168" y="12" width="46" height="20" rx="4" fill="#e3efec"/><text x="191" y="26" text-anchor="middle" font-size="9" font-weight="800" fill="#1f5e59" font-family="system-ui">HALAL</text><path d="M268 14 C 280 30, 292 38, 296 56" stroke="#c4863f" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/><rect x="258" y="6" width="28" height="12" rx="3" fill="#8a96a0"/><path d="M286 52h30l-4 24h-22z" fill="#e8f1ee" stroke="#6b7c78" stroke-width="1.5"/><path d="M288 62h26l-2 14h-22z" fill="#c4863f" opacity=".9"/><path d="M296 44c-3-5 3-8 0-13M304 44c-3-5 3-8 0-13" stroke="#fff" stroke-width="2" fill="none" opacity=".85" stroke-linecap="round"/><ellipse cx="60" cy="70" rx="26" ry="7" fill="#e8f1ee" stroke="#6b7c78"/><ellipse cx="60" cy="66" rx="20" ry="5" fill="#f2d99c"/><ellipse cx="128" cy="72" rx="22" ry="6" fill="#e8f1ee" stroke="#6b7c78"/><ellipse cx="128" cy="68" rx="15" ry="4" fill="#d9c08a"/></svg></div>`;
+ const effOf = (p, s2) => {   /* the order's effect as the game will apply it, measured with mood() */
+  const tot = { p: 0, h: 0, en: 0, fu: 0, n: 0 };
+  for (const id in p.order) { const it = MENU.find(x => x.id === id), q = p.order[id]; if (!it || !q) continue; tot.p += it.p * q; tot.h += it.h * q; tot.en += it.en * q; tot.fu += it.fu * q; tot.n += q }
+  tot.dur = menuDur(tot.n); tot.fuT = tot.fu + MSOC * 0;
+  const b = { hunger: s2.needs.hunger, energy: s2.needs.energy, fun: s2.needs.fun, social: s2.needs.social }, m0 = mood(s2);
+  s2.needs.hunger = cl(b.hunger + tot.h, 0, 100); s2.needs.energy = cl(b.energy + tot.en, 0, 100); s2.needs.fun = cl(b.fun + tot.fu, 0, 100); s2.needs.social = cl(b.social + (tot.n ? MSOC : 0), 0, 100);
+  tot.m1 = mood(s2); s2.needs.hunger = b.hunger; s2.needs.energy = b.energy; s2.needs.fun = b.fun; s2.needs.social = b.social;
+  tot.m0 = m0; return tot
+ };
+ const renderMenu = () => {
+  const p = P, s2 = p.s2, t = effOf(p, s2), can = t.n > 0 && (S.freeBuild || S.money >= t.p);
+  let h = head("☕ Menu mamak (halal)", s2) + bnr();
+  if (p.mode === "done") {
+   return h + `<p class="m8res">Selesai makan di mamak</p>` + (p.hasil ? hasilHTML(p.hasil) : "") + `<button type="button" class="m8b big" data-m8x="1">Tutup</button>`
+  }
+  h += `<p class="m8st">Harga dalam RM; kesan pada Lapar, Tenaga dan Mood (bar Seronok). Lepak di mamak menambah Sosial +${MSOC}. Pilih sehingga ${MAXO} item.</p>`;
+  h += MENU.map(it => { const q = p.order[it.id] || 0; return `<div class="m8it" data-m8i="${it.id}"><span class="e">${it.e}</span><div class="tx"><b>${esc(it.n)}</b><small>${esc(it.note)}</small></div><b class="pr">RM ${it.p}</b><div class="cs"><span class="m8chip">Lapar +${it.h}</span><span class="m8chip">Tenaga +${it.en}</span><span class="m8chip">Mood +${it.fu}</span></div><div class="m8q"><button type="button" data-m8d="${it.id}" aria-label="Kurang ${esc(it.n)}" ${q ? "" : "disabled"}>−</button><span>${q}</span><button type="button" data-m8a="${it.id}" aria-label="Tambah ${esc(it.n)}" ${t.n >= MAXO ? "disabled" : ""}>+</button></div></div>` }).join("");
+  h += `<div class="m8stk"><div class="m8sum" id="m8tray" style="margin-top:0"><b>Pesanan:</b> ${t.n} item · <b>Jumlah RM ${t.p}</b> · Tempoh ${t.n ? t.dur + " min" : "-"} (+ perjalanan)<br>${t.n ? `Lapar +${t.h}, Tenaga +${t.en}, Mood (Seronok) +${t.fu}, Sosial +${MSOC}. Mood keseluruhan ${Math.round(t.m0)} → ${Math.round(t.m1)}.${s2.needs.hunger + t.h > 100 ? " Hampir kenyang: lebihan lapar tidak digunakan." : ""}` : "Belum ada item. Ketik + untuk tambah."}</div>
+<button type="button" class="m8b big" data-m8ord="1" ${can ? "" : "disabled"}>${t.n ? (can ? `Pesan & makan · RM ${t.p}` : "Wang tidak cukup") : "Pilih item dahulu"}</button></div>`;
+  return h
+ };
+ const paint = () => { const e = root(); if (!P) return; e.innerHTML = `<div class="m8p">${P.kind === "bola" ? renderBola() : renderMenu()}</div>`; e.hidden = false; HF.m780On = true };
+ const open = (kind, s2, extra) => {
+  try {
+   css(); stopLive(); M.opened++;
+   if (kind === "bola") { const nk = nightKey(); P = Object.assign({ kind, s2, m: matchOf(nk), team: undefined, comp: [], mode: "pre" }, extra || {}) }
+   else P = Object.assign({ kind: "menu", s2, order: {}, mode: "pre" }, extra || {});
+   paint(); return true
+  } catch (x) { fail(x); return false }
+ };
+ M.open = open; M.close = close; M.state = () => P;
+ /* live match: the score moves with the minute; fans on the scoring side cheer, the rest groan */
+ const live = () => {
+  const p = P; if (!p) return; p.mode = "live"; p.sc = [0, 0]; paint();
+  const e = root(), m = p.m; let mi = 0, ei = 0; stopLive();
+  const step = M.fast ? 6 : .9, ms = M.fast ? 16 : 100;
+  const fans = () => [...e.querySelectorAll(".m8fan")];
+  tmr = setInterval(() => {
+   try {
+    if (!P || P !== p || e.hidden) { stopLive(); return }
+    mi = Math.min(90, mi + step);
+    while (ei < m.ev.length && m.ev[ei].m <= mi) {
+     const g = m.ev[ei++]; p.sc[g.s]++;
+     const s0 = e.querySelector("#m8s0"), s1 = e.querySelector("#m8s1"); if (s0) s0.textContent = TEAMS[m.t[0]].s + " " + p.sc[0]; if (s1) s1.textContent = p.sc[1] + " " + TEAMS[m.t[1]].s;
+     const gol = e.querySelector("#m8gol"); if (gol) { gol.textContent = "GOL! " + TEAMS[m.t[g.s]].s; gol.classList.add("on"); setTimeout(() => gol.classList.remove("on"), M.fast ? 200 : 1300) }
+     for (const f of fans()) { const same = +f.dataset.sd === g.s; f.classList.toggle("up", same); f.classList.toggle("dn", !same); setTimeout(() => { try { f.classList.remove("up", "dn") } catch (x) { } }, M.fast ? 250 : 1500) }
+     M.goals = (M.goals || 0) + 1
+    }
+    const mn = e.querySelector("#m8mn"); if (mn) mn.textContent = Math.floor(mi) + "'";
+    if (mi >= 90) {
+     stopLive(); p.sc = [m.g[0], m.g[1]]; p.mode = "done"; p.done = true; M.shown = (M.shown || 0) + 1; paint();
+     const o = outcome(m, p.team); for (const f of root().querySelectorAll(".m8fan")) { const w = (+f.dataset.sd === p.team) ? o === "win" : o === "lose"; if (o !== "draw") f.classList.add(w ? "up" : "dn") }
+    }
+   } catch (x) { fail(x); stopLive() }
+  }, ms)
+ };
+ /* ----- buttons ----- */
+ document.addEventListener("click", ev => {
+  try {
+   const t = ev.target; if (!t || !t.closest || !HF.m780On || !t.closest("#hfm780")) return;
+   ev.stopPropagation();
+   if (t === root() || t.closest("[data-m8x]")) { close(); return }
+   const p = P; if (!p) return;
+   let b;
+   if ((b = t.closest("[data-m8tm]"))) { p.team = +b.dataset.m8tm; paint(); return }
+   if ((b = t.closest("[data-m8jr]"))) { const id = b.dataset.m8jr, i = p.comp.indexOf(id); if (i >= 0) p.comp.splice(i, 1); else if (p.comp.length < BOLA.maxJ) p.comp.push(id); else toast(`Sehingga ${BOLA.maxJ} jiran sahaja.`); paint(); return }
+   if (t.closest("[data-m8go]")) { const b2 = t.closest("[data-m8go]"); if (b2.disabled) return; go(); return }
+   if ((b = t.closest("[data-m8a]"))) { const id = b.dataset.m8a; if (effOf(p, p.s2).n < MAXO) p.order[id] = (p.order[id] || 0) + 1; keepScroll(); return }
+   if ((b = t.closest("[data-m8d]"))) { const id = b.dataset.m8d; if (p.order[id] > 0) p.order[id]--; if (!p.order[id]) delete p.order[id]; keepScroll(); return }
+   if (t.closest("[data-m8ord]")) { const b2 = t.closest("[data-m8ord]"); if (b2.disabled) return; order(); return }
+  } catch (x) { fail(x) }
+ }, true);
+ document.addEventListener("keydown", ev => { try { if (HF.m780On && ev.key === "Escape") { ev.stopPropagation(); close() } } catch (x) { } }, true);
+ const keepScroll = () => { const e = root().querySelector(".m8p"), y = e ? e.scrollTop : 0; paint(); const e2 = root().querySelector(".m8p"); if (e2) e2.scrollTop = y };
+ /* send the Teman: the game's own errand with the plan on it (the game takes the price at the door) */
+ const go = () => {
+  const p = P, s2 = p.s2; if (!p || p.team === undefined || bolaWhy(s2, p)) return;
+  const pay = { k: "bola", team: p.team, comp: p.comp.slice(), cost: bolaCost(p), dur: BOLA.dur, nk: p.m.nk };
+  enqueue(s2, { type: "errand", act: "bola", hf231: pay }); M.goes++;
+  p.pay = pay; live()
+ };
+ const order = () => {
+  const p = P, s2 = p.s2, t = effOf(p, s2); if (!t.n || (!S.freeBuild && S.money < t.p)) return;
+  const pay = { k: "mamak", order: Object.assign({}, p.order), cost: t.p, dur: t.dur };
+  enqueue(s2, { type: "errand", act: "mamak", hf231: pay }); M.goes++;
+  p.pay = pay; p.mode = "done"; p.hasil = { lines: [`${s2.name} pergi ke mamak: RM ${t.p} akan dibayar di sana (${t.dur} min).`, `Bila pulang: Lapar +${t.h}, Tenaga +${t.en}, Mood (Seronok) +${t.fu}, Sosial +${MSOC}.`] }; paint()
+ };
+ /* ----- hooks into the game's own errand flow ----- */
+ const isUser = () => { try { return !!HF.floodUserIn && performance.now() - HF.floodUserIn() < 1500 } catch (e) { return false } };
+ const mine = a => (a === "bola" && bolaOn()) || (a === "mamak" && menuOn());
+ { const eq = enqueue; enqueue = function (s2, q) {
+   try {
+    if (q && q.type === "errand" && !q.hf231 && mine(q.act) && s2 && !s2.away && S.sims.includes(s2) && ERR[q.act] && ERR[q.act].ages.includes(s2.stage) && isUser() && !isBaby(s2)) { if (open(q.act === "bola" ? "bola" : "menu", s2)) return }
+   } catch (x) { fail(x) }
+   return eq.apply(this, arguments)
+  } }
+ { const ar = arrive; arrive = function (s2, c2) {
+   let d = null, c0, u0;
+   try { if (c2 && c2.type === "errand" && c2.hf231 && c2.hf231.k === c2.act && mine(c2.act) && ERR[c2.act]) { d = ERR[c2.act]; c0 = d.cost; u0 = d.dur; d.cost = c2.hf231.cost; d.dur = c2.hf231.dur } } catch (x) { fail(x) }
+   try { return ar.apply(this, arguments) }
+   finally {
+    try {
+     if (d) { d.cost = c0; d.dur = u0; if (s2 && s2.errand === c2.act && s2.away === "out") { s2.hf231 = c2.hf231; if (c2.act === "bola") st().nite = c2.hf231.nk } }
+    } catch (x) { fail(x) }
+   }
+  } }
+ const applyBola = (s2, p) => {
+  const m = matchOf(p.nk), o = outcome(m, p.team), n = (p.comp || []).length, b = { h: s2.needs.hunger, en: s2.needs.energy, fu: s2.needs.fun, so: s2.needs.social }, m0 = mood(s2);
+  const nd = s2.needs; nd.social = cl(nd.social + Math.min(BOLA.socMax, BOLA.soc + BOLA.socPer * n), 0, 100); nd.energy = cl(nd.energy + BOLA.en, 0, 100); nd.fun = cl(nd.fun + BOLA[o], 0, 100);
+  if (o === "win") dMood(s2, BOLA.buff, {});
+  const names = [], r0 = REL_CTX; REL_CTX = s2.id;
+  try { for (const id of p.comp || []) { const nbr = nbSt(id); if (!nbr) continue; const before = nbr.rel; dRel(id, BOLA.rel[o === "win" ? 0 : o === "draw" ? 1 : 2]); names.push(`${(nbDef(id) || {}).name || id} ${before} → ${nbr.rel}`) } } finally { REL_CTX = r0 }
+  const T = TEAMS, mine0 = T[m.t[p.team]], sc = `${T[m.t[0]].n} ${m.g[0]} - ${m.g[1]} ${T[m.t[1]].n}`;
+  const lines = [`${sc}. Pasukan anda ${mine0.n}: ${outTxt[o]}.`, `Sosial ${Math.round(b.so)} → ${Math.round(nd.social)}, Tenaga ${Math.round(b.en)} → ${Math.round(nd.energy)}, Seronok ${Math.round(b.fu)} → ${Math.round(nd.fun)} (${sgn(Math.round(nd.fun - b.fu))}).`, `Mood ${Math.round(m0)} → ${Math.round(mood(s2))}${o === "win" ? ` (naik ${BOLA.buff} jam)` : ""}.`];
+  if (names.length) lines.push("Hubungan jiran: " + names.join(", ") + ".");
+  lines.push(`Belanja RM ${p.cost}.`);
+  M.bola++; return { k: "bola", o, lines, toast: `⚽ ${s2.name} tengok bola di mamak: ${sc}. ${o === "win" ? "Menang! Mood naik 🎉" : o === "draw" ? "Seri, tak apa." : "Kalah… teh tarik tak manis malam ni 😩"}` }
+ };
+ const applyMenu = (s2, p) => {
+  const nd = s2.needs, b = { h: nd.hunger, en: nd.energy, fu: nd.fun, so: nd.social }, m0 = mood(s2), nms = [];
+  let n = 0;
+  for (const id in p.order) { const it = MENU.find(x => x.id === id), q = +p.order[id] || 0; if (!it || q <= 0) continue; n += q; nms.push((q > 1 ? q + " " : "") + it.n); nd.hunger = cl(nd.hunger + it.h * q, 0, 100); nd.energy = cl(nd.energy + it.en * q, 0, 100); nd.fun = cl(nd.fun + it.fu * q, 0, 100) }
+  if (n) nd.social = cl(nd.social + MSOC, 0, 100);
+  const lines = [`${nms.join(", ") || "-"} (RM ${p.cost}).`, `Lapar ${Math.round(b.h)} → ${Math.round(nd.hunger)}, Tenaga ${Math.round(b.en)} → ${Math.round(nd.energy)}, Seronok (mood) ${Math.round(b.fu)} → ${Math.round(nd.fun)}, Sosial ${Math.round(b.so)} → ${Math.round(nd.social)}.`, `Mood ${Math.round(m0)} → ${Math.round(mood(s2))}.`];
+  M.menu++; return { k: "mamak", lines, toast: `☕ ${s2.name} makan di mamak: ${nms.join(", ")}. Lapar ${sgn(Math.round(nd.hunger - b.h))}, Tenaga ${sgn(Math.round(nd.energy - b.en))}, Mood ${sgn(Math.round(mood(s2) - m0))}.` }
+ };
+ M.applyBola = applyBola; M.applyMenu = applyMenu;
+ { const er = errandReturn; errandReturn = function (s2) {
+   const e = s2 && s2.errand, p = s2 && s2.hf231;
+   if (!(p && p.k === e && (e === "bola" || e === "mamak") && mine(e))) return er.apply(this, arguments);
+   s2.hf231 = null; s2.errand = "hf_" + e + "231";   /* the old teh tarik / bola effects are not applied twice */
+   let r; try { r = er.apply(this, arguments) } finally { if (s2.errand === "hf_" + e + "231") s2.errand = null }
+   try {
+    const h = e === "bola" ? applyBola(s2, p) : applyMenu(s2, p);
+    st().last = { k: h.k, t: S.t, who: s2.id, lines: h.lines }; M.last = st().last;
+    toast(h.toast); try { sfx("coin") } catch (x) { } try { diary(h.toast.replace(/^[^\w]+/, "")) } catch (x) { }
+    try { emit(s2, "errand", { act: e }) } catch (x) { }
+    try { renderAll() } catch (x) { }
+    if (s2 === act() && HF.m780Auto !== false && !(P && P.s2 === s2 && P.pay === p)) {
+     setTimeout(() => { try { if (HF.m780On) return; css(); if (e === "bola") { P = { kind: "bola", s2, m: matchOf(p.nk), team: p.team, comp: p.comp.slice(), mode: "done", done: true, sc: matchOf(p.nk).g.slice(), hasil: { lines: h.lines } }; paint() } else { P = { kind: "menu", s2, order: {}, mode: "done", hasil: { lines: h.lines } }; paint() } } catch (x) { fail(x) } }, 400)
+    } else if (P && P.pay === p) { P.hasil = { lines: h.lines }; if (P.mode === "done") paint() }
+   } catch (x) { fail(x) }
+   return r
+  } }
+ /* ----- labels: how the two errands read on the Peta and in the place's menu (flag false: as before) ----- */
+ try {
+  try { if (!document.getElementById("hfm780pin")) { const sp = document.createElement("style"); sp.id = "hfm780pin"; sp.textContent = '#kmap .wminfo[data-wmpk="mamak"] .wmlot .lot .choice{min-height:48px!important;display:flex!important;flex-direction:column;justify-content:center;width:100%!important}'; document.head.appendChild(sp) } } catch (x) { fail(x) }
+  const L0 = { mamak: ERR.mamak.label, bola: ERR.bola.label, note: PLACES.mamak.note };
+  Object.defineProperty(ERR.mamak, "label", { configurable: true, enumerable: true, get: () => menuOn() ? NAMA.mamak : L0.mamak, set: v => { L0.mamak = v } });
+  Object.defineProperty(ERR.bola, "label", { configurable: true, enumerable: true, get: () => bolaOn() ? NAMA.bola : L0.bola, set: v => { L0.bola = v } });
+  Object.defineProperty(PLACES.mamak, "note", { configurable: true, enumerable: true, get: () => menuOn() || bolaOn() ? "Menu halal dengan harga dan kesan jelas (teh tarik, roti canai, nasi lemak bungkus...). Malam: lepak tengok bola bersama jiran di depan TV besar." : L0.note, set: v => { L0.note = v } });
+  const es = errSub; errSub = function (me, a) {
+   const r = es.apply(this, arguments);
+   try {
+    if ((a === "mamak" || a === "bola") && mine(a) && me && ERR[a].ages.includes(me.stage) && !(typeof locked === "function" && locked(placeOf(a)))) return a === "bola" ? `RM ${BOLA.cost}+ · 1.5 jam · 20:00–01:00` : "dari RM 3 · ikut menu"
+   } catch (x) { fail(x) }
+   return r
+  }
+ } catch (x) { fail(x) }
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §780", e) } catch (e2) { } }
+
+/* ---------- §790. hf232: diorama lukisan tangan untuk panel Lepak mamak tengok bola dan Menu mamak (RKHF.mamakDiorama232) (pemilik: "aktiviti lepak mamak tengok bola dilukis dengan Hugging Face dalam gaya diorama, bukan lukisan kod ringkas").
+   Tiga lukisan HF (tools/hf/mamak_diorama.py; FLUX.2-klein-4B, prompt teks sahaja): img/diorama/mamak-biasa.webp (menonton), mamak-gol.webp (bersorak), mamak-kalah.webp (kecewa), setiap satu 800x500, ~57 KB.
+   Panel #hfm780 (§780) dilukis semula oleh §780 pada setiap perubahan; §790 hanya memerhati #hfm780 (MutationObserver) dan, bila gambar sudah dimuat, menambah kelas "art" pada .m8sc dengan <img> sebagai latar:
+   pra-perlawanan = biasa; GOL pasukan anda (atau pasukan mana-mana jika belum memilih) = gol; GOL pasukan lawan = kalah; tamat: menang = gol, seri = biasa, kalah = kalah. Papan skor, "GOL!", minit dan "LANGSUNG" kekal HTML di atas gambar;
+   lapan jiran lukisan kod disembunyikan (gambar sudah ramai orang) dan jiran yang diajak dipaparkan sebagai baris kecil potret "Bersama". Menu mamak: gambar biasa menggantikan sepanduk kod (ringkas).
+   Dimuat hanya bila panel dibuka (biasa dahulu; gol dan kalah bila perlawanan bermula / tamat), saveData = kekal lukisan kod. Gambar gagal dimuat / 404 / bendera false (atau localStorage rkhf_mamakdio = "0") = lukisan kod hf231 seperti sedia ada, tiada ralat.
+   Diukur oleh tools/qa/scenes/mamak232.mjs. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { try { HF.err = (HF.err || 0) + 1; console.warn("RKHF §790", e) } catch (e2) { } };
+ const M0 = HF.m780; if (!M0) throw new Error("§790: §780 tiada");
+ const off0 = k => { try { return localStorage.getItem(k) === "0" } catch (e) { return false } };
+ if (HF.mamakDiorama232 === undefined) HF.mamakDiorama232 = !off0("rkhf_mamakdio");
+ const artOn = () => HF.mamakDiorama232 !== false && !(navigator.connection && navigator.connection.saveData);
+ const D = HF.m790 = { loaded: {}, bad: {}, applied: 0, swaps: 0, base: "img/diorama/mamak-", ver: "?v=1" };
+ const KEYS = ["biasa", "gol", "kalah"], IMG = {};
+ const load = k => {
+  if (IMG[k] || D.bad[k]) return IMG[k];
+  try {
+   const im = new Image(); im.decoding = "async";
+   im.onload = () => { D.loaded[k] = 1; try { sync() } catch (e) { fail(e) } };
+   im.onerror = () => { D.bad[k] = 1; try { sync() } catch (e) { fail(e) } };
+   im.src = D.base + k + ".webp" + D.ver; IMG[k] = im; return im
+  } catch (e) { fail(e) }
+ };
+ const css = () => {
+  if (document.getElementById("hfm790css")) return;
+  const st1 = document.createElement("style"); st1.id = "hfm790css";
+  st1.textContent = `#hfm780 .m8sc.art{height:auto;aspect-ratio:8/5;background:#1d3c44;box-shadow:inset 0 0 0 1px #5d7a80}
+#hfm780 .m8sc.art .m8tv{left:0;top:0;width:100%;height:100%;transform:none;background:none;box-shadow:none;padding:0;border-radius:0;pointer-events:none}
+#hfm780 .m8sc.art .m8tv>svg,#hfm780 .m8sc.art .m8fan,#hfm780 .m8sc.art .m8sign{display:none}
+#hfm780 .m8art{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block;z-index:0;pointer-events:none}
+#hfm780 .m8sc.art .m8sb{top:6px;z-index:3}#hfm780 .m8sc.art .m8gol{left:auto;right:6px;top:30px;font-size:.85rem;padding:3px 9px;transform:scale(.6);transform-origin:100% 0;z-index:3}#hfm780 .m8sc.art .m8gol.on{transform:scale(1)}
+#hfm780 .m8sc.art .m8mn,#hfm780 .m8sc.art .m8lv{z-index:3}
+#hfm780 .m8with{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 0;font:700 .72rem system-ui;color:#233238}
+#hfm780 .m8with .wi{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:2px 8px 2px 3px;box-shadow:inset 0 0 0 1px #dbe3e0}#hfm780 .m8with .av{width:28px;height:28px;display:inline-block}
+#hfm780 .m8bn.art{height:auto;aspect-ratio:8/3.1;background:#1d3c44}#hfm780 .m8bn.art>svg{display:none}#hfm780 .m8bn.art .m8art{object-position:50% 58%}`;
+  document.head.appendChild(st1)
+ };
+ const chooseKey = (p, r) => {
+  try {
+   const m = p.m, T = M0.TEAMS, my = p.team;
+   if (p.mode === "done" && my !== undefined) { const o = M0.outcome(m, my); return o === "win" ? "gol" : o === "lose" ? "kalah" : "biasa" }
+   if (p.mode === "live") {
+    const g = r.querySelector("#m8gol");
+    if (g && g.classList.contains("on")) {
+     const ab = (g.textContent || "").replace(/^GOL!\s*/, "").trim(), s = m.t.findIndex(i => T[i].s === ab);
+     return my === undefined || s < 0 || s === my ? "gol" : "kalah"
+    }
+   }
+  } catch (e) { fail(e) }
+  return "biasa"
+ };
+ const setImg = (box, k) => {
+  let im = box.querySelector(":scope>img.m8art");
+  if (!im) { im = document.createElement("img"); im.className = "m8art"; im.alt = ""; im.setAttribute("aria-hidden", "true"); im.decoding = "async"; box.insertBefore(im, box.firstChild) }
+  if (im.dataset.k !== k) { im.dataset.k = k; im.src = D.base + k + ".webp" + D.ver; D.swaps++ }
+  if (!box.classList.contains("art")) box.classList.add("art")
+ };
+ const strip = (r, sc, p) => {
+  const ids = (p.comp || []).filter(Boolean), key = ids.join(","), old = r.querySelector(".m8with");
+  if (!ids.length) { if (old) old.remove(); return }
+  if (old && old.dataset.k === key) return;
+  if (old) old.remove();
+  let h = "";
+  for (const id of ids) {
+   let nm = id, f = "";
+   try { const d = nbDef(id); nm = String(d.name).split(" ")[0]; f = portrait(nbAp(id), d.stage || "adult", "thumb", "casual", "m9" + id) } catch (e) { }
+   h += `<span class="wi"><span class="av pt">${f}</span>${esc(nm)}</span>`
+  }
+  const d2 = document.createElement("div"); d2.className = "m8with"; d2.dataset.k = key; d2.innerHTML = `<span>Bersama:</span>${h}`; sc.insertAdjacentElement("afterend", d2)
+ };
+ const undo = r => {
+  for (const b of r.querySelectorAll(".m8sc.art,.m8bn.art")) { b.classList.remove("art"); const i = b.querySelector(":scope>img.m8art"); if (i) i.remove() }
+  const w = r.querySelector(".m8with"); if (w) w.remove()
+ };
+ let busy = false;
+ const sync = () => {
+  if (busy) return; busy = true;
+  try {
+   const r = document.getElementById("hfm780"); if (!r || r.hidden) return;
+   const p = M0.state(); if (!p) return;
+   if (!artOn()) { undo(r); return }
+   css();
+   const sc = r.querySelector(".m8sc"), bn = r.querySelector(".m8bn");
+   if (!sc && !bn) return;
+   load("biasa");
+   if (!D.loaded.biasa) { if (D.bad.biasa) undo(r); return }   /* gambar belum sampai: lukisan kod kekal; gagal: lukisan kod hf231 */
+   if (p.mode !== "pre") { load("gol"); load("kalah") }
+   if (sc) {
+    let k = chooseKey(p, r); if (!D.loaded[k]) k = "biasa";
+    setImg(sc, k); strip(r, sc, p); D.applied++
+   }
+   if (bn) { setImg(bn, "biasa"); D.applied++ }
+  } catch (e) { fail(e) } finally { busy = false }
+ };
+ D.sync = sync; D.reset = () => { for (const k of KEYS) { delete IMG[k]; delete D.loaded[k]; delete D.bad[k] } try { const r = document.getElementById("hfm780"); if (r) undo(r) } catch (e) { fail(e) } };   /* untuk ujian: lupakan gambar dimuat / gagal */
+ let ob = null;
+ const attach = () => {
+  const r = document.getElementById("hfm780"); if (!r || ob) return !!ob;
+  ob = new MutationObserver(() => { try { if (!busy) sync() } catch (e) { fail(e) } });
+  ob.observe(r, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden"] });
+  return true
+ };
+ /* #hfm780 dibuat oleh §780 bila panel dibuka pertama kali: tunggu ia muncul, kemudian perhatikan ia */
+ if (!attach()) {
+  const bo = new MutationObserver(() => { try { if (attach()) { bo.disconnect(); sync() } } catch (e) { fail(e) } });
+  bo.observe(document.body, { childList: true })
+ }
+ const open0 = M0.open; M0.open = function () { const r = open0.apply(this, arguments); try { attach(); sync() } catch (e) { fail(e) } return r };
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §790", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
