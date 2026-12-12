@@ -11718,7 +11718,7 @@ HF.PNT = PNT;   /* (hf160) the painted index, for the studio clients */
   } catch (e) { }
   return undefined
  };
- const pntPick = (a, stage, wear, apx) => {
+ const pntPick0 = (a, stage, wear, apx) => {
   if (!PNT.idx) return null;
   const w = wear || "casual", ap = apx || a.ap || {}, nm = nmOf(a, apx || a.ap);
   /* a look picked from the painted presets (ap.pnt) follows the person whatever their name; otherwise the painting goes by name */
@@ -11769,6 +11769,8 @@ HF.PNT = PNT;   /* (hf160) the painted index, for the studio clients */
   const tud = !hjOk(b), baju = b.wear !== w && !(w === "raya" && b.wear === "trad") && !(w === "school" && b.wear === "casual") || !sOk(b, w === "raya" && b.wear === "trad" ? tSty : sty) || (b.wear === "casual" && !dress(b));
   return { e: b, k: [baju ? "baju" : !hjOn(ap.hijab) && b.hair0 && b.hair0 !== ap.hair ? "rambut" : "", tud ? "tud" : ""].filter(Boolean).join(" ") }
  };
+ /* §830 (hf235): a man in a Koleksi baju Melayu is drawn on the painted baju Melayu sheet (hafiz-trad: long sleeves, cekak musang, matching trousers, sampin, songkok) instead of the casual sheet his look is nearest to */
+ const pntPick = (a, stage, wear, apx) => { const r = pntPick0(a, stage, wear, apx); const k = HF.kolSheet ? HF.kolSheet(apx || (a && a.ap), stage, wear) : null; return k && !(r && r.e && r.e.wear === "trad") ? { e: k, k: "" } : r };
  const pntFor = (a, stage, wear, apx) => { const r = pntPick(a, stage, wear, apx); return r ? r.e : null };
  HF.pntFor = pntFor;   /* for tests: whose painting someone gets */
  HF.pntPick = pntPick;
@@ -11794,7 +11796,7 @@ HF.PNT = PNT;   /* (hf160) the painted index, for the studio clients */
  const cutT = t => ["kurungmoden", "kurungkilau", "melayumoden", "kebayamoden", "abaya"].includes(t) ? "kurung" : ["tee", "polo", "croptop"].includes(t) ? "short" : t ? "long" : "";
  const AUTO = new Map();
  const done = e => !!(e.mask || e.mx);   /* skin and hair masks made (tools/hf/marks.py): colours can follow the person */
- const pntAuto = (a, stage, wear, ap) => {
+ const pntAuto0 = (a, stage, wear, ap) => {
   if (!PNT.idx || !ap || ap.photo || stage === "baby" || stage === "child" && !PNT.idx.some(e => e.stage === "child" && done(e)) || wear === "swim" || wear === "bridal") return null;
   try { if (regalRole(a, ap)) return null } catch (e) { }
   const sx = (ap.shape ?? .5) < .5 ? "f" : "m", hj = hjOn(ap.hijab), nm = nmOf(a, ap);
@@ -11833,17 +11835,19 @@ HF.PNT = PNT;   /* (hf160) the painted index, for the studio clients */
   const G = PNT.idx.filter(e => e.pid === base.pid && done(e) && hjOn(e.hijab0) === hj && (e.stage || "adult") === (base.stage || "adult"));
   return G.find(e => e.wear === w && e.hair0 === ap.hair) || G.find(e => e.wear === w) || G.find(e => e.wear === "casual" && e.hair0 === ap.hair) || base
  };
+ const pntAuto = (a, stage, wear, ap) => (HF.kolSheet && HF.kolSheet(ap, stage, wear)) || pntAuto0(a, stage, wear, ap);   /* §830 */
  HF.pntAuto = pntAuto;   /* for tests: which painting someone gets */
  /* (aduan #10, owner 26 Okt: "remove any trace lukisan lama dari game ini") the few people pntAuto leaves out (bridal and
     swimwear, royal dress, an age not painted) get the nearest painted body too: same sex, tudung or not, their age where
     painted, a baju kurung painting for dress-up days; their own colours are painted on as for everyone */
- const pntNear = (ap, stage, wear) => {
+ const pntNear0 = (ap, stage, wear) => {
   if (!PNT.idx || !ap || ap.photo || stage === "baby") return null;
   const sx = (ap.shape ?? .5) < .5 ? "f" : "m", hj = hjOn(ap.hijab), st = stage === "child" ? "child" : "adult";
   const L = PNT.idx.filter(e => done(e) && (e.sex || "f") === sx && (e.stage || "adult") === st && e.wear !== "sleep" && !ownFace(e));   /* a legend's face is hers alone (§83, §85) */
   const W = ["bridal", "raya", "trad"].includes(wear) ? "trad" : "casual";
   return L.find(e => e.wear === W && hjOn(e.hijab0) === hj) || L.find(e => e.wear === "casual" && hjOn(e.hijab0) === hj) || L.find(e => e.wear === "casual") || L[0] || null
  };
+ const pntNear = (ap, stage, wear) => (HF.kolSheet && HF.kolSheet(ap, stage, wear)) || pntNear0(ap, stage, wear);   /* §830 */
  HF.pntNear = pntNear;
  /* body sliders on painted people: the painting is redrawn in thin horizontal bands, each band widened or narrowed
     around the feet's centre line (head untouched): shoulders, chest, waist, hips and legs follow Height (already the
@@ -11953,9 +11957,17 @@ HF.PNT = PNT;   /* (hf160) the painted index, for the studio clients */
   /* (aduan #15) Kerja, Tradisional, Raya and Baju tidur: the colours of the clothes the game dresses them in, against the
      colours the sheet was painted in (its own outfit; none known: always recoloured from the painted tones) */
   if (k && k !== "casual" && k !== "school") { const c1 = clothOf(ap, wear); if (c1) { o = c1; p0 = e.ap0 ? (e._c0 = e._c0 || clothOf(e.ap0, e.wear === "raya" ? "trad" : e.wear) || {}) : {} } }
-  const t = /^#[0-9a-f]{6}$/i.test(o.topC || "") && o.topC !== p0.topC ? o.topC : null;
-  const b = /^#[0-9a-f]{6}$/i.test(o.botC || "") && o.botC !== p0.botC ? o.botC : null;
-  return [t, b]
+  let t = /^#[0-9a-f]{6}$/i.test(o.topC || "") && o.topC !== p0.topC ? o.topC : null;
+  let b = /^#[0-9a-f]{6}$/i.test(o.botC || "") && o.botC !== p0.botC ? o.botC : null;
+  /* §805 Atelier: a fabric / pattern on the top, the bottom or the tudung (ap.atl233 {T, B, H}); it is part of the cache key (join), and the garment is recoloured even when its colour is the painted one */
+  const AT = HF.atP && ap.atl233 && HF.atelier233 && HF.atelier233.on !== false ? HF.atP(ap, k, wear) : null;
+  const r2 = [t, b];
+  /* §830 Koleksi baju: layered decoration drawn in code over the garment's own mask (shawl, ribbon belt, collar, buttons, lace edge, folds, sampin) */
+  const KD = HF.kolDecoOf ? HF.kolDecoOf(ap, wear, e) : null;
+  if (AT) { if (AT[0] && !t && /^#[0-9a-f]{6}$/i.test(o.topC || "")) r2[0] = o.topC; if (AT[1] && !b && /^#[0-9a-f]{6}$/i.test(o.botC || "")) r2[1] = o.botC; r2.pat = AT }
+  if (KD) { if (!t && /^#[0-9a-f]{6}$/i.test(o.topC || "")) r2[0] = o.topC; if (!b && /^#[0-9a-f]{6}$/i.test(o.botC || "")) r2[1] = o.botC; r2.deco = KD.d }
+  if (AT || KD) { const kk = (AT ? "~" + AT.map(x => x ? x.key : "").join(".") : "") + (KD ? "^" + KD.key : ""); r2.join = function (sp) { return Array.prototype.join.call(this, sp) + kk } }
+  return r2
  }
 
  /* ---------- (13 Nov) colour-guided recolour: HF.colourGuided, default ON ----------
@@ -12073,7 +12085,8 @@ HF.PNT = PNT;   /* (hf160) the painted index, for the studio clients */
   const MU = HF.muOf && !noMk ? HF.muOf(ap, e) : null;   /* make-up items (ap.mu, section 22); without them the old fields draw as before */
   const mu = MU ? HF.muOn(MU) : noMk ? (ap.blush ?? 0) > .05 : !!(ap.lipstick || ap.liner || (ap.shadow && ap.shadow !== "none") || (ap.blush ?? 0) > .05);
   const [ct, cb] = cl || [null, null];
-  const recol = (skin && e.skin0 && skin !== e.skin0) || (hair && e.hair0c && hair !== e.hair0c) || !!(ct || cb);
+  const PTS = cl && cl.pat && HF.atA ? cl.pat : null, PTU = !!PTS && !!PTS[2] && (tud || hjOn(ap.hijab));   /* §805 */
+  const recol = (skin && e.skin0 && skin !== e.skin0) || (hair && e.hair0c && hair !== e.hair0c) || !!(ct || cb) || PTU || !!(cl && cl.deco);
   const fx = pntFace(e, ap);
   const TS = tud ? null : trimS(e, ap);   /* her painted tudung's lace or embroidery (a laid-on tudung brings its own: pntTud) */
   if (!recol && !((mu || fx) && fp) && !tud && !TS) return null;
@@ -12091,7 +12104,10 @@ HF.PNT = PNT;   /* (hf160) the painted index, for the studio clients */
   }
   if (recol && MD) {
    const D = g.getImageData(0, 0, w, h), M = MD, px = D.data;
-   const T = [rgbOf(skin), rgbOf(hair)], L0 = [lum(...rgbOf(e.skin0)), lum(...rgbOf(e.hair0c))], on = [skin !== e.skin0, hair !== e.hair0c];
+   let GFL = null; if (cl && cl.deco && e.file === "hafiz-trad.webp" && HF.kolGoldFlag) try { GFL = HF.kolGoldFlag(D, M, w, h) } catch (e2) { fail(e2) }   /* §830: seen on the painted pixels, before they are recoloured */
+   const T = [rgbOf(skin), rgbOf(hair)], L0 = [lum(...rgbOf(e.skin0)), lum(...rgbOf(e.hair0c))], on = [skin !== e.skin0, hair !== e.hair0c || PTU];
+   const RF = e.frames && e.frames["0"] && e.frames["0"].idle && e.frames["0"].idle[0], HR = RF && RF[3] > 40 ? RF[3] : h, TX = tu && tu.x || 0, TY = tu && tu.y || 0;   /* §805: the pattern's scale and place follow the whole frame, not the crop */
+   const atPx = (o, ci, i, q) => { const P = PTS && PTS[ci]; if (!P) return o; const p = i >> 2, r = HF.atA(P, p % w + TX, ((p / w) | 0) + TY, HR); let u = o; if (r[1] !== 1) u = [o[0] * r[1], o[1] * r[1], o[2] * r[1]]; if (r[0] > .01) { const pc = tone(P.rgb, q), a2 = r[0] * (P.o == null ? 1 : P.o); u = [u[0] + (pc[0] - u[0]) * a2, u[1] + (pc[1] - u[1]) * a2, u[2] + (pc[2] - u[2]) * a2] } return u };
    /* clothes (blue channel: 255 top, 128 bottom): the person's own colours, keeping the painted light and shade */
    const SW = on[0] ? skinW(T[0]) : 0;
    /* the painting's own colour on the skin (rosy cheeks, lips, warm shade) is kept: each pixel's hue against the painted
@@ -12167,24 +12183,30 @@ HF.PNT = PNT;   /* (hf160) the painted index, for the studio clients */
      const cap = k ? 1.7 : 1.45 - Math.max(0, lum(...T[k]) - 170) / 200;
      let q = Math.min(cap, lum(px[i], px[i + 1], px[i + 2]) / (L0[k] || 1));
      if (!k && QB) { const ql = QB[i >> 2], gw = WG * Math.min(1, Math.max(0, (M[i] - 150) / 100)); if (ql > .08 && gw > .01 && q < ql) q = ql * Math.pow(q / ql, 1 + gw) }   /* (the lines and shade only, deeper; on the skin itself, not the soft edge round the glasses' rims) */
-     const o = k ? (aw && !CGM ? cgHue(px, i, T[1], L0[1], CGR[1]) : aw && CL[1] ? tone(T[1], Math.min(cap, lum(px[i], px[i + 1], px[i + 2]) / CL[1])) : tone(T[k], q)) : skinTone(T[0], q, SW);   /* a light skin: softer highlights, warm shade */
+     let o = k ? (aw && !CGM ? cgHue(px, i, T[1], L0[1], CGR[1]) : aw && CL[1] ? tone(T[1], Math.min(cap, lum(px[i], px[i + 1], px[i + 2]) / CL[1])) : tone(T[k], q)) : skinTone(T[0], q, SW);
+     if (k && PTU) o = atPx(o, 2, i, aw && CL[1] ? Math.min(cap, lum(px[i], px[i + 1], px[i + 2]) / CL[1]) : q);   /* a light skin: softer highlights, warm shade */
      if (!k) { const lp = lum(px[i], px[i + 1], px[i + 2]); if (lp > 30) { const lo = lum(o[0], o[1], o[2]); for (let j = 0; j < 3; j++) o[j] *= 1 + .85 * (Math.max(.8, Math.min(1.25, px[i + j] / lp / S0n[j])) - 1); const f = lo / (lum(o[0], o[1], o[2]) || 1); for (let j = 0; j < 3; j++) o[j] = Math.min(255, o[j] * f) } }
      for (let j = 0; j < 3; j++) px[i + j] += (o[j] - px[i + j]) * a
     }
     if (aw) {
      for (let c = 0; c < 2; c++) {
       const a = aw[2 + c]; if (a < .02 || !TC[c]) continue;
-      const o = CGM && CL[2 + c] ? tone(TC[c], Math.min(1.7, lum(px[i], px[i + 1], px[i + 2]) / CL[2 + c])) : cgHue(px, i, TC[c], LC[c], CGR[2 + c]);
+      let o = CGM && CL[2 + c] ? tone(TC[c], Math.min(1.7, lum(px[i], px[i + 1], px[i + 2]) / CL[2 + c])) : cgHue(px, i, TC[c], LC[c], CGR[2 + c]);
+      if (PTS && PTS[c]) o = atPx(o, c, i, CGM && CL[2 + c] ? Math.min(1.7, lum(px[i], px[i + 1], px[i + 2]) / CL[2 + c]) : 1);
       for (let j = 0; j < 3; j++) px[i + j] += (o[j] - px[i + j]) * a
      }
      continue
     }
     const bv = M[i + 2], c = bv > 190 ? 0 : bv > 70 ? 1 : -1;
     if (c >= 0 && TC[c]) {
-     const o = tone(TC[c], Math.min(1.6, lum(px[i], px[i + 1], px[i + 2]) / (LC[c] || 1)));
+     let o = tone(TC[c], Math.min(1.6, lum(px[i], px[i + 1], px[i + 2]) / (LC[c] || 1)));
+     if (PTS && PTS[c]) o = atPx(o, c, i, Math.min(1.6, lum(px[i], px[i + 1], px[i + 2]) / (LC[c] || 1)));
      for (let j = 0; j < 3; j++) px[i + j] = o[j]
     }
    }
+   if (cl && cl.deco && e.file === "hafiz-trad.webp" && HF.kolSoft) try { HF.kolSoft(D, M, w, h) } catch (e2) { fail(e2) }   /* §830: the painted light's hard-edged blocks on the cloth, softened */
+   if (cl && cl.deco && e.file === "hafiz-trad.webp" && HF.kolGold) try { HF.kolGold(D, M, w, h, GFL) } catch (e2) { fail(e2) }   /* §830: the painted sampin's gold corner and pouch are put in the garment's colour */
+   if (cl && cl.deco && HF.kolDeco) try { HF.kolDeco(D, M, AW, w, h, cl.deco, HR, { face: !!fp, sit: HF.kolSit ? HF.kolSit(e, f) : false }) } catch (e2) { fail(e2) }   /* §830 */
    g.putImageData(D, 0, 0)
   }
   if (fx && fp) pntFaceDraw(g, c, fp, fx, ap);
@@ -12961,6 +12983,7 @@ HF.PNT = PNT;   /* (hf160) the painted index, for the studio clients */
     } else frame = build();
     a._pok = frame.ready;
     const { sim, sf, warp: wp, f: shown } = frame;
+    try { if (HF.atelier233 && HF.atelier233.on !== false && ctx.canvas && ctx.canvas.classList && ctx.canvas.classList.contains("cacbody")) ctx.imageSmoothingQuality = "high" } catch (e3) { }   /* §805: the creator's preview shrinks the painted frame smoothly (pattern edges did stair-step) */
     if (FX) {   /* the curse's grey: made on a small canvas (the canvas filter is not on every iPhone) */
      const g2 = wp ? greyOf(wp, 0, 0, wp.width, wp.height, FX[0]) : greyOf(sim, sf[0], sf[1], sf[2], sf[3], FX[0]);
      if (wp) ctx.drawImage(g2, wp.ox * s, f[5] * s, wp.width * s, wp.height * s); else ctx.drawImage(g2, f[4] * s, f[5] * s, f[2] * s, f[3] * s)
@@ -17917,7 +17940,7 @@ ${P} .famstrip .acts .floors button{white-space:nowrap;height:30px!important;min
     const ci = ciFor(a), cap = capFor(a, ci), fc = f.querySelector("figcaption");
     if (fc && cap !== a.t && fc.firstChild && fc.firstChild.nodeType === 3) fc.firstChild.textContent = `${a.ic} ${cap}`;
     if (a.img || !ci || f.querySelector("img")) return;
-    const ph = f.firstElementChild; if (ph && ph.tagName === "DIV") ph.outerHTML = `<img class="hfdhci" src="img/cutin/${encodeURIComponent(ci)}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()">`
+    const ph = f.firstElementChild; if (ph && ph.tagName === "DIV") ph.outerHTML = `<img class="hfdhci" src="img/cutin/${encodeURIComponent(ci)}.webp" alt="" decoding="async" onerror="this.remove()">`
    })
   };
   { const oa = openAlbum; openAlbum = function () { const r = oa.apply(this, arguments); try { paintAlbum() } catch (e) { fail(e) } return r } }
@@ -22918,6 +22941,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf178", "12 Dis 2026", ["🎨 Studio Watak baharu: tab, kad bergambar, undur/ulang, zum, umur, warna, solek (3 gaya) dan pakaian sopan", "🧵 Atelier: reka atasan, gaun, seluar/skirt dan tudung dengan fabrik dan corak, simpan reka bentuk", "👗 Koleksi Baju: 52 pakaian untuk semua watak dan pose, baju Melayu lukisan tangan, butang Tukar baju di Keluarga", "🏪 Diorama lukisan tangan untuk Kedai Runcit, Stesen LRT dan Pasar Malam"]],
    ["hf177", "11 Dis 2026", ["☕ Menu mamak halal: teh tarik, roti canai, nasi lemak bungkus dan lain-lain, dengan harga dan kesan pada lapar, tenaga dan mood", "⚽ Lepak mamak tengok bola: TV besar, jiran bersorak, pilih pasukan, mood naik bila menang", "🎨 Diorama lukisan tangan untuk kedai mamak"]],
    ["hf176", "10 Dis 2026", ["🛋️ Rumah Kampung 3D: butang Susun ikut pelan 3D tidak lagi menggandakan perabot (ada pilihan Kekalkan perabot saya)", "🗺️ Peta: siang dan malam kini sama di seluruh peta, senja dan subuh berubah perlahan", "🎭 Drama Puteri & Rakyat Biasa tidak lagi berhenti senyap bila watak utama sudah tiada"]],
    ["hf175", "9 Dis 2026", ["📱 Paparan iPhone dibaiki: halaman kini diterbitkan dengan tetapan skrin telefon yang betul, jadi permainan tidak lagi mengecil di iPhone"]],
@@ -28203,6 +28227,7 @@ ${R.telTx ? `<p class="tel ok">${esc(R.telTx)}</p>` : ""}<div class="ksum"><span
   };
   HF.styAlias = (e, s2) => isLeg(e) && !!s2 && !!e.ap0 && !!e.ap0.trad && e.ap0.trad.style === s2;
   HF.lookKeep = (e, ap) => {
+   if (ap && HF.kolSheet && e && e.file === "hafiz-trad.webp" && HF.kolSheet(ap, e.stage || "adult", ap.wear) === e) return 2;   /* §830: the painted songkok is in the hair mask: the painted hair colour stays under it */
    if (!isLeg(e) || !e.ap0 || !ap) return 0;
    const own = k => !!ap[k] && (ap[k] === e.ap0[k] || !!(e.ap0b && ap[k] === e.ap0b[k]));
    return (own("skin") ? 1 : 0) | ((e.hijab0 && e.hijab0 !== "none" ? own("hijabColor") : own("hairColor") && (!ap.hijab || ap.hijab === "none" || (!!e.ap0b && ap.hijab === e.ap0b.hijab))) ? 2 : 0)
@@ -32088,7 +32113,7 @@ try {
  HF.kedaiArt = HF.kedaiArt || {};
  /* the owner-approved shop paintings (13 Nov; repainted 14 Nov by art-fix: t-cetakan-karipap, t-penyepit, u-wap, p-kapit-baked, p-dodol-gosong, t-acuan, p-kapit-gosong, p-almond-gosong): img-src/kedai/<key>.webp packed by tools/hf/kedaipek.py; left on the emoji: t-cetakan-karipap, t-penyepit, u-wap. p-pau, p-tart, p-makmur: semak dengan rk-budaya */
  for (const k in (KEDAI_ATLAS && KEDAI_ATLAS.k) || {}) if (!HF.kedaiArt[k]) Object.defineProperty(HF.kedaiArt, k, { configurable: true, enumerable: true, get: () => KA.url(k) || undefined, set(v) { Object.defineProperty(HF.kedaiArt, k, { value: v, writable: true, configurable: true, enumerable: true }) } });
- const art = (k, fb) => { const u = HF.kedaiArt && HF.kedaiArt[k]; return u ? `<img class="kda" src="${esc(u)}" alt="" loading="lazy" decoding="async" data-f="${esc(fb)}" onerror="this.replaceWith(document.createTextNode(this.dataset.f))">` : fb };
+ const art = (k, fb) => { const u = HF.kedaiArt && HF.kedaiArt[k]; return u ? `<img class="kda" src="${esc(u)}" alt="" decoding="async" data-f="${esc(fb)}" onerror="this.replaceWith(document.createTextNode(this.dataset.f))">` : fb };
  const slug = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
  const TYPES = {
   kedaikek: { i: "🎂", nm: "Kedai Kek & Roti", modal: 120, prod: ["kek", "roti", "cupcake", "donut", "gulung", "tart"], walk: [9, 18], ord: 3, sub: "Buka 9 pagi–6 petang; pelanggan singgah & tempahan kek" },
@@ -34193,7 +34218,7 @@ try {
 
  /* ---- the new kampung painting is the kampung house's card in "Pilih rumah" / "Tukar rumah" (img/rumah/kampung.webp; the old
     cutaway with its room chips stays under it; the picture is dropped if it does not load) ---- */
- HF.k2hero = () => `<img class="k2hero" src="img/rumah/kampung.webp" alt="Rumah kampung" loading="lazy" decoding="async" onerror="this.remove()">`;
+ HF.k2hero = () => `<img class="k2hero" src="img/rumah/kampung.webp" alt="Rumah kampung" decoding="async" onerror="this.remove()">`;
  document.head.insertAdjacentHTML("beforeend", `<style>#hfrumah .k2hero{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin:0 0 8px;border:1px solid #e3d5bd;background:#e8f0d8}</style>`);
  try {
   const gb = GUIDE.find(g2 => g2[0] === "bina");
@@ -40158,7 +40183,7 @@ try {
   document.head.appendChild(st) }
  const rxWho = () => ({ x: 0, y: 0, path: [], id: "cac-prev", name: cac && cac.name });
  /* the painting a creator look is drawn from in this wear (as drawPerson picks it), with pntPick's answer (its k: what is borrowed) */
- const rxE = (ap, wear) => {
+ const rxE = HF.rxE = (ap, wear) => {
   const st = (cac && cac.stage) || "adult", a = rxWho();
   let wn = wear; try { if (regalRole(a, ap)) wn = "trad" } catch (e) { }
   const r = pntPick(a, st, wear, ap);
@@ -52349,7 +52374,7 @@ try {
     if (!m) return out;
     const fem = /Wanita/.test(m[1]), mine = /#5aa07a/.test(m[2]), nm = fem ? "Seri Melur" : "Seri Murni", f = fem ? "wanita" : "lelaki";
     const css = `<style>#hfrumah .sw .pbd{position:relative;flex:1.45;min-width:0;background:${fem ? "#e6f0d8" : "#e3efdc"}}#hfrumah .sw .pbd img{width:100%;height:100%;object-fit:cover;display:block}#hfrumah .sw .pbd b{position:absolute;left:6px;top:6px;padding:2px 8px;border-radius:9px;background:rgba(255,255,255,.92);border:1.5px solid ${fem ? "#7a5a8c" : "#3f6f8f"};color:${fem ? "#5b3f6b" : "#2f566f"};font:800 11px/1.3 system-ui}#hfrumah .sw .pbd i{position:absolute;left:6px;bottom:6px;padding:1px 7px;border-radius:9px;background:#2c6b4a;color:#fff;font:700 10.5px/1.4 system-ui;font-style:normal}</style>`;
-    const pic = `<div class="pbd"><img src="img/pv/pilih-sewa-${f}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"><b>${nm}</b>${mine ? `<i>Bilik anda</i>` : ""}</div>`;
+    const pic = `<div class="pbd"><img src="img/pv/pilih-sewa-${f}.webp" alt="" decoding="async" onerror="this.remove()"><b>${nm}</b>${mine ? `<i>Bilik anda</i>` : ""}</div>`;
     return css + out.replace(m[0], `<div class="sw" role="img" aria-label="Bangunan bilik sewa ${m[1]}">${pic}`)
    } catch (e) { fail(e) }
    return out
@@ -52841,12 +52866,12 @@ try {
  const cardShell = v => {
   const st = v.st, d = v.def, im = d.img ? d.img(st, v.ctx) : "perpustakaan";
   return `<div class="rku-card" data-rku-kind="${v.kind}"><div><button type="button" class="btn" data-uk="back">‹ Kembali</button></div>
-  <img class="rku-img" src="${IMGD}${im}.webp" alt="${esc(d.alt || d.title)}, lukisan cat air" loading="lazy" decoding="async" width="640" height="480">
+  <img class="rku-img" src="${IMGD}${im}.webp" alt="${esc(d.alt || d.title)}, lukisan cat air" decoding="async" width="640" height="480">
   <h3>${esc(typeof d.title === "function" ? d.title(st, v.ctx) : d.title)}</h3>${d.render(st, v.ctx)}
   <div class="rku-foot"><button type="button" class="btn" data-uk="skip">Langkau</button></div></div>`
  };
  const resShell = v => { const r = v.res, im = v.def.img ? v.def.img(v.st, v.ctx) : "perpustakaan";
-  return `<div class="rku-card rku-res" data-rku-kind="${v.kind}" data-rku-res="1"><img class="rku-img" src="${IMGD}${im}.webp" alt="" loading="lazy" decoding="async" width="640" height="480"><h3>${esc(r.title)}</h3>
+  return `<div class="rku-card rku-res" data-rku-kind="${v.kind}" data-rku-res="1"><img class="rku-img" src="${IMGD}${im}.webp" alt="" decoding="async" width="640" height="480"><h3>${esc(r.title)}</h3>
   ${r.skipped ? '<p class="rku-skipped">Dilangkau · hasil purata, tiada bonus, tiada penalti besar.</p>' : ""}${r.lines && r.lines.length ? `<ul>${r.lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}
   <button type="button" class="btn pri" data-uk="done" style="min-height:48px">Teruskan</button></div>` };
  const draw = () => {
@@ -57220,5 +57245,1462 @@ try {
  }
  const open0 = M0.open; M0.open = function () { const r = open0.apply(this, arguments); try { attach(); sync() } catch (e) { fail(e) } return r };
 } catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §790", e) } catch (e2) { } }
+
+/* ---------- §800. hf233 "Studio Watak" (owner: the character screen of another game, as a reference only; the same kind of studio for Rumah Kita).
+   The creator (Ubah rupa, openCAC / renderCAC) stays the one place that keeps the data: every choice is still written to cac.ap and saved by "Simpan rupa" exactly as before
+   (no new save field; an old save opens as it did). §800 only dresses the creator as ONE page that is neat at 390 px: the preview on top with Undur / Ulang and Zum + / -,
+   an icon bar of tabs at the bottom (Gaya, Wajah, Mata, Bibir, Badan, Rambut, Pakaian; later sections add Umur, Solek, Aksesori), a row of sub-tabs inside each tab
+   (a tab's own controls are sorted into them by what they change: Bentuk muka, Kulit, Hidung, Kening ...), picture cards for the face shapes / eyes / brows / noses / lips
+   (small drawings made in code, not new paintings) and for the hair styles (the game's own drawn head), and every slider gets its number (0-100), its two end labels and its own
+   "Set semula". The painted Teman keep what they always had: a painted sheet cannot be bent, so the options that would not change the painting stay hidden (§131) and the page
+   says so; nothing here pretends to make a 3D face. Bendera RKHF.studio233 = { on }; on = false: the creator exactly as before (tabs, chips, no sub-tabs).
+   Tests: tools/qa/scenes/studio233.mjs. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const ST = HF.studio233 = { on: (() => { try { return localStorage.getItem("rkhf_studio233") !== "0" } catch (e) { return true } })(), n: 0, hist: 60, cards: true, tabs: [], kinds: {} };
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §800", e) } catch (x) { } };
+ const live = () => { try { return ST.on !== false && typeof cac !== "undefined" && !!cac && !!cac.ap } catch (e) { return false } };
+ const esc8 = s => String(s == null ? "" : s).replace(/[<>&"]/g, ch => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[ch]);
+ /* the tabs: k key, ic icon, l label, base = the creator's own tab (cac.tab) whose controls it shows, ct = keeps the old data-ct attribute (the 7 old buttons),
+    subs = [key, label, [what a block changes]]: "p:x" a choice, "pr:x" a slider, "pt:x" a switch, "mu:x" a make-up item, tokens ending in * are prefixes;
+    skip = blocks that belong to another tab with the same base */
+ ST.tabs = [
+  { k: "gaya", ic: "✨", l: "Gaya", base: "looks", ct: "looks" },
+  { k: "wajah", ic: "🙂", l: "Wajah", base: "face", ct: "face", skip: ["mul", "mu:*", "sed"], subs: [
+   ["bentuk", "Bentuk muka", ["p:face", "pr:jaw"]],
+   ["kulit", "Kulit", ["p:skin", "pc:skin", "pr:blush", "pt:freckles", "pt:mark"]]] },
+  { k: "mata", ic: "👁️", l: "Mata", base: "eyes", ct: "eyes", subs: [
+   ["bentukmata", "Bentuk mata", ["p:eye", "pr:eyeSize", "pr:eyeGap", "p:pupil"]],
+   ["warnamata", "Warna mata", ["p:eyeColor"]],
+   ["kening", "Kening", ["p:brow", "pr:browW"]],
+   ["bulu", "Bulu mata", ["pr:lashes", "pt:liner", "pt:cateye", "pt:glitter", "p:shadow"]]] },
+  { k: "bibir", ic: "👄", l: "Bibir", base: "mouth", ct: "mouth", subs: [
+   ["hidung", "Hidung", ["p:nose", "pr:noseSize"]],
+   ["bibir", "Bibir", ["p:lips", "p:mouthSt", "pr:mouthW", "pt:lipstick", "p:lipColor"]],
+   ["ekspresi", "Ekspresi", ["pr:smile"]],
+   ["janggut", "Misai & janggut", ["p:facial"]]] },
+  { k: "badan", ic: "🧍", l: "Badan", base: "body", ct: "body", note: "Semua saiz dan bentuk badan diterima dengan hormat. Pilih yang paling serupa dengan anda.", subs: [
+   ["jenis", "Jenis badan", ["p:btype"]],
+   ["saiz", "Tinggi & saiz", ["pr:height", "pr:build"]],
+   ["bentukb", "Bentuk", ["pr:shape", "pr:chest"]]] },
+  { k: "solek", ic: "💄", l: "Solek", base: "face", skip: ["p:*", "pr:*", "pt:*", "pc:*", "foto", "preset", "crop", "sed"], empty: "Solek untuk watak perempuan, dari remaja ke atas.", subs: [
+   ["gayasolek", "Gaya solek", ["mul"]],
+   ["bibirsolek", "Bibir", ["mu:lip", "mu:lipFin", "mu:lipA", "mu:lipLine"]],
+   ["pipisolek", "Pipi", ["mu:blCol", "mu:bl", "mu:blPos"]],
+   ["matasolek", "Mata", ["mu:sh", "mu:shA", "mu:lin", "mu:lash"]],
+   ["kilausolek", "Kilau", ["mu:hi", "mu:ct"]]] },
+  { k: "rambut", ic: "💇", l: "Rambut", base: "hair", ct: "hair", skip: ["p:glasses", "p:hat", "pt:*"], subs: [
+   ["gayar", "Gaya rambut", ["p:hair"]],
+   ["warnar", "Warna", ["p:hairColor", "pc:hairColor"]],
+   ["tudung", "Tudung", ["p:hijab*"]]] },
+  { k: "pakaian", ic: "👗", l: "Pakaian", base: "outfit", ct: "outfit", subs: [
+   ["pakai", "Dipakai", ["p:wear"]],
+   ["atasan", "Baju", ["p:casual.top*", "p:casual.pat", "p:work*", "p:trad*", "p:sleep*"]],
+   ["bawah", "Bawahan", ["p:casual.bottom", "p:casual.botC"]],
+   ["kasut", "Kasut & beg", ["p:casual.shoe", "p:casual.bag", "p:casual.hacc", "p:casual.accM"]],
+   ["raya", "Raya", ["sed"]],
+   ["reka", "Reka", [], "own"]] },
+  { k: "aksesori", ic: "👓", l: "Aksesori", base: "hair", skip: ["p:hair", "p:hairColor", "pc:hairColor", "p:hijab*"], subs: [
+   ["cermin", "Cermin mata", ["p:glasses"]],
+   ["topi", "Topi", ["p:hat"]],
+   ["perhiasan", "Perhiasan", ["pt:*"]]] }
+ ];
+ /* a later section adds a tab: ST.addTab(def, afterKey) */
+ ST.addTab = (d, after) => { if (ST.tabs.some(t => t.k === d.k)) return; const i = ST.tabs.findIndex(t => t.k === after); if (i < 0) ST.tabs.push(d); else ST.tabs.splice(i + 1, 0, d) };
+ const tabOf = k => ST.tabs.find(t => t.k === k);
+ /* which top tab is showing: the one the creator's own cac.tab belongs to, unless cac.st names one on that same base */
+ const curTab = () => { const t = tabOf(cac.st); if (t && (t.base === cac.tab || t.virt)) return t; const b = ST.tabs.find(x => x.base === cac.tab && !x.virt); return b || ST.tabs[0] };
+
+ /* ---- what a block of the pane changes (its key) ---- */
+ const KEYQ = "[data-p],[data-pr],[data-pt],[data-pc],[data-mul],[data-mui],[data-mur],[data-muc],[data-sed],[data-sedauto],[data-kadraya],[data-preset],[data-crop],[data-rmphoto],[data-aipic]";
+ const keyOf = el => {
+  const a = el.matches && el.matches(KEYQ) ? el : el.querySelector && el.querySelector(KEYQ); if (!a) return null;
+  const d = a.dataset;
+  if (d.p != null) return "p:" + d.p; if (d.pr != null) return "pr:" + d.pr; if (d.pt != null) return "pt:" + d.pt; if (d.pc != null) return "pc:" + d.pc;
+  if (d.mul != null) return "mul"; if (d.mui != null) return "mu:" + d.mui; if (d.mur != null) return "mu:" + d.mur; if (d.muc != null) return "mu:" + d.muc;
+  if (d.sed != null || d.sedauto != null || d.kadraya != null) return "sed";
+  if (d.preset != null) return "preset"; return "foto"
+ };
+ const hit = (tok, key) => tok.endsWith("*") ? key.startsWith(tok.slice(0, -1)) : tok === key;
+ const anyHit = (toks, key) => !!toks && toks.some(t => hit(t, key));
+
+ /* ---- picture cards (small drawings in code; viewBox 48 x 48, drawn in the text colour) ---- */
+ const S = (b, o) => `<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"${o || ""}>${b}</svg>`;
+ const iris = `<circle cx="24" cy="25" r="5" fill="currentColor" stroke="none"/>`;
+ ST.icons = {
+  face: { oval: S(`<ellipse cx="24" cy="25" rx="13" ry="18"/>`), round: S(`<circle cx="24" cy="25" r="16"/>`), square: S(`<path d="M10 13Q10 8 16 8H32Q38 8 38 13V29Q38 42 24 44Q10 42 10 29Z"/>`), heart: S(`<path d="M9 15Q24 3 39 15Q38 30 24 44Q10 30 9 15Z"/>`), long: S(`<ellipse cx="24" cy="25" rx="10.5" ry="20"/>`) },
+  eye: { almond: S(`<path d="M5 27Q24 9 43 27Q24 37 5 27Z"/>${iris}`), round: S(`<circle cx="24" cy="25" r="13"/>${iris}`), monolid: S(`<path d="M5 25Q24 18 43 25Q24 33 5 25Z"/><circle cx="24" cy="25" r="3.6" fill="currentColor" stroke="none"/>`), hooded: S(`<path d="M5 20Q24 10 43 20"/><path d="M8 28Q24 20 40 28Q24 35 8 28Z"/><circle cx="24" cy="27.5" r="3.4" fill="currentColor" stroke="none"/>`) },
+  brow: { soft: S(`<path d="M6 31Q24 19 42 29" stroke-width="4"/>`), straight: S(`<path d="M6 28H42" stroke-width="4"/>`), arched: S(`<path d="M6 33Q22 9 42 31" stroke-width="3.6"/>`), thick: S(`<path d="M6 29Q24 19 42 29" stroke-width="8"/>`) },
+  nose: { small: S(`<path d="M24 8Q23 26 20 30Q24 34 28 30"/>`), button: S(`<path d="M24 8V22"/><circle cx="24" cy="29" r="6.5"/>`), wide: S(`<path d="M24 8V26"/><path d="M11 31Q24 41 37 31"/><path d="M15 29Q13 33 17 33M33 29Q35 33 31 33"/>`), long: S(`<path d="M24 4V34"/><path d="M18 37Q24 43 30 37"/>`) },
+  lips: { thin: S(`<path d="M7 25Q24 19 41 25Q24 29 7 25Z" fill="currentColor" fill-opacity=".35"/>`), full: S(`<path d="M7 24Q16 14 24 19Q32 14 41 24Q24 41 7 24Z" fill="currentColor" fill-opacity=".35"/>`), bow: S(`<path d="M7 26Q18 12 24 21Q30 12 41 26Q24 36 7 26Z" fill="currentColor" fill-opacity=".35"/>`) }
+ };
+ /* (path -> a function (value, label, chip) -> html of the picture; later sections add more) */
+ ST.kinds["face"] = v => ST.icons.face[v]; ST.kinds["eye"] = v => ST.icons.eye[v]; ST.kinds["brow"] = v => ST.icons.brow[v];
+ ST.kinds["nose"] = v => ST.icons.nose[v]; ST.kinds["lips"] = v => ST.icons.lips[v];
+ let uid8 = 0; ST.own = ST.own || {};
+ const headThumb = (mod, stage) => { try { const ap = Object.assign({}, cac.ap, mod); return portrait(ap, stage || cac.stage || "adult", "head", "casual", "stc" + (++uid8)) } catch (e) { fail(e); return "" } };
+ /* body types: a small figure drawn from the game's own multipliers [shoulder, waist, hip, leg] (RKShape.types / typesM) */
+ ST.kinds["btype"] = v => {
+  const R = window.RKShape || {}, m = (R.types && R.types[v]) || (R.typesM && R.typesM[v]) || [1, 1, 1, 1];
+  const sh = 11 * m[0], wa = 7.4 * m[1], hp = 9.6 * m[2], c = 24, f = x => x.toFixed(1);
+  return S(`<circle cx="24" cy="6" r="4.6"/><path d="M${f(c - sh)} 13C${f(c - sh)} 20 ${f(c - wa)} 21 ${f(c - wa)} 28C${f(c - wa)} 33 ${f(c - hp)} 34 ${f(c - hp)} 45H${f(c + hp)}C${f(c + hp)} 34 ${f(c + wa)} 33 ${f(c + wa)} 28C${f(c + wa)} 21 ${f(c + sh)} 20 ${f(c + sh)} 13Z" fill="currentColor" fill-opacity=".25"/>`)
+ };
+ /* hair: the game's own drawn head with that hair style (not for a painted Teman: her hair gallery is not shown then) */
+ ST.kinds["hair"] = v => headThumb({ hair: v, hijab: "none", hat: "none" });
+
+ /* the picture appears when the card scrolls into view (a long gallery is not all drawn at once) */
+ let io8 = null;
+ const fill = el => {
+  try {
+   const slot = el.querySelector(".st-ic"); if (!slot || slot.dataset.done) return; slot.dataset.done = "1";
+   const f = ST.kinds[el.dataset.p]; if (!f) return; const h = f(el.dataset.v, el.textContent.trim(), el); if (h) slot.innerHTML = h
+  } catch (e) { fail(e) }
+ };
+ const watch = el => { try { if (!("IntersectionObserver" in window)) { fill(el); return } if (!io8) io8 = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { io8.unobserve(e.target); fill(e.target) } }, { rootMargin: "240px" }); io8.observe(el) } catch (e) { fill(el) } };
+ const cardify = pane => {
+  if (!ST.cards) return;
+  for (const ch of pane.querySelectorAll(".chips")) {
+   const bs = [...ch.querySelectorAll("button.chip[data-p]")]; if (!bs.length) continue;
+   const p = bs[0].dataset.p; if (!ST.kinds[p] || ch.classList.contains("st-cards")) continue;
+   ch.classList.add("st-cards");
+   for (const b of bs) {
+    if (b.querySelector(".st-ic")) continue;
+    const t = b.textContent.trim(); b.classList.add("st-card");
+    b.innerHTML = `<span class="st-ic" aria-hidden="true"></span><span class="st-nm">${esc8(t)}</span>`;
+    b.setAttribute("aria-label", t); watch(b)
+   }
+  }
+ };
+
+ /* ---- sliders: the number, the two end labels, "Set semula" ---- */
+ const baseOf = () => { if (!cac._base) { try { cac._base = JSON.parse(JSON.stringify(cac.ap, (k, v) => k === "photo" || k === "photoSrc" ? undefined : v)) } catch (e) { cac._base = {} } } return cac._base };
+ const MUD = { lipA: .5, shA: .4, bl: 0, lash: 0, hi: 0, ct: 0 };
+ const baseVal = r => {
+  if (r.dataset.mur) { const m = baseOf().mu; return m && m[r.dataset.mur] != null ? +m[r.dataset.mur] : (MUD[r.dataset.mur] || 0) }
+  const p = r.dataset.pr, b = getP(baseOf(), p); if (b != null) return +b;
+  try { const d = getP(defAp(), p); if (d != null) return +d } catch (e) { }
+  return .5
+ };
+ const shown = v => Math.round(+v * 100);
+ const dressSliders = pane => {
+  for (const r of pane.querySelectorAll('input[type=range][data-pr],input[type=range][data-mur]')) {
+   const c = r.closest(".ctl"); if (!c || c.querySelector(".st-rt")) continue;
+   const cl = c.querySelector(".cl"); if (!cl) continue;
+   const lab = cl.textContent.trim();
+   cl.classList.add("st-cl");
+   cl.insertAdjacentHTML("beforeend", `<span class="st-rt"><output class="st-v" aria-live="off">${shown(r.value)}</output><button type="button" class="st-rs" data-stact="rs" aria-label="Set semula: ${esc8(lab)}" title="Set semula">↺ <span>Set semula</span></button></span>`);
+   const ob = c.querySelector(".st-rs"); ob._r = r
+  }
+ };
+ document.addEventListener("input", ev => {
+  try {
+   const t = ev.target; if (!live() || !t || t.type !== "range" || !t.closest || !t.closest("#cac-pane")) return;
+   const c = t.closest(".ctl"), o = c && c.querySelector(".st-v"); if (o) o.textContent = shown(t.value);
+   clearTimeout(ST._sn); ST._sn = setTimeout(snap, 450)
+  } catch (e) { fail(e) }
+ }, true);
+ document.addEventListener("change", ev => { try { if (live() && ev.target && ev.target.closest && ev.target.closest("#cac-pane")) setTimeout(snap, 30) } catch (e) { fail(e) } }, true);
+ const resetOne = btn => {
+  const r = btn._r; if (!r || !r.isConnected) return;
+  const v = +baseVal(r).toFixed(2);
+  if (r.dataset.mur) HF.muItem(cac.ap, r.dataset.mur, v); else setP(cac.ap, r.dataset.pr, v);
+  r.value = v; const o = r.closest(".ctl").querySelector(".st-v"); if (o) o.textContent = shown(v);
+  cacPreview(); snap(); ST.resets = (ST.resets || 0) + 1
+ };
+
+ /* ---- undo / redo (the creator's own state: every look choice, slider, colour; the picture crop and the photo are not copied) ---- */
+ const snapStr = () => JSON.stringify({ ap: cac.ap, stage: cac.stage }, (k, v) => k === "photo" || k === "photoSrc" ? undefined : v);
+ const hist = () => cac._h || (cac._h = { a: [snapStr()], i: 0 });
+ const snap = () => {
+  try {
+   if (!live()) return; const H = hist(), s = snapStr(); if (s === H.a[H.i]) return;
+   H.a.length = H.i + 1; H.a.push(s); if (H.a.length > ST.hist) H.a.shift(); H.i = H.a.length - 1; barState()
+  } catch (e) { fail(e) }
+ };
+ ST.snap = snap;
+ const go = d => {
+  try {
+   const H = hist(); const j = H.i + d; if (j < 0 || j >= H.a.length) return;
+   const o = JSON.parse(H.a[j]); H.i = j; const ph = cac.ap.photo, ps = cac.ap.photoSrc;
+   cac.ap = Object.assign(o.ap, { photo: ph, photoSrc: ps }); if (o.stage) cac.stage = o.stage;
+   ST.undos = (ST.undos || 0) + 1; renderCAC()
+  } catch (e) { fail(e) }
+ };
+ const barState = () => {
+  try {
+   const H = cac && cac._h; const u = $("#cac [data-stact=undo]"), r = $("#cac [data-stact=redo]");
+   if (u) u.disabled = !H || H.i <= 0; if (r) r.disabled = !H || H.i >= H.a.length - 1;
+   const z = $("#cac .st-zv"); if (z) z.textContent = Math.round((cac._z || 1) * 100) + "%"
+  } catch (e) { }
+ };
+ const zoom = d => { const z = d === 0 ? 1 : Math.max(1, Math.min(2.6, +((cac._z || 1) + d).toFixed(2))); cac._z = z; const el = $("#cac"); if (el) el.style.setProperty("--stz", z); barState() };
+
+ /* ---- the page ---- */
+ const classify = (pane, tab) => {
+  const kids = []; const hasMu = !!(tab.subs || []).some(s => (s[2] || []).some(t => t.startsWith("mu:") || t === "mul"));
+  for (const el of pane.children) {
+   if (el.classList.contains("hfmu")) { if (hasMu) { for (const k of el.children) kids.push(k) } else el.dataset.stoff = "skip"; continue }
+   kids.push(el)
+  }
+  /* what the painting cannot show is hidden by §131 (class hfrx): it does not count here */
+  const out = kids.filter(el => !el.classList.contains("hfrx") && !el.classList.contains("st-note") && !el.classList.contains("st-empty")).map(el => ({ el, key: keyOf(el), kind: el.matches("p.hfrxh,p.note") ? "always" : el.matches("p.hint") ? "hint" : "other" }));
+  /* an unkeyed block goes with the next block that has a key (a heading with its controls); a hint with the one before it */
+  for (let i = 0; i < out.length; i++) {
+   const o = out[i]; if (o.key || o.kind === "always") continue;
+   if (o.kind === "hint") { let j = i - 1; while (j >= 0 && !out[j].key) j--; o.key = j >= 0 ? out[j].key : null; if (!o.key) o.kind = "always" }
+   else { let j = i + 1; while (j < out.length && !out[j].key) j++; o.key = j < out.length ? out[j].key : null; if (!o.key) { let j2 = i - 1; while (j2 >= 0 && !out[j2].key) j2--; o.key = j2 >= 0 ? out[j2].key : null } }
+  }
+  return out
+ };
+ /* sort the pane's blocks into the tab's sub-tabs; idempotent (it runs again when §131 hides or shows something later) */
+ const dressPane = (tab) => {
+  const el = $("#cac"), pane = $("#cac-pane"); if (!el || !pane) return;
+  const wasSubs = el.querySelector(".st-subs"); if (wasSubs) wasSubs.remove();
+  for (const x of pane.querySelectorAll(".st-empty,.st-why,.st-atl")) x.remove();
+  for (const x of pane.querySelectorAll("[data-stsub]")) { x.removeAttribute("data-stsub"); x.removeAttribute("data-stoff") }
+  for (const x of pane.querySelectorAll(".hfmu[data-stoff]")) x.removeAttribute("data-stoff");
+  const blocks = tab.virt ? [] : classify(pane, tab), subs = tab.subs || [];
+  const cnt = {};
+  for (const b of blocks) {
+   if (!b.key) { b.sub = null; continue }
+   if (anyHit(tab.skip, b.key)) { b.sub = "~"; continue }
+   let s = subs.find(x => anyHit(x[2], b.key)); if (!s && subs.length) s = subs[0]; b.sub = s ? s[0] : "*";
+   cnt[b.sub] = (cnt[b.sub] || 0) + 1
+  }
+  for (const s of subs) if (s[3] === "own" && ST.own && ST.own[s[0]] && ST.own[s[0]].ok()) cnt[s[0]] = 1;   /* a sub-tab the section itself fills (§805 Reka) */
+  for (const s of subs) if (s[3] === "own" && !cnt[s[0]] && ST.own && ST.own[s[0]] && ST.own[s[0]].note) { const n = ST.own[s[0]].note(); if (n) pane.insertAdjacentHTML("beforeend", `<p class="hint st-why st-atl-no" data-stsub="pakai">✂️ ${esc8(n)}</p>`) }
+  const shownSubs = subs.filter(s => cnt[s[0]]);
+  cac.sub = cac.sub || {}; let cur = cac.sub[tab.k];
+  if (!shownSubs.some(s => s[0] === cur)) cur = shownSubs.length ? shownSubs[0][0] : null;
+  cac.sub[tab.k] = cur;
+  if (shownSubs.length > 1) pane.insertAdjacentHTML("beforebegin", `<div class="st-subs" role="tablist" aria-label="${esc8(tab.l)}">${shownSubs.map(s => `<button type="button" role="tab" data-stsub="${s[0]}" aria-selected="${s[0] === cur}">${esc8(s[1])}</button>`).join("")}</div>`);
+  for (const b of blocks) b.el.dataset.stsub = b.sub || "";
+  for (const s of subs) if (s[3] === "own" && cnt[s[0]] && ST.own && ST.own[s[0]]) { try { const m = ST.own[s[0]].mount(pane); if (m) m.dataset.stsub = s[0] } catch (e) { fail(e) } }
+  applySub(pane, cur, shownSubs.length > 1);
+  const vis = blocks.some(b => b.sub && b.sub !== "~");
+  if (!tab.virt && !vis) pane.insertAdjacentHTML("beforeend", `<p class="hint st-empty">${esc8(tab.empty || "Tiada pilihan di tab ini untuk watak ini: lukisan tangan tidak boleh dibengkokkan. Cuba tab lain.")}</p>`);
+  if (tab.note && !pane.querySelector(".st-note")) pane.insertAdjacentHTML("afterbegin", `<p class="hint st-note">${esc8(tab.note)}</p>`);
+  { const hx = pane.querySelector("p.hfrxh");
+    if (hx && ["wajah", "mata", "bibir"].includes(tab.k) && !pane.querySelector(".st-why")) hx.insertAdjacentHTML("afterend", `<p class="hint st-why">Muka lukisan tangan tidak boleh dilebarkan atau disempitkan seperti model 3D. Untuk rupa lain, cuba muka lukisan lain di <button type="button" class="btn st-go" data-stgo="gaya">✨ Gaya</button> atau warna dan solek.</p>`) }
+  for (const h of pane.querySelectorAll("p.hint")) if (/kini di\s*tab/.test(h.textContent) && /Solek/i.test(h.textContent) && !h.querySelector("[data-stgo]")) h.innerHTML = `💄 Solekan (gincu, celak, pembayang, pemerah pipi) ada di tab Solek. <button type="button" class="btn st-go" data-stgo="solek">💄 Buka Solek</button>`;
+  cardify(pane); dressSliders(pane);
+  ST.sig = sigPane(pane)
+ };
+ const sigPane = pane => pane.querySelectorAll(".hfrx").length + "/" + pane.children.length;
+ const dress = () => {
+  const el = $("#cac"), pane = $("#cac-pane"); if (!el || !pane) return;
+  const tab = curTab(); cac.st = tab.k;
+  el.classList.add("st233"); el.dataset.sttab = tab.k;
+  /* 1. the icon bar */
+  const bar = el.querySelector(".cac-tabs");
+  if (bar) {
+   const old = {}; for (const b of bar.querySelectorAll("[data-ct]")) old[b.dataset.ct] = b;
+   const made = ST.tabs.map(t => {
+    let b = t.ct && old[t.ct] ? old[t.ct] : document.createElement("button"); b.type = "button";
+    b.setAttribute("role", "tab"); b.dataset.st = t.k; if (t.ct) b.dataset.ct = t.ct; else b.removeAttribute("data-ct");
+    b.setAttribute("aria-selected", String(t.k === tab.k)); b.setAttribute("aria-label", t.l);
+    b.innerHTML = `<i aria-hidden="true">${t.ic}</i><span>${esc8(t.l)}</span>`; return b
+   });
+   bar.replaceChildren(...made)
+  }
+  /* 2. the sub-tabs and the sorted blocks, the cards, the sliders */
+  dressPane(tab);
+  /* 3. the bar over the preview (undo, redo, zoom) */
+  if (!el.querySelector(".st-bar")) { const tools = el.querySelector(".cac-tools"); if (tools) tools.insertAdjacentHTML("afterend", `<div class="st-bar" role="group" aria-label="Pratonton"><button type="button" data-stact="undo" aria-label="Undur">↶<span>Undur</span></button><button type="button" data-stact="redo" aria-label="Ulang">↷<span>Ulang</span></button><span class="st-sp"></span><button type="button" data-stact="zm" aria-label="Zum keluar">−</button><button type="button" data-stact="z0" class="st-zv" aria-label="Zum asal">100%</button><button type="button" data-stact="zp" aria-label="Zum masuk">+</button></div>`) }
+  el.style.setProperty("--stz", cac._z || 1); barState()
+ };
+ const applySub = (pane, cur, multi) => {
+  for (const c of pane.querySelectorAll("[data-stsub]")) {
+   const s = c.dataset.stsub; let off = false;
+   if (s === "~") off = true; else if (s === "") off = false; else if (multi && s !== cur) off = true;
+   if (off) c.dataset.stoff = "1"; else c.removeAttribute("data-stoff")
+  }
+  const bar = document.querySelector("#cac .st-subs"); if (bar) for (const b of bar.querySelectorAll("[data-stsub]")) b.setAttribute("aria-selected", String(b.dataset.stsub === cur))
+ };
+ /* §131 hides / shows controls a moment after the creator is drawn (when the painting is known): sort again then */
+ setInterval(() => { try { if (!live()) return; const pane = $("#cac-pane"), el = $("#cac"); if (!pane || !el || !el.classList.contains("st233")) return; if (sigPane(pane) !== ST.sig) { dressPane(curTab()); ST.re = (ST.re || 0) + 1 } } catch (e) { fail(e) } }, 600);
+ ST.dress = dress; ST.cardify = cardify; ST.keyOf = keyOf;
+
+ /* the creator is drawn again after every choice: dress it each time (the outermost wrapper, after the others have done their part) */
+ const rc0 = renderCAC;
+ renderCAC = function () {
+  let r;
+  if (ST.on !== false && typeof cac !== "undefined" && cac && cac.ap) {
+   try { const t = curTab(); cac.st = t.k; cac.tab = t.base; baseOf(); hist() } catch (e) { fail(e) }
+  }
+  r = rc0.apply(this, arguments);
+  try {
+   const el = $("#cac");
+   if (el) { if (live()) { dress(); snap(); ST.n++ } else { el.classList.remove("st233") } }
+  } catch (e) { fail(e); try { $("#cac").classList.remove("st233") } catch (x) { } }
+  return r
+ };
+ /* a tab is chosen: the creator's tab and the preview's view follow */
+ document.addEventListener("click", ev => {
+  try {
+   const t = ev.target && ev.target.closest && ev.target.closest("#cac button[data-st],#cac .st-subs [data-stsub],#cac [data-stact],#cac [data-stgo]");
+   if (!t || !live()) return;
+   ev.stopPropagation(); ev.preventDefault();
+   const d = t.dataset;
+   if (d.st || d.stgo) { const k = d.st || d.stgo, tab = tabOf(k); if (!tab) return; cac.st = k; cac.tab = tab.base; if (["body", "outfit"].includes(tab.base)) cac.pick = "body"; else if (["hair"].includes(tab.base)) cac.pick = "face"; renderCAC(); const p = $("#cac-pane"); if (p) p.scrollTop = 0; return }
+   if (d.stsub) { const tab = curTab(); cac.sub = cac.sub || {}; cac.sub[tab.k] = d.stsub; const p = $("#cac-pane"); applySub(p, d.stsub, true); p.scrollTop = 0; return }
+   if (d.stact === "undo") return go(-1); if (d.stact === "redo") return go(1);
+   if (d.stact === "zp") return zoom(.3); if (d.stact === "zm") return zoom(-.3); if (d.stact === "z0") return zoom(0);
+   if (d.stact === "rs") return resetOne(t)
+  } catch (e) { fail(e) }
+ }, true);
+ { const st = document.createElement("style"); st.id = "hf800css";
+  st.textContent = `
+.cac.st233 .cac-pane [data-stoff]{display:none!important}
+.cac.st233 .cac-tabs{order:3;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px;border-bottom:0;border-top:1px solid var(--line)}
+.cac.st233 .cac-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:48px;padding:3px 2px;border-radius:12px;font-size:.66rem;line-height:1.1;flex:none;min-width:0}
+.cac.st233 .cac-tabs button i{font-style:normal;font-size:1.25rem;line-height:1}
+.cac.st233 .cac-tabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cac.st233 .cac-ctrl{display:flex;flex-direction:column}
+.cac.st233 .st-subs{order:1;display:flex;gap:6px;overflow-x:auto;padding:8px 10px 6px;border-bottom:1px solid var(--line);flex:none;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cac.st233 .st-subs::-webkit-scrollbar{display:none}
+.cac.st233 .st-subs button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:var(--line);color:var(--ink);font-weight:700;font-size:.8rem;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.cac.st233 .st-subs button[aria-selected=true]{background:var(--accent);color:#fff}
+.cac.st233 .cac-pane{order:2;flex:1;min-height:0}
+.cac.st233 .st-bar{display:flex;align-items:center;gap:6px}
+.cac.st233 .st-bar button{min-height:44px;min-width:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel,#fff8ea);color:var(--ink);font-weight:800;font-size:1rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;touch-action:manipulation}
+.cac.st233 .st-bar button span{font-size:.72rem;font-weight:700}
+.cac.st233 .st-bar button:disabled{opacity:.4;cursor:default}
+.cac.st233 .st-bar .st-sp{flex:1}
+.cac.st233 .st-bar .st-zv{min-width:58px;font-size:.78rem}
+.cac.st233 #cac-prev>*{transform:scale(var(--stz,1));transform-origin:50% 32%;transition:transform .15s}
+.cac.st233 .cac-prev{overflow:hidden}
+.cac.st233 .st-cl{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.cac.st233 .st-rt{display:inline-flex;align-items:center;gap:6px;flex:none}
+.cac.st233 .st-v{min-width:2.2em;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent)}
+.cac.st233 .st-rs{min-height:44px;min-width:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel,#fff8ea);color:var(--ink);font-weight:700;font-size:.74rem;cursor:pointer;display:inline-flex;align-items:center;gap:4px;touch-action:manipulation}
+.cac.st233 .rg input[type=range]{min-height:44px;touch-action:pan-y}
+.cac.st233 .rg small{max-width:5.6em;line-height:1.1;font-weight:600}
+.cac.st233 .chips.st-cards,.cac.st233 #cac-pane .chips.st-cards.lt-gy-band{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));grid-auto-flow:row;gap:8px;overflow:visible;-webkit-mask-image:none;mask-image:none;padding:2px}
+.cac.st233 .st-card{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:92px;padding:6px 3px 5px;border-radius:14px;font-size:.68rem;line-height:1.15;text-align:center;white-space:normal;word-break:break-word}
+.cac.st233 .st-card .st-ic{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:12px;background:rgba(255,255,255,.55);overflow:hidden}
+.cac.st233 .st-card[aria-pressed=true] .st-ic{background:rgba(255,255,255,.9);color:var(--accent)}
+.cac.st233 .st-card .st-ic svg,.cac.st233 .st-card .st-ic img{display:block;width:100%;height:100%;object-fit:contain}
+.cac.st233 .st-card .st-nm{display:block;font-weight:700;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.cac.st233 #cac-pane .chips.st-cards>.st-card{width:auto!important;min-width:0!important;max-width:100%!important;flex:none!important;box-sizing:border-box;overflow:hidden}
+.cac.st233 .st-go{min-height:44px;margin-top:6px}
+.cac.st233 .st-note{background:rgba(120,160,120,.14);border-radius:10px;padding:8px 10px}
+@media (max-width:859px){
+.cac.st233{overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + 4px) 10px calc(env(safe-area-inset-bottom,0px) + 6px)}
+.cac.st233 .cac-head{flex-wrap:nowrap;align-items:center;padding-block:2px 4px;gap:6px}
+.cac.st233 .cac-head>div:first-child{min-width:0}
+.cac.st233 .cac-head h2{font-size:1.1rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cac.st233 .cac-head .acts{flex:none;flex-wrap:nowrap}
+.cac.st233 .cac-head .acts .btn{padding-inline:10px}
+.cac.st233 .cac-body{display:flex;flex-direction:column;gap:6px;min-height:0;flex:1}
+.cac.st233 .cac-stage{display:flex!important;flex-direction:column;gap:4px;flex:none;padding:6px;border-radius:16px;min-height:0}
+.cac.st233 .cac-stage>.hint{display:none}
+.cac.st233 .cac-prev{position:relative!important;top:auto!important;flex:none!important;height:min(24vh,200px)!important}
+.cac.st233 .cac-ctrl{flex:1;min-height:0}
+.cac.st233 .cac-prev:has(img.pnth.big.dekat){aspect-ratio:auto!important;width:100%!important;max-width:none!important;height:min(24vh,200px)!important}
+.cac.st233 #cac-prev img.pnth.big.dekat{width:100%!important;height:100%!important;object-fit:cover;object-position:50% 38%}
+.cac.st233 .st-clm{min-height:40px}
+}
+@media (min-width:860px){
+.cac.st233 .cac-ctrl{max-height:calc(100dvh - 120px)}
+.cac.st233 .cac-prev{overflow:hidden}
+}`;
+  document.head.appendChild(st) }
+ /* the tab bar's own icons are never read as text by a screen reader: the label is on the button */
+ if (!ST.on) { }
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §800", e) } catch (e2) { } }
+
+/* ---------- §801. hf233 Studio Watak: tab 🎂 Umur (owner: "tukar Kanak-kanak / Dewasa / Warga emas dengan satu ketik, rupa dikekalkan").
+   Four cards (Kanak-kanak, Remaja, Dewasa, Warga emas), each the Teman's own drawn head at that age; one tap sets the age shown in the preview (cac.stage) while skin, hair, eyes, make-up,
+   clothes and everything else in cac.ap stay as they are. An existing family member keeps her real age in the game (it decides school, work and the day's timetable and only rises with time):
+   for her this is a preview and the page says so; "Simpan rupa" saves the look and leaves her age alone. A new Teman (Cipta Teman baharu, before she joins a household) takes the age that is chosen.
+   The gender buttons (Perempuan / Lelaki) move into this tab so the other tabs keep the room. Bendera RKHF.umur233 = { on }; on = false: no Umur tab, as before (§800 stays).
+   Tests: tools/qa/scenes/studio233.mjs. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 }), ST = HF.studio233;
+ const UM = HF.umur233 = { on: true, n: 0 };
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §801", e) } catch (x) { } };
+ if (!ST || !ST.addTab) throw new Error("studio233");
+ const AGES = [["child", "Kanak-kanak"], ["teen", "Remaja"], ["adult", "Dewasa"], ["elder", "Warga emas"]];
+ const live = () => { try { return UM.on !== false && ST.on !== false && typeof cac !== "undefined" && !!cac && !!cac.ap && cac.stage !== "baby" } catch (e) { return false } };
+ ST.addTab({ k: "umur", ic: "🎂", l: "Umur", base: "looks", virt: true }, "gaya");
+ const esc9 = s => String(s).replace(/[<>&"]/g, ch => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[ch]);
+ const real = () => cac.isNew ? null : (cac.stage0 || (cac.stage0 = cac.stage));
+ const paneHtml = () => {
+  if (!cac.stage0) cac.stage0 = cac.stage;
+  const r = real(), name = cac.name || "Teman ini";
+  const card = ([k, l]) => { let svg = ""; try { svg = portrait(Object.assign({}, cac.ap, { photo: null }), k, "head", "casual", "sa" + k + Math.floor(Math.random() * 1e6)) } catch (e) { fail(e) }
+   return `<button type="button" class="chip st-card st-age" data-stage="${k}" aria-pressed="${cac.stage === k}" aria-label="${l}"><span class="st-ic" aria-hidden="true">${svg}</span><span class="st-nm">${l}${r === k ? "<br><small>umur sebenar</small>" : ""}</span></button>` };
+  const note = cac.isNew
+   ? `Umur yang dipilih di sini dipakai untuk Teman baharu ini. Rupa kekal; hanya lukisan mengikut umur.`
+   : `Ini pratonton umur sahaja. ${esc9(name)} kekal ${esc9(STAGEL[r] || "pada umurnya")} dalam permainan (umur menentukan sekolah dan kerja, dan naik mengikut masa). Rupa, solek dan pakaian yang anda pilih disimpan.`;
+  return `<p class="cap">Umur dan jantina</p><div class="ctl"><span class="cl">Pilih umur</span><div class="chips st-cards st-ages" role="group" aria-label="Umur">${AGES.map(card).join("")}</div></div><p class="hint st-note">${note}</p><div class="st-gslot"></div>`
+ };
+ { const cp = cacPane; cacPane = function () { try { if (live() && cac.st === "umur") return paneHtml() } catch (e) { fail(e) } return cp.apply(this, arguments) } }
+ /* the gender buttons come into this tab; elsewhere they are hidden (they stay in the page, with their own handlers) */
+ const rc = renderCAC;
+ renderCAC = function () {
+  const r = rc.apply(this, arguments);
+  try {
+   const el = $("#cac"); if (el && live()) {
+    el.classList.add("st-umur");
+    if (cac.st === "umur") { const slot = el.querySelector(".st-gslot"), g = el.querySelector(".cac-gender"); if (slot && g) slot.appendChild(g) }
+   } else if (el) el.classList.remove("st-umur")
+  } catch (e) { fail(e) }
+  return r
+ };
+ document.addEventListener("click", ev => {
+  try {
+   const b = ev.target && ev.target.closest && ev.target.closest("#cac [data-stage]"); if (!b || !live()) return;
+   ev.stopPropagation(); ev.preventDefault();
+   const to = b.dataset.stage;
+   /* a child is never made up (the game drops the make-up fields when she is drawn as a child): keep them aside so the look comes back with the age */
+   const MUF = ["mu", "lipstick", "liner", "cateye", "shadow", "blush", "mk", "glitter", "lipColor"];
+   if (to === "child" && cac.stage !== "child") { cac._muKeep = {}; for (const f of MUF) if (f in cac.ap) cac._muKeep[f] = JSON.parse(JSON.stringify(cac.ap[f])) }
+   else if (to !== "child" && cac.stage === "child" && cac._muKeep && isFemAp(cac.ap)) { for (const f of MUF) if (f in cac._muKeep) cac.ap[f] = cac._muKeep[f]; cac._muKeep = null }
+   if (cac.stage !== to) { cac.stage = to; UM.n++ }
+   const p = $("#cac-pane"), st = p ? p.scrollTop : 0; renderCAC(); const p2 = $("#cac-pane"); if (p2) p2.scrollTop = st
+  } catch (e) { fail(e) }
+ }, true);
+ /* a new Teman takes the chosen age when she is kept */
+ { const cc = closeCAC; closeCAC = function (sv) {
+   try { if (sv && live() && cac.obj && cac.isNew && cac.stage && cac.obj.stage !== cac.stage && AGES.some(a => a[0] === cac.stage)) { cac.obj.stage = cac.stage; UM.setNew = (UM.setNew || 0) + 1 } } catch (e) { fail(e) }
+   return cc.apply(this, arguments) } }
+ { const st = document.createElement("style"); st.id = "hf801css";
+  st.textContent = `.cac.st233.st-umur:not([data-sttab=umur]) .cac-gender{display:none!important}
+.cac.st233 .st-gslot .cac-gender{margin-top:0!important}
+.cac.st233 .st-gslot .cac-gender button{min-height:48px}
+.cac.st233 .chips.st-ages{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cac.st233 .st-age{min-height:118px}
+.cac.st233 .st-age .st-ic{width:76px;height:76px}
+.cac.st233 .st-age small{font-weight:600;opacity:.8}`;
+  document.head.appendChild(st) }
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §801", e) } catch (e2) { } }
+
+/* ---------- §802. hf233 Studio Watak: pemilih warna (owner: "pemilih warna grid / spektrum / slider untuk rambut, mata, bibir, pipi, bayang mata").
+   Every colour row of Ubah rupa (skin, hair, eyes, lips, headscarf, clothes, and the make-up colours in Solek: lips, lip pencil, blusher, eyeshadow) gets a 🎨 button (it takes the place of the small "+" of the
+   browser's own colour box) that opens a sheet with three ways to choose: Grid (the row's own colours first, then a fuller grid), Spektrum (hue across, light to dark down, drag a finger) and Slider (hue, strength,
+   lightness with their numbers). The colour is written to the same field as the swatches (cac.ap.skin, hairColor, eyeColor, lipColor ... or the make-up item through HF.muItem), so painted Teman are recoloured
+   by their masks exactly as a swatch does it; the preview follows while dragging (at most every 140 ms, a painted head is recut for each change) and "Siap" keeps it, "Set semula" returns the colour the row had when the sheet was opened.
+   Bendera RKHF.warna233 = { on }; on = false: the swatches and the "+" box as before. Tests: tools/qa/scenes/studio233.mjs. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 }), ST = HF.studio233;
+ const WN = HF.warna233 = { on: true, n: 0, open: null };
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §802", e) } catch (x) { } };
+ if (!ST) throw new Error("studio233");
+ const live = () => { try { return WN.on !== false && ST.on !== false && typeof cac !== "undefined" && !!cac && !!cac.ap } catch (e) { return false } };
+ const esc = s => String(s == null ? "" : s).replace(/[<>&"]/g, ch => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[ch]);
+ /* colour maths */
+ const h2rgb = h => { h = String(h || "#888888").replace("#", ""); if (h.length === 3) h = h.split("").map(x => x + x).join(""); const n = parseInt(h, 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255] };
+ const rgb2h = (r, g, b) => "#" + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+ const rgb2hsl = (r, g, b) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, s = 0; if (mx !== mn) { const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60 } return [h, s * 100, l * 100] };
+ const hsl2h = (h, s, l) => { h = ((h % 360) + 360) % 360; s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); return rgb2h(f(0) * 255, f(8) * 255, f(4) * 255) };
+ WN.h2hsl = h => rgb2hsl(...h2rgb(h)); WN.hsl2h = hsl2h;
+ /* the fuller grid: greys, then 7 hues x 5 lightness (no hot neon: soft strengths) */
+ const GRID = (() => { const o = []; for (let i = 0; i < 7; i++) o.push(hsl2h(0, 0, 96 - i * 15)); for (const l of [84, 70, 56, 42, 30]) for (const h of [350, 22, 46, 130, 175, 212, 275]) o.push(hsl2h(h, l > 60 ? 52 : 46, l)); return o })();
+ /* the row that was pressed: { path, mu, label, pal } */
+ const target = btn => {
+  const sw = btn.closest(".sw"), ctl = sw && sw.closest(".ctl"), cl = ctl && ctl.querySelector(".cl"); const first = sw && sw.querySelector("[data-p],[data-mui]");
+  if (!first) return null;
+  const lab = cl ? cl.textContent.replace(/↺.*$/, "").trim() : "Warna";
+  const pal = [...sw.querySelectorAll("[data-v]")].map(b => b.dataset.v).filter(v => /^#[0-9a-f]{6}$/i.test(v));
+  const cur = first.dataset.p != null ? getP(cac.ap, first.dataset.p) : (cac.ap.mu && cac.ap.mu[first.dataset.mui]) || null;
+  return first.dataset.p != null ? { path: first.dataset.p, label: lab, pal, cur } : { mu: first.dataset.mui, label: lab, pal, cur }
+ };
+ const apply = (t, hex) => { if (t.set) t.set(hex); else if (t.path) setP(cac.ap, t.path, hex); else HF.muItem(cac.ap, t.mu, hex); const lk = $("#cac-pane .hfmulk"); if (lk && t.mu) lk.textContent = "Suai sendiri" };
+ let sheet = null, tmr = 0, pend = null;
+ const close = (keep) => {
+  if (!sheet) return; const t = sheet._t; clearTimeout(tmr); sheet.remove(); sheet = null; WN.open = null;
+  try { if (live()) { if (!keep && t && t.start != null) apply(t, t.start); cacPreview(); renderCAC(); ST.snap && ST.snap() } } catch (e) { fail(e) }
+ };
+ WN.close = close;
+ const open = btn => { const t = target(btn); if (t) openT(t) };
+ const openT = t => {
+  if (sheet) close(true);
+  t.start = t.cur || t.pal[0] || "#888888"; if (!/^#[0-9a-f]{6}$/i.test(String(t.start))) t.start = "#888888";
+  let [H, S, L] = rgb2hsl(...h2rgb(t.start)), view = "grid", hex = t.start;
+  sheet = document.createElement("div"); sheet.className = "st-cs"; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-label", "Pilih warna: " + t.label); sheet._t = t; WN.open = { label: t.label, path: t.path || null, mu: t.mu || null };
+  const set = (nh, live2) => { hex = nh; [H, S, L] = rgb2hsl(...h2rgb(nh)); pend = nh; if (!tmr) tmr = setTimeout(() => { tmr = 0; try { if (live() && sheet && pend) { apply(t, pend); cacPreview(); WN.n++ } } catch (e) { fail(e) } }, live2 ? 140 : 0); paint() };
+  const setHSL = (h, s, l) => { H = h; S = s; L = l; hex = hsl2h(H, S, L); pend = hex; if (!tmr) tmr = setTimeout(() => { tmr = 0; try { if (live() && sheet && pend) { apply(t, pend); cacPreview(); WN.n++ } } catch (e) { fail(e) } }, 140); paint(true) };
+  const paint = skipView => {
+   if (!sheet) return;
+   const sw = sheet.querySelector(".st-cs-now"), hx = sheet.querySelector(".st-cs-hex"); sw.style.background = hex; hx.textContent = hex.toUpperCase();
+   for (const b of sheet.querySelectorAll("[data-csv]")) b.setAttribute("aria-pressed", String(b.dataset.csv === view));
+   for (const b of sheet.querySelectorAll(".st-cs-g button")) b.setAttribute("aria-pressed", String(b.dataset.c.toLowerCase() === hex.toLowerCase()));
+   const sp = sheet.querySelector(".st-cs-mark"); if (sp) { sp.style.left = (H / 360 * 100) + "%"; sp.style.top = ((96 - L) / 86 * 100) + "%" }
+   const h2 = sheet.querySelector("[data-cs=h]"), s2 = sheet.querySelector("[data-cs=s]"), l2 = sheet.querySelector("[data-cs=l]");
+   if (h2) { h2.value = Math.round(H); sheet.querySelector("[data-o=h]").textContent = Math.round(H); s2.value = Math.round(S); sheet.querySelector("[data-o=s]").textContent = Math.round(S); l2.value = Math.round(L); sheet.querySelector("[data-o=l]").textContent = Math.round(L); s2.style.background = `linear-gradient(90deg,${hsl2h(H, 0, L)},${hsl2h(H, 100, L)})`; l2.style.background = `linear-gradient(90deg,#000,${hsl2h(H, S, 50)},#fff)` }
+   const spec = sheet.querySelector(".st-cs-spec canvas"); if (spec && view === "spec" && !skipView) drawSpec(spec)
+  };
+  const drawSpec = cv => { const g = cv.getContext("2d"), w = cv.width, h = cv.height; for (let x = 0; x < w; x += 2) { const gr = g.createLinearGradient(0, 0, 0, h); const hh = x / w * 360; gr.addColorStop(0, hsl2h(hh, Math.max(S, 35), 96)); gr.addColorStop(.5, hsl2h(hh, Math.max(S, 35), 50)); gr.addColorStop(1, hsl2h(hh, Math.max(S, 35), 10)); g.fillStyle = gr; g.fillRect(x, 0, 2, h) } };
+  const grid = (cols, list) => `<div class="st-cs-g" style="grid-template-columns:repeat(${cols},1fr)">${list.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}</div>`;
+  sheet.innerHTML = `<div class="st-cs-bd" data-csx="1"></div><div class="st-cs-box"><div class="st-cs-hd"><span class="st-cs-now" aria-hidden="true"></span><div class="st-cs-tt"><b>${esc(t.label)}</b><span class="st-cs-hex"></span></div><button type="button" class="btn" data-csx="rs">Set semula</button><button type="button" class="btn pri" data-csx="ok">Siap</button></div>
+<div class="seg st-cs-seg" role="tablist"><button type="button" role="tab" data-csv="grid">Grid</button><button type="button" role="tab" data-csv="spec">Spektrum</button><button type="button" role="tab" data-csv="sl">Slider</button></div>
+<div class="st-cs-pane" data-v="grid">${t.pal.length ? `<p class="cap">Warna pilihan baris ini</p>${grid(7, t.pal)}<p class="cap">Lebih banyak warna</p>` : ""}${grid(7, GRID)}</div>
+<div class="st-cs-pane st-cs-spec" data-v="spec" hidden><p class="hint">Seret jari: ke kanan tukar warna, ke bawah lebih gelap.</p><div class="st-cs-cv"><canvas width="320" height="150" aria-label="Spektrum warna"></canvas><i class="st-cs-mark"></i></div></div>
+<div class="st-cs-pane" data-v="sl" hidden>
+<div class="ctl"><span class="cl st-cl"><span>Warna</span><output data-o="h">0</output></span><div class="rg"><small>Merah</small><input type="range" min="0" max="360" step="1" data-cs="h" class="st-hue" aria-label="Warna (hue)"><small>Merah</small></div></div>
+<div class="ctl"><span class="cl st-cl"><span>Kepekatan</span><output data-o="s">0</output></span><div class="rg"><small>Pudar</small><input type="range" min="0" max="100" step="1" data-cs="s" aria-label="Kepekatan"><small>Pekat</small></div></div>
+<div class="ctl"><span class="cl st-cl"><span>Cerah</span><output data-o="l">0</output></span><div class="rg"><small>Gelap</small><input type="range" min="2" max="98" step="1" data-cs="l" aria-label="Cerah"><small>Cerah</small></div></div></div></div>`;
+  document.body.appendChild(sheet);
+  const showView = v => { view = v; for (const p of sheet.querySelectorAll(".st-cs-pane")) p.hidden = p.dataset.v !== v; paint(); if (v === "spec") { const cv = sheet.querySelector(".st-cs-spec canvas"); drawSpec(cv) } };
+  sheet.addEventListener("click", ev => {
+   const b = ev.target.closest("button"); if (!b) return;
+   if (b.dataset.csv) { showView(b.dataset.csv === "spec" ? "spec" : b.dataset.csv); return }
+   if (b.dataset.c) { set(b.dataset.c, true); return }
+   if (b.dataset.csx === "ok") close(true); else if (b.dataset.csx === "rs") { set(t.start, true) }
+  });
+  sheet.querySelector(".st-cs-bd").addEventListener("click", () => close(true));
+  sheet.addEventListener("input", ev => { const r = ev.target; if (!r || !r.dataset || !r.dataset.cs) return; const h = +sheet.querySelector("[data-cs=h]").value, s = +sheet.querySelector("[data-cs=s]").value, l = +sheet.querySelector("[data-cs=l]").value; setHSL(h, s, l) });
+  const cvw = sheet.querySelector(".st-cs-cv"), pick = ev => { const r = cvw.getBoundingClientRect(); const x = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)), y = Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)); setHSL(x * 359, Math.max(S, 35), 96 - y * 86) };
+  cvw.addEventListener("pointerdown", ev => { try { cvw.setPointerCapture(ev.pointerId) } catch (e) { } cvw._d = 1; pick(ev); ev.preventDefault() });
+  cvw.addEventListener("pointermove", ev => { if (cvw._d) pick(ev) });
+  const up = () => { cvw._d = 0 }; cvw.addEventListener("pointerup", up); cvw.addEventListener("pointercancel", up);
+  sheet.addEventListener("keydown", ev => { if (ev.key === "Escape") close(true) });
+  showView("grid"); paint(); setTimeout(() => { try { sheet && sheet.querySelector("[data-csx=ok]").focus() } catch (e) { } }, 30)
+ };
+ WN.openFor = open; WN.openT = openT;
+ /* the 🎨 button on every colour row (the "+" box of the browser stays in the page, hidden) */
+ const dressRows = () => {
+  try {
+   if (!live()) return; const pane = $("#cac-pane"); if (!pane) return;
+   for (const sw of pane.querySelectorAll(".sw")) {
+    if (sw.querySelector(".st-pick")) continue; if (!sw.querySelector("[data-p],[data-mui]")) continue;
+    sw.insertAdjacentHTML("beforeend", `<button type="button" class="st-pick" aria-label="Pilih warna sendiri" title="Pilih warna: grid, spektrum, slider"><span aria-hidden="true">🎨</span></button>`)
+   }
+  } catch (e) { fail(e) }
+ };
+ const rc = renderCAC;
+ renderCAC = function () { const r = rc.apply(this, arguments); try { const el = $("#cac"); if (el) { el.classList.toggle("st-warna", live()); dressRows() } } catch (e) { fail(e) } return r };
+ setInterval(() => { try { if (live() && $("#cac.st233")) dressRows() } catch (e) { } }, 700);
+ document.addEventListener("click", ev => { try { const b = ev.target && ev.target.closest && ev.target.closest("#cac-pane .st-pick"); if (!b || !live()) return; ev.stopPropagation(); ev.preventDefault(); open(b) } catch (e) { fail(e) } }, true);
+ { const cc = closeCAC; closeCAC = function () { try { if (sheet) { clearTimeout(tmr); sheet.remove(); sheet = null; WN.open = null } } catch (e) { fail(e) } return cc.apply(this, arguments) } }
+ { const st = document.createElement("style"); st.id = "hf802css";
+  st.textContent = `.cac.st233.st-warna .sw label.cust{display:none!important}
+.cac.st233 .sw{display:flex;flex-wrap:wrap;gap:2px;align-items:center}
+.st-pick{width:44px;height:44px;min-width:44px;border-radius:50%;border:2px dashed var(--line,#d8c9ad);background:conic-gradient(#e0a0a0,#e6d08a,#9fd3a0,#8ec8d8,#b49be0,#e0a0a0);cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;background-clip:content-box;padding:6px;box-sizing:border-box}
+.st-pick span{font-size:.9rem;filter:drop-shadow(0 0 2px #fff)}
+.st-cs{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center}
+.st-cs-bd{position:absolute;inset:0;background:rgba(40,26,12,.45)}
+.st-cs-box{position:relative;width:min(100%,520px);max-height:82dvh;overflow-y:auto;background:var(--panel,#fff8ea);color:var(--ink,#3b2a20);border-radius:20px 20px 0 0;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 14px);box-shadow:0 -10px 30px rgba(40,26,12,.35);display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+.st-cs-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.st-cs-now{width:44px;height:44px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);flex:none}
+.st-cs-tt{flex:1;min-width:90px;display:flex;flex-direction:column;line-height:1.2}
+.st-cs-tt b{font-size:.95rem}.st-cs-hex{font:700 .78rem ui-monospace,Menlo,monospace;opacity:.8}
+.st-cs-hd .btn{min-height:44px;padding:0 12px}
+.st-cs-seg{display:flex;width:100%}.st-cs-seg button{flex:1;min-height:44px;font-weight:700}
+.st-cs-g{display:grid;gap:6px}
+.st-cs-g button{aspect-ratio:1;min-height:40px;border-radius:12px;border:2px solid rgba(0,0,0,.12);cursor:pointer;padding:0;touch-action:manipulation}
+.st-cs-g button[aria-pressed=true]{outline:3px solid var(--accent,#2f6b4f);outline-offset:1px}
+.st-cs-cv{position:relative;touch-action:none;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.st-cs-cv canvas{display:block;width:100%;height:170px}
+.st-cs-mark{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.5);pointer-events:none}
+.st-cs .st-cl{display:flex;justify-content:space-between;align-items:center;min-height:30px}
+.st-cs .st-cl output{font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent,#2f6b4f)}
+.st-cs input[type=range]{min-height:44px;width:100%}
+.st-cs input[type=range]{-webkit-appearance:none;appearance:none;height:44px;padding:15px 0;box-sizing:border-box;background:var(--line,#d8c9ad);background-clip:content-box;border-radius:99px}
+.st-cs input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-7px;border-radius:50%;background:#fff;border:3px solid var(--accent,#2f6b4f);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.st-cs input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--accent,#2f6b4f)}
+.st-cs input.st-hue{background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);background-clip:content-box}`;
+  document.head.appendChild(st) }
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §802", e) } catch (e2) { } }
+
+/* ---------- §803. hf233 Studio Watak: Solek (owner: "gabung gaya solek sedia ada dengan item satu demi satu + slider kekuatan Halus-Kuat; nama gaya fiksyen/neutral").
+   The make-up of §22 (ap.mu, "Gaya solekan" with the Teman's own painted face on each card, then lips, blusher, eyeshadow, liner, lashes, highlighter, contour, painted on the face points) is now the tab 💄 Solek of §800:
+   sub-tabs Gaya solek | Bibir | Pipi | Mata | Kilau, each item with its colours (🎨 of §802) and its own strength slider labelled Halus - Kuat. New here: ONE slider "Kekuatan solek" (Halus - Kuat) that
+   scales every strength of the chosen look together (the middle is the look as it is; it starts again from the look each time a finger touches it; "Set semula" brings the look back), and three more named looks
+   (Embun Pagi, Mawar Senja, Seri Raya: invented names, soft colours). Make-up is only for women from teen up, as before; for others the tab says so. Bendera RKHF.solek233 = { on }; on = false: no master
+   slider, no extra looks, the sliders keep their old end labels. Tests: tools/qa/scenes/studio233.mjs. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 }), ST = HF.studio233;
+ const SL = HF.solek233 = { on: true, n: 0 };
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §803", e) } catch (x) { } };
+ if (!ST || !HF.MUL || !HF.muApply) throw new Error("solek233");
+ const live = () => { try { return SL.on !== false && ST.on !== false && typeof cac !== "undefined" && !!cac && !!cac.ap } catch (e) { return false } };
+ /* three more looks (the 3rd value is the nearest of the older drawn looks, for the drawn heads) */
+ if (SL.on !== false) for (const L of [
+  ["embun", "Embun Pagi", "natural", { lip: "#d9877f", lipFin: "gloss", lipA: .3, bl: .3, blCol: "#f0a39a", blPos: "epal", lash: .25, hi: .5 }],
+  ["mawar", "Mawar Senja", "lembut", { lip: "#c4607a", lipFin: "satin", lipA: .5, bl: .5, blCol: "#e48a9a", blPos: "tinggi", sh: "#c98a96", shA: .35, lin: "nipis", lash: .6, hi: .25 }],
+  ["seriraya", "Seri Raya", "klasik", { lip: "#a8505a", lipFin: "satin", lipA: .55, bl: .4, blCol: "#d07a70", blPos: "tinggi", sh: "#b08a50", shA: .45, lin: "sayap", lash: .8, hi: .4 }]
+ ]) if (!HF.MUL.some(x => x[0] === L[0])) HF.MUL.push(L);
+ const FS = ["lipA", "bl", "shA", "lash", "hi", "ct"];
+ const factor = v => .2 + v * 1.6;   /* 0 -> 20 %, middle -> 100 %, 1 -> 180 % of the look */
+ const dressSolek = () => {
+  try {
+   if (!live() || !$("#cac.st233")) return; const pane = $("#cac-pane"); if (!pane) return;
+   const tab = cac.st === "solek"; if (!tab) return;
+   for (const r of pane.querySelectorAll("input[data-mur]")) { const sm = r.closest(".ctl").querySelectorAll(".rg small"); if (sm.length === 2 && FS.includes(r.dataset.mur)) { sm[0].textContent = "Halus"; sm[1].textContent = "Kuat" } }
+   if (!pane.querySelector(".hfmu") || pane.querySelector(".st-stk")) return;
+   const m = cac.ap.mu, can = !!m && HF.muOn && HF.muOn(Object.assign({}, m)); if (can) sync(); const sv = can ? (cac._stkV == null ? .5 : cac._stkV) : .5;
+   pane.insertAdjacentHTML("afterbegin", `<div class="ctl st-stk" data-stsub=""><span class="cl st-cl st-clm"><span>Kekuatan solek (semua item)</span><span class="st-rt"><output class="st-v">${Math.round(factor(sv) * 100)}%</output><button type="button" class="st-rs" data-stkr="1" ${can ? "" : "disabled"}>↺ <span>Set semula</span></button></span></span><div class="rg"><small>Halus</small><input type="range" min="0" max="1" step="0.01" value="${sv}" data-stk="1" aria-label="Kekuatan solek" ${can ? "" : "disabled"}><small>Kuat</small></div>${can ? "" : `<p class="hint">Pilih satu gaya solek dahulu, kemudian laraskan kekuatannya di sini.</p>`}</div>`)
+  } catch (e) { fail(e) }
+ };
+ const rc = renderCAC;
+ renderCAC = function () { const r = rc.apply(this, arguments); dressSolek(); return r };
+ setInterval(() => { try { if (live() && cac.st === "solek") dressSolek() } catch (e) { } }, 700);
+ const key = () => JSON.stringify(cac.ap.mu || null);
+ /* the look as it was before the master slider touched it; if anything else changes the make-up, the slider starts again from the middle */
+ const sync = () => { if (!cac._stkRef || cac._stkOut !== key()) { cac._stkRef = {}; const m = cac.ap.mu || {}; for (const f of FS) cac._stkRef[f] = +m[f] || 0; cac._stkV = .5; cac._stkOut = key() } return cac._stkRef };
+ const scale = v => { const b = sync(), f = factor(v), m = Object.assign({}, cac.ap.mu); for (const k of FS) m[k] = +Math.max(0, Math.min(1, b[k] * f)).toFixed(2); HF.muApply(cac.ap, m); cac._stkV = v; cac._stkOut = key(); cacPreview(); SL.n++ };
+ document.addEventListener("input", ev => {
+  try {
+   const r = ev.target; if (!r || !r.dataset || !r.dataset.stk || !live()) return; ev.stopPropagation();
+   const v = +r.value; scale(v); const o = r.closest(".ctl").querySelector(".st-v"); if (o) o.textContent = Math.round(factor(v) * 100) + "%"
+  } catch (e) { fail(e) }
+ }, true);
+ document.addEventListener("change", ev => {
+  try {
+   const r = ev.target; if (!r || !r.dataset || !r.dataset.stk || !live()) return;
+   ev.stopPropagation(); ST.snap && ST.snap(); const p = $("#cac-pane"), st = p ? p.scrollTop : 0; renderCAC(); const p2 = $("#cac-pane"); if (p2) p2.scrollTop = st
+  } catch (e) { fail(e) }
+ }, true);
+ document.addEventListener("click", ev => {
+  try {
+   const b = ev.target && ev.target.closest && ev.target.closest("#cac [data-stkr]"); if (!b || !live()) return; ev.stopPropagation(); ev.preventDefault();
+   sync(); scale(.5); ST.snap && ST.snap(); const p = $("#cac-pane"), st = p ? p.scrollTop : 0; renderCAC(); const p2 = $("#cac-pane"); if (p2) p2.scrollTop = st
+  } catch (e) { fail(e) }
+ }, true);
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §803", e) } catch (e2) { } }
+
+/* ---------- §804. hf233 Studio Watak: Pakaian dan Aksesori berkad (owner: "galeri atasan/bawahan/kasut, aksesori (cermin mata ya); hanya pakaian sopan dan sesuai Malaysia; tiada tatu, tindik atau pakaian mendedahkan").
+   Clothes: every top, bottom, shoe, traditional and work outfit of 👗 Pakaian is a picture card (a garment drawn in code in the colour the Teman wears; the real painted result is in the preview above) and the
+   gallery keeps only modest clothes: what bares shoulders, midriff, back, chest or thighs (off-shoulder, halter, cami, crop, strapped sundresses, Bardot, sheer, shorts, sleeveless sports tops ...) is left out of the cards, and so are
+   batik pieces (no batik in new content), unless the Teman already wears it (it stays, so nothing is lost). Nothing is deleted from the game or from a save; with the flag off everything is shown as before.
+   Aksesori tab: cermin mata (Tiada, bulat, segi empat; the glasses are drawn on the Teman's drawn head), topi (songkok, kopiah, tengkolok, kep, jaring rambut) and the jewellery switches (subang, jam tangan, gelang, cincin); no tattoos,
+   piercings or scars exist in the game and none are added. Bendera RKHF.pakaian233 = { on }; on = false: text chips and the full list as before. Tests: tools/qa/scenes/studio233.mjs. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 }), ST = HF.studio233;
+ const PK = HF.pakaian233 = { on: true, hidden: 0, n: 0 };
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §804", e) } catch (x) { } };
+ if (!ST || !ST.kinds) throw new Error("studio233");
+ const live = () => { try { return PK.on !== false && ST.on !== false && typeof cac !== "undefined" && !!cac && !!cac.ap } catch (e) { return false } };
+ /* ---- what is left out of the gallery (keys and Malay names; tested on key + label) ---- */
+ PK.EXC = /off-?shoulder|offmidi|offruffle|offrib|bardot|halter|cami|crop|tiestrap|tie-strap|strap|slip|sundress|musim panas|singlet|tanpa lengan|sleeveless|korset|corset|sheer|backless|shorts?\b|seluar pendek|stripeshort|bikini|swim|pantai|batik|bunianranger|fairy/i;
+ PK.exc = (v, label) => PK.EXC.test(String(v) + " " + String(label || ""));
+ const garment = (kind, key, c1) => {
+  const f = c1 || "#8a8f96", st = `fill="${f}" fill-opacity=".55"`;
+  const k = String(key).toLowerCase();
+  const S = b => `<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+  if (kind === "top") {
+   if (/jaket|jacket|blazer|kot\b|coat|cardi|kardi|vest|tweed|bomber|suede|leather|kulit|denim|varsity|sut\b|suit|tuxedo|cape/.test(k)) return S(`<path d="M17 7l-9 6 3 24h6V16l4 2 4-2 4 2 4-2v21h6l3-24-9-6q-4 3-7 3t-7-3z" ${st}/><path d="M24 12v26"/>`);
+   if (/hoodie|turtle|henley|polo|sweater|knit/.test(k)) return S(`<path d="M16 8l-9 7 3 14 5-2v15h18V27l5 2 3-14-9-7q-2 5-8 5t-8-5z" ${st}/><path d="M18 8q6 8 12 0"/>`);
+   if (/kurung|kebaya|jubah|abaya|kurta|melayu|teluk|tang|cheongsam|sari|nyonya|kadazan|iban|robe|longsleevedress|labuh/.test(k)) return S(`<path d="M17 6l-10 8 4 12 4-2-1 20h28l-1-20 4 2 4-12-10-8q-3 4-7 4t-7-4z" ${st}/><path d="M24 10v34"/>`);
+   if (/gaun|dress|gown|ball|tulle|skater|aline|midi|jumpsuit|pinafore|empire|princess|puteri|nikah|mermaid|tutu|ropol|ruffle|tier/.test(k)) return S(`<path d="M18 5l3 8h6l3-8 3 6-3 10 9 23H9l9-23-3-10z" ${st}/><path d="M18 21h12"/>`);
+   return S(`<path d="M16 8l-10 7 4 8 5-3v22h18V20l5 3 4-8-10-7q-3 4-8 4t-8-4z" ${st}/>`)
+  }
+  if (kind === "bottom") {
+   if (/skirt|pleated|tulleskirt|plaid/.test(k) && !/labuh|long/.test(k)) return S(`<path d="M16 8h16l7 28H9z" ${st}/><path d="M16 8h16"/>`);
+   if (/labuh|long|kain|pelikat|sarong|sampin|songket/.test(k)) return S(`<path d="M16 6h16l6 38H10z" ${st}/><path d="M16 6h16"/>`);
+   if (/palazzo/.test(k)) return S(`<path d="M15 6h18l7 38H26l-2-24-2 24H8z" ${st}/>`);
+   return S(`<path d="M15 6h18l3 38H27l-3-24-3 24H12z" ${st}/><path d="M15 6h18"/>`)
+  }
+  if (kind === "shoe") {
+   if (/heel|stiletto|platform/.test(k)) return S(`<path d="M10 14v12q0 6 8 8l16 6v-6l-18-8V14z" ${st}/><path d="M34 34l6 12"/>`);
+   if (/boot|but\b|ankleboot/.test(k)) return S(`<path d="M14 6h14v22l10 6q4 2 4 6v2H12V6z" ${st}/>`);
+   if (/selipar|sandal|strappy/.test(k)) return S(`<path d="M8 36q0-4 6-4h22q6 0 6 4t-6 4H14q-6 0-6-4z" ${st}/><path d="M20 32l6-10 6 10"/>`);
+   return S(`<path d="M8 36v-6l10-4 4 4h10q8 0 8 6t-6 4H12q-4 0-4-4z" ${st}/><path d="M22 30l-2-5"/>`)
+  }
+  return ""
+ };
+ const colTop = () => (cac.ap.casual && cac.ap.casual.topC) || "#23744f", colBot = () => (cac.ap.casual && cac.ap.casual.botC) || "#2e3a4f";
+ ST.kinds["casual.top"] = (v, l) => garment("top", v + " " + l, colTop());
+ ST.kinds["casual.bottom"] = (v, l) => garment("bottom", v + " " + l, colBot());
+ ST.kinds["casual.shoe"] = (v, l) => garment("shoe", v + " " + l, "#6b4a35");
+ ST.kinds["trad.style"] = (v, l) => garment("top", "kurung " + v + " " + l, (cac.ap.trad && cac.ap.trad.c) || "#c4436c");
+ ST.kinds["work.style"] = (v, l) => garment("top", "jaket " + v + " " + l, (cac.ap.work && cac.ap.work.c) || "#2f5d8a");
+ /* accessories: the drawn head wearing it */
+ const head = mod => { try { return portrait(Object.assign({}, cac.ap, { photo: null }, mod), cac.stage || "adult", "head", "casual", "sac" + Math.floor(Math.random() * 1e7)) } catch (e) { fail(e); return "" } };
+ ST.kinds["glasses"] = v => head({ glasses: v, hat: "none", hijab: cac.ap.hijab });
+ ST.kinds["hat"] = v => head({ hat: v, glasses: "none" });
+ /* modest gallery: hide (not delete) what is left out; what the Teman already wears stays */
+ const modest = () => {
+  try {
+   if (!live() || !$("#cac.st233")) return; const pane = $("#cac-pane"); if (!pane) return; let n = 0;
+   for (const b of pane.querySelectorAll('button.chip[data-p="casual.top"],button.chip[data-p="casual.bottom"],button.chip[data-p="casual.pat"],button.chip[data-p="trad.pat"],button.chip[data-p="trad.style"],button.chip[data-p="work.style"]')) {
+    const bad = PK.exc(b.dataset.v, b.getAttribute("aria-label") || b.textContent) && b.getAttribute("aria-pressed") !== "true";
+    if (bad) { b.dataset.stmod = "1"; n++ } else b.removeAttribute("data-stmod")
+   }
+   PK.hidden = n;
+   const blk = pane.querySelector('[data-p="casual.top"]'), ctl = blk && blk.closest(".ctl");
+   if (ctl && n && !ctl.querySelector(".st-modest")) ctl.querySelector(".cl").insertAdjacentHTML("afterend", `<p class="hint st-note st-modest">Galeri ini menunjukkan pakaian sopan dan sesuai Malaysia sahaja.</p>`)
+  } catch (e) { fail(e) }
+ };
+ const rc = renderCAC;
+ renderCAC = function () { const r = rc.apply(this, arguments); modest(); return r };
+ setInterval(() => { try { if (live()) modest() } catch (e) { } }, 700);
+ { const st = document.createElement("style"); st.id = "hf804css";
+  st.textContent = `.cac.st233 #cac-pane [data-stmod]{display:none!important}
+.cac.st233 .st-card .st-ic svg path{vector-effect:none}`;
+  document.head.appendChild(st) }
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §804", e) } catch (e2) { } }
+
+/* ---------- §806 (hf233) the green button of "Cipta Teman baharu" said "Done" (English, the old creator's own label): it says "Siap" now,
+   in the Studio and in the old creator alike (RKHF.label806, localStorage rkhf_label806="0" keeps the old word) ---------- */
+try {
+ const L6 = RKHF.label806 = { on: (() => { try { return localStorage.getItem("rkhf_label806") !== "0" } catch (e) { return true } })() };
+ const rc6 = renderCAC;
+ renderCAC = function () {
+  const r = rc6.apply(this, arguments);
+  try { if (L6.on) { const b = $("#cac-save"); if (b && /^\s*Done\s*$/.test(b.textContent)) b.textContent = "Siap" } } catch (e) { RKHF.err = (RKHF.err || 0) + 1 }
+  return r
+ };
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §806", e) } catch (e2) { } }
+
+/* ---------- §805. hf233 Atelier (owner: "pereka pakaian ringkas: bentuk, fabrik, warna, corak geometri atau bunga ringkas, pratonton pada watak, simpan 12 reka bentuk").
+   RKHF.atelier233 (localStorage rkhf_atelier233="0" turns it off: no "Reka" sub-tab, no pattern drawn).
+   Where: Ubah rupa > Pakaian > Reka. One designer for the top (atasan / gaun), the bottom (seluar / skirt) and the tudung.
+   How it is drawn on the painted people: pntCloth (section 13) carries the design as cl.pat and adds it to the cache key (cl.join); pntLook then lays the
+   pattern over the garment's own mask (the same class weights as the plain recolour: top = blue channel 255, bottom = 128, tudung = the hair channel when she
+   wears one), in the garment's painted light and shade, so nothing spills onto skin, hair or the other garment. Fabric changes only the surface
+   (kapas: as painted; satin: soft sheen bands; linen: uneven threads; denim: diagonal twill). Patterns are all code (jalur, garis, petak, bintik, bunga kecil):
+   no batik, no logo, no text. The swatch and icon pictures are painted on Hugging Face (img/studio/, tools/hf/atelier_lukis.py).
+   Saved designs: S.atelier233 (max 12) - a new key; an older save without it loads as before.
+   Honest limits: only painted people with a clothes mask (e.top0) show a pattern (a drawn avatar keeps its plain colour); only the casual outfit takes a top / bottom
+   pattern (Kerja / Tradisional / Raya / Tidur stay as the game draws them); a legend in her own clothes (legOwn) stays as painted. ---------- */
+try {
+ const HF = window.RKHF;
+ const AT = HF.atelier233 = { on: (() => { try { return localStorage.getItem("rkhf_atelier233") !== "0" } catch (e) { return true } })(), n: 0, max: 12 };
+ const ST = HF.studio233, esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+ const PATS = [["", "Tiada"], ["jalur", "Jalur"], ["garis", "Garis"], ["petak", "Petak"], ["bintik", "Bintik"], ["bunga", "Bunga kecil"]];
+ const FABS = [["kapas", "Kapas"], ["satin", "Satin"], ["linen", "Linen"], ["denim", "Denim"]];
+ const ITEMS = [
+  ["atasan", "Atasan", "T", "casual.top", "casual.topC"],
+  ["gaun", "Gaun", "T", "casual.top", "casual.topC"],
+  ["seluar", "Seluar / skirt", "B", "casual.bottom", "casual.botC"],
+  ["tudung", "Tudung", "H", "hijab", "hijabColor"]];
+ const SHAPES = {
+  atasan: ["tee", "blouse", "shirt", "kurungmoden", "kurungkilau", "polo", "cardigan", "hoodie", "peplum", "turtleneck", "kebayamoden", "kebayalace", "f_kemejariben", "f_kardilabuh", "m_flanel", "m_kemejaputih"],
+  seluar: ["jeans", "trousers", "palazzo", "cargo", "skirt", "longskirt", "pleated", "plaidskirt", "tulleskirt"]
+ };
+ const hx = c => /^#[0-9a-f]{6}$/i.test(c || "");
+ const rgbH = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+ const c01 = v => Math.max(0, Math.min(1, +v))
+ /* ---- the design as the painter needs it (cached per key) ---- */
+ const NC = new Map();
+ const norm = Z => {
+  if (!Z || typeof Z !== "object") return null;
+  const fab = ["satin", "linen", "denim", "baldu", "sekuin"].includes(Z.fab) ? Z.fab : "", k = PATS.some(p => p[0] && p[0] === Z.k) || Z.k === "berlian" ? Z.k : "";   /* berlian, baldu, sekuin: only from the Koleksi (§830) */
+  if (!fab && !k) return null;
+  const c = hx(Z.c) ? Z.c.toLowerCase() : "#ffffff", s = c01(Z.s == null ? .5 : Z.s), d = c01(Z.d == null ? .5 : Z.d);
+  const key = [k, fab, c, s.toFixed(2), d.toFixed(2)].join(":");
+  let o = NC.get(key); if (!o) { o = { k, fab, c, rgb: rgbH(c), s, d, key }; NC.set(key, o); if (NC.size > 200) NC.delete(NC.keys().next().value) }
+  return o
+ };
+ const wkOf = w => ({ work: "work", trad: "trad", raya: "raya" })[w] || "";   /* which set of designs a wear uses: "" = Harian */
+ HF.atP = (ap, k, wear) => {
+  const A = ap && ap.atl233; if (!A || typeof A !== "object") return null;
+  const out = [null, null, null];
+  if (wear === "sleep" || k === "sleep") return null;   /* Tidur stays as it is */
+  const wk = wkOf(wear), src = wk ? A[wk] : A;
+  if (src && typeof src === "object") { out[0] = norm(src.T); out[1] = norm(src.B) }
+  if (A.H && ap.hijab && ap.hijab !== "none") out[2] = norm(A.H);
+  return out.some(Boolean) ? out : null
+ };
+ /* ---- the pattern at a pixel of the sheet's frame: [alpha, light multiplier] ---- */
+ const OUT = [0, 1], fr = v => v - Math.floor(v), cl8 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+ const hash = (x, y) => { const v = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return v - Math.floor(v) };
+ HF.atA = (P, x, y, h) => {
+  let a = 0, m = 1;
+  const cell = Math.max(3, h * (.011 + .03 * P.s));
+  if (P.k === "jalur" || P.k === "garis" || P.k === "petak") {
+   const w = .2 + .45 * P.d, ex = (P.k !== "garis") ? cl8(Math.min(fr(x / cell), w - fr(x / cell)) * cell / 2.2 + .5) : 0, ey = (P.k !== "jalur") ? cl8(Math.min(fr(y / cell), w - fr(y / cell)) * cell / 2.2 + .5) : 0;
+   a = P.k === "petak" ? Math.max(ex, ey) * (.62 + .38 * Math.min(ex, ey)) : Math.max(ex, ey)
+  } else if (P.k === "bintik") {
+   const row = Math.floor(y / cell), lx = fr(x / cell + (row & 1 ? .5 : 0)) - .5, ly = fr(y / cell) - .5, r = cell * (.1 + .22 * P.d);
+   a = cl8((r - Math.hypot(lx, ly) * cell) / 2.2 + .5)
+  } else if (P.k === "bunga") {
+   const c2 = cell * 1.7, row = Math.floor(y / c2), lx = fr(x / c2 + (row & 1 ? .5 : 0)) - .5, ly = fr(y / c2) - .5, pr = (.085 + .06 * P.d) * c2;
+   let dm = 1e9; for (let j = 0; j < 5; j++) { const an = j * 1.2566 - 1.5708, d2 = Math.hypot((lx - Math.cos(an) * .17) * c2, (ly - Math.sin(an) * .17) * c2); if (d2 < dm) dm = d2 }
+   a = cl8((pr - dm) / 2.2 + .5); if (Math.hypot(lx, ly) * c2 < pr * .55) a = 0
+  }
+  else if (P.k === "berlian") {   /* a woven diamond lattice (geometric, tenun) with a small bead in each diamond */
+   const u = fr(x / cell) - .5, v = fr(y / cell) - .5, dd = Math.abs(.5 - (Math.abs(u) + Math.abs(v))) * cell, hw = 1 + cell * (.03 + .05 * P.d);
+   a = Math.max(cl8((hw - dd) / 2.2 + .5), cl8((cell * .07 - Math.hypot(u, v) * cell) / 2.2 + .5))
+  }
+  if (P.fab === "baldu") m = 1 + .06 * (hash(x >> 1, y >> 1) - .5) - .05 * Math.abs(Math.sin((x + y) / (h * .05)));
+  else if (P.fab === "sekuin") m = 1 + (hash(x >> 1, y >> 1) > .8 ? .32 : -.05) + .04 * Math.sin(x * .9) * Math.sin(y * .9);
+  else if (P.fab === "linen") m = 1 + .05 * Math.sin(x * 1.3) * Math.sin(y * 1.3) + .09 * (hash(x >> 1, y >> 2) - .5);
+  else if (P.fab === "denim") m = 1 + (fr((x + y) / 4) < .5 ? .075 : -.075);
+  else if (P.fab === "satin") m = 1 + .1 * Math.sin((x * .6 + y) / (h * .03));
+  OUT[0] = a; OUT[1] = m; return OUT
+ };
+
+ /* ---- state helpers ---- */
+ const live = () => { try { return AT.on !== false && ST && ST.on !== false && typeof cac !== "undefined" && !!cac && !!cac.ap } catch (e) { return false } };
+ const wearNow = () => (cac.ap.wear || "casual");
+ const WK = () => wkOf(wearNow());   /* "" Harian, or work / trad / raya */
+ const WLAB = { casual: "Harian", school: "Harian", work: "Kerja", trad: "Tradisional", raya: "Raya" };
+ const itemsNow = () => WK() ? ITEMS.filter(x => x[0] !== "gaun") : ITEMS;   /* Kerja / Tradisional / Raya: the garment's own shape is chosen in Baju; here only fabric, colour and pattern */
+ const item = () => { const w = (cac._atl && cac._atl.item) || "atasan"; return itemsNow().some(x => x[0] === w) ? w : "atasan" };
+ const itemDef = () => itemsNow().find(x => x[0] === item()) || ITEMS[0];
+ /* the cloth colour of a part: Harian has its own top / bottom colours; Kerja and Tradisional one main colour (work.c / trad.c); Raya is dressed by the game (no own colour) */
+ const colPath = it => { if (it[0] === "tudung") return "hijabColor"; const k = WK(); if (!k) return it[4]; if (it[2] === "T" && k !== "raya") return k + ".c"; return null };
+ const Zof = (slot, make) => {
+  const A = cac.ap.atl233 = cac.ap.atl233 && typeof cac.ap.atl233 === "object" ? cac.ap.atl233 : {}, k = slot === "H" ? "" : WK();
+  let C = A; if (k) { if (!A[k] || typeof A[k] !== "object") { if (!make) return null; A[k] = {} } C = A[k] }
+  if (!C[slot] && make) C[slot] = { k: "", c: "#ffffff", s: .5, d: .5, fab: "kapas" }; return C[slot] || null
+ };
+ const delZ = slot => { const A = cac.ap.atl233; if (!A) return; const k = slot === "H" ? "" : WK(), C = k ? A[k] : A; if (C) delete C[slot] };
+ /* can the painting of this wear take a pattern? "no": her painting has no clothes mask (or is a legend's own clothes), or it is the night wear; "drawn": a drawn avatar (nothing to lay it on); "yes" */
+ const support = () => { try { const w = wearNow(); if (w === "sleep") return "no"; const r = HF.rxE && HF.rxE(cac.ap, w), e = r && r.e; if (!e) return "drawn"; if (!e.top0 || (HF.legOwn && HF.legOwn(e, cac.ap, w))) return "no"; return "yes" } catch (e) { return "drawn" } };
+ const saved = () => { try { if (!Array.isArray(S.atelier233)) S.atelier233 = []; return S.atelier233 } catch (e) { return [] } };
+ const persist = () => { try { if (typeof save === "function") save() } catch (e) { } };
+ const snap = () => { try { ST.snap && ST.snap() } catch (e) { } };
+ let tmr = 0; const preview = () => { if (tmr) return; tmr = setTimeout(() => { tmr = 0; try { if (live()) { cacPreview(); AT.n++ } } catch (e) { HF.err++ } }, 140) };
+ const again = () => { const p = $("#cac-pane"), st = p ? p.scrollTop : 0; renderCAC(); const p2 = $("#cac-pane"); if (p2) p2.scrollTop = st };
+ const pic = (f, alt) => `<img src="img/studio/${f}.webp" alt="${esc(alt)}" width="56" height="56" decoding="async">`;
+ /* small drawings of the patterns for the cards (code) */
+ const patSvg = k => {
+  const c = "currentColor"; let b = "";
+  if (k === "jalur") for (let i = 0; i < 6; i++) b += `<rect x="${4 + i * 7.4}" y="4" width="3.6" height="40" fill="${c}"/>`;
+  else if (k === "garis") for (let i = 0; i < 6; i++) b += `<rect x="4" y="${4 + i * 7.4}" width="40" height="3.6" fill="${c}"/>`;
+  else if (k === "petak") { for (let i = 0; i < 4; i++) b += `<rect x="${5 + i * 10}" y="4" width="4.5" height="40" fill="${c}" fill-opacity=".6"/><rect x="4" y="${5 + i * 10}" width="40" height="4.5" fill="${c}" fill-opacity=".6"/>` }
+  else if (k === "bintik") for (let r = 0; r < 4; r++) for (let q = 0; q < 4; q++) b += `<circle cx="${9 + q * 10.5 + (r & 1 ? 5 : 0)}" cy="${9 + r * 10.5}" r="2.8" fill="${c}"/>`;
+  else if (k === "bunga") for (let r = 0; r < 2; r++) for (let q = 0; q < 2; q++) { const cx = 14 + q * 20 + (r & 1 ? 6 : 0), cy = 13 + r * 21; for (let j = 0; j < 5; j++) { const an = j * 1.2566 - 1.5708; b += `<circle cx="${(cx + Math.cos(an) * 4.6).toFixed(1)}" cy="${(cy + Math.sin(an) * 4.6).toFixed(1)}" r="2.9" fill="${c}"/>` } }
+  else b = `<circle cx="24" cy="24" r="13" fill="none" stroke="${c}" stroke-width="2.4"/><path d="M15 33L33 15" stroke="${c}" stroke-width="2.4"/>`;
+  return `<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">${b}</svg>`
+ };
+ const plain = t => String(t || "").replace(/^[^\p{L}\p{N}]+/u, "").trim();
+ /* ---- the sub-tab ---- */
+ ST.own.reka = {
+  ok: () => live() && support() !== "no",
+  note: () => live() && support() === "no" ? (wearNow() === "sleep" ? "Pakaian Tidur kekal seperti sedia ada: tiada Reka corak untuknya." : "Lukisan pakaian ini tiada topeng pakaian, jadi Reka corak disembunyikan untuknya.") : null,
+  mount: pane => {
+   if (!live()) return null;
+   const it = itemDef(), slot = it[2], Z = Zof(slot, false) || { k: "", c: "#ffffff", s: .5, d: .5, fab: "kapas" }, nonc = !!WK(), sup = support(), cpath = colPath(it);
+   const ap = cac.ap, cur = (cac.ap.casual && cac.ap.casual) || {};
+   let shapes = [];
+   if (nonc && it[0] !== "tudung") shapes = [];
+   else if (it[0] === "tudung") shapes = (typeof OPT !== "undefined" && OPT.hijab ? OPT.hijab : []).map(([v, l]) => [v, l]);
+   else {
+    const chips = [...pane.querySelectorAll(`button.chip[data-p="${it[3]}"]`)].filter(b => !b.dataset.stmod);
+    const lab = new Map(chips.map(b => [b.dataset.v, plain(b.textContent)]));
+    if (it[0] === "gaun") shapes = chips.filter(b => /^(Gaun|Dress|Dres)\b/i.test(plain(b.textContent)) && !/pesta|tulle|bola|puteri|pari|fairy|merak|eterial|manik|baleri|galaxy|korset/i.test(plain(b.textContent))).map(b => [b.dataset.v, plain(b.textContent)]).slice(0, 14);
+    else shapes = SHAPES[it[0]].filter(v => lab.has(v)).map(v => [v, lab.get(v)])
+   }
+   const curShape = it[0] === "tudung" ? ap.hijab : getP(ap, it[3]);
+   const kindf = ST.kinds[it[3]];
+   const shapeCards = shapes.map(([v, l]) => {
+    let ic = ""; try { ic = it[0] === "tudung" ? (v === "none" ? ST.icons.face.oval : portrait(Object.assign({}, ap, { hijab: v, hat: "none", glasses: "none" }), cac.stage || "adult", "head", "casual", "atl" + v)) : kindf ? kindf(v, l) : "" } catch (e) { }
+    return `<button type="button" class="chip st-card" data-p="${it[3]}" data-v="${esc(v)}" aria-pressed="${String(curShape) === String(v)}" aria-label="${esc(l)}"><span class="st-ic" data-done="1">${ic || ""}</span><span class="st-nm">${esc(l)}</span></button>`
+   }).join("");
+   const hijabOff = it[0] === "tudung" && (!ap.hijab || ap.hijab === "none");
+   const colNow = cpath ? getP(ap, cpath) : null;
+   const L = saved();
+   const html = `<div class="st-atl" data-stown="reka">
+ <p class="hint st-atl-h">✂️ Reka sendiri pakaian watak: pilih bahagian, bentuk, fabrik, warna dan corak. Pratonton terus pada watak lukisan tangan.</p>
+ <div class="chips st-cards st-atl-it" role="group" aria-label="Bahagian">${itemsNow().map(x => `<button type="button" class="chip st-card" data-atitem="${x[0]}" aria-pressed="${x[0] === it[0]}"><span class="st-ic" data-done="1">${pic(x[0], x[1])}</span><span class="st-nm">${esc(x[1])}</span></button>`).join("")}</div>
+ <p class="hint st-atl-w">Reka untuk pakaian: <b>${esc(WLAB[wearNow()] || "Harian")}</b>${nonc ? ". Bentuk pakaian ini dipilih di Baju; di sini fabrik, warna dan corak." : ". Tukar pakaian di Dipakai."}</p>
+ ${sup === "drawn" ? `<p class="hint">Watak ini berupa avatar lukisan kod: corak dan fabrik hanya terlihat pada watak lukisan tangan.</p>` : ""}
+ <span class="cl st-cl"><span>Bentuk</span></span>
+ <p class="hint">Pada watak lukisan tangan, siluet, panjang lengan dan panjang skirt tidak boleh diubah (lukisan tetap dan topengnya tiada kulit di bawah kain); pilihan bentuk berubah pada avatar lukisan kod. Warna, fabrik dan corak sentiasa kelihatan.</p>
+ ${hijabOff ? `<p class="hint">Watak ini tidak bertudung. <button type="button" class="chip" data-attud="1">Pakai tudung bawal</button></p>` : ""}
+ <div class="chips st-cards st-atl-sh">${shapeCards || (nonc ? `<p class="hint">Bentuk ${esc(WLAB[wearNow()] || "")} dipilih di sub-tab Baju.</p>` : `<p class="hint">Tiada bentuk untuk bahagian ini pada watak ini.</p>`)}</div>
+ <span class="cl st-cl"><span>Fabrik</span></span>
+ <div class="chips st-cards st-atl-fab" role="group" aria-label="Fabrik">${FABS.map(([v, l]) => `<button type="button" class="chip st-card" data-atfab="${v}" aria-pressed="${(Z.fab || "kapas") === v}"><span class="st-ic" data-done="1">${pic(v, l)}</span><span class="st-nm">${l}</span></button>`).join("")}</div>
+ <p class="hint">Fabrik mengubah permukaan kain pada lukisan: kapas ikut lukisan, satin berkilau lembut, linen berbenang tidak rata, denim berpintal serong.</p>
+ <span class="cl st-cl"><span>Warna</span></span>
+ <div class="st-atl-col">${cpath ? `<button type="button" class="chip st-card st-atl-cb" data-atcol="1"><span class="st-ic" data-done="1"><i class="st-atl-dot" style="background:${hx(colNow) ? colNow : "#888"}"></i></span><span class="st-nm">Warna kain</span></button>` : `<p class="hint">Warna ${it[0] === "seluar" ? "bawahan" : "pakaian ini"} ditentukan oleh set ini (atasan atau permainan).</p>`}<button type="button" class="chip st-card st-atl-cb" data-atpcol="1"${Z.k ? "" : " disabled"}><span class="st-ic" data-done="1"><i class="st-atl-dot" style="background:${hx(Z.c) ? Z.c : "#fff"}"></i></span><span class="st-nm">Warna corak</span></button></div>
+ <span class="cl st-cl"><span>Corak</span></span>
+ <div class="chips st-cards st-atl-pat" role="group" aria-label="Corak">${PATS.map(([v, l]) => `<button type="button" class="chip st-card" data-atpat="${v}" aria-pressed="${(Z.k || "") === v}"><span class="st-ic" data-done="1">${patSvg(v)}</span><span class="st-nm">${l}</span></button>`).join("")}</div>
+ <div class="st-atl-sl"${Z.k ? "" : " hidden"}><span class="cl st-cl"><span>Saiz corak</span><span class="st-rt"><output class="st-v">${Math.round(c01(Z.s == null ? .5 : Z.s) * 100)}</output></span></span><div class="rg"><small>Kecil</small><input type="range" min="0" max="100" value="${Math.round(c01(Z.s == null ? .5 : Z.s) * 100)}" data-atsl="s" aria-label="Saiz corak"><small>Besar</small></div>
+ <span class="cl st-cl"><span>Ketumpatan corak</span><span class="st-rt"><output class="st-v">${Math.round(c01(Z.d == null ? .5 : Z.d) * 100)}</output></span></span><div class="rg"><small>Jarang</small><input type="range" min="0" max="100" value="${Math.round(c01(Z.d == null ? .5 : Z.d) * 100)}" data-atsl="d" aria-label="Ketumpatan corak"><small>Padat</small></div></div>
+ <p class="hint st-atl-n">Corak dan fabrik dipaparkan pada watak lukisan tangan. Corak geometri dan bunga ringkas sahaja, tiada tulisan atau logo.</p>
+ <div class="st-atl-act"><button type="button" class="btn" data-atreset="1">↺ Set semula bahagian ini</button><button type="button" class="btn pri" data-atsave="1"${L.length >= AT.max ? " disabled" : ""}>💾 Simpan reka bentuk</button></div>
+ <span class="cl st-cl"><span>Reka bentuk saya</span><span class="st-rt"><output class="st-v">${L.length}/${AT.max}</output></span></span>
+ <div class="st-atl-list">${L.length ? L.map((d, i) => `<div class="st-atl-row" data-atrow="${i}"><span class="st-atl-sw" style="background:${hx(d.col) ? d.col : "#ccc"}">${d.z && d.z.k ? patSvg(d.z.k) : ""}</span><span class="st-atl-nm">${esc(d.nm)}<small>${esc((ITEMS.find(x => x[0] === d.it) || ITEMS[0])[1])}${d.z && d.z.fab && d.z.fab !== "kapas" ? " · " + esc(d.z.fab) : ""}${d.z && d.z.k ? " · " + esc((PATS.find(x => x[0] === d.z.k) || ["", ""])[1]) : ""}${d.wk ? " · " + esc(WLAB[d.wk] || "") : ""}</small></span><button type="button" class="btn" data-atuse="${i}">Pakai</button><button type="button" class="btn" data-atdel="${i}" aria-label="Padam ${esc(d.nm)}">🗑</button></div>`).join("") : `<p class="hint">Belum ada. Reka pakaian, kemudian tekan Simpan reka bentuk (sehingga ${AT.max}). Reka bentuk boleh dipakai semula pada mana-mana Teman.</p>`}</div>
+</div>`;
+   pane.insertAdjacentHTML("beforeend", html); return pane.lastElementChild
+  }
+ };
+ /* ---- events ---- */
+ const slotOf = () => itemDef()[2];
+ document.addEventListener("click", ev => {
+  try {
+   const t = ev.target && ev.target.closest && ev.target.closest("#cac .st-atl [data-atitem],#cac .st-atl [data-atfab],#cac .st-atl [data-atpat],#cac .st-atl [data-atcol],#cac .st-atl [data-atpcol],#cac .st-atl [data-atreset],#cac .st-atl [data-atsave],#cac .st-atl [data-atuse],#cac .st-atl [data-atdel],#cac .st-atl [data-atwear],#cac .st-atl [data-attud]");
+   if (!t || !live()) return; ev.stopPropagation(); ev.preventDefault();
+   const d = t.dataset, it = itemDef(), slot = it[2];
+   if (d.atitem) { cac._atl = { item: d.atitem }; return again() }
+   if (d.atwear) { setP(cac.ap, "wear", "casual"); return again() }
+   if (d.attud) { setP(cac.ap, "hijab", "bawal"); snap(); return again() }
+   if (d.atfab != null) { Zof(slot, true).fab = d.atfab; snap(); cacPreview(); return again() }
+   if (d.atpat != null) { const Z = Zof(slot, true); Z.k = d.atpat; if (d.atpat && Z.c === "#ffffff" && lumOf(it) > 150) Z.c = "#3a4a6a"; snap(); cacPreview(); return again() }
+   if (d.atcol) { const path = colPath(it), WN = HF.warna233; if (!path || !WN || !WN.openT) return; return WN.openT({ label: "Warna kain", path, cur: getP(cac.ap, path), pal: (typeof PAL !== "undefined" && PAL.cloth) || ["#23744f", "#2f5d8a", "#c4436c", "#f4f1ea"] }) }
+   if (d.atpcol) { const WN = HF.warna233, Z = Zof(slot, true); if (!WN || !WN.openT) return; return WN.openT({ label: "Warna corak", cur: Z.c, pal: (typeof PAL !== "undefined" && PAL.cloth) || ["#ffffff", "#23744f"], set: h => { Zof(slot, true).c = h } }) }
+   if (d.atreset) { delZ(slot); snap(); cacPreview(); return again() }
+   if (d.atsave) {
+    const L = saved(); if (L.length >= AT.max) return;
+    const Z = Zof(slot, false), colp = colPath(it), nc = !!WK() && it[0] !== "tudung", shape = it[0] === "tudung" ? cac.ap.hijab : nc ? null : getP(cac.ap, it[3]);
+    const nums = L.map(x => +(String(x.nm).match(/(\d+)$/) || [0, 0])[1]), n = Math.max(0, ...nums) + 1;
+    L.push({ id: Date.now() % 1e9 + "" + L.length, nm: "Reka " + n, it: it[0], shape, path: nc ? null : it[3], cp: colp, col: colp ? getP(cac.ap, colp) : null, wk: nc ? WK() : "", z: Z ? { k: Z.k || "", c: Z.c, s: Z.s, d: Z.d, fab: Z.fab || "kapas" } : null });
+    persist(); AT.n++; return again()
+   }
+   if (d.atdel != null) { const L = saved(); L.splice(+d.atdel, 1); persist(); return again() }
+   if (d.atuse != null) {
+    const x = saved()[+d.atuse]; if (!x) return;
+    if (x.it === "tudung") { if (x.shape && x.shape !== "none") setP(cac.ap, "hijab", x.shape); if (hx(x.col)) cac.ap.hijabColor = x.col } else { if (x.wk) cac.ap.wear = x.wk; else if (x.path && x.path.startsWith("casual")) cac.ap.wear = "casual"; if (x.path) { try { setP(cac.ap, x.path, x.shape) } catch (e) { } } if (hx(x.col) && x.cp) { try { setP(cac.ap, x.cp, x.col) } catch (e) { } } }
+    const sl = (ITEMS.find(y => y[0] === x.it) || ITEMS[0])[2]; if (x.z) Object.assign(Zof(sl, true), x.z); else delZ(sl);
+    cac._atl = { item: x.it }; snap(); cacPreview(); return again()
+   }
+  } catch (e) { HF.err++; console.warn("RKHF §805", e) }
+ }, true);
+ const lumOf = it => { const cp = colPath(it), h2 = cp ? getP(cac.ap, cp) : null; if (!hx(h2)) return 100; const r = rgbH(h2); return .299 * r[0] + .587 * r[1] + .114 * r[2] };
+ document.addEventListener("input", ev => {
+  try {
+   const r = ev.target; if (!r || !r.dataset || !r.dataset.atsl || !live()) return; ev.stopPropagation();
+   const Z = Zof(slotOf(), true); Z[r.dataset.atsl] = +r.value / 100; const o = r.closest(".rg").previousElementSibling.querySelector(".st-v"); if (o) o.textContent = r.value; preview()
+  } catch (e) { HF.err++ }
+ }, true);
+ document.addEventListener("change", ev => { try { const r = ev.target; if (!r || !r.dataset || !r.dataset.atsl || !live()) return; ev.stopPropagation(); snap() } catch (e) { HF.err++ } }, true);
+ { const st = document.createElement("style"); st.id = "hf805css";
+  st.textContent = `.cac.st233 .st-atl{display:block}
+#cac-pane .st-atl.lt-gy-hid:not([data-stoff]){display:block!important}   /* the older 'fold the outfit page' (Gaya band) takes our block for a part of the last outfit */
+.cac.st233 .st-atl-it,.cac.st233 .st-atl-fab{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cac.st233 .st-atl .st-card .st-ic img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px}
+.cac.st233 .st-atl-pat{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.cac.st233 .st-atl-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cac.st233 .st-atl-dot{display:block;width:40px;height:40px;border-radius:50%;border:2px solid rgba(0,0,0,.18)}
+.cac.st233 .st-atl .st-card[disabled]{opacity:.45}
+.cac.st233 .st-atl-act{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.cac.st233 .st-atl-act .btn{min-height:44px;flex:1 1 140px}
+.cac.st233 .st-atl-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line,#e3d6bd)}
+.cac.st233 .st-atl-sw{flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.9);overflow:hidden;border:1px solid rgba(0,0,0,.15)}
+.cac.st233 .st-atl-sw svg{width:34px;height:34px}
+.cac.st233 .st-atl-nm{flex:1;min-width:0;font-weight:700;display:flex;flex-direction:column}
+.cac.st233 .st-atl-nm small{font-weight:400;opacity:.75;white-space:normal}
+.cac.st233 .st-atl-row .btn{min-height:44px;min-width:44px;padding:0 10px}`;
+  document.head.appendChild(st) }
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §805", e) } catch (e2) { } }
+
+/* ---------- §830. hf235 Koleksi baju (owner: "tambah pelbagai baju dan boleh dipakai untuk semua watak macam The Sims").
+   RKHF.koleksi235 (localStorage rkhf_koleksi235="0" turns it off: no "Koleksi" sub-tab, no decoration drawn).
+   Where: Ubah rupa > Pakaian > Koleksi. A wardrobe of named outfits in 7 categories (Harian, Kerja, Rasmi, Raya & Tradisional, Majlis & Malam, Sukan & Santai, Tidur),
+   each a picture card (painted on Hugging Face, img/studio/kol-*.webp, tools/hf/koleksi_lukis.py). Every outfit has a version for women/girls and one for men/boys
+   (a baju Melayu for a man where the card is a kebaya, a simple version for a child), so every Teman and resident can wear every card.
+   One tap sets the game's own outfit fields (casual.top/bottom/colours, work / trad / sleep) and, on the painted people, the §805 fabric / pattern (ap.atl233) and a layer
+   of decoration drawn in code over the garment's own clothes mask (ap.kol235 = {id, w: the wear it belongs to, d: [..]}): a chiffon shawl on one shoulder, a ribbon belt with a bow,
+   a collar, covered or flower buttons, lace at the hem, folds in the skirt, a songket sampin. The decoration is weighted by the same class weights as the recolour
+   (the garment only), so nothing spills onto skin, hair or tudung. Saved in the Teman's own ap: a new key inside the existing save; an older save loads as before.
+   Honest limits: the painted sheet's silhouette, sleeve length and skirt length cannot change (the mask has no skin under the cloth); on the painted people an outfit is
+   its colours, fabric, pattern and drawn decoration over the painted cut; the cut itself changes on drawn avatars (the game's own style keys). Modest clothes only (the §804 filter holds). ---------- */
+try {
+ const HF = window.RKHF, ST = HF.studio233;
+ const KO = HF.koleksi235 = { on: (() => { try { return localStorage.getItem("rkhf_koleksi235") !== "0" } catch (e) { return true } })(), n: 0 };
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §830", e) } catch (x) { } };
+ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+ const hx = c => /^#[0-9a-f]{6}$/i.test(c || "");
+ const rgbH = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+ const cl01 = v => v < 0 ? 0 : v > 1 ? 1 : v, fr = v => v - Math.floor(v), L3 = (r, g, b) => .299 * r + .587 * g + .114 * b;
+ /* ---- the wardrobe ---- */
+ KO.cats = [["harian", "Harian"], ["kerja", "Kerja"], ["rasmi", "Rasmi"], ["raya", "Raya & Tradisional"], ["malam", "Majlis & Malam"], ["santai", "Sukan & Santai"], ["tidur", "Tidur"]];
+ const C = (top, topC, bot, botC, o) => Object.assign({ w: "casual", top, topC, bot, botC }, o || {});
+ const T = (style, c, c2, o) => Object.assign({ w: "trad", style, c, c2, pat: "lace" }, o || {});
+ const K = (style, c, o) => Object.assign({ w: "work", style, c }, o || {});
+ const Zs = (style, c) => ({ w: "sleep", style, c });
+ const AB = (k, c, s, d, fab) => ({ k, c, s, d, fab: fab || "kapas" });
+ const sampin = (c, c2) => ({ t: "sampin", c, c2 });
+ /* [id, name, category, version for women/girls, version for men/boys] */
+ KO.items = [
+  ["h_sage", "Blaus sage & seluar krim", "harian", C("blouse", "#8fae8b", "trousers", "#e8dcc4", { d: [{ t: "kancing", c: "#f3ecd8", n: 3 }] }), C("shirt", "#8fae8b", "trousers", "#c9b99a", { d: [{ t: "kancing", c: "#f3ecd8", n: 3 }] })],
+  ["h_denim", "Kemeja denim & skirt labuh", "harian", C("shirt", "#7fa3c4", "longskirt", "#9a9aa4", { atl: { T: AB("", "#ffffff", .5, .5, "denim") }, d: [{ t: "kancing", c: "#e8e4da", n: 3 }, { t: "lipat" }] }), C("shirt", "#7fa3c4", "trousers", "#3a4a64", { atl: { T: AB("", "#ffffff", .5, .5, "denim") }, d: [{ t: "kancing", c: "#e8e4da", n: 3 }] })],
+  ["h_kardigan", "Cardigan lembut & palazzo", "harian", C("cardigan", "#d9c9a8", "palazzo", "#7d97b8", { d: [{ t: "kancing", c: "#8a7a5a", n: 3 }, { t: "lipat" }] }), C("cardigan", "#c9b99a", "trousers", "#4a5a76", { d: [{ t: "kancing", c: "#8a7a5a", n: 3 }] })],
+  ["k_blazer", "Blazer pastel pejabat", "kerja", K("office", "#d9a1ab", { d: [{ t: "kancing", c: "#f3e6d0", n: 2 }] }), K("office", "#6a7fa0", { d: [{ t: "kancing", c: "#e8e0d0", n: 2 }] })],
+  ["k_mandarin", "Atasan satin mandarin", "kerja", K("of_mandarin", "#26364f", { atl: { T: AB("", "#ffffff", .5, .5, "satin") }, d: [{ t: "kolar", c: "#c9a85a" }, { t: "kancing", c: "#d9b45a", n: 4 }] }), K("office", "#26364f", { atl: { T: AB("", "#ffffff", .5, .5, "satin") }, d: [{ t: "kancing", c: "#d9b45a", n: 3 }] })],
+  ["k_kemeja", "Kemeja biru halus", "kerja", K("office", "#8fb3d6", { atl: { T: AB("jalur", "#ffffff", .15, .15) }, d: [{ t: "kancing", c: "#f4f1ea", n: 4 }] }), K("office", "#8fb3d6", { atl: { T: AB("jalur", "#ffffff", .15, .15) }, d: [{ t: "kancing", c: "#f4f1ea", n: 4 }] })],
+  ["r_kemejagaun", "Kemeja putih & gaun lurus hitam", "rasmi", C("shirt", "#f4f1ea", "longskirt", "#1c1c22", { d: [{ t: "kolar", c: "#ffffff" }, { t: "kancing", c: "#bdbdc6", n: 4 }, { t: "tali", c: "#2a2a32" }] }), C("shirt", "#f4f1ea", "trousers", "#1c1c22", { d: [{ t: "kolar", c: "#ffffff" }, { t: "kancing", c: "#bdbdc6", n: 4 }] })],
+  ["r_blazerkrim", "Blazer krim & palazzo", "rasmi", C("of_suit", "#e8dcc4", "palazzo", "#e8dcc4", { d: [{ t: "kancing", c: "#a89870", n: 2 }, { t: "lipat" }] }), C("m_blazerkasual", "#cdbfa0", "trousers", "#8a7e66", { d: [{ t: "kancing", c: "#6a5e46", n: 2 }] })],
+  ["r_jaketformal", "Jaket formal & seluar slack", "rasmi", C("of_suit", "#3d4350", "palazzo", "#3d4350", { d: [{ t: "kancing", c: "#9aa0ac", n: 3 }, { t: "lipat" }] }), C("suit", "#3d4350", "trousers", "#3d4350", { d: [{ t: "kancing", c: "#9aa0ac", n: 3 }] })],
+  ["t_mawar", "Kebaya renda mawar debu", "raya", T("kebaya", "#d9a1ab", "#c58a9a", { atl: { T: AB("", "#ffffff", .5, .5, "satin"), B: AB("berlian", "#f6d9df", .5, .55) }, d: [{ t: "tali", c: "#f4c9d3" }, { t: "renda", c: "#fff5f6", on: "bot" }] }),
+   T("melayu", "#c99aa6", "#8a5a6a", { pat: "songket", l: "Baju Melayu merah jambu debu", d: [sampin("#8a5a6a", "#e6c88a")] })],
+  ["t_gading", "Kebaya gading kancing simpul", "raya", T("kebaya", "#efe6d2", "#e7a1b3", { atl: { B: AB("bunga", "#fff3f6", .15, .3) }, d: [{ t: "kolar", c: "#efe6d2" }, { t: "kancing", c: "#d9ccb0", n: 3 }, { t: "renda", c: "#fff8ee", on: "top" }] }),
+   T("teluk", "#efe6d2", "#c97f94", { pat: "songket", l: "Baju Melayu Teluk Belanga gading", d: [sampin("#c97f94", "#f1dfa8")] })],
+  ["t_laut", "Kebaya biru laut berselendang", "raya", T("kebaya", "#1f5f7a", "#cfe3ee", { d: [{ t: "selendang", c: "#9fd6e8", side: 1 }, { t: "renda", c: "#e8f3f8", on: "top" }] }),
+   T("melayu", "#1f5f7a", "#cfe3ee", { pat: "songket", l: "Baju Melayu biru laut", d: [sampin("#8a6a2a", "#e6c88a")] })],
+  ["t_denim", "Kebaya denim bermanik", "raya", T("kebaya", "#4a6a98", "#5d7fae", { atl: { T: AB("bintik", "#e6eefa", .12, .35), B: AB("petak", "#8fa8cc", .4, .3) }, d: [{ t: "selendang", c: "#a9c0df", side: -1 }] }),
+   T("melayu", "#4a6a98", "#5d7fae", { pat: "songket", l: "Baju Melayu biru denim", d: [sampin("#2f4468", "#c9d6ea")] })],
+  ["t_lavender", "Kebaya merah jambu tiga butang bunga", "raya", T("kebaya", "#e8b4c4", "#b9a5d6", { atl: { B: AB("bunga", "#efe6fa", .3, .35) }, d: [{ t: "kancing", c: "#f8f0e6", n: 3, f: 1 }, { t: "renda", c: "#fff5f8", on: "top" }] }),
+   T("melayu", "#b9a5d6", "#7a68a0", { pat: "songket", l: "Baju Melayu lavender", d: [sampin("#7a68a0", "#e6dcf5")] })],
+  ["t_melayu_biru", "Baju Melayu cekak musang biru laut", "raya", T("kurung", "#2f6f9f", "#2f6f9f", { l: "Baju kurung biru laut", d: [{ t: "renda", c: "#e8f3f8", on: "bot" }] }),
+   T("melayu", "#2f6f9f", "#caa24a", { pat: "songket", l: "Baju Melayu cekak musang biru laut", d: [sampin("#6b1f2a", "#d9b45a")] })],
+  ["t_melayu_hijau", "Baju Melayu hijau zamrud", "raya", T("kurung", "#0f7a5c", "#d9b45a", { l: "Baju kurung hijau zamrud", d: [{ t: "renda", c: "#e8f6ee", on: "bot" }] }),
+   T("melayu", "#0f7a5c", "#d9b45a", { pat: "songket", l: "Baju Melayu hijau zamrud", d: [sampin("#d9b45a", "#fff1b8")] })],
+  ["t_melayu_gading", "Baju Melayu putih gading", "raya", T("kurung", "#efe6d2", "#8a2f3a", { l: "Baju kurung putih gading", d: [{ t: "renda", c: "#ffffff", on: "bot" }] }),
+   T("melayu", "#efe6d2", "#8a2f3a", { pat: "songket", l: "Baju Melayu putih gading", d: [sampin("#8a2f3a", "#e6c88a")] })],
+  ["t_kurta", "Kurta linen krim", "raya", T("kurta", "#e8dcc4", "#d9c9a8", { pat: "none", atl: { T: AB("", "#ffffff", .5, .5, "linen") }, d: [{ t: "kancing", c: "#b9a98a", n: 3 }] }), T("kurta", "#e8dcc4", "#d9c9a8", { pat: "none", atl: { T: AB("", "#ffffff", .5, .5, "linen") }, d: [{ t: "kancing", c: "#b9a98a", n: 3 }] })],
+  ["t_kurung", "Kurung moden lavender", "raya", T("kurung", "#c9b4e6", "#b9a5d6", { d: [{ t: "renda", c: "#fbf6ff", on: "bot" }] }), T("teluk", "#c9b4e6", "#8a78b0", { pat: "songket", l: "Baju Melayu Teluk Belanga lavender", d: [sampin("#8a78b0", "#efe6fa")] })],
+  ["m_baldu", "Gaun baldu hitam", "malam", C("longsleevedress", "#1c1c22", "longskirt", "#1c1c22", { atl: { T: AB("", "#ffffff", .5, .5, "baldu"), B: AB("", "#ffffff", .5, .5, "baldu") }, d: [{ t: "kolar", c: "#2e2e38" }, { t: "lipat" }] }), C("vestshirt", "#1c1c22", "trousers", "#1c1c22", { l: "Kemeja & vest baldu hitam", atl: { T: AB("", "#ffffff", .5, .5, "baldu") }, d: [{ t: "kancing", c: "#9a9aa4", n: 3 }] })],
+  ["m_kuning", "Gaun satin kuning limau", "malam", C("f_gaunsatin", "#e6e06a", "longskirt", "#e6e06a", { atl: { T: AB("", "#ffffff", .5, .5, "satin"), B: AB("", "#ffffff", .5, .5, "satin") }, d: [{ t: "selendang", c: "#f3efb0", side: -1 }, { t: "lipat" }] }), C("shirt", "#e6e06a", "trousers", "#2e3a4f", { l: "Kemeja satin kuning limau", atl: { T: AB("", "#ffffff", .5, .5, "satin") }, d: [{ t: "kancing", c: "#a8a23a", n: 4 }] })],
+  ["m_zamrud", "Gaun hijau zamrud berkilau", "malam", C("longsleevedress", "#0f7a5c", "longskirt", "#0f7a5c", { atl: { T: AB("", "#ffffff", .5, .5, "satin"), B: AB("", "#ffffff", .5, .5, "satin") }, d: [{ t: "kolar", c: "#1a9a78" }, { t: "lipat" }] }), C("vestshirt", "#0f7a5c", "trousers", "#0f7a5c", { l: "Kemeja & vest hijau zamrud", atl: { T: AB("", "#ffffff", .5, .5, "satin") }, d: [{ t: "kancing", c: "#d9b45a", n: 3 }] })],
+  ["m_emas", "Gaun emas belah-ketupat", "malam", C("regency", "#d4af37", "longskirt", "#d4af37", { atl: { T: AB("berlian", "#fff1b8", .4, .5, "satin"), B: AB("berlian", "#fff1b8", .5, .5, "satin") }, d: [{ t: "kolar", c: "#fff6d6", h: .12 }, { t: "renda", c: "#fff6d6", on: "bot" }] }), C("m_melayusongket", "#d4af37", "trousers", "#d4af37", { l: "Baju Melayu songket emas", atl: { T: AB("berlian", "#fff1b8", .4, .5, "satin") }, d: [sampin("#8a2f3a", "#fff1b8")] })],
+  ["m_sekuin", "Gaun malam bersekuin hijau", "malam", C("f_gaunrenda", "#1f6b4f", "longskirt", "#1f6b4f", { atl: { T: AB("", "#ffffff", .5, .5, "sekuin"), B: AB("", "#ffffff", .5, .5, "sekuin") }, d: [{ t: "kolar", c: "#2f8a68" }] }), C("vestshirt", "#1f6b4f", "trousers", "#1c1c22", { l: "Vest bersekuin hijau & slack", atl: { T: AB("", "#ffffff", .5, .5, "sekuin") }, d: [{ t: "kancing", c: "#d9b45a", n: 3 }] })],
+  ["s_hoodie", "Hoodie lilac & jogger", "santai", C("hoodie", "#bfa8dc", "trousers", "#9a9aa4"), C("hoodie", "#8aa5c9", "trousers", "#5a6070")],
+  ["s_polo", "Polo putih & seluar sukan", "santai", C("polo", "#f4f1ea", "trousers", "#26364f", { d: [{ t: "kolar", c: "#26364f", h: .06 }] }), C("polo", "#f4f1ea", "trousers", "#26364f", { d: [{ t: "kolar", c: "#26364f", h: .06 }] })],
+  ["z_pijama", "Pijama biru langit", "tidur", Zs("pyjama", "#8ec1e6"), Zs("pyjama", "#8ec1e6")],
+  ["z_jalur", "Pijama jalur sage", "tidur", Zs("pjstripe", "#a9cbb0"), Zs("pjstripe", "#a9cbb0")]
+ ];
+/* the people of the later brief ("lelaki, kanak-kanak, remaja, warga emas"): men's cards (the sedondon pair of each kebaya), school, children, elders, work and rain */
+ const sedM = (c, c2) => [sampin(c, c2)];
+ KO.items.push(
+  ["tm_mawar", "Baju Melayu merah jambu debu", "raya", T("kurung", "#d9a1ab", "#d9a1ab", { l: "Baju kurung merah jambu debu" }), T("melayu", "#d9a1ab", "#8a5a6a", { pat: "songket", hat: "songkok", d: sedM("#8a5a6a", "#e6c88a") })],
+  ["tm_gading", "Baju Melayu Teluk Belanga gading", "raya", T("kurung", "#efe6d2", "#e7a1b3", { l: "Baju kurung gading" }), T("teluk", "#efe6d2", "#e7a1b3", { pat: "songket", hat: "songkok", d: sedM("#d98aa0", "#fff0d8") })],
+  ["tm_laut", "Baju Melayu cekak musang biru laut", "raya", T("kurung", "#1f5f7a", "#cfe3ee", { l: "Baju kurung biru laut" }), T("melayu", "#1f5f7a", "#cfe3ee", { pat: "songket", hat: "songkok", d: sedM("#9fd6e8", "#ffffff") })],
+  ["tm_denim", "Baju Melayu biru denim", "raya", T("kurung", "#4a6a98", "#5d7fae", { l: "Baju kurung biru denim" }), T("melayu", "#4a6a98", "#5d7fae", { pat: "songket", hat: "songkok", d: sedM("#2f4468", "#c9d6ea") })],
+  ["tm_lavender", "Baju Melayu lavender", "raya", T("kurung", "#e8b4c4", "#b9a5d6", { l: "Baju kurung merah jambu lembut" }), T("melayu", "#e8b4c4", "#7a68a0", { pat: "songket", hat: "songkok", d: sedM("#7a68a0", "#efe6fa") })],
+  ["tm_teluk", "Teluk Belanga hitam bersongket", "raya", T("kurung", "#1c1c22", "#d9b45a", { l: "Baju kurung hitam bersulam emas" }), T("teluk", "#1c1c22", "#d9b45a", { pat: "songket", hat: "songkok", d: sedM("#6b1f2a", "#d9b45a") })],
+  ["t_jubah", "Jubah ringkas putih", "raya", T("jubah", "#e8e4da", "#cfc8b8", { pat: "none" }), T("jubah", "#e8e4da", "#cfc8b8", { pat: "none", hat: "kopiah" })],
+  ["r_sut3", "Sut tiga keping kelabu", "rasmi", C("of_suit", "#3d4350", "palazzo", "#3d4350", { l: "Jaket & vest kelabu", d: [{ t: "kancing", c: "#9aa0ac", n: 3 }] }), C("suit", "#3d4350", "trousers", "#3d4350", { d: [{ t: "talileher", c: "#6a2a3a" }, { t: "kancing", c: "#9aa0ac", n: 3 }] })],
+  ["r_kemejatali", "Kemeja putih & tali leher", "rasmi", C("shirt", "#f4f1ea", "trousers", "#2a2f3a", { l: "Kemeja putih & slack", d: [{ t: "kolar", c: "#ffffff" }, { t: "kancing", c: "#cfd2da", n: 4 }] }), C("m_kemejaputih", "#f4f1ea", "trousers", "#2a2f3a", { d: [{ t: "kolar", c: "#ffffff" }, { t: "talileher", c: "#2a4a7a" }, { t: "kancing", c: "#cfd2da", n: 3 }] })],
+  ["r_blazermarin", "Blazer biru laut & slack", "rasmi", C("of_suit", "#26456a", "palazzo", "#26456a", { d: [{ t: "kancing", c: "#c9b070", n: 2 }, { t: "lipat" }] }), C("m_blazerkasual", "#26456a", "trousers", "#1f2a3a", { d: [{ t: "kancing", c: "#c9b070", n: 2 }] })],
+  ["h_flanel", "Kemeja flanel kotak & chino", "harian", C("shirt", "#8a3a3a", "jeans", "#3a4a64", { atl: { T: AB("petak", "#e8d0c0", .4, .3) }, d: [{ t: "kancing", c: "#e8e0d0", n: 4 }] }), C("m_flanel", "#8a3a3a", "trousers", "#c9b99a", { atl: { T: AB("petak", "#e8d0c0", .4, .3) }, d: [{ t: "kancing", c: "#e8e0d0", n: 4 }] })],
+  ["s_jersi", "Jersi sukan & seluar trek", "santai", C("tee", "#2a6fb0", "trousers", "#1c1c22", { atl: { T: AB("jalur", "#ffffff", .1, .2) } }), C("tee", "#2a6fb0", "trousers", "#1c1c22", { atl: { T: AB("jalur", "#ffffff", .1, .2) } })],
+  ["k_teknikal", "Seragam teknikal", "kerja", K("coverall", "#3a5a78", { d: [{ t: "kancing", c: "#d8dde4", n: 4 }] }), K("coverall", "#3a5a78", { d: [{ t: "kancing", c: "#d8dde4", n: 4 }] })],
+  ["k_kedai", "Seragam kedai", "kerja", K("factory", "#9a3f2e", { d: [{ t: "kolar", c: "#f4f1ea", h: .06 }] }), K("factory", "#9a3f2e", { d: [{ t: "kolar", c: "#f4f1ea", h: .06 }] })],
+  ["kk_kurung", "Baju kurung kecil", "raya", T("kurung", "#e8a1b8", "#e8a1b8", { d: [{ t: "renda", c: "#fff5f8", on: "bot" }] }), T("melayu", "#e8a1b8", "#c97f94", { pat: "songket", l: "Baju Melayu kecil merah jambu", d: sedM("#c97f94", "#fff0d8") })],
+  ["km_melayu", "Baju Melayu kecil", "raya", T("kurung", "#2f6f9f", "#2f6f9f", { l: "Baju kurung kecil biru" }), T("melayu", "#2f6f9f", "#caa24a", { pat: "songket", hat: "songkok", d: sedM("#caa24a", "#fff1b8") })],
+  ["kk_gaun", "Gaun kembang berlengan", "malam", C("ballerina", "#f0a8c0", "longskirt", "#f0a8c0", { d: [{ t: "tali", c: "#ffffff" }, { t: "lipat" }] }), C("shirt", "#f0a8c0", "trousers", "#3a4a64", { l: "Kemeja merah jambu & slack" })],
+  ["kk_gaun2", "Gaun gingham reben", "malam", C("gingham", "#e8a1b8", "longskirt", "#e8a1b8", { atl: { T: AB("petak", "#ffffff", .3, .5), B: AB("petak", "#ffffff", .3, .5) }, d: [{ t: "tali", c: "#fff5f8" }] }), C("shirt", "#a8c4e8", "trousers", "#3a4a64", { l: "Kemeja kotak biru & slack", atl: { T: AB("petak", "#ffffff", .3, .5) } })],
+  ["kk_sekolahf", "Uniform sekolah perempuan", "harian", C("kurungmoden", "#f4f1ea", "longskirt", "#2a4a8a", { d: [{ t: "kolar", c: "#ffffff" }, { t: "kancing", c: "#bdbdc6", n: 3 }] }), C("shirt", "#f4f1ea", "trousers", "#2a4a8a", { l: "Uniform sekolah", d: [{ t: "kolar", c: "#ffffff" }, { t: "kancing", c: "#bdbdc6", n: 4 }] })],
+  ["kk_sekolahm", "Uniform sekolah lelaki", "harian", C("blouse", "#f4f1ea", "longskirt", "#2a4a8a", { l: "Uniform sekolah perempuan", d: [{ t: "kolar", c: "#ffffff" }, { t: "kancing", c: "#bdbdc6", n: 3 }] }), C("shirt", "#f4f1ea", "trousers", "#2a4a8a", { d: [{ t: "kolar", c: "#ffffff" }, { t: "kancing", c: "#bdbdc6", n: 4 }] })],
+  ["ke_kurunglonggar", "Baju kurung longgar", "raya", T("kurung", "#8fa8a0", "#8fa8a0", { pat: "none" }), T("teluk", "#8fa8a0", "#6f8a82", { pat: "none", l: "Baju Teluk Belanga longgar", hat: "kopiah" })],
+  ["ke_pelikat", "Kemeja & kain pelikat", "harian", C("shirt", "#9aa8b8", "longskirt", "#3a5a8a", { l: "Kemeja & kain labuh biru", atl: { B: AB("petak", "#cfd8ea", .35, .35) }, d: [{ t: "kancing", c: "#e8e4da", n: 4 }] }), C("shirt", "#9aa8b8", "pelikat", "#3a5a8a", { d: [{ t: "kancing", c: "#e8e4da", n: 4 }] })],
+  ["ke_sweater", "Sweater leher tinggi & seluar longgar", "harian", C("turtleneck", "#a89a8a", "trousers", "#4a4a52"), C("turtleneck", "#a89a8a", "trousers", "#4a4a52")],
+  ["u_hujan", "Pakaian hujan kuning", "santai", C("longcoat", "#e6c63a", "trousers", "#2f3a4a", { d: [{ t: "kancing", c: "#b8962a", n: 4 }] }), C("longcoat", "#e6c63a", "trousers", "#2f3a4a", { d: [{ t: "kancing", c: "#b8962a", n: 4 }] })]
+ );
+ /* who each card is for: group = sex (f, m) + age (k child, t teen, a adult, e elder). A card shows to its own groups; "Tunjuk semua" shows every card (the version follows the person) */
+ const A8 = "fa ft fk fe ma mt mk me", FA = "fa ft fk fe", MA = "ma mt mk me", AD = "fa ft fe ma mt me";
+ KO.aud = { t_mawar: FA, t_gading: FA, t_laut: FA, t_denim: FA, t_lavender: FA, k_blazer: AD, k_mandarin: AD, k_kemeja: AD, k_teknikal: AD, k_kedai: AD, r_kemejagaun: AD, r_blazerkrim: "fa fe ma me", r_jaketformal: AD,
+  m_baldu: AD, m_kuning: AD, m_zamrud: AD, m_emas: AD, m_sekuin: AD, tm_mawar: MA, tm_gading: MA, tm_laut: MA, tm_denim: MA, tm_lavender: MA, tm_teluk: MA, r_sut3: "ma mt me", r_kemejatali: "ma mt me", r_blazermarin: "ma mt me fa", h_flanel: A8,
+  kk_kurung: "fk ft", km_melayu: "mk mt", kk_gaun: "fk ft", kk_gaun2: "fk", kk_sekolahf: "fk ft", kk_sekolahm: "mk mt", ke_kurunglonggar: "fe fa", ke_pelikat: "me ma", ke_sweater: "fe me fa ma" };
+ KO.pairs = { t_mawar: "tm_mawar", t_gading: "tm_gading", t_laut: "tm_laut", t_denim: "tm_denim", t_lavender: "tm_lavender" };
+ { const q = {}; for (const [a, b] of Object.entries(KO.pairs)) { q[a] = b; q[b] = a } KO.pairs = q }
+ KO.audOf = id => (KO.aud[id] || A8).split(" ");
+ KO.groupOf = (ap, stage) => sexOf(ap) + ({ child: "k", teen: "t", elder: "e" }[stage] || "a");
+ KO.visible = (ap, stage, all) => KO.items.filter(x => all || KO.audOf(x[0]).includes(KO.groupOf(ap, stage)));
+ const ITM = id => KO.items.find(x => x[0] === id);
+ const sexOf = ap => (ap && ap.shape != null ? ap.shape : .5) < .5 ? "f" : "m";
+ /* the version this person wears: the sex of the Teman, then the age (a child gets the plain version of a formal top; a child does not wear Kerja) */
+ const FORMALTOP = /^(suit|of_suit|tuxedo|vestshirt|m_blazerkasual|of_mandarin|blazerdress)$/;
+ KO.variant = (id, ap, stage) => {
+  const it = ITM(id); if (!it) return null; const f = sexOf(ap), v = JSON.parse(JSON.stringify(it[f === "f" ? 3 : 4]));
+  if (stage === "child") {
+   if (v.w === "work") { const c = v.c; Object.keys(v).forEach(k => delete v[k]); Object.assign(v, { w: "casual", top: f === "f" ? "blouse" : "shirt", topC: c, bot: "trousers", botC: "#3a4a64" }) }
+   else if (v.w === "casual" && FORMALTOP.test(v.top)) v.top = f === "f" ? "blouse" : "shirt"
+  }
+  if (v.w === "trad") { if (!Array.isArray(v.d)) v.d = []; const add = t => { if (!v.d.some(x => x && x.t === t)) v.d.push({ t, c: v.c }) };   /* the make of the garment: placket, pockets, hem */
+   if (v.style === "melayu") { add("placket"); add("poket"); add("hem") } else if (v.style === "teluk" || v.style === "kurta") { add("hem") } else if (v.style === "kebaya") { add("placket"); add("hem") } }
+  return v
+ };
+ const nameOf = (id, ap, stage) => { const it = ITM(id), v = it && KO.variant(id, ap, stage); return v && v.l ? v.l : it ? it[1] : "" };
+ /* ---- the decoration, drawn in code over the garment (painted people) ---- */
+ KO.decoKey = d => { let h = 0; const s = JSON.stringify(d); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) };
+ const PAINTED_MELAYU = ["sampin", "placket", "poket", "hem", "kolar", "kancing", "talileher"];
+ HF.kolDecoOf = (ap, wear, e) => {
+  try {
+   if (KO.on === false) return null; const k = ap && ap.kol235; if (!k || !Array.isArray(k.d) || !k.d.length || k.w !== wear) return null;
+   if (!k._k) Object.defineProperty(k, "_k", { value: k.id + ":" + KO.decoKey(k.d), enumerable: false, writable: true });
+   if (e && e.file === "hafiz-trad.webp" && HF.kolSheet && HF.kolSheet(ap, e.stage || "adult", wear) === e) { const d2 = k.d.filter(x => x && !PAINTED_MELAYU.includes(x.t)); return { d: d2, key: k._k + "p" } }   /* the painted baju Melayu has its own collar, placket, pockets, hem and sampin */
+   return { d: k.d, key: k._k }
+  } catch (e) { return null }
+ };
+ /* the painted baju Melayu (hafiz-trad) has a gold sampin corner and a gold pouch-like patch on some frames, left outside the clothes masks: recoloured to the garment's own colour (mean of the bottom cloth), keeping its light */
+ HF.kolGoldFlag = (D, M, w, h) => {
+  const px = D.data, n = w * h;
+  let cy0 = 1e9, cy1 = -1; for (let p = 0; p < n; p++) { const i = p * 4; if (px[i + 3] >= 200 && M[i + 2] > 60 && M[i] < 60) { const y = (p / w) | 0; if (y < cy0) cy0 = y; if (y > cy1) cy1 = y } }
+  if (cy1 < 0) return null; const ylim = cy0 + (cy1 - cy0) * .95, ylim0 = cy0 + (cy1 - cy0) * .25, near = new Uint8Array(n);   /* only on the garment's own rows (not the sandals below), and next to its cloth */
+  for (let p = 0; p < n; p++) { const i = p * 4; if (px[i + 3] >= 200 && M[i + 2] > 60 && M[i] < 60) { const x = p % w, y = (p / w) | 0; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const xx = x + dx, yy = y + dy; if (xx >= 0 && xx < w && yy >= 0 && yy < h) near[yy * w + xx] = 1 } } }
+  const cand = i => {
+   if (px[i + 3] < 200 || M[i + 1] > 60) return false; const y = (i >> 2) / w | 0; if (y > ylim) return false;
+   const r = px[i], g = px[i + 1], b = px[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+   if (M[i] <= 60) return y >= cy0 && r > b + 12 && g <= r * 1.06 && Math.max(r, g) > 70;   /* outside every mask: warm (gold, tan, brown), not the blue cloth nor the dark ink lines */
+   if (d < 1 || mx !== r && mx !== g) return false; const hh = (mx === r ? ((g - b) / d % 6) * 60 : ((b - r) / d + 2) * 60 + 0), H = (hh + 360) % 360;   /* in the skin mask (it took the pouch with the hands): the gold's own yellower hue, not the skin's */
+   if (y < ylim0 && H < 52) return false;
+   return H >= 32 && H <= 80 && d / mx > .36 && mx > 80
+  };
+  const G1 = new Uint8Array(n), st = []; for (let p = 0; p < n; p++) if (near[p] && cand(p * 4)) { G1[p] = 1; st.push(p) }
+  while (st.length) { const p = st.pop(), x = p % w; for (const q of [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p - w, p + w, x > 0 ? p - w - 1 : -1, x < w - 1 ? p - w + 1 : -1, x > 0 ? p + w - 1 : -1, x < w - 1 ? p + w + 1 : -1]) if (q >= 0 && q < n && !G1[q] && cand(q * 4)) { G1[q] = 1; st.push(q) } }   /* the whole patch, from where it meets the cloth */
+  return G1
+ };
+ HF.kolGold = (D, M, w, h, G1) => {
+  if (!G1) return; const px = D.data, n = w * h, gold = i => G1[i >> 2] === 1;
+  let gl = 0, gn = 0, tr = 0, tg = 0, tb = 0, tn = 0;
+  for (let p = 0; p < n; p++) { const i = p * 4; if (px[i + 3] < 200) continue; if (gold(i)) { gl += .299 * px[i] + .587 * px[i + 1] + .114 * px[i + 2]; gn++ } else if (M[i + 2] > 60 && M[i + 2] < 200 && M[i] < 60) { tr += px[i]; tg += px[i + 1]; tb += px[i + 2]; tn++ } }
+  if (gn < 4 || tn < 50) return; const T = [tr / tn, tg / tn, tb / tn], G = gl / gn;
+  for (let p = 0; p < n; p++) { const i = p * 4; if (!gold(i)) continue; const k = Math.max(.55, Math.min(1.35, (.299 * px[i] + .587 * px[i + 1] + .114 * px[i + 2]) / G)); for (let j = 0; j < 3; j++) px[i + j] = Math.min(255, T[j] * k) }
+ };
+ /* the painted baju Melayu sheet's light on the cloth is posterised: on a pale colour its hard-edged blocks read as blotches. The cloth's light is blurred lightly INSIDE its own mask only (the mask edge, the ink lines and the big folds stay; head, hair and skin are not touched). KO.lembut = false: as before */
+ HF.kolSoft = (D, M, w, h) => {
+  if (KO.lembut === false) return; const px = D.data, n = w * h, r = Math.max(2, Math.round(h * .008)), L = new Float32Array(n), W = new Float32Array(n);
+  let sl = 0, sn = 0; for (let p = 0; p < n; p++) { const i = p * 4; if (px[i + 3] >= 200 && M[i + 2] > 60 && M[i] <= 60 && M[i + 1] <= 60) { L[p] = .299 * px[i] + .587 * px[i + 1] + .114 * px[i + 2]; W[p] = 1; sl += L[p]; sn++ } }
+  if (sn < 200) return; const mean = sl / sn; for (let p = 0; p < n; p++) if (W[p] && L[p] < mean * .55) W[p] = 0;   /* the ink lines are not averaged in, nor changed */
+  const A = new Float32Array(n), B = new Float32Array(n); for (let p = 0; p < n; p++) { A[p] = L[p] * W[p]; B[p] = W[p] }
+  const blur = X => { const T = new Float32Array(n), O = new Float32Array(n);
+   for (let y = 0; y < h; y++) { let s2 = 0; const o = y * w; for (let x = -r; x < w; x++) { if (x + r < w) s2 += X[o + x + r]; if (x - r - 1 >= 0) s2 -= X[o + x - r - 1]; if (x >= 0) T[o + x] = s2 } }
+   for (let x = 0; x < w; x++) { let s2 = 0; for (let y = -r; y < h; y++) { if (y + r < h) s2 += T[(y + r) * w + x]; if (y - r - 1 >= 0) s2 -= T[(y - r - 1) * w + x]; if (y >= 0) O[y * w + x] = s2 } } return O };
+  const SA = blur(A), SB = blur(B);
+  for (let p = 0; p < n; p++) { if (!W[p] || SB[p] < 4) continue; const i = p * 4, Lb = SA[p] / SB[p], k = Math.max(.7, Math.min(1.3, (L[p] + (Lb - L[p]) * .8) / Math.max(1, L[p]))); for (let j = 0; j < 3; j++) px[i + j] = Math.max(0, Math.min(255, px[i + j] * k)) }
+ };
+ KO.sheet = true;
+ HF.kolSheet = (ap, stage, wear) => {
+  try {
+   if (KO.on === false || KO.sheet === false || !ap) return null; const k = ap.kol235; if (!k || wear !== "trad" || ap.wear !== "trad" || k.w !== "trad" || (stage || "adult") !== "adult" || (ap.shape ?? .5) < .5) return null;
+   if (ap.hijab && ap.hijab !== "none") return null; const it = ITM(k.id); if (!it || !it[4] || it[4].style !== "melayu") return null;
+   return HF.PNT && HF.PNT.idx && HF.PNT.idx.find(x => x.file === "hafiz-trad.webp") || null
+  } catch (x) { return null }
+ };
+ /* which frames are the seated ones (sit, sittalk): their torso and legs are not upright, so only what hangs from the shoulders and the neck is laid on them */
+ HF.kolSit = (e, f) => {
+  try {
+   if (!e || !f || !e.frames) return false; let S = e._kolSit;
+   if (!S) { S = new Set(); for (const d of Object.values(e.frames)) for (const st of ["sit", "sittalk"]) for (const fr of (d && d[st]) || []) if (fr && fr.length >= 4) S.add(fr[0] + "," + fr[1] + "," + fr[2] + "," + fr[3]); Object.defineProperty(e, "_kolSit", { value: S, enumerable: false, writable: true }) }
+   return S.has(f[0] + "," + f[1] + "," + f[2] + "," + f[3])
+  } catch (x) { return false }
+ };
+ HF.kolDeco = (D, M, AW, w, h, list, HR, opt) => {
+  const face = !opt || opt.face !== false, sit = !!(opt && opt.sit);
+  const px = D.data, n = w * h, WT = new Float32Array(n), WB = new Float32Array(n);
+  let ty0 = 1e9, ty1 = -1, by0 = 1e9, by1 = -1, nt = 0, nb = 0, sx = 0, sn = 0, Ls = 0, Ln = 0;
+  for (let p = 0; p < n; p++) {
+   const i = p * 4; if (px[i + 3] < 200) continue; const bv = M[i + 2];
+   const a0 = bv > 128 ? Math.min(1, (bv - 128) / 127) : 0, b0 = bv > 128 ? Math.min(1, (255 - bv) / 127) : bv <= 70 ? 0 : Math.min(1, (bv - 70) / 40);   /* the mask's own class: the shape of the garment */
+   const a = AW ? Math.max(AW[i + 2], a0 * .6) : a0, b = AW ? Math.max(AW[i + 3], b0 * .6) : b0;   /* ... and the colour-guided weight, so what is not that garment's cloth is left */
+   WT[p] = a0 > .5 ? a : 0; WB[p] = b0 > .5 || (bv > 70 && b > .5) ? b : 0; const y = (p / w) | 0;
+   if (WT[p] > .5) { nt++; if (y < ty0) ty0 = y; if (y > ty1) ty1 = y; Ls += L3(px[i], px[i + 1], px[i + 2]); Ln++ }
+   if (WB[p] > .5) { nb++; if (y < by0) by0 = y; if (y > by1) by1 = y; Ls += L3(px[i], px[i + 1], px[i + 2]); Ln++ }
+  }
+  if (nt < 250) return;   /* a head-only crop: no clothes to decorate */
+  /* the bottom garment: from the first row (below the upper part of the top) where it is really a garment (a run of rows with its cloth across the width), not a few stray mask pixels inside the top or on the face */
+  { const lim = Math.round(ty0 + (ty1 - ty0) * .3), need = Math.max(8, w * .07), row = new Int32Array(h); let c = 0;
+   for (let p = 0; p < n; p++) { const y = (p / w) | 0; if (WB[p] > .5 && y >= lim) row[y]++; else if (WB[p] > 0) WB[p] = 0 }
+   let b0 = -1, b1 = -1; for (let y = lim; y < h - 5; y++) { if (b0 < 0 && row[y] >= need && row[y + 1] >= need && row[y + 2] >= need && row[y + 4] >= need) b0 = y; if (row[y] >= need) b1 = y } if (b1 < 0) b1 = by1;
+   for (let p = 0; p < n; p++) { const y = (p / w) | 0; if (WB[p] > 0 && (b0 < 0 || y < b0)) WB[p] = 0; else if (WB[p] > .5) c++ } by0 = b0 < 0 ? 1e9 : b0; by1 = b1; nb = c }
+  const Lm = Ln ? Ls / Ln : 128, th = ty1 - ty0 + 1, full = ty1 < h - 3, hasB = nb > 250, hb = hasB ? by1 - by0 + 1 : 0, fullB = hasB && by1 < h - 3;
+  for (let y = ty0; y < ty0 + th * .5; y++) for (let x = 0; x < w; x++) if (WT[y * w + x] > .5) { sx += x; sn++ }
+  const cx = sn ? sx / sn : w / 2, cloth = p => WT[p] > WB[p] ? WT[p] : WB[p];
+  const runAt = y => {   /* the central run of clothes on a row */
+   let x = Math.round(cx), o = 0; while (o < 8 && cloth(y * w + x - o) < .3 && cloth(y * w + x + o) < .3) o++;
+   x = cloth(y * w + x - o) >= .3 ? x - o : x + o; if (x < 1 || x >= w - 1 || cloth(y * w + x) < .3) return null;
+   let l = x, r = x, gap = 0; while (l > 0 && gap < 3) { if (cloth(y * w + l - 1) >= .3) gap = 0; else gap++; l-- } l += gap;
+   gap = 0; while (r < w - 1 && gap < 3) { if (cloth(y * w + r + 1) >= .3) gap = 0; else gap++; r++ } r -= gap; return [l, r]
+  };
+  const tw = (() => { const r = runAt(Math.round(ty0 + th * .3)); return r ? r[1] - r[0] : w * .3 })();
+  const put = (p, c, a, sh) => { if (a <= .01) return; const i = p * 4, s = sh == null ? cl01((L3(px[i], px[i + 1], px[i + 2]) / Lm - .55) / .9) * .75 + .6 : sh; for (let j = 0; j < 3; j++) { const v = Math.min(255, c[j] * s); px[i + j] += (v - px[i + j]) * a } };
+  const ss = (a, b, v) => { const t = cl01((v - a) / (b - a)); return t * t * (3 - 2 * t) };
+  for (const d of list) {
+   if (!d || typeof d !== "object") continue; const c = hx(d.c) ? rgbH(d.c) : [255, 255, 255];
+   if (!face && (d.t === "kancing" || d.t === "talileher")) continue;   /* seen from behind: no buttons or tie */
+   if (sit && (d.t === "lipat" || d.t === "hem")) continue;   /* seated: the skirt does not fall in folds and the hem is hidden; the shawl, belt and the lace of the top are laid on the torso only */
+   if (d.t === "kolar") {
+    const hh = th * (d.h || .085), wd = tw * (d.w || .3);
+    for (let y = ty0; y < ty0 + hh; y++) for (let x = Math.max(0, Math.round(cx - wd)); x < Math.min(w, cx + wd); x++) { const p = y * w + x, a = WT[p] * .9 * ss(0, 1.5, ty0 + hh - y) * ss(0, 2, wd - Math.abs(x - cx)); put(p, c, a) }
+    { const ey = Math.round(ty0 + hh), dk = [c[0] * .6, c[1] * .6, c[2] * .6]; for (let x = Math.max(0, Math.round(cx - wd)); x < Math.min(w, cx + wd); x++) { const p = ey * w + x; if (WT[p] > .5) put(p, dk, .6 * ss(0, 2, wd - Math.abs(x - cx)), 1) } }
+   } else if (d.t === "talileher") {
+    const ky = ty0 + th * .09, kw = Math.max(3, tw * .06), by = ty0 + th * .5;
+    for (let y = Math.floor(ky - kw); y <= by; y++) for (let x = Math.floor(cx - kw * 2); x <= cx + kw * 2; x++) {
+     if (x < 0 || y < 0 || x >= w || y >= h) continue; const p = y * w + x; if (WT[p] < .5) continue; const t = (y - ky) / (by - ky);
+     const half = y < ky + kw ? kw * (1 - Math.abs(y - ky) / kw * .3) : kw * (.55 + .9 * Math.sin(Math.min(1, t * 1.1) * 1.4)) * (t > .85 ? Math.max(0, (1 - t) / .15) : 1);
+     const e = ss(0, 1.4, half - Math.abs(x - cx)); if (e > 0) put(p, c, e * .96, 1 + .1 * Math.sin(y * .5))
+    }
+   } else if (d.t === "kancing") {
+    const nn = Math.max(1, d.n | 0), r = Math.max(1.7, HR * (d.f ? .0095 : .0072));
+    for (let k = 0; k < nn; k++) {
+     const by = ty0 + th * (.2 + .5 * (nn > 1 ? k / (nn - 1) : .4)), bx = cx;
+     if (by + r > ty1 - 1) continue;
+     for (let y = Math.floor(by - r * 1.6); y <= by + r * 1.6; y++) for (let x = Math.floor(bx - r * 1.6); x <= bx + r * 1.6; x++) {
+      if (x < 0 || y < 0 || x >= w || y >= h) continue; const p = y * w + x, cw = WT[p] > WB[p] ? WT[p] : WB[p]; if (cw < .5) continue;
+      let a = 0, sh = 1;
+      if (d.f) { for (let j = 0; j < 5; j++) { const an = j * 1.2566 - 1.5708, e = Math.hypot(x - bx - Math.cos(an) * r * .62, y - by - Math.sin(an) * r * .62); a = Math.max(a, cl01((r * .5 - e) / 1.2 + .5)) } const ce = Math.hypot(x - bx, y - by); if (ce < r * .38) { put(p, [226, 176, 70], 1, 1); continue } }
+      else { const e = Math.hypot(x - bx, y - by); a = cl01((r - e) / 1.2 + .5); sh = 1 + .22 * (-(x - bx) - (y - by)) / (r * 2) }
+      put(p, c, a * cw * .95, sh)
+     }
+    }
+   } else if (d.t === "tali" && full) {
+    const wy = !sit && hasB && by0 - ty1 < 8 ? ty1 : ty0 + th * .62, bh = Math.max(3, th * (d.h || .05));
+    for (let y = Math.round(wy - bh / 2); y <= wy + bh / 2; y++) { const r = runAt(y); if (!r) continue; for (let x = r[0]; x <= r[1]; x++) { const p = y * w + x, e = ss(0, 1.2, Math.min(y - (wy - bh / 2), wy + bh / 2 - y) + .5); put(p, c, cloth(p) * .92 * e, 1 + .12 * Math.sin((y - wy) / bh * 3)) } }
+    const bx = cx + tw * .1, lr = tw * .09, ly = bh * .95;
+    for (let y = Math.floor(wy - ly * 1.1); y <= wy + ly * 2.6; y++) for (let x = Math.floor(bx - lr * 2.2); x <= bx + lr * 2.2; x++) {
+     if (x < 0 || y < 0 || x >= w || y >= h) continue; const p = y * w + x; if (cloth(p) < .3) continue;
+     let a = 0; for (const sgn of [-1, 1]) { const e = Math.hypot((x - bx - sgn * lr * 1.1) / lr, (y - wy) / ly); a = Math.max(a, cl01((1 - e) * lr / 1.6 + .5)) }
+     const tail = (Math.abs(x - bx - (x < bx ? -1 : 1) * lr * .35) < lr * .28 && y > wy && y < wy + ly * 2.5) ? 1 : 0; const kn = Math.hypot(x - bx, y - wy) < lr * .55 ? 1 : 0;
+     put(p, c, Math.max(a, tail * .95, kn) * cloth(p), kn ? .85 : 1)
+    }
+   } else if (d.t === "selendang") {
+    const sd = d.side < 0 ? -1 : 1, sxp = cx + sd * tw * .32, syp = ty0 + th * .02, exp = cx + sd * tw * .1, eyp = sit ? Math.min(h - 3, ty1 - 2) : Math.min(h - 3, ty1 + th * .22, hasB ? by0 + hb * .3 : 1e9), dx = exp - sxp, dy = eyp - syp, ln = Math.hypot(dx, dy) || 1, al = d.a || .72;
+    for (let y = Math.max(0, Math.floor(syp - 4)); y <= Math.min(h - 1, eyp + 6); y++) for (let x = 0; x < w; x++) {
+     const p = y * w + x, cw = cloth(p); if (cw < .3) continue; const t = ((x - sxp) * dx + (y - syp) * dy) / (ln * ln); if (t < -.02 || t > 1.05) continue;
+     const bend = sd * tw * .035 * Math.sin(t * Math.PI), dist = Math.abs((x - bend - sxp) * dy - (y - syp) * dx) / ln, hw = tw * (.065 + .06 * t * t), e = ss(0, 1.6, hw - dist) * (1 - ss(.9, 1.05, t)); if (e <= 0) continue;
+     put(p, c, e * al * cw, 1 + .16 * Math.sin(t * 13 + dist * .45 * sd) - .12 * ss(.55, 1, dist / hw))
+    }
+   } else if (d.t === "renda") {
+    const cell = Math.max(4, HR * .02), hl = Math.max(3, HR * .018), on = sit ? "top" : d.on || "both";
+    const hem = (W, yEnd, ok) => { if (!ok) return; for (let y = Math.max(0, Math.floor(yEnd - hl - 2)); y <= yEnd; y++) for (let x = 0; x < w; x++) { const p = y * w + x, cw = W[p]; if (cw < .3) continue; const sc = hl * (.55 + .45 * Math.cos(2 * Math.PI * x / cell)), e = cl01((sc - (yEnd - y)) / 1.4 + .5); if (e <= 0) continue; put(p, c, e * cw * ((x + y) % 4 === 0 ? .6 : .92), 1) } };
+    if (on === "top" || on === "both") hem(WT, ty1, full); if (on === "bot" || on === "both") hem(WB, by1, fullB)
+   } else if (d.t === "lipat" && fullB) {
+    const pd = Math.max(6, tw * .22);
+    for (let y = Math.round(by0 + hb * .38); y <= by1; y++) { const ry = ss(0, 1, (y - (by0 + hb * .38)) / (hb * .3)); for (let x = 0; x < w; x++) { const p = y * w + x; if (WB[p] < .3) continue; const i = p * 4, m = 1 + .13 * ry * Math.sin(2 * Math.PI * (x - cx) / pd); px[i] = Math.min(255, px[i] * m); px[i + 1] = Math.min(255, px[i + 1] * m); px[i + 2] = Math.min(255, px[i + 2] * m) } }
+   } else if (d.t === "sampin" && hasB) {
+    /* a songket sampin worn over the trousers: a rolled band at the waist, a diamond-woven body, a gold border, the hem slanted a little and ending above the knee */
+    const c2 = hx(d.c2) ? rgbH(d.c2) : [217, 180, 90], cell = Math.max(5, HR * .02), ytop = by0 + hb * .015, tilt = hb * .05;
+    const k0 = L3(c[0], c[1], c[2]) > 165 ? .74 : 1, cb = [c[0] * k0, c[1] * k0, c[2] * k0], dk = [cb[0] * .62, cb[1] * .62, cb[2] * .62];   /* a pale sampin is taken a shade deeper so it reads as cloth, not as a white patch */
+    for (let y = by0; y <= by0 + hb * .5; y++) for (let x = 0; x < w; x++) {
+     const p = y * w + x; if (WB[p] < .3) continue; const yh = by0 + hb * .34 + tilt * Math.max(-1, Math.min(1, (x - cx) / (tw * .5 || 1))), e = ss(0, 1.5, yh - y); if (e <= 0) continue;
+     const roll = y - ytop < hb * .06 ? 1 : 0, u = fr(x / cell) - .5, v = fr((y - by0) / cell) - .5, dm = Math.abs(u) + Math.abs(v);
+     if (roll) { put(p, dk, WB[p] * .97 * e, 1 + .12 * Math.sin((y - ytop) / (hb * .06) * 3)); if (y - ytop > hb * .045) put(p, c2, WB[p] * .85 * e, 1); continue }
+     put(p, cb, WB[p] * .97 * e, 1); const a2 = Math.max(cl01((.34 - dm) * cell / 1.6 + .5) * .95, 0) * (dm > .14 ? 1 : .5); put(p, c2, a2 * WB[p] * e, 1);
+     const hem = yh - y; if (hem < hb * .045 && hem > 0) put(p, hem < hb * .02 ? c2 : dk, WB[p] * .9 * e, 1)
+    }
+   } else if (d.t === "placket" && face) {
+    const w2 = Math.max(1.2, tw * .012), dk = [c[0] * .6, c[1] * .6, c[2] * .6];
+    for (let y = Math.round(ty0 + th * .06); y <= ty1 - 2; y++) for (let x = Math.floor(cx - w2 * 3); x <= cx + w2 * 3; x++) {
+     if (x < 0 || x >= w) continue; const p = y * w + x; if (WT[p] < .5) continue; const dx = Math.abs(x - cx); put(p, dk, ss(0, 1, w2 - dx + .5) * .85 * WT[p], 1); if (dx > w2 && dx < w2 * 2.6) put(p, [255, 255, 255], .12 * WT[p], 1)
+    }
+   } else if (d.t === "poket" && face) {
+    const pw = tw * .2, ph = th * .13, py = ty0 + th * .62, dk = [c[0] * .6, c[1] * .6, c[2] * .6];
+    for (const sg of [-1, 1]) { const px0 = cx + sg * tw * .26;
+     for (let y = Math.floor(py); y <= py + ph; y++) for (let x = Math.floor(px0 - pw / 2); x <= px0 + pw / 2; x++) {
+      if (x < 0 || x >= w || y < 0 || y >= h) continue; const p = y * w + x; if (WT[p] < .5) continue;
+      const ed = Math.min(x - (px0 - pw / 2), px0 + pw / 2 - x, y - py, py + ph - y), up = y - py < 1.4 ? 1 : 0; if (ed < 1.3) put(p, dk, .75 * WT[p], 1); else if (up) put(p, [255, 255, 255], .25, 1)
+     } }
+   } else if (d.t === "hem") {
+    const hy = ty1, dk = [c[0] * .6, c[1] * .6, c[2] * .6];
+    for (let y = hy - 2; y <= hy; y++) for (let x = 0; x < w; x++) { const p = y * w + x; if (WT[p] < .5) continue; const e = y === hy - 1 ? 1 : .45; put(p, dk, e * .8 * WT[p], 1) }
+   }
+  }
+ };
+ /* ---- apply an outfit to a person ---- */
+ const stageOf = () => { try { return cac.stage || "adult" } catch (e) { return "adult" } };
+ KO.apply = (ap, id, stage) => {
+  const v = KO.variant(id, ap, stage); if (!v) return false; const it = ITM(id);
+  let own = ap.hat === "tengkolok"; try { const rx = HF.rxE && HF.rxE(ap, ap.wear || "casual"); if (rx && rx.e && /^(lg|rj)_/.test(rx.e.pid || "")) own = true } catch (e2) { }   /* a legend or a royal: crown and headwear stay */
+  const keep = JSON.stringify({ wear: ap.wear, casual: ap.casual, work: ap.work, trad: ap.trad, sleep: ap.sleep, atl: ap.atl233, hat: ap.hat });
+  const prev = ap.kol235 && ap.kol235.prev ? ap.kol235.prev : keep;
+  if (v.w === "casual") { setP(ap, "casual.top", v.top); setP(ap, "casual.bottom", v.bot); setP(ap, "casual.topC", v.topC); setP(ap, "casual.botC", v.botC); setP(ap, "casual.pat", "none"); ap.wear = "casual" }
+  else if (v.w === "trad") { setP(ap, "trad.style", v.style); setP(ap, "trad.c", v.c); ap.trad.c2 = v.c2; ap.trad.pat = v.pat || "none"; ap.wear = "trad" }
+  else if (v.w === "work") { setP(ap, "work.style", v.style); setP(ap, "work.c", v.c); ap.wear = "work" }
+  else if (v.w === "sleep") { ap.sleep = Object.assign(ap.sleep && typeof ap.sleep === "object" ? ap.sleep : {}, { style: v.style, c: v.c }); ap.wear = "sleep" }
+  /* the §805 design for this part of the wardrobe: replaced; the tudung design is the person's own and stays */
+  const A = ap.atl233 = ap.atl233 && typeof ap.atl233 === "object" ? ap.atl233 : {}, wk = v.w === "trad" ? "trad" : v.w === "work" ? "work" : "";
+  if (v.w !== "sleep") { const C2 = wk ? (A[wk] = {}) : A; if (!wk) { delete A.T; delete A.B } if (v.atl) { if (v.atl.T) C2.T = Object.assign({}, v.atl.T); if (v.atl.B) C2.B = Object.assign({}, v.atl.B) } }
+  try { const o = JSON.parse(prev); if (!own) ap.hat = v.hat && sexOf(ap) === "m" ? v.hat : (o.hat || "none") } catch (e) { }   /* a man's baju Melayu comes with a songkok / kopiah; the hat from before comes back with the next card */
+  ap.kol235 = { id, w: v.w, d: v.d ? JSON.parse(JSON.stringify(v.d)) : [], prev };
+  KO.n++; return true
+ };
+ KO.clear = ap => {
+  const k = ap.kol235; if (!k) return false;
+  try { if (k.prev) { const o = JSON.parse(k.prev); for (const f of ["wear", "casual", "work", "trad", "sleep", "hat"]) if (o[f] != null) ap[f] = o[f]; if (o.atl) ap.atl233 = o.atl; else delete ap.atl233 } } catch (e) { fail(e) }
+  delete ap.kol235; return true
+ };
+ /* ---- the sub-tab ---- */
+ const live = () => { try { return KO.on !== false && ST && ST.on !== false && typeof cac !== "undefined" && !!cac && !!cac.ap } catch (e) { return false } };
+ const sexWord = ap => sexOf(ap) === "f" ? "perempuan" : "lelaki";
+ ST.own = ST.own || {};
+ ST.own.koleksi = {
+  ok: () => live() && stageOf() !== "baby",
+  note: () => live() && stageOf() === "baby" ? "Bayi memakai pakaian bayi: Koleksi baju untuk kanak-kanak ke atas." : null,
+  mount: pane => {
+   if (!live()) return null;
+   const ap = cac.ap, stage = stageOf(), all = !!(cac._kol && cac._kol.all), cur = ap.kol235 && ITM(ap.kol235.id), vis = KO.visible(ap, stage, all);
+   const cnt = c => vis.filter(x => x[2] === c).length, cats = KO.cats.filter(([k]) => cnt(k) > 0);
+   let cat = (cac._kol && cac._kol.cat) || (cur && cur[2]) || "harian"; if (!cnt(cat) && cats.length) cat = cats[0][0];
+   const gl = { fa: "perempuan dewasa", ft: "remaja perempuan", fk: "kanak-kanak perempuan", fe: "warga emas perempuan", ma: "lelaki dewasa", mt: "remaja lelaki", mk: "kanak-kanak lelaki", me: "warga emas lelaki" }[KO.groupOf(ap, stage)];
+   const pr = cur && KO.pairs[cur[0]] && ITM(KO.pairs[cur[0]]);
+   const cards = vis.filter(x => x[2] === cat).map(x => `<button type="button" class="chip st-card" data-kolid="${x[0]}" aria-pressed="${!!ap.kol235 && ap.kol235.id === x[0]}" aria-label="${esc(nameOf(x[0], ap, stage))}"><span class="st-ic" data-done="1"><img src="img/studio/kol-${x[0]}.webp" alt="${esc(nameOf(x[0], ap, stage))}" width="96" height="96" decoding="async" onerror="this.style.visibility='hidden'"></span><span class="st-nm">${esc(nameOf(x[0], ap, stage))}${KO.pairs[x[0]] ? ' <small class="st-kol-pr">· sedondon</small>' : ""}</span></button>`).join("");
+   const html0 = ""; void html0;
+   let rx = null; try { rx = HF.rxE && HF.rxE(ap, ap.wear || "casual") } catch (e) { }
+   const painted = !!(rx && rx.e && rx.e.top0 && !(HF.legOwn && HF.legOwn(rx.e, ap, ap.wear || "casual")));
+   const html = `<div class="st-kol" data-stown="koleksi">
+ <p class="hint">👗 Satu ketik memakaikan pakaian. Setiap pakaian ada versi perempuan, lelaki dan kanak-kanak.</p>
+ <p class="hint st-kol-for">Untuk: <b>${esc(gl)}</b> (${vis.length} pakaian).</p>
+ <div class="chips st-kol-cat" role="group" aria-label="Kategori">${cats.map(([k, l]) => `<button type="button" class="chip" data-kolcat="${k}" aria-pressed="${k === cat}">${esc(l)} (${cnt(k)})</button>`).join("")}<button type="button" class="chip st-kol-all" data-kolall="1" aria-pressed="${all}">Tunjuk semua</button></div>
+ <div class="chips st-cards st-kol-g">${cards}</div>
+ <p class="hint st-kol-now">${cur ? `Dipakai: <b>${esc(nameOf(cur[0], ap, stage))}</b> (versi ${sexWord(ap)}${stage === "child" ? ", kanak-kanak" : stage === "teen" ? ", remaja" : stage === "elder" ? ", warga emas" : ""}).` : "Belum memakai pakaian dari Koleksi."}</p>
+ ${cur && HF.kolSheet && HF.kolSheet(ap, stage, ap.wear) ? `<p class="hint st-kol-sheet">👔 Baju Melayu lelaki dewasa dilukis pada lembaran baju Melayu lukisan tangan (lengan panjang, cekak musang, seluar sepadan, sampin, songkok). Kulit dan warna baju ikut pilihan anda; rambut tersembunyi di bawah songkok. Pakaian asal memulihkan badan lama.</p>` : ""}
+${pr ? `<p class="hint st-kol-pair">👫 Sedondon (pasangan majlis): <b>${esc((ITM(pr[0]) || [])[1])}</b> <button type="button" class="chip" data-kolpair="${pr[0]}">Lihat pasangan</button></p>` : ""}
+ ${painted ? `<p class="hint">Pada watak lukisan tangan, pakaian berubah warna, fabrik, corak dan hiasan lapisan (selendang, tali pinggang, kolar, butang, renda, lipatan). Potongan lukisan (panjang lengan dan skirt) tidak berubah: topengnya tiada kulit di bawah kain.</p>` : `<p class="hint">Watak ini berupa avatar lukisan kod: potongan pakaian berubah mengikut pilihan; hiasan lapisan hanya pada watak lukisan tangan.</p>`}
+ ${cur ? `<div class="st-atl-act"><div class="seg st-kol-sw" role="group" aria-label="Pakaian asal atau Koleksi"><button type="button" data-kolclear="1" aria-pressed="false">↺ Pakaian asal</button><button type="button" data-kolid="${cur[0]}" aria-pressed="true">👗 Koleksi</button></div></div>` : cac._kol && cac._kol.last && ITM(cac._kol.last) ? `<div class="st-atl-act"><div class="seg st-kol-sw" role="group" aria-label="Pakaian asal atau Koleksi"><button type="button" data-kolclear="1" aria-pressed="true">↺ Pakaian asal</button><button type="button" data-kolid="${cac._kol.last}" aria-pressed="false">👗 Koleksi</button></div></div>` : ""}
+</div>`;
+   pane.insertAdjacentHTML("beforeend", html); return pane.lastElementChild
+  }
+ };
+ { const tb = ST.tabs && ST.tabs.find(t => t.k === "pakaian"); if (tb && tb.subs && KO.on !== false && !tb.subs.some(s => s[0] === "koleksi")) tb.subs.splice(1, 0, ["koleksi", "Koleksi", [], "own"]) }
+ const again = () => { const p = $("#cac-pane"), st = p ? p.scrollTop : 0; renderCAC(); const p2 = $("#cac-pane"); if (p2) p2.scrollTop = st };
+ document.addEventListener("click", ev => {
+  try {
+   const t = ev.target && ev.target.closest && ev.target.closest("#cac .st-kol [data-kolid],#cac .st-kol [data-kolcat],#cac .st-kol [data-kolclear],#cac .st-kol [data-kolall],#cac .st-kol [data-kolpair]");
+   if (!t || !live()) return; ev.stopPropagation(); ev.preventDefault(); const d = t.dataset;
+   if (d.kolcat) { cac._kol = Object.assign(cac._kol || {}, { cat: d.kolcat }); return again() }
+   if (d.kolall) { cac._kol = Object.assign(cac._kol || {}, { all: !(cac._kol && cac._kol.all) }); return again() }
+   if (d.kolpair) { const q = ITM(d.kolpair); cac._kol = { cat: q ? q[2] : "raya", all: true }; again(); const b = $(`#cac-pane [data-kolid="${d.kolpair}"]`); if (b && b.scrollIntoView) b.scrollIntoView({ block: "nearest" }); return }
+   if (d.kolclear) { const lid = cac.ap.kol235 && cac.ap.kol235.id; KO.clear(cac.ap); if (lid) cac._kol = Object.assign(cac._kol || {}, { last: lid }); try { ST.snap && ST.snap() } catch (e) { } cacPreview(); return again() }
+   if (d.kolid) { if (KO.apply(cac.ap, d.kolid, stageOf())) { try { ST.snap && ST.snap() } catch (e) { } cacPreview(); again() } }
+  } catch (e) { fail(e) }
+ }, true);
+ { const st = document.createElement("style"); st.id = "hf830css";
+  st.textContent = `.cac.st233 .st-kol{display:block}
+#cac-pane .st-kol.lt-gy-hid:not([data-stoff]){display:block!important}
+.cac.st233 .st-kol-cat{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.cac.st233 .st-kol-cat .chip{min-height:44px;padding:0 12px}
+.cac.st233 .st-kol-sw button{min-height:44px}
+.cac.st233 .st-kol-pr{font-weight:400;opacity:.8}
+.cac.st233 .st-kol-g{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.cac.st233 .st-kol-g .st-card{min-height:44px}
+.cac.st233 .st-kol-g .st-ic{display:block;width:100%;aspect-ratio:1/1;height:auto}
+.cac.st233 .st-kol-g .st-ic img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px;background:#fff}`;
+  document.head.appendChild(st) }
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §830", e) } catch (e2) { } }
+
+/* ---------- §831 (hf235): the Koleksi baju reaches every character. Keluarga tab: a "Tukar baju" button beside each member's "Ubah gaya" opens the creator
+   straight on Pakaian > Koleksi; each neighbour card (and the greeting sheet) gets "Pakaian" for the same gallery (the neighbour's own record, saved in S.npcs);
+   the Gaya tab of the creator says what Gaya (a whole look) and Pakaian (one item) are and has a "Tukar baju" shortcut. Royals and legends keep their crown,
+   headwear and jewellery (only the clothes change; "Pakaian asal" puts everything back). Bendera RKHF.koleksiAkses235 = { on }; on = false: none of this. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const AK = HF.koleksiAkses235 = { on: (() => { try { return localStorage.getItem("rkhf_koleksi235") !== "0" } catch (e) { return true } })(), n: 0 };
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §831", e) } catch (x) { } };
+ const ok = () => { try { return AK.on !== false && HF.koleksi235 && HF.koleksi235.on !== false && HF.studio233 && HF.studio233.on !== false } catch (e) { return false } };
+ const esc9 = s => String(s == null ? "" : s).replace(/[<>&"]/g, ch => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[ch]);
+ AK.openFor = (rec, o) => {
+  try {
+   if (!rec) return false;
+   const sim = rec.id != null && typeof simById === "function" ? simById(rec.id) : null;
+   if (sim && sim === rec) openCAC(rec.id, false, "outfit");
+   else openCAC(null, false, "outfit", rec, () => { try { save() } catch (e) { fail(e) } });
+   if (!cac) return false;
+   if (cac && cac.obj) cac._kolNpc = 1;
+   if (ok()) { cac.st = "pakaian"; cac.tab = "outfit"; cac.view = "body"; cac.pick = "body"; cac.sub = Object.assign(cac.sub || {}, { pakaian: "koleksi" }); renderCAC() }
+   AK.n++; return true
+  } catch (e) { fail(e); return false }
+ };
+ const npcOf = id => { try { return S.npcs && S.npcs[id] } catch (e) { return null } };
+ /* Keluarga tab: the buttons are put in after the tab is drawn */
+ const rf = renderFamily;
+ renderFamily = function () {
+  const r = rf.apply(this, arguments);
+  try {
+   if (ok()) {
+    for (const b of document.querySelectorAll("[data-look]")) { if (b.parentNode.querySelector("[data-kolsim]")) continue; const x = document.createElement("button"); x.className = "btn"; x.type = "button"; x.dataset.kolsim = b.dataset.look; x.textContent = "👗 Tukar baju"; b.insertAdjacentElement("afterend", x) }
+    for (const b of document.querySelectorAll("[data-call]")) { if (b.parentNode.querySelector("[data-kolnpc]")) continue; { const r = npcOf(b.dataset.call); if (!r || !r.ap) continue }   /* the first named neighbours (NB list) have no full look of their own: no button */ const x = document.createElement("button"); x.className = "btn"; x.type = "button"; x.dataset.kolnpc = b.dataset.call; x.textContent = "👗 Pakaian"; b.insertAdjacentElement("afterend", x) }
+   }
+  } catch (e) { fail(e) }
+  return r
+ };
+ document.addEventListener("click", ev => {
+  try {
+   const t = ev.target && ev.target.closest && ev.target.closest("[data-kolsim],[data-kolnpc],[data-koljump]"); if (!t || !ok()) return;
+   ev.stopPropagation(); ev.preventDefault();
+   if (t.dataset.kolsim != null) return void AK.openFor(simById(+t.dataset.kolsim));
+   if (t.dataset.kolnpc != null) return void AK.openFor(npcOf(t.dataset.kolnpc));
+   if (t.dataset.koljump != null && cac) { cac.st = "pakaian"; cac.tab = "outfit"; cac.view = "body"; cac.pick = "body"; cac.sub = Object.assign(cac.sub || {}, { pakaian: "koleksi" }); renderCAC(); const p = document.getElementById("cac-pane"); if (p) p.scrollTop = 0 }
+  } catch (e) { fail(e) }
+ }, true);
+ /* the greeting sheet of a neighbour */
+ const oc = openChoice;
+ openChoice = function (cap, title, text, ch) {
+  try {
+   if (ok() && typeof cap === "string" && cap.indexOf("👋 ") === 0 && Array.isArray(ch) && !ch.some(c => c && /Pilih pakaian/.test(c[0]))) {
+    const nm = cap.slice(3).trim(), n = Object.values(S.npcs || {}).find(x => x && x.name === nm && x.ap);
+    if (n) { ch = ch.slice(); ch.splice(Math.max(0, ch.length - 1), 0, ["👗 Pilih pakaian", () => AK.openFor(n)]) }
+   }
+  } catch (e) { fail(e) }
+  return oc.call(this, cap, title, text, ch)
+ };
+ /* Gaya tab: what Gaya and Pakaian mean + the shortcut */
+ const rc = renderCAC;
+ renderCAC = function () {
+  const r = rc.apply(this, arguments);
+  try {
+   if (ok() && typeof cac !== "undefined" && cac && cac._kolNpc) { const h = document.querySelector("#cac .cac-head h2"); if (h && !/^Pakaian /.test(h.textContent)) h.textContent = "Pakaian " + (cac.name || "") }
+   if (ok() && typeof cac !== "undefined" && cac && cac.st === "gaya") {
+    const pane = document.getElementById("cac-pane");
+    if (pane && !pane.querySelector(".kol-jp")) pane.insertAdjacentHTML("afterbegin", `<div class="kol-jp"><p class="hint"><b>Gaya</b> ialah rupa lengkap (rambut, solek dan pakaian sekali gus). Untuk menukar baju sahaja, pilih <b>Pakaian</b>.</p><button type="button" class="btn" data-koljump="1">👗 Tukar baju (Koleksi)</button></div>`)
+   }
+  } catch (e) { fail(e) }
+  return r
+ };
+ { const st = document.createElement("style"); st.id = "hf831css";
+  st.textContent = `.kol-jp{display:flex;flex-direction:column;gap:6px;margin:0 0 8px}
+.kol-jp .btn,[data-kolsim],[data-kolnpc]{min-height:44px}
+.kol-jp .hint{margin:0}`;
+  document.head.appendChild(st) }
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §831", e) } catch (e2) { } }
+/* ---------- §820. hf234: diorama isometrik gaya toon untuk tiga lokasi: kedai runcit, stesen LRT, pasar malam (RKHF.dioramaLokasi234) (pemilik: "diorama isometrik gaya toon untuk 3 lokasi lain, dilukis di Hugging Face, sama cara seperti mamak").
+   Lima lukisan HF (tools/hf/lokasi_diorama.py; FLUX.2-klein-4B, prompt teks sahaja, tiada gambar rujukan): img/diorama/lokasi-kedai-siang.webp, lokasi-stesen-siang.webp, lokasi-stesen-malam.webp, lokasi-pasarmalam-senja.webp, lokasi-pasarmalam-malam.webp,
+   setiap satu 800x500, 40-56 KB. Tiada aktiviti baharu: hanya gambar pada panel sedia ada.
+   (1) Kad lokasi pada Peta (#kmap .wminfo, wmSel "pl:kedai" Kedai Runcit Pak Ali, "pl:lrt" Stesen LRT Harmoni, "pl:pasar" Pasar Malam): gambar di atas nota. Stesen: malam 19:00-06:00; pasar malam: senja sebelum 19:30, malam selepas itu.
+   (2) Skrin rak Kedai Runcit (#hfrak, kind "kedai", §49): sepanduk gambar di atas rak (bergulung bersama rak).
+   §820 hanya memerhati (renderMap dibalut; MutationObserver pada #hfrak) dan menambah <img> bila gambar sudah dimuat. Dimuat malas: hanya varian yang dipaparkan, bila kad / rak dibuka. saveData = kekal lukisan kod; gambar gagal dimuat / 404 /
+   bendera RKHF.dioramaLokasi234 = false (atau localStorage rkhf_dioramalokasi = "0") = kad dan rak seperti sedia ada, tiada ralat. Tiada data simpanan baharu. Diukur oleh tools/qa/scenes/dioramalokasi234.mjs. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { try { HF.err = (HF.err || 0) + 1; console.warn("RKHF §820", e) } catch (e2) { } };
+ const off0 = k => { try { return localStorage.getItem(k) === "0" } catch (e) { return false } };
+ if (HF.dioramaLokasi234 === undefined) HF.dioramaLokasi234 = !off0("rkhf_dioramalokasi");
+ const artOn = () => HF.dioramaLokasi234 !== false && !(navigator.connection && navigator.connection.saveData);
+ const D = HF.m820 = { loaded: {}, bad: {}, applied: 0, base: "img/diorama/lokasi-", ver: "?v=1", swaps: 0 }, IMG = {};
+ const hourNow = () => { try { return (S.t % 1440) / 60 } catch (e) { return 12 } };
+ /* kunci gambar untuk satu lokasi pada jam sekarang (null = lokasi tiada diorama) */
+ const keyFor = pk => {
+  const h = hourNow();
+  if (pk === "kedai") return "kedai-siang";
+  if (pk === "lrt") return h >= 19 || h < 6 ? "stesen-malam" : "stesen-siang";
+  if (pk === "pasar") return h < 19.5 ? "pasarmalam-senja" : "pasarmalam-malam";
+  return null
+ };
+ D.keyFor = keyFor;
+ const load = k => {
+  if (IMG[k] || D.bad[k]) return IMG[k];
+  try {
+   const im = new Image(); im.decoding = "async";
+   im.onload = () => { D.loaded[k] = 1; try { sync() } catch (e) { fail(e) } };
+   im.onerror = () => { D.bad[k] = 1; try { sync() } catch (e) { fail(e) } };
+   im.src = D.base + k + ".webp" + D.ver; IMG[k] = im; return im
+  } catch (e) { fail(e) }
+ };
+ const css = () => {
+  if (document.getElementById("hfld820css")) return;
+  const st1 = document.createElement("style"); st1.id = "hfld820css";
+  st1.textContent = `.hfld{display:block;width:100%;aspect-ratio:8/4.6;object-fit:cover;border-radius:12px;margin:6px 0 4px;background:#e9e1cf;box-shadow:inset 0 0 0 1px rgba(90,60,30,.25)}
+#hfrak .hfld{border-radius:0;margin:0 -10px 6px;width:calc(100% + 20px);aspect-ratio:8/3.4;object-position:50% 55%;box-shadow:none}`;
+  document.head.appendChild(st1)
+ };
+ const put = (host, k, before) => {
+  let im = host.querySelector(":scope>img.hfld");
+  if (!im) { im = document.createElement("img"); im.className = "hfld"; im.alt = ""; im.setAttribute("aria-hidden", "true"); im.decoding = "async"; before ? host.insertBefore(im, before) : host.insertBefore(im, host.firstChild) }
+  if (im.dataset.k !== k) { im.dataset.k = k; im.src = D.base + k + ".webp" + D.ver; D.swaps++ }
+ };
+ const undo = () => { for (const i of document.querySelectorAll("img.hfld")) i.remove() };
+ let busy = false;
+ const sync = () => {
+  if (busy) return; busy = true;
+  try {
+   if (!artOn()) { undo(); return }
+   css();
+   /* (1) kad lokasi pada Peta */
+   const inf = document.querySelector("#kmap .wminfo");
+   if (inf && typeof wmSel === "string" && wmSel.startsWith("pl:")) {
+    const k = keyFor(wmSel.slice(3));
+    if (k) {
+     load(k);
+     if (D.loaded[k]) { put(inf, k, inf.querySelector(".wmlot") || inf.querySelector("p") || null); D.applied++ }
+     else for (const i of inf.querySelectorAll(":scope>img.hfld")) i.remove()
+    }
+   }
+   /* (2) rak Kedai Runcit */
+   const rk = document.getElementById("hfrak");
+   if (rk && !rk.hidden) {
+    const st = HF.rakState && HF.rakState(), sh = rk.querySelector(".shelf");
+    if (st && st.kind === "kedai" && sh && !rk.querySelector(".kau")) {
+     const k = keyFor("kedai"); load(k);
+     if (D.loaded[k]) { put(sh, k); D.applied++ }
+    }
+   }
+  } catch (e) { fail(e) } finally { busy = false }
+ };
+ D.sync = sync; D.reset = () => { for (const k of Object.keys(IMG)) { delete IMG[k]; delete D.loaded[k]; delete D.bad[k] } undo() };   /* untuk ujian: lupakan gambar dimuat / gagal */
+ { const rm = renderMap; renderMap = function () { const r = rm.apply(this, arguments); try { sync() } catch (e) { fail(e) } return r } }
+ try {
+  const rk = document.getElementById("hfrak");
+  if (rk) new MutationObserver(() => { try { if (!busy) sync() } catch (e) { fail(e) } }).observe(rk, { childList: true, attributes: true, attributeFilter: ["hidden"] })
+ } catch (e) { fail(e) }
+ { const ro = HF.rakOpen; if (typeof ro === "function") HF.rakOpen = function () { const r = ro.apply(this, arguments); try { sync() } catch (e) { fail(e) } return r } }
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §820", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
