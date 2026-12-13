@@ -13153,6 +13153,10 @@ input[type=range]{min-height:34px}
 #stage #zoomctl button{min-height:40px;min-width:38px;padding:4px 6px;flex:none}
 #stage #zoomctl .hfw .t{display:inline!important}
 #placebar button{min-height:44px}
+#stage #placebar{position:static!important;margin:6px 0 0;width:100%;flex-wrap:nowrap!important;gap:5px!important;padding:3px 5px 3px 8px!important;max-height:56px;box-sizing:border-box;box-shadow:none}
+#placebar>span{flex:1 1 auto;min-width:0;font-size:.68rem;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#placebar button{flex:none;min-width:44px!important;padding:3px 7px!important;font-size:.72rem;line-height:1.1}
+#placebar button small,#placebar button .sub{display:none!important}
 canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 }
 @media (max-width:859px){
@@ -22941,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf181", "13 Dis 2026", ["📱 Mod Bina di telefon: bar alih perabot kini di bawah rumah, tidak menutup bilik"]],
    ["hf180", "13 Dis 2026", ["🏠 Dalaman baharu untuk stadium, rumah ibadah, kondo dan 8 kedai kecil", "🧍 Orang dalam dalaman dibesarkan supaya sepadan dengan bilik", "🪁 Penanda wau dan nama kini tepat di atas kepala watak (termasuk istana, zum tinggi)"]],
    ["hf179", "13 Dis 2026", ["🧒 Muka setiap kenalan dan jiran kini berbeza (dahulu semua sama)", "🏠 Dalaman dilukis semula untuk 24 lot: mamak, hospital, klinik, universiti, mall, tadika dan banyak lagi", "👔 Baju Melayu untuk remaja dan kanak-kanak lelaki"]],
    ["hf178", "12 Dis 2026", ["🎨 Studio Watak baharu: tab, kad bergambar, undur/ulang, zum, umur, warna, solek (3 gaya) dan pakaian sopan", "🧵 Atelier: reka atasan, gaun, seluar/skirt dan tudung dengan fabrik dan corak, simpan reka bentuk", "👗 Koleksi Baju: 52 pakaian untuk semua watak dan pose, baju Melayu lukisan tangan, butang Tukar baju di Keluarga", "🏪 Diorama lukisan tangan untuk Kedai Runcit, Stesen LRT dan Pasar Malam"]],
