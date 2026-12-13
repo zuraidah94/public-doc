@@ -80,3 +80,16 @@ Pembaikan (`HF.kolGoldFlag` + `HF.kolGold`, bahagian 830): pada piksel asal (seb
 ### Kain baju Melayu lelaki dilembutkan (bahagian 830, `HF.kolSoft`)
 
 Pada warna cerah (merah jambu, krim) cahaya lukisan lembaran hafiz-trad yang berbucu keras nampak seperti tompok. Luminans kain dikaburkan ringan (jejari sekitar 0.8% tinggi bingkai, kekuatan 0.8) DALAM topeng kain sahaja: tepi topeng, garis dakwat (piksel gelap) dan lipatan besar kekal; kepala, rambut, kulit tidak disentuh. Hanya lembaran hafiz-trad dengan hiasan Koleksi. `RKHF.koleksi235.lembut = false` mematikannya (tingkah laku lama).
+
+## Baju Melayu untuk remaja, kanak-kanak dan warga emas (hf236)
+
+Diperiksa semua lembaran lelaki dalam `img/orang-hf/index.json` (peringkat child/teen/elder dan wear trad/raya):
+
+| Umur | Lembaran sedia ada | Keputusan |
+|---|---|---|
+| Dewasa | hafiz-trad | siap (hf235) |
+| Remaja lelaki | tiada lembaran remaja lelaki (satu-satunya remaja ialah rj-kasih, perempuan diraja); remaja memang memakai lembaran dewasa sejantina | memakai hafiz-trad (`HF.kolSheet`, `stage==="teen"`); `RKHF.koleksi235.remaja = false` mematikan |
+| Kanak-kanak lelaki | rj-cucu-adam, rj-cucu-ahmad: budak berbaju Melayu, songkok, sampin songket (rj-amir pun, tetapi itu Tengku Amir Haikal, watak bernama, tidak digunakan) | dipakai (dipilih ikut cincangan kulit+rambut+kad); `RKHF.koleksi235.kanak = false` mematikan. Mask kedua-dua lembaran tiada saluran pakaian (B=0), jadi `tools/hf/kanakmask.py` menambahnya (baju 255, sampin/seluar 128, ikut warna; highlight pucat dan kilau muka ditutup dengan penutupan morfologi). R dan G lama kekal. Pewarnaan ikut topeng sahaja (`HF.cgOff`), `HF.legOwn` dilangkau bagi pakaian Koleksi |
+| Warga emas lelaki | atuk-casual (baju kemeja kelabu, bukan baju Melayu) dan rj-sultan (diraja, tengkolok emas, watak bernama) | TIDAK siap: kekal lukisan kod di atas lembaran atuk-casual |
+
+`HF.kolPainted(e)` ialah senarai lembaran berbaju Melayu (hafiz-trad dan dua budak); pelembut (`kolSoft`), pembuang tompok emas (`kolGold`), pilihan rambut asal (`lookKeep`) dan penapis hiasan kod (`PAINTED_MELAYU`) berpandu padanya. Mengapa warga emas tiada: lembaran baharu perlukan model muka (mediapipe), segmentasi dan ruang cakera; persekitaran ini tiada mediapipe/torch/SAM dan cakera hampir penuh.

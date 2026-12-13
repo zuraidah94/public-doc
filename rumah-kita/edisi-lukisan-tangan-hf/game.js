@@ -11951,7 +11951,7 @@ HF.PNT = PNT;   /* (hf160) the painted index, for the studio clients */
  const clothOf = (ap, w) => { try { const a2 = Object.assign(defAp(), JSON.parse(JSON.stringify(ap))); return w === "sleep" ? sleepOutfit(a2) : w === "casual" ? a2.casual : outfit(a2, w) } catch (e) { return null } };
  function pntCloth(e, ap, wear) {
   if (!e.top0) return [null, null];   /* masks made before the clothes channel */
-  if (HF.legOwn && HF.legOwn(e, ap, wear)) return [null, null];   /* §83: a legend in the game's own clothes for her: as painted */
+  if (HF.legOwn && !(ap.kol235 && HF.kolPainted && HF.kolPainted(e)) && HF.legOwn(e, ap, wear)) return [null, null];   /* (§830: a Koleksi baju Melayu on a painted child's sheet takes the colours picked) */   /* §83: a legend in the game's own clothes for her: as painted */
   const k = wear === "raya" ? "trad" : wear;
   let o = ap[k] || ap.casual || {}, p0 = e.ap0 && (e.ap0[e.wear] || e.ap0.casual) || {};
   /* (aduan #15) Kerja, Tradisional, Raya and Baju tidur: the colours of the clothes the game dresses them in, against the
@@ -12104,7 +12104,7 @@ HF.PNT = PNT;   /* (hf160) the painted index, for the studio clients */
   }
   if (recol && MD) {
    const D = g.getImageData(0, 0, w, h), M = MD, px = D.data;
-   let GFL = null; if (cl && cl.deco && e.file === "hafiz-trad.webp" && HF.kolGoldFlag) try { GFL = HF.kolGoldFlag(D, M, w, h) } catch (e2) { fail(e2) }   /* §830: seen on the painted pixels, before they are recoloured */
+   let GFL = null; if (cl && cl.deco && HF.kolPainted(e) && HF.kolGoldFlag) try { GFL = HF.kolGoldFlag(D, M, w, h) } catch (e2) { fail(e2) }   /* §830: seen on the painted pixels, before they are recoloured */
    const T = [rgbOf(skin), rgbOf(hair)], L0 = [lum(...rgbOf(e.skin0)), lum(...rgbOf(e.hair0c))], on = [skin !== e.skin0, hair !== e.hair0c || PTU];
    const RF = e.frames && e.frames["0"] && e.frames["0"].idle && e.frames["0"].idle[0], HR = RF && RF[3] > 40 ? RF[3] : h, TX = tu && tu.x || 0, TY = tu && tu.y || 0;   /* §805: the pattern's scale and place follow the whole frame, not the crop */
    const atPx = (o, ci, i, q) => { const P = PTS && PTS[ci]; if (!P) return o; const p = i >> 2, r = HF.atA(P, p % w + TX, ((p / w) | 0) + TY, HR); let u = o; if (r[1] !== 1) u = [o[0] * r[1], o[1] * r[1], o[2] * r[1]]; if (r[0] > .01) { const pc = tone(P.rgb, q), a2 = r[0] * (P.o == null ? 1 : P.o); u = [u[0] + (pc[0] - u[0]) * a2, u[1] + (pc[1] - u[1]) * a2, u[2] + (pc[2] - u[2]) * a2] } return u };
@@ -12204,8 +12204,8 @@ HF.PNT = PNT;   /* (hf160) the painted index, for the studio clients */
      for (let j = 0; j < 3; j++) px[i + j] = o[j]
     }
    }
-   if (cl && cl.deco && e.file === "hafiz-trad.webp" && HF.kolSoft) try { HF.kolSoft(D, M, w, h) } catch (e2) { fail(e2) }   /* §830: the painted light's hard-edged blocks on the cloth, softened */
-   if (cl && cl.deco && e.file === "hafiz-trad.webp" && HF.kolGold) try { HF.kolGold(D, M, w, h, GFL) } catch (e2) { fail(e2) }   /* §830: the painted sampin's gold corner and pouch are put in the garment's colour */
+   if (cl && cl.deco && HF.kolPainted(e) && HF.kolSoft) try { HF.kolSoft(D, M, w, h) } catch (e2) { fail(e2) }   /* §830: the painted light's hard-edged blocks on the cloth, softened */
+   if (cl && cl.deco && HF.kolPainted(e) && HF.kolGold) try { HF.kolGold(D, M, w, h, GFL) } catch (e2) { fail(e2) }   /* §830: the painted sampin's gold corner and pouch are put in the garment's colour */
    if (cl && cl.deco && HF.kolDeco) try { HF.kolDeco(D, M, AW, w, h, cl.deco, HR, { face: !!fp, sit: HF.kolSit ? HF.kolSit(e, f) : false }) } catch (e2) { fail(e2) }   /* §830 */
    g.putImageData(D, 0, 0)
   }
@@ -22941,6 +22941,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf179", "13 Dis 2026", ["🧒 Muka setiap kenalan dan jiran kini berbeza (dahulu semua sama)", "🏠 Dalaman dilukis semula untuk 24 lot: mamak, hospital, klinik, universiti, mall, tadika dan banyak lagi", "👔 Baju Melayu untuk remaja dan kanak-kanak lelaki"]],
    ["hf178", "12 Dis 2026", ["🎨 Studio Watak baharu: tab, kad bergambar, undur/ulang, zum, umur, warna, solek (3 gaya) dan pakaian sopan", "🧵 Atelier: reka atasan, gaun, seluar/skirt dan tudung dengan fabrik dan corak, simpan reka bentuk", "👗 Koleksi Baju: 52 pakaian untuk semua watak dan pose, baju Melayu lukisan tangan, butang Tukar baju di Keluarga", "🏪 Diorama lukisan tangan untuk Kedai Runcit, Stesen LRT dan Pasar Malam"]],
    ["hf177", "11 Dis 2026", ["☕ Menu mamak halal: teh tarik, roti canai, nasi lemak bungkus dan lain-lain, dengan harga dan kesan pada lapar, tenaga dan mood", "⚽ Lepak mamak tengok bola: TV besar, jiran bersorak, pilih pasukan, mood naik bila menang", "🎨 Diorama lukisan tangan untuk kedai mamak"]],
    ["hf176", "10 Dis 2026", ["🛋️ Rumah Kampung 3D: butang Susun ikut pelan 3D tidak lagi menggandakan perabot (ada pilihan Kekalkan perabot saya)", "🗺️ Peta: siang dan malam kini sama di seluruh peta, senja dan subuh berubah perlahan", "🎭 Drama Puteri & Rakyat Biasa tidak lagi berhenti senyap bila watak utama sudah tiada"]],
@@ -28227,7 +28228,7 @@ ${R.telTx ? `<p class="tel ok">${esc(R.telTx)}</p>` : ""}<div class="ksum"><span
   };
   HF.styAlias = (e, s2) => isLeg(e) && !!s2 && !!e.ap0 && !!e.ap0.trad && e.ap0.trad.style === s2;
   HF.lookKeep = (e, ap) => {
-   if (ap && HF.kolSheet && e && e.file === "hafiz-trad.webp" && HF.kolSheet(ap, e.stage || "adult", ap.wear) === e) return 2;   /* §830: the painted songkok is in the hair mask: the painted hair colour stays under it */
+   if (ap && HF.kolSheet && e && HF.kolPainted(e) && HF.kolSheet(ap, e.stage || "adult", ap.wear) === e) return 2;   /* §830: the painted songkok is in the hair mask: the painted hair colour stays under it */
    if (!isLeg(e) || !e.ap0 || !ap) return 0;
    const own = k => !!ap[k] && (ap[k] === e.ap0[k] || !!(e.ap0b && ap[k] === e.ap0b[k]));
    return (own("skin") ? 1 : 0) | ((e.hijab0 && e.hijab0 !== "none" ? own("hijabColor") : own("hairColor") && (!ap.hijab || ap.hijab === "none" || (!!e.ap0b && ap.hijab === e.ap0b.hijab))) ? 2 : 0)
@@ -56551,7 +56552,8 @@ try {
    RKHF.pntStat, the peak of §730 that is left). Now, while the tab is being drawn, each neighbour gets a quiet blank (as the painted portraits do while they
    are cut) and the heads are put in one at a time, only for the ones on screen (or just below it), every 350 ms, at most two at a time; the baked
    heads are kept, so a person scrolled to a second time is drawn at once. Bendera RKHF.keluargaMalas731 = { on, ms }; on = false: all at once, as before.
-   Tests: tools/qa/scenes/ubahgaya223.mjs. ---------- */
+   hf238 fix: the id of a neighbour is a word ("kavitha"), not a number; the tick used +el.dataset.ugnb (= NaN), so every head was drawn for nbAp(NaN) = one same face for all
+   (owner: "Semua muka satu je sama"). The id is now passed as it is. Tests: tools/qa/scenes/muka238.mjs, ubahgaya223.mjs. ---------- */
 try {
  const HF = window.RKHF || (window.RKHF = { err: 0 });
  const KM = HF.keluargaMalas731 = { on: true, ms: 350, gate: 0, n: 0, tm: 0 };
@@ -56568,7 +56570,7 @@ try {
    const all = document.querySelectorAll("[data-ugnb]"); if (!all.length) return;
    /* at most two heads being cut at a time (a head still waiting for its sheet shows as data-pw): the next one is let in when one has arrived */
    if (document.querySelectorAll(".av.pt [data-pw]").length < 2) {
-    for (const el of all) { if (!el.isConnected) continue; if (vis(el)) { const id = +el.dataset.ugnb; let h = ""; try { h = nv(id) } catch (e) { f7(e) } if (h) { el.outerHTML = h; KM.n++ } else el.removeAttribute("data-ugnb"); break } }
+    for (const el of all) { if (!el.isConnected) continue; if (vis(el)) { const id = el.dataset.ugnb; let h = ""; try { h = nv(id) } catch (e) { f7(e) } if (h) { el.outerHTML = h; KM.n++ } else el.removeAttribute("data-ugnb"); break } }
    }
   } catch (e) { f7(e) }
   if (document.querySelector("[data-ugnb]")) KM.tm = setTimeout(tick, KM.ms)
@@ -58298,7 +58300,7 @@ try {
   try {
    if (KO.on === false) return null; const k = ap && ap.kol235; if (!k || !Array.isArray(k.d) || !k.d.length || k.w !== wear) return null;
    if (!k._k) Object.defineProperty(k, "_k", { value: k.id + ":" + KO.decoKey(k.d), enumerable: false, writable: true });
-   if (e && e.file === "hafiz-trad.webp" && HF.kolSheet && HF.kolSheet(ap, e.stage || "adult", wear) === e) { const d2 = k.d.filter(x => x && !PAINTED_MELAYU.includes(x.t)); return { d: d2, key: k._k + "p" } }   /* the painted baju Melayu has its own collar, placket, pockets, hem and sampin */
+   if (e && HF.kolPainted(e) && HF.kolSheet && HF.kolSheet(ap, e.stage || "adult", wear) === e) { const d2 = k.d.filter(x => x && !PAINTED_MELAYU.includes(x.t)); return { d: d2, key: k._k + "p" } }   /* the painted baju Melayu has its own collar, placket, pockets, hem and sampin */
    return { d: k.d, key: k._k }
   } catch (e) { return null }
  };
@@ -58340,11 +58342,19 @@ try {
   for (let p = 0; p < n; p++) { if (!W[p] || SB[p] < 4) continue; const i = p * 4, Lb = SA[p] / SB[p], k = Math.max(.7, Math.min(1.3, (L[p] + (Lb - L[p]) * .8) / Math.max(1, L[p]))); for (let j = 0; j < 3; j++) px[i + j] = Math.max(0, Math.min(255, px[i + j] * k)) }
  };
  KO.sheet = true;
+ /* the sheets painted in a baju Melayu: the men's (hafiz-trad; teenagers use it too, as they use the adult sheets) and, for boys, two painted children in a baju Melayu with songkok (rj-cucu-adam, rj-cucu-ahmad: the only boys' sheets in one). KO.remaja / KO.kanak = false: as before. No old man's sheet is in a baju Melayu: elders stay as drawn by code. */
+ const KOL_FILES = ["hafiz-trad.webp", "rj-cucu-adam.webp", "rj-cucu-ahmad.webp"];
+ HF.cgOff["rj-cucu-adam"] = HF.cgOff["rj-cucu-ahmad"] = 1;   /* the boys' sheets recolour by their masks (skin 0.99 light, highlights white: the colour-guided recolour left blotches on the face) */
+ HF.kolPainted = e => !!(e && KOL_FILES.includes(e.file));
  HF.kolSheet = (ap, stage, wear) => {
   try {
-   if (KO.on === false || KO.sheet === false || !ap) return null; const k = ap.kol235; if (!k || wear !== "trad" || ap.wear !== "trad" || k.w !== "trad" || (stage || "adult") !== "adult" || (ap.shape ?? .5) < .5) return null;
+   if (KO.on === false || KO.sheet === false || !ap) return null; const k = ap.kol235; if (!k || wear !== "trad" || ap.wear !== "trad" || k.w !== "trad" || (ap.shape ?? .5) < .5) return null;
    if (ap.hijab && ap.hijab !== "none") return null; const it = ITM(k.id); if (!it || !it[4] || it[4].style !== "melayu") return null;
-   return HF.PNT && HF.PNT.idx && HF.PNT.idx.find(x => x.file === "hafiz-trad.webp") || null
+   const st = stage || "adult", I = HF.PNT && HF.PNT.idx; if (!I) return null;
+   if (st === "elder" || st === "baby") return null;
+   if (st === "child") { if (KO.kanak === false) return null; const L = ["rj-cucu-adam.webp", "rj-cucu-ahmad.webp"].map(f => I.find(x => x.file === f)).filter(Boolean); if (!L.length) return null; let h = 0; for (const c of String(ap.skin || "") + String(ap.hair || "") + k.id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return L[h % L.length] }
+   if (st === "teen" && KO.remaja === false) return null;
+   return I.find(x => x.file === "hafiz-trad.webp") || null
   } catch (x) { return null }
  };
  /* which frames are the seated ones (sit, sittalk): their torso and legs are not upright, so only what hangs from the shoulders and the neck is laid on them */
@@ -58470,7 +58480,7 @@ try {
  const stageOf = () => { try { return cac.stage || "adult" } catch (e) { return "adult" } };
  KO.apply = (ap, id, stage) => {
   const v = KO.variant(id, ap, stage); if (!v) return false; const it = ITM(id);
-  let own = ap.hat === "tengkolok"; try { const rx = HF.rxE && HF.rxE(ap, ap.wear || "casual"); if (rx && rx.e && /^(lg|rj)_/.test(rx.e.pid || "")) own = true } catch (e2) { }   /* a legend or a royal: crown and headwear stay */
+  let own = ap.hat === "tengkolok"; try { const rx = HF.rxE && HF.rxE(ap, ap.wear || "casual"); if (rx && rx.e && /^(lg|rj)_/.test(rx.e.pid || "") && !(HF.kolPainted && HF.kolPainted(rx.e))) own = true } catch (e2) { }   /* a legend or a royal: crown and headwear stay */
   const keep = JSON.stringify({ wear: ap.wear, casual: ap.casual, work: ap.work, trad: ap.trad, sleep: ap.sleep, atl: ap.atl233, hat: ap.hat });
   const prev = ap.kol235 && ap.kol235.prev ? ap.kol235.prev : keep;
   if (v.w === "casual") { setP(ap, "casual.top", v.top); setP(ap, "casual.bottom", v.bot); setP(ap, "casual.topC", v.topC); setP(ap, "casual.botC", v.botC); setP(ap, "casual.pat", "none"); ap.wear = "casual" }
@@ -58702,5 +58712,106 @@ try {
  } catch (e) { fail(e) }
  { const ro = HF.rakOpen; if (typeof ro === "function") HF.rakOpen = function () { const r = ro.apply(this, arguments); try { sync() } catch (e) { fail(e) } return r } }
 } catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §820", e) } catch (e2) { } }
+
+/* ---------- §840. hf237: dalaman setiap lot dilukis semula di Hugging Face (RKHF.dalaman237) (pemilik: "Lukis balik semua dalaman untuk semua lot seperti kedai mamak, hospital, klinik, universiti, kolej ... guna hugging face").
+   Dalaman = skrin "🚪 Masuk ke dalam" pada adegan lot di luar (S.view 4, PIN / PQIN). Dahulu bilik isometrik dilukis dengan kod (lantai, dinding, perabot kotak). Kini 24 lukisan HF (tools/hf/dalaman_diorama.py;
+   FLUX.2-klein-4B, prompt teks sahaja, gaya diorama isometrik toon hf234, bilik dipotong, TANPA orang, 800x500 webp, 28-44 KB setiap satu; img/dalaman/<lot>.webp) menjadi LATAR bilik: dilukis dahulu pada kanvas (diselaraskan
+   dengan tapak bilik 15x10 permainan), kemudian watak lukisan sedia ada (kakitangan, Teman yang sedang buat kegiatan, jiran) berdiri di atasnya seperti biasa; siang / malam diteduhkan oleh lapisan malam permainan.
+   (1) 18 lot yang sudah ada "Masuk ke dalam": surau, balai, klinikdesa, hospital, kedai, jahit, warung, mamak, kafe, restoran, bomba, balaipolis, kerajaan, istana, lrt, stesen, klinikhaiwan, ejenhartanah.
+   (2) 6 lot yang belum ada dalaman: mall, tadika, uth (universiti), kilangir, arena, studio: butang "Masuk ke dalam" ditambah (PIN, bilik kod ringkas jika lukisan gagal dimuat; lukisan luar kod
+       dilangkau semasa di dalam).
+   Dimuat malas: gambar sebuah lot hanya bila adegan luar lot itu dipaparkan atau bilik dimasuki. saveData = dalaman kod lama (lot baharu: tiada butang). Gambar gagal dimuat / 404 = dalaman kod lama (lot baharu: butang dibuang).
+   Bendera RKHF.dalaman237 = false (atau localStorage rkhf_dalaman237 = "0") = tingkah laku lama sepenuhnya, tiada ralat. Tiada data simpanan baharu. Diukur oleh tools/qa/scenes/dalaman237.mjs. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { try { HF.err = (HF.err || 0) + 1; console.warn("RKHF §840", e) } catch (e2) { } };
+ const off0 = k => { try { return localStorage.getItem(k) === "0" } catch (e) { return false } };
+ if (HF.dalaman237 === undefined) HF.dalaman237 = !off0("rkhf_dalaman237");
+ const artOn = () => HF.dalaman237 !== false && !(navigator.connection && navigator.connection.saveData);
+ const M = HF.m840 = { loaded: {}, bad: {}, draws: 0, base: "img/dalaman/", ver: "?v=1", t1: Object.keys(PIN), t2: [], reqs: 0 }, IMG = {}, BG = {};
+ /* bilik kod ringkas untuk lot baharu (hanya jika lukisan belum / tidak sampai) */
+ const SP = [[5, 6], [7.5, 5], [10, 6], [6.5, 8], [9, 8], [12, 5.5], [4, 4.5], [11.5, 8]], ST = [[6.5, 3.2], [9, 3.6]];
+ const T2 = {
+  mall: { fl: "#e6dcc8", wl: "#f4efe4", it: [["rows", 2, 1.2, 10, 2, "#3a7cb6"], ["counter", 3, 8, 9, 8.8, "#2f6fb0"]] },
+  tadika: { fl: "#e8d6b0", wl: "#f6ecd2", it: [["shelf", .4, .4, 4], ["shelf", 5, .4, 4], ["rows", 9, 1.4, 5, 2, "#e0a23b"]] },
+  uth: { fl: "#c9a878", wl: "#efe3c8", it: [["shelf", .4, .4, 4], ["shelf", 5, .4, 4], ["shelf", 10, .4, 4], ["desk", 3, 3.4], ["desk", 8, 3.4]] },
+  kilangir: { fl: "#b8bcc2", wl: "#e4e2dc", it: [["counter", 1, 1, 6, 1.8, "#5a6a7a"], ["counter", 9, 1, 14, 1.8, "#5a6a7a"], ["shelf", .4, 4, 3, "#c8312e", ["#f2c230", "#c8312e", "#1f1f22", "#f2c230", "#c8312e"]]] },
+  arena: { fl: "#7a3a30", wl: "#3a2a30", it: [["stage", 3, .3, 12, 2.2, "#7a1a2a", ""], ["rows", 3, 4, 12, 4, "#c8312e"]] },
+  studio: { fl: "#8a8e94", wl: "#4a4e56", it: [["counter", 1, 1, 5, 1.8, "#5a5f66"], ["desk", 9, 1], ["desk", 11.4, 1]] }
+};
+ const addT2 = () => {
+  let ch = false;
+  for (const k of Object.keys(T2)) {
+   if (M.bad[k] || !PLACES[k]) { if (PIN[k] && PIN[k].__d237) { delete PIN[k]; ch = true; if (PQIN === k) PQIN = null } continue }
+   if (!PIN[k]) { PIN[k] = Object.assign({ st: [], sp: SP, __d237: 1 }, T2[k]); ch = true }
+   if (M.t2.indexOf(k) < 0) M.t2.push(k)
+  }
+  return ch
+ };
+ const dropT2 = () => { let ch = false; for (const k of Object.keys(T2)) if (PIN[k] && PIN[k].__d237) { delete PIN[k]; ch = true; if (PQIN === k) PQIN = null } return ch };
+ const resig = () => { try { const el = document.getElementById("pqpanel"); if (el) el.dataset.sig = "" } catch (e) { } };
+ const load = k => {
+  if (IMG[k] || M.bad[k]) return IMG[k];
+  try {
+   const im = new Image(); im.decoding = "async"; M.reqs++;
+   im.onload = () => { M.loaded[k] = 1 };
+   im.onerror = () => { M.bad[k] = 1; try { if (T2[k] && dropT2()) resig() } catch (e) { fail(e) } };
+   im.src = M.base + k + ".webp" + M.ver; IMG[k] = im; return im
+  } catch (e) { fail(e) }
+ };
+ const bgOf = k => {
+  if (BG[k]) return BG[k];
+  let a = "#f1e6e4", b = "#f1e6e4";
+  try {
+   const c = document.createElement("canvas"); c.width = 8; c.height = 8; const g = c.getContext("2d"); g.drawImage(IMG[k], 0, 0, 8, 8);
+   const p = g.getImageData(0, 0, 1, 1).data, q = g.getImageData(0, 7, 1, 1).data; a = `rgb(${p[0]},${p[1]},${p[2]})`; b = `rgb(${q[0]},${q[1]},${q[2]})`
+  } catch (e) { }
+  return BG[k] = [a, b]
+ };
+ /* lukisan sebagai latar bilik 15x10, kemudian orang (kakitangan, Teman, jiran) seperti pqInterior */
+ const art = (pk, ts, h, E, D, fam2, F, ring, lab, X, Y) => {
+  const im = IMG[pk], C = PIN[pk], A = P(0, 0, 0), B = P(15, 0, 0), L = P(0, 10, 0), K = P(15, 10, 0);
+  const iw = Math.abs(B[0] - L[0]) / .74, ih = iw * (im.naturalHeight || 500) / (im.naturalWidth || 800), cx = (A[0] + K[0]) / 2, cy = (A[1] + K[1]) / 2;
+  const bg = bgOf(pk), g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, bg[0]); g.addColorStop(1, bg[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.drawImage(im, cx - .505 * iw, cy - .64 * ih, iw, ih);
+  (PSTAFF[pk] || []).forEach((def, i) => { const sp = ST[i % ST.length]; D(sp[0], sp[1], pqStaffAp(def[0], def), def[3] === "elder" ? "adult" : def[3], "casual", null, [sp[0] + 1, sp[1] + 1]) });
+  const spots = {}; (PLACES[pk].acts || []).forEach((a, i) => spots[a] = SP[i % SP.length]);
+  tripFam(fam2, D, ring, spots);
+  F.slice(0, 4).forEach((f, i) => { const sp = SP[(i + 3) % SP.length]; D(sp[0] + .6, sp[1] + .5, f.ap, f.stage) });
+  if (pk === "surau" && h >= 19.5 && h < 21) lab.push([7.5, 5, .3, "📖 Kuliah Maghrib"]);
+  M.draws++
+ };
+ const wrap = pk => {
+  const o = OUTX[pk];
+  OUTX[pk] = function (ts, h, E, D, fam2, F, ring, lab, X, Y) {
+   try {
+    if (PQIN === pk && PIN[pk] && artOn()) {
+     load(pk);
+     if (M.loaded[pk]) return art.apply(null, [pk, ts, h, E, D, fam2, F, ring, lab, X, Y]);
+     if (PIN[pk].__d237) return pqInterior(pk, ts, h, E, D, fam2, F, ring, lab, X, Y)   /* lot baharu: bilik kod ringkas sementara lukisan sampai */
+    } else if (PQIN === pk && PIN[pk] && PIN[pk].__d237) { PQIN = null }
+   } catch (e) { fail(e) }
+   return o ? o.apply(this, arguments) : undefined
+  }
+ };
+ /* adegan luar lot baharu yang dilukis selepas OUTX: dilangkau semasa di dalam */
+ const skip = (nm, pk, get, set) => { try { const f = get(); if (typeof f === "function") set(function () { if (PQIN === pk && PIN[pk] && PIN[pk].__d237) return; return f.apply(this, arguments) }) } catch (e) { fail(e) } };
+ skip("drawMall", "mall", () => drawMall, f => { drawMall = f });
+ skip("drawTadika", "tadika", () => drawTadika, f => { drawTadika = f });
+ skip("drawUth", "uth", () => drawUth, f => { drawUth = f });
+ skip("kilangScene", "kilangir", () => kilangScene, f => { kilangScene = f });
+ skip("arenaScene", "arena", () => arenaScene, f => { arenaScene = f });
+ skip("studioScene", "studio", () => studioScene, f => { studioScene = f });
+ let on0 = null;
+ const sync = () => {
+  const on = artOn();
+  if (on !== on0) { on0 = on; if (on ? addT2() : dropT2()) resig() }
+  if (!on) return;
+  try { if (S.view === 4 && PIN[S.outScene] && PLACES[S.outScene]) load(S.outScene) } catch (e) { fail(e) }   /* lazy: only the lot whose scene is shown */
+ };
+ if (artOn()) addT2();
+ for (const k of M.t1.concat(Object.keys(T2))) try { wrap(k) } catch (e) { fail(e) }
+ { const pp = pqPanel; pqPanel = function () { const r = pp.apply(this, arguments); try { sync() } catch (e) { fail(e) } return r } }
+ M.sync = sync; M.art = art; M.reset = () => { for (const k of Object.keys(IMG)) { delete IMG[k]; delete M.loaded[k]; delete M.bad[k]; delete BG[k] } M.reqs = 0; try { addT2(); resig() } catch (e) { fail(e) } };
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §840", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
