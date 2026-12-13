@@ -13015,7 +13015,7 @@ HF.PNT = PNT;   /* (hf160) the painted index, for the studio clients */
        follow the painted figure - they were left at the seat's middle, so the yellow disc lay over the chair and washed it out */
     if (a._hipAt && P14 && P14.chair) {   /* sat on a 3D chair, drawn into the table's own small canvas: the disc and the tap target go under the chair she is on, on the scene's own transform */
      try { const tf = a._p14tf || real.getTransform(), d = gfxDpr(), fy = a._hipAt[1] + Ht * .26; for (let i = pf; i < PFRAME.length; i++) { PFRAME[i].x = a._hipAt[0] + tf.e / d; PFRAME[i].foot = fy + tf.f / d; PFRAME[i].top = fy - Ht * .95 + tf.f / d } } catch (e2) { } a._hipAt = null }
-    else if (a._hipAt) { try { const tf = real.getTransform(), d = gfxDpr(); for (let i = pf; i < PFRAME.length; i++) { PFRAME[i].x = sx + tf.e / d; PFRAME[i].foot = sy + tf.f / d; PFRAME[i].top = a._top + tf.f / d } } catch (e2) { } a._hipAt = null }
+    else if (a._hipAt) { try { const tf = real.getTransform(), d = gfxDpr(); for (let i = pf; i < PFRAME.length; i++) { PFRAME[i].x = sx + tf.e / d; PFRAME[i].foot = sy + tf.f / d; PFRAME[i].top = a._top + tf.f / d } } catch (e2) { } a._hipAt = null }    if (HF.wau242 && HF.wau242.on !== false && !(P14 && P14.chair)) { try { HF.wau242.fit(a, pf, real, sx + (mir ? -1 : 1) * (shown[4] + shown[2] / 2) * s, a._top, a._top + shown[3] * s) } catch (e2) { fail(e2) } }   /* §850: the marker follows the painted frame really drawn (x = its middle, top = its head, bottom = its foot), where the hip / tile anchor left it off the body (royals on a sofa) */
     /* where the painted face is (for what is drawn on it: a towel while bathing) */
     if (fp && fp.ov) { const xs = fp.ov.map(p => p[0]), ys = fp.ov.map(p => p[1]), m = mir ? -1 : 1, x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); a._phead = [sx + m * (f[4] + (x0 + x1) / 2) * s, sy + fl + (f[5] + (y0 + y1) / 2) * s, (y1 - y0) * s, (x1 - x0) * s] }
     else { const h2 = pntHeadAny(e, s); a._phead = h2 ? [sx, a._top + h2[0], h2[1], h2[2]] : [sx, a._top + Ht * .085, Ht * .11, Ht * .085] }
@@ -22941,6 +22941,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf180", "13 Dis 2026", ["🏠 Dalaman baharu untuk stadium, rumah ibadah, kondo dan 8 kedai kecil", "🧍 Orang dalam dalaman dibesarkan supaya sepadan dengan bilik", "🪁 Penanda wau dan nama kini tepat di atas kepala watak (termasuk istana, zum tinggi)"]],
    ["hf179", "13 Dis 2026", ["🧒 Muka setiap kenalan dan jiran kini berbeza (dahulu semua sama)", "🏠 Dalaman dilukis semula untuk 24 lot: mamak, hospital, klinik, universiti, mall, tadika dan banyak lagi", "👔 Baju Melayu untuk remaja dan kanak-kanak lelaki"]],
    ["hf178", "12 Dis 2026", ["🎨 Studio Watak baharu: tab, kad bergambar, undur/ulang, zum, umur, warna, solek (3 gaya) dan pakaian sopan", "🧵 Atelier: reka atasan, gaun, seluar/skirt dan tudung dengan fabrik dan corak, simpan reka bentuk", "👗 Koleksi Baju: 52 pakaian untuk semua watak dan pose, baju Melayu lukisan tangan, butang Tukar baju di Keluarga", "🏪 Diorama lukisan tangan untuk Kedai Runcit, Stesen LRT dan Pasar Malam"]],
    ["hf177", "11 Dis 2026", ["☕ Menu mamak halal: teh tarik, roti canai, nasi lemak bungkus dan lain-lain, dengan harga dan kesan pada lapar, tenaga dan mood", "⚽ Lepak mamak tengok bola: TV besar, jiran bersorak, pilih pasukan, mood naik bila menang", "🎨 Diorama lukisan tangan untuk kedai mamak"]],
@@ -58720,6 +58721,8 @@ try {
    (1) 18 lot yang sudah ada "Masuk ke dalam": surau, balai, klinikdesa, hospital, kedai, jahit, warung, mamak, kafe, restoran, bomba, balaipolis, kerajaan, istana, lrt, stesen, klinikhaiwan, ejenhartanah.
    (2) 6 lot yang belum ada dalaman: mall, tadika, uth (universiti), kilangir, arena, studio: butang "Masuk ke dalam" ditambah (PIN, bilik kod ringkas jika lukisan gagal dimuat; lukisan luar kod
        dilangkau semasa di dalam).
+   (3) hf240: 3 lot luar lagi (stadium: bilik persalinan, ibadah: dewan muhibbah tanpa lambang / patung, kondo: lobi) dengan butang "Masuk ke dalam" yang sama; dan 8 kedai kecil (perabot, hiasan, nurseri, pakaian, bayi, elektrik, buku, salun)
+       yang tiada adegan luar: butang "Masuk ke dalam" pada kad Peta tempat itu dan kad kedai membuka lukisan dalaman di dalam kad (dimuat hanya selepas butang ditekan; 404 = butang dibuang). 11 gambar baharu, jumlah ~410 KB (tools/hf/dalaman_diorama.py t3 / t4).
    Dimuat malas: gambar sebuah lot hanya bila adegan luar lot itu dipaparkan atau bilik dimasuki. saveData = dalaman kod lama (lot baharu: tiada butang). Gambar gagal dimuat / 404 = dalaman kod lama (lot baharu: butang dibuang).
    Bendera RKHF.dalaman237 = false (atau localStorage rkhf_dalaman237 = "0") = tingkah laku lama sepenuhnya, tiada ralat. Tiada data simpanan baharu. Diukur oleh tools/qa/scenes/dalaman237.mjs. ---------- */
 try {
@@ -58727,16 +58730,22 @@ try {
  const off0 = k => { try { return localStorage.getItem(k) === "0" } catch (e) { return false } };
  if (HF.dalaman237 === undefined) HF.dalaman237 = !off0("rkhf_dalaman237");
  const artOn = () => HF.dalaman237 !== false && !(navigator.connection && navigator.connection.saveData);
- const M = HF.m840 = { loaded: {}, bad: {}, draws: 0, base: "img/dalaman/", ver: "?v=1", t1: Object.keys(PIN), t2: [], reqs: 0 }, IMG = {}, BG = {};
+ const M = HF.m840 = { loaded: {}, bad: {}, draws: 0, base: "img/dalaman/", ver: "?v=1", t1: Object.keys(PIN), t2: [], reqs: 0, skala: 1.8, sk: { arena: 1.3, ibadah: 1.4, stadium: 1.5, mall: 1.3, uth: 1.5, studio: 1.5, kilangir: 1.6, kondo: 1.6, balai: 1.65 }, pt: {}, last: null }, IMG = {}, BG = {};
  /* bilik kod ringkas untuk lot baharu (hanya jika lukisan belum / tidak sampai) */
  const SP = [[5, 6], [7.5, 5], [10, 6], [6.5, 8], [9, 8], [12, 5.5], [4, 4.5], [11.5, 8]], ST = [[6.5, 3.2], [9, 3.6]];
+ /* hf241: orang (kakitangan, Teman, jiran) dalam bilik lukisan dibesarkan supaya setimpal dengan perabot lukisan: M.skala = faktor tunggal (lalai 1.8) dikalikan pada SCALE[peringkat] semasa lukisan bilik sahaja
+    (kaki kekal di lantai kerana saiz diukur dari tapak kaki); M.sk[lot] = ganti per-lot; M.pt[lot] = {st:[..], sp:[..]} titik lantai per-lot (ganti ST / SP). Adegan luar dan bilik kod lama tidak tersentuh (faktor 1). */
  const T2 = {
   mall: { fl: "#e6dcc8", wl: "#f4efe4", it: [["rows", 2, 1.2, 10, 2, "#3a7cb6"], ["counter", 3, 8, 9, 8.8, "#2f6fb0"]] },
   tadika: { fl: "#e8d6b0", wl: "#f6ecd2", it: [["shelf", .4, .4, 4], ["shelf", 5, .4, 4], ["rows", 9, 1.4, 5, 2, "#e0a23b"]] },
   uth: { fl: "#c9a878", wl: "#efe3c8", it: [["shelf", .4, .4, 4], ["shelf", 5, .4, 4], ["shelf", 10, .4, 4], ["desk", 3, 3.4], ["desk", 8, 3.4]] },
   kilangir: { fl: "#b8bcc2", wl: "#e4e2dc", it: [["counter", 1, 1, 6, 1.8, "#5a6a7a"], ["counter", 9, 1, 14, 1.8, "#5a6a7a"], ["shelf", .4, 4, 3, "#c8312e", ["#f2c230", "#c8312e", "#1f1f22", "#f2c230", "#c8312e"]]] },
   arena: { fl: "#7a3a30", wl: "#3a2a30", it: [["stage", 3, .3, 12, 2.2, "#7a1a2a", ""], ["rows", 3, 4, 12, 4, "#c8312e"]] },
-  studio: { fl: "#8a8e94", wl: "#4a4e56", it: [["counter", 1, 1, 5, 1.8, "#5a5f66"], ["desk", 9, 1], ["desk", 11.4, 1]] }
+  studio: { fl: "#8a8e94", wl: "#4a4e56", it: [["counter", 1, 1, 5, 1.8, "#5a5f66"], ["desk", 9, 1], ["desk", 11.4, 1]] },
+  /* hf240: tiga lot luar lagi (stadium: bilik persalinan; ibadah: dewan muhibbah tanpa lambang; kondo: lobi) */
+  stadium: { fl: "#e8e2d4", wl: "#f0e8d6", it: [["shelf", .4, .4, 4, "#a8743a"], ["shelf", 5, .4, 4, "#a8743a"], ["counter", 10, 1, 14, 1.8, "#8a6a44"]] },
+  ibadah: { fl: "#d2b27c", wl: "#f4ead4", it: [["shelf", .4, .4, 3], ["counter", 9, 1, 13, 1.6, "#a8743a"]] },
+  kondo: { fl: "#e6e2dc", wl: "#f4f1ea", it: [["counter", 3, 1, 8, 1.8, "#7a5a3a"], ["desk", 11, 3]] }
 };
  const addT2 = () => {
   let ch = false;
@@ -58773,13 +58782,21 @@ try {
   const iw = Math.abs(B[0] - L[0]) / .74, ih = iw * (im.naturalHeight || 500) / (im.naturalWidth || 800), cx = (A[0] + K[0]) / 2, cy = (A[1] + K[1]) / 2;
   const bg = bgOf(pk), g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, bg[0]); g.addColorStop(1, bg[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.drawImage(im, cx - .505 * iw, cy - .64 * ih, iw, ih);
-  (PSTAFF[pk] || []).forEach((def, i) => { const sp = ST[i % ST.length]; D(sp[0], sp[1], pqStaffAp(def[0], def), def[3] === "elder" ? "adult" : def[3], "casual", null, [sp[0] + 1, sp[1] + 1]) });
-  const spots = {}; (PLACES[pk].acts || []).forEach((a, i) => spots[a] = SP[i % SP.length]);
+  const PT = M.pt[pk] || {}, ST1 = PT.st || ST, SP1 = PT.sp || SP;
+  (PSTAFF[pk] || []).forEach((def, i) => { const sp = ST1[i % ST1.length]; D(sp[0], sp[1], pqStaffAp(def[0], def), def[3] === "elder" ? "adult" : def[3], "casual", null, [sp[0] + 1, sp[1] + 1]) });
+  const spots = {}; (PLACES[pk].acts || []).forEach((a, i) => spots[a] = SP1[i % SP1.length]);
   tripFam(fam2, D, ring, spots);
-  F.slice(0, 4).forEach((f, i) => { const sp = SP[(i + 3) % SP.length]; D(sp[0] + .6, sp[1] + .5, f.ap, f.stage) });
+  F.slice(0, 4).forEach((f, i) => { const sp = SP1[(i + 3) % SP1.length]; D(sp[0] + .6, sp[1] + .5, f.ap, f.stage) });
   if (pk === "surau" && h >= 19.5 && h < 21) lab.push([7.5, 5, .3, "📖 Kuliah Maghrib"]);
   M.draws++
  };
+ /* hf241: faktor skala orang semasa bilik lukisan dipaparkan (1 = tiada perubahan); drawPerson dibalut sekali */
+ const kOf = () => { try { const k = PQIN; if (k && S.view === 4 && S.outScene === k && PIN[k] && M.loaded[k] && artOn()) { const v = M.sk[k] || M.skala; return v > 0 ? v : 1 } } catch (e) { } return 1 };
+ { const dp = drawPerson; drawPerson = function () {
+   const k = kOf(); if (k === 1) return dp.apply(this, arguments);
+   const o = {}; for (const q of Object.keys(SCALE)) { o[q] = SCALE[q]; SCALE[q] = o[q] * k }
+   try { return dp.apply(this, arguments) } finally { for (const q of Object.keys(o)) SCALE[q] = o[q] }
+  } }
  const wrap = pk => {
   const o = OUTX[pk];
   OUTX[pk] = function (ts, h, E, D, fam2, F, ring, lab, X, Y) {
@@ -58801,6 +58818,8 @@ try {
  skip("kilangScene", "kilangir", () => kilangScene, f => { kilangScene = f });
  skip("arenaScene", "arena", () => arenaScene, f => { arenaScene = f });
  skip("studioScene", "studio", () => studioScene, f => { studioScene = f });
+ skip("ibadahScene", "ibadah", () => ibadahScene, f => { ibadahScene = f });
+ skip("stadiumScene", "stadium", () => stadiumScene, f => { stadiumScene = f });
  let on0 = null;
  const sync = () => {
   const on = artOn();
@@ -58811,7 +58830,88 @@ try {
  if (artOn()) addT2();
  for (const k of M.t1.concat(Object.keys(T2))) try { wrap(k) } catch (e) { fail(e) }
  { const pp = pqPanel; pqPanel = function () { const r = pp.apply(this, arguments); try { sync() } catch (e) { fail(e) } return r } }
- M.sync = sync; M.art = art; M.reset = () => { for (const k of Object.keys(IMG)) { delete IMG[k]; delete M.loaded[k]; delete M.bad[k]; delete BG[k] } M.reqs = 0; try { addT2(); resig() } catch (e) { fail(e) } };
+ /* hf240 (3): lapan kedai kecil (perabot, hiasan, nurseri, pakaian, bayi, elektrik, buku, salun) tiada adegan luar untuk dimasuki: butang "🚪 Masuk ke dalam" pada kad Peta tempat itu dan pada kad kedai (#hfkedai2 / #hfperabot)
+    membuka lukisan dalaman (sama gaya, 800x500, tanpa orang) di dalam kad; "🚪 Keluar ke luar" menutupnya. Gambar dimuat malas HANYA selepas butang ditekan; gagal / 404 = butang dan gambar dibuang (kad lama tidak berubah). */
+ const SH = ["perabot", "hiasan", "nurseri", "pakaian", "bayi", "elektrik", "buku", "salun"];
+ M.t4 = SH.slice(); M.opP = {}; M.shopShown = 0;
+ const shCss = () => {
+  if (document.getElementById("hfdl240css")) return;
+  const st = document.createElement("style"); st.id = "hfdl240css";
+  st.textContent = `.hfdlw{margin:6px 0}.hfdlb{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid rgba(90,60,30,.35);background:#fff7e6;color:#3b2a20;font:700 13px system-ui,sans-serif;cursor:pointer}
+.hfdli{display:block;width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:12px;margin:6px 0 0;background:#f1e6e4;box-shadow:inset 0 0 0 1px rgba(90,60,30,.25)}`;
+  document.head.appendChild(st)
+ };
+ const shUndo = () => { try { for (const e of document.querySelectorAll(".hfdlw")) e.remove() } catch (e) { fail(e) } };
+ const shFix = (host, k, wrap, open) => {
+  let w = host.querySelector(":scope>.hfdlw");
+  if (!w) { w = document.createElement("div"); w.className = "hfdlw"; w.dataset.k = k; w.innerHTML = `<button type="button" class="hfdlb" data-hfdl="${k}"></button>`; wrap(w) }
+  const b = w.firstChild, im = w.querySelector("img.hfdli");
+  b.textContent = open ? "🚪 Keluar ke luar" : "🚪 Masuk ke dalam"; b.setAttribute("aria-expanded", open ? "true" : "false");
+  if (open && M.loaded[k]) {
+   if (!im) { const i2 = document.createElement("img"); i2.className = "hfdli"; i2.alt = "Dalaman " + ((PLACES[k] && PLACES[k].name) || k); i2.decoding = "async"; i2.src = M.base + k + ".webp" + M.ver; w.appendChild(i2); M.shopShown++ }
+  } else if (im) im.remove()
+ };
+ const shSync = () => {
+  try {
+   if (!artOn()) { shUndo(); return }
+   shCss();
+   /* kad Peta tempat */
+   const inf = document.querySelector("#kmap .wminfo[data-wmpk]"), pk = inf && inf.dataset.wmpk;
+   if (inf && SH.indexOf(pk) >= 0 && !M.bad[pk]) shFix(inf, pk, w => { const lot = inf.querySelector(".wmlot"); lot ? inf.insertBefore(w, lot) : inf.appendChild(w) }, !!M.opP[pk]);
+   else if (inf) for (const e of inf.querySelectorAll(":scope>.hfdlw")) e.remove();
+   /* kad kedai */
+   for (const id of ["hfkedai2", "hfperabot"]) {
+    const e = document.getElementById(id); if (!e || e.hidden) continue;
+    const k = id === "hfperabot" ? "perabot" : e._id, pkd = e.querySelector(".pk");
+    if (!pkd || SH.indexOf(k) < 0) continue;
+    if (M.bad[k]) { for (const x of pkd.querySelectorAll(":scope>.hfdlw")) x.remove(); continue }
+    shFix(pkd, k, w => { const h = pkd.querySelector("h2"); h && h.nextSibling ? pkd.insertBefore(w, h.nextSibling) : pkd.appendChild(w) }, pkd.dataset.dl === "1")
+   }
+  } catch (e) { fail(e) }
+ };
+ document.addEventListener("click", ev => {
+  try {
+   const b = ev.target && ev.target.closest && ev.target.closest("[data-hfdl]"); if (!b || !artOn()) return;
+   ev.stopPropagation(); ev.preventDefault();
+   const k = b.dataset.hfdl, pkd = b.closest(".pk"), now = pkd ? pkd.dataset.dl !== "1" : !M.opP[k];
+   if (pkd) pkd.dataset.dl = now ? "1" : ""; else M.opP[k] = now;
+   if (now) {
+    const im = load(k);
+    if (im && !M.loaded[k] && !M.bad[k]) { const f = () => { try { shSync() } catch (e) { fail(e) } }; im.addEventListener("load", f, { once: true }); im.addEventListener("error", f, { once: true }) }
+   }
+   shSync()
+  } catch (e) { fail(e) }
+ }, true);
+ { const rm = renderMap; renderMap = function () { const r = rm.apply(this, arguments); try { shSync() } catch (e) { fail(e) } return r } }
+ try {
+  const mo = new MutationObserver(() => { try { shSync() } catch (e) { fail(e) } }), cards = () => { for (const id of ["hfkedai2", "hfperabot"]) { const e = document.getElementById(id); if (e && !e._dlw) { e._dlw = 1; mo.observe(e, { childList: true, attributes: true, attributeFilter: ["hidden"] }) } } };
+  const mb = new MutationObserver(() => { try { cards(); shSync() } catch (e) { fail(e) } }), go = () => { try { mb.observe(document.body, { childList: true }); cards() } catch (e) { fail(e) } };
+  if (document.body) go(); else document.addEventListener("DOMContentLoaded", go)
+ } catch (e) { fail(e) }
+ M.shopSync = shSync;
+ M.sync = sync; M.art = art; M.reset = () => { for (const k of Object.keys(IMG)) { delete IMG[k]; delete M.loaded[k]; delete M.bad[k]; delete BG[k] } M.reqs = 0; M.opP = {}; try { shUndo(); artOn() ? addT2() : dropT2(); resig() } catch (e) { fail(e) } };
 } catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §840", e) } catch (e2) { } }
+
+/* ---------- §850. hf242: penanda wau dan nama teman dilukis betul-betul di atas kepala/badan watak yang dipilih (RKHF.wau242) (pemilik: "Wau indicator jauh dari badan teman").
+   Punca: penanda wau + pil nama (drawPeopleOverlay) dilukis dari PFRAME {x, top, foot} yang diisi semasa orang LUKISAN LAMA dilukis pada petak kerusi. Untuk orang berlukisan (§84) yang
+   ada a._hipAt (bantal ber-_hipZ), x dan atas diambil dari titik pinggul / hujung kaki bingkai, bukan dari kepala dan tengah bingkai yang dilukis; untuk golongan diraja (lembaran rj-*, duduk di sofa) ia terpesong:
+   jauh ke kanan/bawah badan yang duduk (dan makin jauh bila zum besar, kerana jarak itu berskala dengan TW). Pembaikan: selepas lukisan dilukis, jika PFRAME menyimpang lebih 0.12 TW daripada
+   bingkai lukisan yang benar-benar dilukis (tengah, kepala a._top, kaki, dalam koordinat skrin ctx sebenar) ia diselaraskan ke situ; yang sudah betul (berdiri, berjalan) tidak disentuh.
+   Bendera RKHF.wau242 = { on }; on = false (atau localStorage rkhf_wau242 = "0") = tingkah laku lama sepenuhnya. Tiada data simpanan baharu. Diukur oleh tools/qa/scenes/wau242.mjs. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const off0 = k => { try { return localStorage.getItem(k) === "0" } catch (e) { return false } };
+ const W = HF.wau242 = { on: !off0("rkhf_wau242"), fixed: 0, last: null };
+ W.fit = (a, pf, real, cx, top, bot) => {
+  if (pf >= PFRAME.length || cx == null || top == null || bot == null || !isFinite(cx + top + bot)) return;
+  const tf = real.getTransform(), d = gfxDpr(), kx = tf.a / d, ky = tf.d / d;
+  const nx = cx * kx + tf.e / d, nt = top * ky + tf.f / d, nf = bot * ky + tf.f / d, tol = TW * .12;
+  for (let i = pf; i < PFRAME.length; i++) {
+   const f = PFRAME[i];
+   if (Math.abs(f.x - nx) > tol || Math.abs(f.top - nt) > tol) { f.x = nx; f.top = nt; f.foot = Math.max(nf, nt + TW * .3); W.fixed++ }
+   W.last = { id: a.id, x: f.x, top: f.top, foot: f.foot }
+  }
+ };
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §850", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
