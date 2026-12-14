@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf185", "14 Dis 2026", ["📺 Rancangan TV dilukis: Warta Berita, kartun Sang Kancil dan Dapur Mak Tok kini lukisan tangan bergerak perlahan di skrin TV", "🗞️ Jalur berita dan nama resipi tertulis di atas gambar"]],
    ["hf184", "14 Dis 2026", ["🍛 Dalaman lebih hidup: orang duduk makan di kerusi mamak, warung, kafe dan restoran", "🕌 Surau: jemaah berdiri dalam saf menghadap kiblat: imam di depan, saf lelaki di belakangnya, tabir merentang permaidani, saf wanita bertudung di belakang tabir", "🏷️ Butang kakitangan dan acara di lot dilipat jadi satu butang"]],
    ["hf183", "14 Dis 2026", ["📱 Mod Main telefon: rumah hampir penuh skrin, kamera ikut watak, panel jadi laci bawah (⚙️ Tetapan untuk tutup)", "🤲 Solat berjemaah dan 🍽️ makan bersama keluarga memberi bonus mood; butang Panggil makan bersama dalam Keperluan"]],
    ["hf182", "14 Dis 2026", ["🛋️ Watak yang berehat atau menonton TV di sofa kini kelihatan penuh di telefon", "🧹 Nama rumah dan kerja lebih kemas: tiada lagi \"(model 3D)\", \"Apartment\" atau \"Quality\""]],
@@ -59263,5 +59264,61 @@ try {
  }
  DH.fold = fold;
 } catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §900", e) } catch (e2) { } }
+/* ---------- §910. hf185: rancangan TV dilukis (RKHF.tvLukis) (pemilik, idea 4: "Rancangan TV dilukis Hugging Face (berita, kartun, masakan)").
+   Skrin TV (tvScreen, untuk semua TV yang dilukis oleh kod: rumah, bilik sewa, TV kampung) menunjukkan lukisan Hugging Face bagi:
+   berita / pagi (pembaca berita bertudung di studio, wartawan di sawah), kartun (kucing oren dan wau, anak kerbau dan anak itik), kancil (kancil dan enggang, kancil menyeberang sungai di atas buaya),
+   masak (Dapur Mak Tok: chef bertudung menggoreng nasi, rendang ayam di atas daun pisang). Lembaran img/tv/rancangan.webp: 4 x 2 bingkai 320x240
+   (0 berita, 1 wartawan, 2 kancil dan enggang, 3 kucing dan wau, 4 chef, 5 rendang, 6 kancil menyeberang di atas buaya, 7 anak kerbau dan anak itik),
+   dilukis dengan teks sahaja (tools/hf/tv-lukis.py), tanpa tulisan dalam gambar. Dua bingkai bergilir setiap 9 saat dengan zum perlahan;
+   tajuk, jalur berita dan nama resipi dilukis oleh kod di atas gambar. Rancangan lain (drama, sukan, muzik, kuiz…) dan "SEMUT…" kekal seperti dahulu.
+   Pembalut ini dipasang paling luar (juga selepas pembalut rancangan dinamik "masak@ch"), dan diperiksa semula 1.5 s kemudian.
+   Bendera RKHF.tvLukis = { on, ok } (localStorage rkhf_tvlukis = "0" = lama). Tiada data simpanan baharu. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §910", e) } catch (e2) { } };
+ const TL9 = HF.tvLukis = { on: (() => { try { return localStorage.getItem("rkhf_tvlukis") !== "0" } catch (e) { return true } })(), ok: false, draws: 0 };
+ const FR = { berita: [0, 1], pagi: [0, 1], kartun: [3, 7], kancil: [2, 6], masak: [4, 5] };
+ let im = null;
+ const load = () => { if (im) return; im = new Image(); im.decoding = "async"; im.onload = () => { TL9.ok = true }; im.onerror = () => { TL9.ok = false }; im.src = "img/tv/rancangan.webp?v=" + encodeURIComponent(HF.pntV || "hf185") };
+ const TICK = "  Harga getah naik  •  Cuaca: hujan petang di kampung  •  Gotong-royong surau Ahad ini  •  Sukan: Harmoni FC menang 2-1  ";
+ const MENU = ["Nasi Goreng Kampung", "Rendang Ayam"];
+ function paint(TL, U, V, kind, ch, ts) {
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(TL[0], TL[1]); ctx.lineTo(TL[0] + U[0], TL[1] + U[1]); ctx.lineTo(TL[0] + U[0] + V[0], TL[1] + U[1] + V[1]); ctx.lineTo(TL[0] + V[0], TL[1] + V[1]); ctx.closePath(); ctx.clip();
+  ctx.transform(U[0] / 100, U[1] / 100, V[0] / 75, V[1] / 75, TL[0], TL[1]);
+  const t = ts / 1e3, k = Math.floor(t / 9) % 2, f = FR[kind][k], ph = (t % 9) / 9, z = 1.03 + .05 * ph, sx = (f % 4) * 320, sy = Math.floor(f / 4) * 240;
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(im, sx, sy, 320, 240, -(100 * z - 100) * (k ? 1 - ph : ph), -(75 * z - 75) * .5, 100 * z, 75 * z);
+  const T = (s, x, y, sz, c, al) => { ctx.fillStyle = c; ctx.font = `900 ${sz}px system-ui,sans-serif`; ctx.textAlign = al || "left"; ctx.textBaseline = "middle"; ctx.fillText(s, x, y) };
+  /* a label in a box that fits its text (hf185b: "WARTA BERITA", "Kartun Petang" and the long recipe title ran past their boxes): the font shrinks until the text fits mw */
+  const W = (s, sz) => { ctx.font = `900 ${sz}px system-ui,sans-serif`; return ctx.measureText(s).width };
+  const fit = (s, sz, mw) => { while (sz > 3 && W(s, sz) > mw) sz -= .2; return sz };
+  const tag = (s, x, y, sz, mw, bg, c, right) => { sz = fit(s, sz, mw); const w = W(s, sz) + 4, x0 = right ? x - w : x; ctx.fillStyle = bg; ctx.fillRect(x0, y - sz * .8, w, sz * 1.6); T(s, x0 + 2, y + sz * .05, sz, c) };
+  if (kind === "berita" || kind === "pagi") {
+   ctx.fillStyle = "rgba(200,49,46,.92)"; ctx.fillRect(0, 64, 100, 11);
+   tag(kind === "pagi" ? "SELAMAT PAGI" : "WARTA BERITA", 1.5, 5.2, 5.4, 60, "rgba(0,0,0,.55)", "#fff");
+   ctx.save(); ctx.beginPath(); ctx.rect(0, 64, 100, 11); ctx.clip(); T(TICK + TICK, -(t * 12 % 260) + 3, 69.6, 6, "#fff"); ctx.restore()
+  } else if (kind === "masak") {
+   ctx.fillStyle = "rgba(60,30,10,.62)"; ctx.fillRect(0, 63, 100, 12);
+   const s = "Dapur Mak Tok · " + MENU[k]; T(s, 50, 69, fit(s, 5.6, 92), "#fff3c4", "center")
+  } else {
+   tag(kind === "kancil" ? "Sang Kancil" : "Kartun Petang", 98, 6.2, 4.8, 40, "rgba(255,255,255,.8)", "#c8312e", true)
+  }
+  ctx.restore(); TL9.draws++
+ }
+ function install() {
+  if (typeof tvScreen !== "function" || tvScreen.hf910) return;
+  const ts0 = tvScreen;
+  tvScreen = function (TL, U, V, prog, ch, ts) {
+   try {
+    const kind = typeof prog === "string" ? prog.split("@")[0] : "";
+    if (TL9.on && FR[kind] && !(typeof TVSTATIC !== "undefined" && performance.now() - TVSTATIC < 1200)) { load(); if (TL9.ok && im && (im.naturalWidth || im.width)) return paint(TL, U, V, kind, ch, ts) }
+   } catch (e) { fail(e); try { ctx.restore() } catch (e2) { } }
+   return ts0.apply(this, arguments)
+  };
+  tvScreen.hf910 = 1
+ }
+ TL9._t = { paint, setIm: x => { im = x }, install };
+ install(); setTimeout(() => { try { install(); load() } catch (e) { fail(e) } }, 1500);
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §910", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
