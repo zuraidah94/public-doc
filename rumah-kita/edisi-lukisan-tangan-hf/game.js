@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf184", "14 Dis 2026", ["🍛 Dalaman lebih hidup: orang duduk makan di kerusi mamak, warung, kafe dan restoran", "🕌 Surau: jemaah berdiri dalam saf menghadap kiblat: imam di depan, saf lelaki di belakangnya, tabir merentang permaidani, saf wanita bertudung di belakang tabir", "🏷️ Butang kakitangan dan acara di lot dilipat jadi satu butang"]],
    ["hf183", "14 Dis 2026", ["📱 Mod Main telefon: rumah hampir penuh skrin, kamera ikut watak, panel jadi laci bawah (⚙️ Tetapan untuk tutup)", "🤲 Solat berjemaah dan 🍽️ makan bersama keluarga memberi bonus mood; butang Panggil makan bersama dalam Keperluan"]],
    ["hf182", "14 Dis 2026", ["🛋️ Watak yang berehat atau menonton TV di sofa kini kelihatan penuh di telefon", "🧹 Nama rumah dan kerja lebih kemas: tiada lagi \"(model 3D)\", \"Apartment\" atau \"Quality\""]],
    ["hf181", "13 Dis 2026", ["📱 Mod Bina di telefon: bar alih perabot kini di bawah rumah, tidak menutup bilik"]],
@@ -59153,5 +59154,114 @@ try {
    if (row.dataset.h !== html) { row.innerHTML = html; row.dataset.h = html }
   } catch (e) { fail(e) } return r } }
 } catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §890", e) } catch (e2) { } }
+
+/* ---------- §900. hf184: dalaman lebih hidup (RKHF.dalamanHidup) (pemilik, 14 Dis 2026, idea 2: "orang makan di mamak, saf solat lelaki dan wanita berasingan di surau,
+   dan label dilipat jadi satu butang"). Hanya di dalam bilik lukisan §840 (PQIN = lot, lukisan dimuat):
+   (1) Mamak, warung, kafe, restoran: jiran dan Teman yang datang duduk di kerusi yang sudah dilukis dalam gambar bilik, dengan pinggan dan cawan berasap di meja; kakitangan kekal berdiri.
+   (2) Surau: jemaah duduk bersila dalam saf di atas permaidani menghadap kiblat (dunia -y, sama arah dengan sejadah); imam berdiri di hadapan, saf lelaki, tabir hijau, saf wanita bertudung di belakang
+       (lelaki / wanita ikut rupa, ap.shape < .5 = wanita, sama seperti kod asas).
+   (3) Panel lot (#pqpanel): butang "💬 nama kakitangan" dan cip acara dilipat ke dalam satu butang "🏷️ Orang & acara (n) ▾"; "🚪 Masuk / Keluar" kekal di luar.
+   Bendera RKHF.dalamanHidup = { on } (localStorage rkhf_dalamanhidup = "0" = lama). Tiada data simpanan baharu. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §900", e) } catch (e2) { } };
+ const DH = HF.dalamanHidup = { on: (() => { try { return localStorage.getItem("rkhf_dalamanhidup") !== "0" } catch (e) { return true } })(), draws: 0, open: false };
+ const FOOD = ["mamak", "warung", "kafe", "restoran"], ALLK = FOOD.concat(["surau"]);
+ const fem = ap => (ap && (ap.shape ?? .5) < .5);
+ const live = pk => { try { return DH.on && PQIN === pk && S.view === 4 && S.outScene === pk && HF.m840 && HF.m840.loaded[pk] && HF.dalaman237 !== false } catch (e) { return false } };
+ const FOODS = ["🍛", "🫓", "🍜", "🥘", "🍳"], DRINK = ["☕", "🧋", "🥤", "🍵"];
+ function tabir2(d, e0, e1) {
+  const Q = (e, z) => P((d + e) / 2, (d - e) / 2, z), A = Q(e0, 0), B = Q(e1, 0), C = Q(e1, .95), D2 = Q(e0, .95);
+  ctx.fillStyle = "rgba(47,122,90,.55)"; ctx.strokeStyle = "rgba(30,80,60,.7)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.lineTo(D2[0], D2[1]); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = "rgba(255,255,255,.25)"; for (let e = e0 + .5; e < e1; e += .5) { const p = Q(e, .05), q = Q(e, .9); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke() }
+ }
+ const person = (E, ts, fam2, x, y, r, sit, fc) => {
+  for (const q of fam2) if (q.ap === r.ap) q._ox = [x, y];
+  E(x + y + .5, () => { try { drawPerson({ x, y, path: [], faceAt: fc, sitPose: sit, id: DH.draws }, r.ap, ts, r.st, r.ring || null, r.wear || "casual") } catch (e) { fail(e) } })
+ };
+ /* hf184b (pictures from the phone check): seats on the PAINTED chairs of each lot's picture (pixel points of the 800x500 painting turned into room tiles the
+    way §840 lays the picture: [x, y, table x, table y]), front-facing chairs first; no drawn tables or stools. Guests past the last seat stand where they were. */
+ const SEATS = {"mamak": [[1.5, 9.31, 1.82, 8.57], [3.32, 9.01, 1.82, 8.57], [3.91, 5.04, 2.79, 5.32], [4.29, 8.97, 4.88, 8.89], [1.76, 5.25, 2.79, 5.32], [5.05, 8.12, 4.88, 8.89]],
+  "warung": [[10.27, 3.08, 9.42, 0.12], [11.41, 2.95, 9.42, 0.12], [11.47, 0.19, 9.42, 0.12], [7.46, 1.83, 9.42, 0.12]],
+  "kafe": [[3.78, 8.55, 2.24, 7.72], [3.95, 6.69, 2.39, 5.89], [10.71, 1.62, 10.16, 0.23], [3.83, 4.87, 2.31, 4.11], [7.33, 0.78, 7.2, -0.19], [3.59, 3.16, 2.14, 2.42]],
+  "restoran": [[8.7, -0.6, 6.49, -1.76], [9.61, 0.52, 9.82, -1.38], [11.87, 0.46, 9.82, -1.38], [12.1, -0.79, 9.82, -1.38], [6.06, -0.49, 6.49, -1.76]]};
+ DH.SEATS = SEATS;
+ function dish(tx, ty, ts, k) {
+  const [a, b0] = P(tx, ty, 0), b = b0 - TW * .55, fs = Math.max(8, TW * .2);
+  ctx.font = `${fs}px system-ui,sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(FOODS[k % FOODS.length], a - TW * .1, b); ctx.fillText(DRINK[k % DRINK.length], a + TW * .13, b - TW * .02);
+  ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = Math.max(1, TW * .025);
+  for (let i = 0; i < 2; i++) { const t = (ts / 1400 + i * .5 + k * .3) % 1, sx = a + TW * (.1 + i * .06), sy = b - TW * (.12 + t * .3); ctx.globalAlpha = 1 - t; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(sx + TW * .05, sy - TW * .06, sx, sy - TW * .12); ctx.stroke() }
+  ctx.globalAlpha = 1
+ }
+ const covered = ap => (fem(ap) && (!ap.hijab || ap.hijab === "none")) ? Object.assign({}, ap, { hijab: "instant", hijabColor: "#f4f1ea" }) : ap;
+ function layout(pk, ts, h, E, fam2, F, P0) {
+  const famA = fam2.map(p => p.ap), nbA = F.map(f => f.ap);
+  const staff = P0.filter(r => !famA.includes(r.ap) && !nbA.includes(r.ap)), guests = P0.filter(r => famA.includes(r.ap) || nbA.includes(r.ap));
+  if (pk === "surau") {
+   /* hf184c (second phone check): the mimbar stands at the BACK corner of the painting (room tile 3.8, 1.5), so the kiblat is up the screen, toward
+      smaller x + y. Rows therefore run ACROSS the screen (same x + y, d below) and everyone faces the mimbar with their back to the camera:
+      the imam alone in front near the mimbar, the men's saf behind him, the tabir across the whole carpet, the women's saf behind it (nearest the camera).
+      Carpet in (d = x + y, e = x - y): from d 6.4 (back corner) to 22; its centre line is e = 2.5.
+      hf184d (third phone check): everyone in the saf STANDS (qiyam), in one straight line across the carpet (up to 3 apart along e, rows 2 apart in d): the floor-sitting paintings exist only
+      turned toward the camera, so seated rows could never face the mimbar; standing figures have a back view, as the imam already shows. */
+   const Q = (d, e) => [(d + e) / 2, (d - e) / 2], MIM = [3.8, 1.5];
+   const imam = staff[0], rest = staff.slice(1);
+   if (imam) { const [x, y] = Q(8.2, 2.5); person(E, ts, fam2, x, y, imam, undefined, MIM) }
+   const men = rest.concat(guests.filter(r => !fem(r.ap))), wom = guests.filter(r => fem(r.ap)).map(r => Object.assign({}, r, { ap: covered(r.ap) }));
+   const PER = 7, row = (L, d0) => L.forEach((r, i) => {
+    const k = Math.floor(i / PER), n = Math.min(PER, L.length - k * PER), j = i % PER, d = d0 + k * 2, st = n > 1 ? Math.min(3, 10 / (n - 1)) : 0, e = 2.5 + (j - (n - 1) / 2) * st, [x, y] = Q(d, e);
+    person(E, ts, fam2, x, y, r, undefined, [x - 3, y - 3])
+   });
+   row(men, 10.8);
+   const dT = 10.8 + (Math.max(1, Math.ceil(men.length / PER)) - 1) * 2 + 2.3;
+   if (wom.length) { E(dT, () => tabir2(dT, -4, 9)); row(wom, dT + 2.2) }
+  } else {
+   for (const r of staff) person(E, ts, fam2, r.x, r.y, r, undefined, r.fc);
+   const S0 = SEATS[pk] || [], used = new Set();
+   guests.forEach((r, i) => {
+    const st = S0[i];
+    if (!st) { person(E, ts, fam2, r.x, r.y, r, undefined, r.fc); return }
+    const tk = st[2] + "," + st[3];
+    if (!used.has(tk)) { used.add(tk); const k = used.size; E(st[2] + st[3] + .6, () => { try { dish(st[2], st[3], ts, k) } catch (e) { fail(e) } }) }
+    person(E, ts, fam2, st[0], st[1], r, "kerusi", [st[2], st[3]])
+   })
+  }
+  DH.draws++
+ }
+ for (const pk of ALLK) {
+  const o = OUTX[pk]; if (typeof o !== "function") continue;
+  OUTX[pk] = function (ts, h, E, D, fam2, F, ring, lab, X, Y) {
+   if (!live(pk)) return o.apply(this, arguments);
+   const P0 = [];
+   const D1 = (x, y, ap, st, wear, ring2, fc) => P0.push({ x, y, ap, st, wear, ring: ring2, fc });
+   let r;
+   try { r = o.call(this, ts, h, E, D1, fam2, F, ring, lab, X, Y); layout(pk, ts, h, E, fam2 || [], F || [], P0) }
+   catch (e) { fail(e); for (const q of P0) try { D(q.x, q.y, q.ap, q.st, q.wear, q.ring, q.fc) } catch (e2) { } }
+   return r
+  }
+ }
+ /* (3) the lot panel: the talk buttons and the event chip in one button */
+ if (typeof pqPanel === "function") { const pp = pqPanel; pqPanel = function () { const r = pp.apply(this, arguments); try { fold() } catch (e) { fail(e) } return r } }
+ function fold() {
+  const el = document.getElementById("pqpanel"); if (!el || el.hidden) return;
+  if (!DH.on) { const w = el.querySelector(":scope>.hfdh"); if (w) { for (const c of [...w.querySelector(".hfdhl").children]) el.appendChild(c); w.remove() } return }
+  if (el.querySelector(":scope>.hfdh")) { sync(el); return }
+  const L = [...el.children].filter(c => !c.matches("[data-pqin]") && !c.classList.contains("hfdlw"));
+  if (L.length < 2) return;
+  const B = "padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.6);background:rgba(20,30,50,.78);color:#fff;font:700 13px system-ui,sans-serif;cursor:pointer";
+  const w = document.createElement("div"); w.className = "hfdh"; w.style.cssText = "display:flex;flex-direction:column;gap:6px;align-items:flex-start";
+  w.innerHTML = `<button type="button" class="hfdhb" aria-expanded="false" style="${B}"></button><div class="hfdhl" style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"></div>`;
+  el.appendChild(w); const box = w.querySelector(".hfdhl"); for (const c of L) box.appendChild(c);
+  w.querySelector(".hfdhb").addEventListener("click", e => { e.stopPropagation(); DH.open = !DH.open; sync(el) });
+  sync(el)
+ }
+ function sync(el) {
+  const w = el.querySelector(":scope>.hfdh"); if (!w) return;
+  const b = w.querySelector(".hfdhb"), box = w.querySelector(".hfdhl"), n = box.children.length;
+  b.textContent = `🏷️ Orang & acara (${n}) ${DH.open ? "▴" : "▾"}`; b.setAttribute("aria-expanded", String(DH.open)); box.hidden = !DH.open
+ }
+ DH.fold = fold;
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §900", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
