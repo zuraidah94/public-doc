@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf183", "14 Dis 2026", ["📱 Mod Main telefon: rumah hampir penuh skrin, kamera ikut watak, panel jadi laci bawah (⚙️ Tetapan untuk tutup)", "🤲 Solat berjemaah dan 🍽️ makan bersama keluarga memberi bonus mood; butang Panggil makan bersama dalam Keperluan"]],
    ["hf182", "14 Dis 2026", ["🛋️ Watak yang berehat atau menonton TV di sofa kini kelihatan penuh di telefon", "🧹 Nama rumah dan kerja lebih kemas: tiada lagi \"(model 3D)\", \"Apartment\" atau \"Quality\""]],
    ["hf181", "13 Dis 2026", ["📱 Mod Bina di telefon: bar alih perabot kini di bawah rumah, tidak menutup bilik"]],
    ["hf180", "13 Dis 2026", ["🏠 Dalaman baharu untuk stadium, rumah ibadah, kondo dan 8 kedai kecil", "🧍 Orang dalam dalaman dibesarkan supaya sepadan dengan bilik", "🪁 Penanda wau dan nama kini tepat di atas kepala watak (termasuk istana, zum tinggi)"]],
@@ -58945,5 +58946,208 @@ try {
  try { if (typeof homeName === "function") { const h0 = homeName; homeName = function () { const r = h0.apply(this, arguments); try { return T.on ? clean(r) : r } catch (e) { return r } } } } catch (e) { }
  sweep(); setTimeout(sweep, 1500); setTimeout(sweep, 6000); setInterval(sweep, 20000);
 } catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §870", e) } catch (e2) { } }
+
+/* ---------- §880. hf183: Mod Main telefon (RKHF.modMain) (pemilik, 14 Dis 2026, idea 1: "Mod Main untuk telefon: rumah hampir skrin penuh, kamera ikut watak,
+   dan panel jadi laci bawah"). Telefon menegak (lebar <= 700 px, jari): rumah memenuhi ruang dari bawah jalur keluarga hingga ke laci; zum mula sekali kepada
+   "penuh tinggi" (paling banyak 2.4x) dan 🎯 kamera ikut Teman dihidupkan. Panel Keperluan / Telefon / Matlamat / Kerjaya / Bina / Keluarga menjadi laci bawah:
+   tertutup = hanya baris tab; ketik tab = laci naik (Bina lebih rendah supaya rumah masih nampak); ketik tab yang sama, pemegang di atas, atau rumah = laci turun.
+   Bendera: RKHF.modMain = { on }; ⚙️ Tetapan → "Mod Main telefon" Hidup/Tutup (localStorage rkhf_modmain = "0" = susun atur lama); ?mm=1 paksa hidup (ujian
+   di skrin lebar), ?mm=0 paksa tutup. Tiada data simpanan baharu. Komputer dan telefon melintang tidak berubah. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §880", e) } catch (e2) { } };
+ const lsG = k => { try { return localStorage.getItem(k) } catch (e) { return null } }, lsS = (k, v) => { try { localStorage.setItem(k, v) } catch (e) { } };
+ const qp = (() => { try { return new URLSearchParams(location.search).get("mm") } catch (e) { return null } })();
+ const MM = HF.modMain = { on: qp === "0" ? false : lsG("rkhf_modmain") !== "0", force: qp === "1", open: false, zoomed: false, tap: 0, avail: 0, n: 0 };
+ const mqP = matchMedia("(max-width:700px) and (orientation:portrait)"), mqC = matchMedia("(pointer:coarse)");
+ const want = () => !!(MM.on && (MM.force || (mqP.matches && mqC.matches)));
+ const on = () => document.body.classList.contains("hfmm");
+ const inH = () => { try { return !!(S && (typeof isHouseV === "function" ? isHouseV(S.view) : S.view < 2)) } catch (e) { return false } };
+ const zNow2 = () => { try { return typeof zoomOn === "function" ? zoomOn() : (S && S.zoomH) || 1 } catch (e) { return 1 } };
+ document.head.insertAdjacentHTML("beforeend", `<style id="hf-modmain">
+.hfmmh{display:none}
+body.hfmm aside.drawer{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto!important;max-width:none!important;z-index:30!important;margin:0!important;display:flex!important;flex-direction:column;border-radius:18px 18px 0 0!important;border-bottom:0!important;box-shadow:0 -8px 24px -10px rgba(50,30,10,.55)!important;padding-bottom:env(safe-area-inset-bottom,0px)!important;box-sizing:border-box;overflow:hidden!important}
+body.hfmm aside.drawer:not(.hfmmc){height:var(--hfmmH,60dvh)}
+body.hfmm aside.drawer.hfmmc .panel{display:none!important}
+body.hfmm aside.drawer:not(.hfmmc) .panel:not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.hfmm aside.drawer .tabs{flex:none}
+body.hfmm aside.drawer .tabs button{min-height:44px;font-size:12px;padding:2px 1px;line-height:1.1}
+body.hfmm .hfmmh{display:flex;flex:none;align-items:center;justify-content:center;width:100%;height:22px;min-height:22px!important;margin:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;cursor:pointer}
+body.hfmm .hfmmh i{display:block;width:46px;height:5px;border-radius:3px;background:rgba(59,42,32,.38)}
+body.hfmm .app{padding-bottom:calc(var(--hfmmP,70px) + env(safe-area-inset-bottom,0px))!important}
+body.hfmm #cvwrap{overscroll-behavior:contain}
+body.hfmm.hfmmx aside.drawer{display:none!important}
+html body.hfc1 #setpop #mmbtn::after{content:"Mod Main telefon"}
+html body.hfc1 #setpop #mmbtn::before{content:"Tutup"}
+html body.hfc1 #setpop #mmbtn[aria-pressed="true"]::before{content:"Hidup"}
+</style>`);
+ const aside = () => document.querySelector("aside.drawer");
+ function setOpen(o) {
+  try {
+   const a = aside(); if (!a) return; MM.open = !!o;
+   a.classList.toggle("hfmmc", !MM.open);
+   let t = ""; try { t = tab } catch (e) { }
+   a.style.setProperty("--hfmmH", t === "buy" ? "46dvh" : "60dvh");
+   const h = a.querySelector(".hfmmh"); if (h) h.setAttribute("aria-expanded", String(MM.open))
+  } catch (e) { fail(e) }
+ }
+ MM.setOpen = setOpen;
+ /* the wrapper is as tall as the room left on the screen (the base code keeps it at the 1x height) */
+ function fit() {
+  try {
+   const wr = document.getElementById("cvwrap"), st = document.getElementById("stage"), a = aside(); if (!wr || !st || !a) return;
+   const tabs = a.querySelector(".tabs"), hd = a.querySelector(".hfmmh");
+   const peek = (tabs ? tabs.offsetHeight : 46) + (hd ? hd.offsetHeight : 0);
+   document.documentElement.style.setProperty("--hfmmP", (peek + 8) + "px");
+   if (!inH()) return;
+   const now = document.getElementById("now"), below = Math.max(0, st.offsetHeight - wr.offsetHeight) + (now && now.offsetHeight ? now.offsetHeight + 8 : 0);
+   const top = wr.getBoundingClientRect().top + (scrollY || 0);
+   const avail = Math.max(220, Math.round(innerHeight - top - below - peek - 12)); MM.avail = avail;
+   const ch = cv.getBoundingClientRect().height || 0;
+   const h = ch ? Math.min(Math.round(ch), avail) : avail;
+   if (wr.style.height !== h + "px") wr.style.height = h + "px";
+   wr.classList.toggle("hfz", ch > h + 1 || zNow2() > 1)
+  } catch (e) { fail(e) }
+ }
+ MM.fit = fit;
+ { const rz = resize; resize = function () { const r = rz.apply(this, arguments); try { if (on()) fit() } catch (e) { fail(e) } return r } }
+ /* the first time on a phone: zoom so the house fills the height, and the camera follows the chosen person */
+ function autoZoom() {
+  try {
+   if (MM.zoomed || !inH() || !HF.zoomTo) return;
+   const ch = cv.getBoundingClientRect().height; if (!ch || !MM.avail) return;
+   MM.zoomed = true;
+   const h1 = ch / Math.max(1, zNow2()), cover = Math.max(1, Math.min(2.4, MM.avail / h1));
+   if (zNow2() < cover - .05) HF.zoomTo(cover);
+   if (!HF.follow) { try { if (typeof setFollow === "function") setFollow(true, true); else HF.follow = true } catch (e) { HF.follow = true } }
+   fit()
+  } catch (e) { fail(e) }
+ }
+ function setup() {
+  const a = aside(); if (!a || a.querySelector(".hfmmh")) return !!a;
+  a.insertAdjacentHTML("afterbegin", `<button type="button" class="hfmmh" aria-label="Buka atau tutup panel" aria-expanded="false"><i></i></button>`);
+  a.querySelector(".hfmmh").addEventListener("click", e => { e.stopPropagation(); setOpen(!MM.open) });
+  /* a tab opens the drawer; the tab already open closes it */
+  a.addEventListener("click", e => {
+   try {
+    if (!on()) return; const b = e.target.closest && e.target.closest(".tabs button[data-tab]"); if (!b) return;
+    if (MM.open && b.getAttribute("aria-selected") === "true") { e.stopImmediatePropagation(); e.preventDefault(); setOpen(false); return }
+    setOpen(true); setTimeout(() => setOpen(true), 0)
+   } catch (e2) { fail(e2) }
+  }, true);
+  return true
+ }
+ /* a tap on the house closes the drawer; a tap elsewhere that opens a tab (the live card, a notice) opens it */
+ document.addEventListener("pointerdown", e => { try { if (!on()) return; const t = e.target; if (t && t.closest && t.closest("#cvwrap")) { if (MM.open) setOpen(false) } else if (!(t && t.closest && t.closest("aside.drawer"))) MM.tap = performance.now() } catch (e2) { fail(e2) } }, true);
+ if (typeof setTab === "function") { const st0 = setTab; setTab = function () { const r = st0.apply(this, arguments); try { if (on() && performance.now() - MM.tap < 900) setOpen(true); else if (on() && MM.open) setOpen(true) } catch (e) { fail(e) } return r } }
+ /* the switch in ⚙️ Tetapan */
+ const sync = () => { const b = document.getElementById("mmbtn"); if (b) b.setAttribute("aria-pressed", String(!!MM.on)) };
+ function addBtn() {
+  try {
+   if (document.getElementById("mmbtn")) return true;
+   const g = document.querySelector("#setpop .speed"); if (!g) return false;
+   g.insertAdjacentHTML("beforeend", `<button id="mmbtn" type="button" aria-pressed="${MM.on}" aria-label="Mod Main telefon">📱</button>`);
+   document.getElementById("mmbtn").addEventListener("click", e => {
+    e.stopPropagation(); MM.on = !MM.on; MM.force = false; lsS("rkhf_modmain", MM.on ? "1" : "0"); MM.zoomed = false; sync(); tick();
+    try { toast(MM.on ? "📱 Mod Main telefon: rumah penuh skrin, panel di laci bawah." : "📱 Mod Main telefon ditutup: susun atur biasa.") } catch (e2) { }
+   });
+   return true
+  } catch (e) { fail(e); return true }
+ }
+ if (typeof renderTop === "function") { const rt0 = renderTop; renderTop = function () { const r = rt0.apply(this, arguments); try { sync() } catch (e) { } return r } }
+ function tick() {
+  try {
+   if (!MM.btn) MM.btn = addBtn();
+   const w = want(), b = document.body; if (!b) return;
+   if (w !== on()) {
+    b.classList.toggle("hfmm", w); MM.n++;
+    if (w) { setup(); setOpen(false); MM.zoomed = false }
+    else { const a = aside(); if (a) a.classList.remove("hfmmc"); try { resize(); if (typeof draw === "function") draw(performance.now()) } catch (e) { } }
+   }
+   if (!w) return;
+   const cac = document.getElementById("cac"), tr = document.getElementById("tree");
+   b.classList.toggle("hfmmx", !!((cac && !cac.hidden) || (tr && !tr.hidden)));
+   fit(); autoZoom()
+  } catch (e) { fail(e) }
+ }
+ MM.tick = tick;
+ setInterval(tick, 500); addEventListener("resize", () => setTimeout(tick, 60)); setTimeout(tick, 300);
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §880", e) } catch (e2) { } }
+
+/* ---------- §890. hf183: Solat berjemaah dan makan bersama keluarga, dengan bonus mood (RKHF.bersama) (pemilik, 14 Dis 2026, idea 3).
+   Dua orang atau lebih dari keluarga di rumah yang solat (sejadah) atau makan di meja makan pada masa yang sama = berjemaah / makan bersama:
+   setiap seorang dapat mood "🤲 Solat berjemaah" +6 atau "🍽️ Makan bersama keluarga" +5 (+7 bila 4 orang atau lebih) selama 4 jam permainan, sosial +8 sekali,
+   satu toast dan satu baris diari. "🤲 Solat berjemaah di rumah" (📱 Telefon → Waktu Solat) juga memberi mood yang sama. Dua butang dalam Keperluan → Kenapa mood:
+   "🍽️ Panggil makan bersama" (semua yang ada di rumah ke meja makan) dan "🤲 Solat berjemaah" (bila 2 orang Islam atau lebih di rumah).
+   Bendera RKHF.bersama = { on }; localStorage rkhf_bersama = "0" = tiada bonus dan tiada butang. Simpanan: s2.hfBsm = { j, m, mv } (masa tamat, minit permainan). ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §890", e) } catch (e2) { } };
+ const B = HF.bersama = { on: (() => { try { return localStorage.getItem("rkhf_bersama") !== "0" } catch (e) { return true } })(), j: 0, m: 0, last: {} };
+ const HRS = 240, VJ = 6;
+ const fam = () => { try { return S.sims.filter(x => x && !x.away && !x.visitFrom && !x.dead && !x.leaving && !isBaby(x)) } catch (e) { return [] } };
+ const islam = x => { try { return faithOf(x) === "islam" } catch (e) { return false } };
+ const doing = (x, acts) => !!(x && x.cur && acts.includes(x.cur.act) && x.cur.phase === "do");
+ const sv = x => (x.hfBsm && typeof x.hfBsm === "object") ? x.hfBsm : (x.hfBsm = {});
+ const N2 = (x, k, v) => { try { x.needs[k] = clamp((x.needs[k] || 0) + v, 0, 100) } catch (e) { } };
+ const names = G => { const n = G.map(x => x.name); return n.length <= 2 ? n.join(" dan ") : n.slice(0, -1).join(", ") + " dan " + n[n.length - 1] };
+ function giveJ(G, imam) {
+  if (!B.on || G.length < 2) return;
+  for (const x of G) { const o = sv(x); if (!(S.t < (o.j || 0))) N2(x, "social", 8); o.j = S.t + HRS }
+  B.j++;
+  try { diary(`🤲 ${names(G)} solat berjemaah${imam ? ", diimamkan oleh " + imam.name : ""}.`) } catch (e) { }
+ }
+ function giveM(G) {
+  if (!B.on || G.length < 2) return;
+  const v = G.length >= 4 ? 7 : 5;
+  for (const x of G) { const o = sv(x); if (!(S.t < (o.m || 0))) N2(x, "social", 8); o.m = S.t + HRS; o.mv = v }
+  B.m++;
+  try { diary(`🍽️ ${names(G)} makan bersama di meja makan.`) } catch (e) { }
+ }
+ B.giveJ = giveJ; B.giveM = giveM;
+ /* the phone's "Solat berjemaah di rumah" */
+ try { if (typeof PACT === "object" && PACT && typeof PACT.jemaah === "function") { const pj = PACT.jemaah; PACT.jemaah = function (s2) { const r = pj.apply(this, arguments); try { const G = fam().filter(islam); giveJ(G, G.find(x => x.stage === "elder") || G.find(x => AD.includes(x.stage)) || s2) } catch (e) { fail(e) } return r } } } catch (e) { fail(e) }
+ /* two or more at the same time, by themselves or by your orders */
+ setInterval(() => {
+  try {
+   if (!B.on || document.hidden || !S || !S.sims) return;
+   const F = fam(), pr = F.filter(x => islam(x) && doing(x, ["pray"])), mk = F.filter(x => doing(x, ["makan", "meal"]));
+   const key = Math.floor(S.t / 30);
+   if (pr.length >= 2 && pr.some(x => !(S.t < (sv(x).j || 0) - HRS + 30))) {
+    const fresh = pr.filter(x => !(S.t < (sv(x).j || 0)));
+    giveJ(pr, pr.find(x => x.stage === "elder") || pr.find(x => AD.includes(x.stage)));
+    if (fresh.length && B.last.j !== key) { B.last.j = key; try { toast(`🤲 ${names(pr)} solat berjemaah. Hati tenang: mood +${VJ} selama 4 jam.`) } catch (e) { } }
+   }
+   if (mk.length >= 2 && mk.some(x => !(S.t < (sv(x).m || 0) - HRS + 30))) {
+    const fresh = mk.filter(x => !(S.t < (sv(x).m || 0)));
+    giveM(mk);
+    if (fresh.length && B.last.m !== key) { B.last.m = key; try { toast(`🍽️ ${names(mk)} makan bersama. Mood +${mk.length >= 4 ? 7 : 5} selama 4 jam.`) } catch (e) { } }
+   }
+  } catch (e) { fail(e) }
+ }, 2000);
+ { const md = mood; mood = function (s2) { const r = md.apply(this, arguments); try { const o = B.on && s2 && s2.hfBsm; if (o && typeof o === "object") { const a = (S.t < (+o.j || 0) ? VJ : 0) + (S.t < (+o.m || 0) ? (+o.mv || 5) : 0); if (a) return clamp(r + a, 0, 100) } } catch (e) { fail(e) } return r } }
+ if (typeof moodlets === "function") { const ml = moodlets; moodlets = function (s2) { const M = ml.apply(this, arguments); try { const o = B.on && s2 && s2.hfBsm; if (o && typeof o === "object" && M && M.L) { if (S.t < (+o.j || 0)) M.L.push({ ic: "🤲", t: "Solat berjemaah", v: VJ, left: o.j - S.t }); if (S.t < (+o.m || 0)) M.L.push({ ic: "🍽️", t: "Makan bersama keluarga", v: +o.mv || 5, left: o.m - S.t }); M.L.sort((a, c) => Math.abs(c.v) - Math.abs(a.v)) } } catch (e) { fail(e) } return M }; HF.moodlets = moodlets }
+ /* the two buttons under "Kenapa mood" */
+ const table = () => { try { return S.objs.find(o => o && ["dining", "dining8"].includes(o.type) && o.f === S.view) || S.objs.find(o => o && ["dining", "dining8"].includes(o.type)) } catch (e) { return null } };
+ const callMeal = () => {
+  const t = table(); if (!t) { toast("🍽️ Belum ada meja makan. Beli satu di Bina dahulu."); return }
+  let n = 0;
+  for (const x of fam()) { try { if (x.cur && ACT[x.cur.act] && ACT[x.cur.act].sleep) continue; if (x.queue.some(q => q.act === "makan")) { n++; continue } if (canAct(x, "makan", t) !== true) continue; enqueue(x, { type: "obj", obj: t.id, act: "makan" }); n++ } catch (e) { fail(e) } }
+  toast(n >= 2 ? `🍽️ ${n} orang dipanggil makan bersama di meja makan.` : "🍽️ Tak cukup orang yang boleh makan sekarang (perlu 2 atau lebih, yang tak tidur).");
+  try { renderNow() } catch (e) { }
+ };
+ document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-hfbsm]"); if (!b) return;
+  e.stopPropagation();
+  try { if (b.dataset.hfbsm === "makan") callMeal(); else if (typeof PACT === "object" && PACT.jemaah) PACT.jemaah(act()); try { renderNeeds() } catch (e2) { } } catch (e2) { fail(e2) }
+ });
+ if (typeof renderNeeds === "function") { const rn = renderNeeds; renderNeeds = function () { const r = rn.apply(this, arguments); try {
+   const box = document.getElementById("hfmoods"); if (!box || !B.on) return r;
+   const F = fam(), canJ = F.filter(islam).length >= 2, canM = F.length >= 2 && !!table();
+   let row = box.querySelector(".hfbsm");
+   const html = (canM ? `<button type="button" class="btn" data-hfbsm="makan">🍽️ Panggil makan bersama</button>` : "") + (canJ ? `<button type="button" class="btn" data-hfbsm="jemaah">🤲 Solat berjemaah</button>` : "");
+   if (!html) { if (row) row.remove(); return r }
+   if (!row) { box.insertAdjacentHTML("beforeend", `<p class="hint hfbsm" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></p>`); row = box.querySelector(".hfbsm") }
+   if (row.dataset.h !== html) { row.innerHTML = html; row.dataset.h = html }
+  } catch (e) { fail(e) } return r } }
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §890", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
