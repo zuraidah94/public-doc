@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf186", "14 Dis 2026", ["⏱️ Masa bergerak semula: jam dan semua orang tidak lagi kaku (pembaikan untuk Mod Main telefon hf183)", "⏩ Kelajuan baharu: ½×, 1×, 2×, 3× dan 5×"]],
    ["hf185", "14 Dis 2026", ["📺 Rancangan TV dilukis: Warta Berita, kartun Sang Kancil dan Dapur Mak Tok kini lukisan tangan bergerak perlahan di skrin TV", "🗞️ Jalur berita dan nama resipi tertulis di atas gambar"]],
    ["hf184", "14 Dis 2026", ["🍛 Dalaman lebih hidup: orang duduk makan di kerusi mamak, warung, kafe dan restoran", "🕌 Surau: jemaah berdiri dalam saf menghadap kiblat: imam di depan, saf lelaki di belakangnya, tabir merentang permaidani, saf wanita bertudung di belakang tabir", "🏷️ Butang kakitangan dan acara di lot dilipat jadi satu butang"]],
    ["hf183", "14 Dis 2026", ["📱 Mod Main telefon: rumah hampir penuh skrin, kamera ikut watak, panel jadi laci bawah (⚙️ Tetapan untuk tutup)", "🤲 Solat berjemaah dan 🍽️ makan bersama keluarga memberi bonus mood; butang Panggil makan bersama dalam Keperluan"]],
@@ -29918,7 +29919,7 @@ ${trees}${lamps}${N.map((n, i) => dot("hfjn" + i, (nbDef(n.id) || {}).name ? nbD
    ["baris", () => { const s = typeof act === "function" && act(); return s && (s.queue || []).length >= 2 && `📋 Arahan ${nm(s)} beratur di bucu kiri atas rumah. Ketik ikonnya untuk membatalkan.` }],
    ["malam", () => { const h = hourF(); return (h >= 21.5 || h < 3) && homeSims().some(s => !(s.cur && (s.cur.act === "sleep" || s.cur.act === "nap"))) && `🌙 Dah lewat malam. Tidurkan keluarga — esok pagi ada kad misi baharu.` }],
    ["duit", () => S.money < 300 && `💰 Duit makin sikit. Gaji masuk bila balik kerja; boleh juga buat kerja bebas di meja komputer.`],
-   ["laju", () => S.speed === 1 && t0 && performance.now() - t0 > 240000 && `⏩ Ketik 2× atau 3× di atas untuk cepatkan masa, ❚❚ untuk berhenti sekejap sambil beri arahan.`]
+   ["laju", () => S.speed === 1 && t0 && performance.now() - t0 > 240000 && `⏩ Ketik 2×, 3× atau 5× di atas untuk cepatkan masa, ½× untuk perlahankan, ❚❚ untuk berhenti sekejap sambil beri arahan.`]
   ];
   let lastTip = -1e9, tipT = 0;
   const tipBusy = () => { try { const c = $("#choice"), m = $("#menu"); return !!(HF.pagiOn || HF.baruOn || (c && !c.hidden) || (m && !m.hidden) || sheetsOpen()) } catch (e) { return true } };
@@ -58949,6 +58950,10 @@ try {
  sweep(); setTimeout(sweep, 1500); setTimeout(sweep, 6000); setInterval(sweep, 20000);
 } catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §870", e) } catch (e2) { } }
 
+/* hf186 (pemilik 14 Dis: "Masa tak bergerak, kaku semua orang"): §880-§910 declared block-level functions named tick, fit, setup, sync, paint,
+   install, layout, fold, dish ... In this sloppy-mode closure a function declaration inside a block also writes the enclosing var of the same
+   name (Annex B), so §880's own `function tick()` replaced the GAME's tick (the clock step called by every frame): time and people stood still
+   from hf183 on. All those functions are now named hfx_*; the game's names are never declared from these sections again. */
 /* ---------- §880. hf183: Mod Main telefon (RKHF.modMain) (pemilik, 14 Dis 2026, idea 1: "Mod Main untuk telefon: rumah hampir skrin penuh, kamera ikut watak,
    dan panel jadi laci bawah"). Telefon menegak (lebar <= 700 px, jari): rumah memenuhi ruang dari bawah jalur keluarga hingga ke laci; zum mula sekali kepada
    "penuh tinggi" (paling banyak 2.4x) dan 🎯 kamera ikut Teman dihidupkan. Panel Keperluan / Telefon / Matlamat / Kerjaya / Bina / Keluarga menjadi laci bawah:
@@ -58983,7 +58988,7 @@ html body.hfc1 #setpop #mmbtn::before{content:"Tutup"}
 html body.hfc1 #setpop #mmbtn[aria-pressed="true"]::before{content:"Hidup"}
 </style>`);
  const aside = () => document.querySelector("aside.drawer");
- function setOpen(o) {
+ function hfx_setOpen(o) {
   try {
    const a = aside(); if (!a) return; MM.open = !!o;
    a.classList.toggle("hfmmc", !MM.open);
@@ -58992,9 +58997,9 @@ html body.hfc1 #setpop #mmbtn[aria-pressed="true"]::before{content:"Hidup"}
    const h = a.querySelector(".hfmmh"); if (h) h.setAttribute("aria-expanded", String(MM.open))
   } catch (e) { fail(e) }
  }
- MM.setOpen = setOpen;
+ MM.setOpen = hfx_setOpen;
  /* the wrapper is as tall as the room left on the screen (the base code keeps it at the 1x height) */
- function fit() {
+ function hfx_fit() {
   try {
    const wr = document.getElementById("cvwrap"), st = document.getElementById("stage"), a = aside(); if (!wr || !st || !a) return;
    const tabs = a.querySelector(".tabs"), hd = a.querySelector(".hfmmh");
@@ -59010,10 +59015,10 @@ html body.hfc1 #setpop #mmbtn[aria-pressed="true"]::before{content:"Hidup"}
    wr.classList.toggle("hfz", ch > h + 1 || zNow2() > 1)
   } catch (e) { fail(e) }
  }
- MM.fit = fit;
- { const rz = resize; resize = function () { const r = rz.apply(this, arguments); try { if (on()) fit() } catch (e) { fail(e) } return r } }
+ MM.fit = hfx_fit;
+ { const rz = resize; resize = function () { const r = rz.apply(this, arguments); try { if (on()) hfx_fit() } catch (e) { fail(e) } return r } }
  /* the first time on a phone: zoom so the house fills the height, and the camera follows the chosen person */
- function autoZoom() {
+ function hfx_autoZoom() {
   try {
    if (MM.zoomed || !inH() || !HF.zoomTo) return;
    const ch = cv.getBoundingClientRect().height; if (!ch || !MM.avail) return;
@@ -59021,17 +59026,17 @@ html body.hfc1 #setpop #mmbtn[aria-pressed="true"]::before{content:"Hidup"}
    const h1 = ch / Math.max(1, zNow2()), cover = Math.max(1, Math.min(2.4, MM.avail / h1));
    if (zNow2() < cover - .05) HF.zoomTo(cover);
    if (!HF.follow) { try { if (typeof setFollow === "function") setFollow(true, true); else HF.follow = true } catch (e) { HF.follow = true } }
-   fit()
+   hfx_fit()
   } catch (e) { fail(e) }
  }
- function setup() {
+ function hfx_setup() {
   const a = aside(); if (!a || a.querySelector(".hfmmh")) return !!a;
   a.insertAdjacentHTML("afterbegin", `<button type="button" class="hfmmh" aria-label="Buka atau tutup panel" aria-expanded="false"><i></i></button>`);
-  a.querySelector(".hfmmh").addEventListener("click", e => { e.stopPropagation(); setOpen(!MM.open) });
+  a.querySelector(".hfmmh").addEventListener("click", e => { e.stopPropagation(); hfx_setOpen(!MM.open) });
   /* a tab opens the drawer; the tab already open closes it */
   /* the tabs switch on pointerdown (rk-ringan) and the click after it is dropped, so the drawer answers the pointerdown, before the switch (window, capture);
      a keyboard click (no pointerdown) still opens it */
-  const tabAct = b => { if (MM.open && b.getAttribute("aria-selected") === "true") { setOpen(false); return true } setOpen(true); setTimeout(() => setOpen(true), 0); return false };
+  const tabAct = b => { if (MM.open && b.getAttribute("aria-selected") === "true") { hfx_setOpen(false); return true } hfx_setOpen(true); setTimeout(() => hfx_setOpen(true), 0); return false };
   addEventListener("pointerdown", e => { try { if (!on() || e.button > 0) return; const b = e.target.closest && e.target.closest("aside.drawer .tabs button[data-tab]"); if (!b) return; MM.tpd = performance.now(); tabAct(b) } catch (e2) { fail(e2) } }, true);
   a.addEventListener("click", e => {
    try {
@@ -59043,40 +59048,40 @@ html body.hfc1 #setpop #mmbtn[aria-pressed="true"]::before{content:"Hidup"}
   return true
  }
  /* a tap on the house closes the drawer; a tap elsewhere that opens a tab (the live card, a notice) opens it */
- document.addEventListener("pointerdown", e => { try { if (!on()) return; const t = e.target; if (t && t.closest && t.closest("#cvwrap")) { if (MM.open) setOpen(false) } else if (!(t && t.closest && t.closest("aside.drawer"))) MM.tap = performance.now() } catch (e2) { fail(e2) } }, true);
- if (typeof setTab === "function") { const st0 = setTab; setTab = function () { const r = st0.apply(this, arguments); try { if (on() && performance.now() - MM.tap < 900) setOpen(true); else if (on() && MM.open) setOpen(true) } catch (e) { fail(e) } return r } }
+ document.addEventListener("pointerdown", e => { try { if (!on()) return; const t = e.target; if (t && t.closest && t.closest("#cvwrap")) { if (MM.open) hfx_setOpen(false) } else if (!(t && t.closest && t.closest("aside.drawer"))) MM.tap = performance.now() } catch (e2) { fail(e2) } }, true);
+ if (typeof setTab === "function") { const st0 = setTab; setTab = function () { const r = st0.apply(this, arguments); try { if (on() && performance.now() - MM.tap < 900) hfx_setOpen(true); else if (on() && MM.open) hfx_setOpen(true) } catch (e) { fail(e) } return r } }
  /* the switch in ⚙️ Tetapan */
- const sync = () => { const b = document.getElementById("mmbtn"); if (b) b.setAttribute("aria-pressed", String(!!MM.on)) };
- function addBtn() {
+ const hfx_sync = () => { const b = document.getElementById("mmbtn"); if (b) b.setAttribute("aria-pressed", String(!!MM.on)) };
+ function hfx_addBtn() {
   try {
    if (document.getElementById("mmbtn")) return true;
    const g = document.querySelector("#setpop .speed"); if (!g) return false;
    g.insertAdjacentHTML("beforeend", `<button id="mmbtn" type="button" aria-pressed="${MM.on}" aria-label="Mod Main telefon">📱</button>`);
    document.getElementById("mmbtn").addEventListener("click", e => {
-    e.stopPropagation(); MM.on = !MM.on; MM.force = false; lsS("rkhf_modmain", MM.on ? "1" : "0"); MM.zoomed = false; sync(); tick();
+    e.stopPropagation(); MM.on = !MM.on; MM.force = false; lsS("rkhf_modmain", MM.on ? "1" : "0"); MM.zoomed = false; hfx_sync(); hfx_tick();
     try { toast(MM.on ? "📱 Mod Main telefon: rumah penuh skrin, panel di laci bawah." : "📱 Mod Main telefon ditutup: susun atur biasa.") } catch (e2) { }
    });
    return true
   } catch (e) { fail(e); return true }
  }
- if (typeof renderTop === "function") { const rt0 = renderTop; renderTop = function () { const r = rt0.apply(this, arguments); try { sync() } catch (e) { } return r } }
- function tick() {
+ if (typeof renderTop === "function") { const rt0 = renderTop; renderTop = function () { const r = rt0.apply(this, arguments); try { hfx_sync() } catch (e) { } return r } }
+ function hfx_tick() {
   try {
-   if (!MM.btn) MM.btn = addBtn();
+   if (!MM.btn) MM.btn = hfx_addBtn();
    const w = want(), b = document.body; if (!b) return;
    if (w !== on()) {
     b.classList.toggle("hfmm", w); MM.n++;
-    if (w) { setup(); setOpen(false); MM.zoomed = false }
+    if (w) { hfx_setup(); hfx_setOpen(false); MM.zoomed = false }
     else { const a = aside(); if (a) a.classList.remove("hfmmc"); try { resize(); if (typeof draw === "function") draw(performance.now()) } catch (e) { } }
    }
    if (!w) return;
    const cac = document.getElementById("cac"), tr = document.getElementById("tree");
    b.classList.toggle("hfmmx", !!((cac && !cac.hidden) || (tr && !tr.hidden)));
-   fit(); autoZoom()
+   hfx_fit(); hfx_autoZoom()
   } catch (e) { fail(e) }
  }
- MM.tick = tick;
- setInterval(tick, 500); addEventListener("resize", () => setTimeout(tick, 60)); setTimeout(tick, 300);
+ MM.tick = hfx_tick;
+ setInterval(hfx_tick, 500); addEventListener("resize", () => setTimeout(hfx_tick, 60)); setTimeout(hfx_tick, 300);
 } catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §880", e) } catch (e2) { } }
 
 /* ---------- §890. hf183: Solat berjemaah dan makan bersama keluarga, dengan bonus mood (RKHF.bersama) (pemilik, 14 Dis 2026, idea 3).
@@ -59095,22 +59100,22 @@ try {
  const sv = x => (x.hfBsm && typeof x.hfBsm === "object") ? x.hfBsm : (x.hfBsm = {});
  const N2 = (x, k, v) => { try { x.needs[k] = clamp((x.needs[k] || 0) + v, 0, 100) } catch (e) { } };
  const names = G => { const n = G.map(x => x.name); return n.length <= 2 ? n.join(" dan ") : n.slice(0, -1).join(", ") + " dan " + n[n.length - 1] };
- function giveJ(G, imam) {
+ function hfx_giveJ(G, imam) {
   if (!B.on || G.length < 2) return;
   for (const x of G) { const o = sv(x); if (!(S.t < (o.j || 0))) N2(x, "social", 8); o.j = S.t + HRS }
   B.j++;
   try { diary(`🤲 ${names(G)} solat berjemaah${imam ? ", diimamkan oleh " + imam.name : ""}.`) } catch (e) { }
  }
- function giveM(G) {
+ function hfx_giveM(G) {
   if (!B.on || G.length < 2) return;
   const v = G.length >= 4 ? 7 : 5;
   for (const x of G) { const o = sv(x); if (!(S.t < (o.m || 0))) N2(x, "social", 8); o.m = S.t + HRS; o.mv = v }
   B.m++;
   try { diary(`🍽️ ${names(G)} makan bersama di meja makan.`) } catch (e) { }
  }
- B.giveJ = giveJ; B.giveM = giveM;
+ B.giveJ = hfx_giveJ; B.giveM = hfx_giveM;
  /* the phone's "Solat berjemaah di rumah" */
- try { if (typeof PACT === "object" && PACT && typeof PACT.jemaah === "function") { const pj = PACT.jemaah; PACT.jemaah = function (s2) { const r = pj.apply(this, arguments); try { const G = fam().filter(islam); giveJ(G, G.find(x => x.stage === "elder") || G.find(x => AD.includes(x.stage)) || s2) } catch (e) { fail(e) } return r } } } catch (e) { fail(e) }
+ try { if (typeof PACT === "object" && PACT && typeof PACT.jemaah === "function") { const pj = PACT.jemaah; PACT.jemaah = function (s2) { const r = pj.apply(this, arguments); try { const G = fam().filter(islam); hfx_giveJ(G, G.find(x => x.stage === "elder") || G.find(x => AD.includes(x.stage)) || s2) } catch (e) { fail(e) } return r } } } catch (e) { fail(e) }
  /* two or more at the same time, by themselves or by your orders */
  setInterval(() => {
   try {
@@ -59119,12 +59124,12 @@ try {
    const key = Math.floor(S.t / 30);
    if (pr.length >= 2 && pr.some(x => !(S.t < (sv(x).j || 0) - HRS + 30))) {
     const fresh = pr.filter(x => !(S.t < (sv(x).j || 0)));
-    giveJ(pr, pr.find(x => x.stage === "elder") || pr.find(x => AD.includes(x.stage)));
+    hfx_giveJ(pr, pr.find(x => x.stage === "elder") || pr.find(x => AD.includes(x.stage)));
     if (fresh.length && B.last.j !== key) { B.last.j = key; try { toast(`🤲 ${names(pr)} solat berjemaah. Hati tenang: mood +${VJ} selama 4 jam.`) } catch (e) { } }
    }
    if (mk.length >= 2 && mk.some(x => !(S.t < (sv(x).m || 0) - HRS + 30))) {
     const fresh = mk.filter(x => !(S.t < (sv(x).m || 0)));
-    giveM(mk);
+    hfx_giveM(mk);
     if (fresh.length && B.last.m !== key) { B.last.m = key; try { toast(`🍽️ ${names(mk)} makan bersama. Mood +${mk.length >= 4 ? 7 : 5} selama 4 jam.`) } catch (e) { } }
    }
   } catch (e) { fail(e) }
@@ -59170,7 +59175,7 @@ try {
  const fem = ap => (ap && (ap.shape ?? .5) < .5);
  const live = pk => { try { return DH.on && PQIN === pk && S.view === 4 && S.outScene === pk && HF.m840 && HF.m840.loaded[pk] && HF.dalaman237 !== false } catch (e) { return false } };
  const FOODS = ["🍛", "🫓", "🍜", "🥘", "🍳"], DRINK = ["☕", "🧋", "🥤", "🍵"];
- function tabir2(d, e0, e1) {
+ function hfx_tabir2(d, e0, e1) {
   const Q = (e, z) => P((d + e) / 2, (d - e) / 2, z), A = Q(e0, 0), B = Q(e1, 0), C = Q(e1, .95), D2 = Q(e0, .95);
   ctx.fillStyle = "rgba(47,122,90,.55)"; ctx.strokeStyle = "rgba(30,80,60,.7)"; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.lineTo(D2[0], D2[1]); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -59187,7 +59192,7 @@ try {
   "kafe": [[3.78, 8.55, 2.24, 7.72], [3.95, 6.69, 2.39, 5.89], [10.71, 1.62, 10.16, 0.23], [3.83, 4.87, 2.31, 4.11], [7.33, 0.78, 7.2, -0.19], [3.59, 3.16, 2.14, 2.42]],
   "restoran": [[8.7, -0.6, 6.49, -1.76], [9.61, 0.52, 9.82, -1.38], [11.87, 0.46, 9.82, -1.38], [12.1, -0.79, 9.82, -1.38], [6.06, -0.49, 6.49, -1.76]]};
  DH.SEATS = SEATS;
- function dish(tx, ty, ts, k) {
+ function hfx_dish(tx, ty, ts, k) {
   const [a, b0] = P(tx, ty, 0), b = b0 - TW * .55, fs = Math.max(8, TW * .2);
   ctx.font = `${fs}px system-ui,sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText(FOODS[k % FOODS.length], a - TW * .1, b); ctx.fillText(DRINK[k % DRINK.length], a + TW * .13, b - TW * .02);
@@ -59196,7 +59201,7 @@ try {
   ctx.globalAlpha = 1
  }
  const covered = ap => (fem(ap) && (!ap.hijab || ap.hijab === "none")) ? Object.assign({}, ap, { hijab: "instant", hijabColor: "#f4f1ea" }) : ap;
- function layout(pk, ts, h, E, fam2, F, P0) {
+ function hfx_layout(pk, ts, h, E, fam2, F, P0) {
   const famA = fam2.map(p => p.ap), nbA = F.map(f => f.ap);
   const staff = P0.filter(r => !famA.includes(r.ap) && !nbA.includes(r.ap)), guests = P0.filter(r => famA.includes(r.ap) || nbA.includes(r.ap));
   if (pk === "surau") {
@@ -59216,7 +59221,7 @@ try {
    });
    row(men, 10.8);
    const dT = 10.8 + (Math.max(1, Math.ceil(men.length / PER)) - 1) * 2 + 2.3;
-   if (wom.length) { E(dT, () => tabir2(dT, -4, 9)); row(wom, dT + 2.2) }
+   if (wom.length) { E(dT, () => hfx_tabir2(dT, -4, 9)); row(wom, dT + 2.2) }
   } else {
    for (const r of staff) person(E, ts, fam2, r.x, r.y, r, undefined, r.fc);
    const S0 = SEATS[pk] || [], used = new Set();
@@ -59224,7 +59229,7 @@ try {
     const st = S0[i];
     if (!st) { person(E, ts, fam2, r.x, r.y, r, undefined, r.fc); return }
     const tk = st[2] + "," + st[3];
-    if (!used.has(tk)) { used.add(tk); const k = used.size; E(st[2] + st[3] + .6, () => { try { dish(st[2], st[3], ts, k) } catch (e) { fail(e) } }) }
+    if (!used.has(tk)) { used.add(tk); const k = used.size; E(st[2] + st[3] + .6, () => { try { hfx_dish(st[2], st[3], ts, k) } catch (e) { fail(e) } }) }
     person(E, ts, fam2, st[0], st[1], r, "kerusi", [st[2], st[3]])
    })
   }
@@ -59237,32 +59242,32 @@ try {
    const P0 = [];
    const D1 = (x, y, ap, st, wear, ring2, fc) => P0.push({ x, y, ap, st, wear, ring: ring2, fc });
    let r;
-   try { r = o.call(this, ts, h, E, D1, fam2, F, ring, lab, X, Y); layout(pk, ts, h, E, fam2 || [], F || [], P0) }
+   try { r = o.call(this, ts, h, E, D1, fam2, F, ring, lab, X, Y); hfx_layout(pk, ts, h, E, fam2 || [], F || [], P0) }
    catch (e) { fail(e); for (const q of P0) try { D(q.x, q.y, q.ap, q.st, q.wear, q.ring, q.fc) } catch (e2) { } }
    return r
   }
  }
  /* (3) the lot panel: the talk buttons and the event chip in one button */
- if (typeof pqPanel === "function") { const pp = pqPanel; pqPanel = function () { const r = pp.apply(this, arguments); try { fold() } catch (e) { fail(e) } return r } }
- function fold() {
+ if (typeof pqPanel === "function") { const pp = pqPanel; pqPanel = function () { const r = pp.apply(this, arguments); try { hfx_fold() } catch (e) { fail(e) } return r } }
+ function hfx_fold() {
   const el = document.getElementById("pqpanel"); if (!el || el.hidden) return;
   if (!DH.on) { const w = el.querySelector(":scope>.hfdh"); if (w) { for (const c of [...w.querySelector(".hfdhl").children]) el.appendChild(c); w.remove() } return }
-  if (el.querySelector(":scope>.hfdh")) { sync(el); return }
+  if (el.querySelector(":scope>.hfdh")) { hfx_sync(el); return }
   const L = [...el.children].filter(c => !c.matches("[data-pqin]") && !c.classList.contains("hfdlw"));
   if (L.length < 2) return;
   const B = "padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.6);background:rgba(20,30,50,.78);color:#fff;font:700 13px system-ui,sans-serif;cursor:pointer";
   const w = document.createElement("div"); w.className = "hfdh"; w.style.cssText = "display:flex;flex-direction:column;gap:6px;align-items:flex-start";
   w.innerHTML = `<button type="button" class="hfdhb" aria-expanded="false" style="${B}"></button><div class="hfdhl" style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"></div>`;
   el.appendChild(w); const box = w.querySelector(".hfdhl"); for (const c of L) box.appendChild(c);
-  w.querySelector(".hfdhb").addEventListener("click", e => { e.stopPropagation(); DH.open = !DH.open; sync(el) });
-  sync(el)
+  w.querySelector(".hfdhb").addEventListener("click", e => { e.stopPropagation(); DH.open = !DH.open; hfx_sync(el) });
+  hfx_sync(el)
  }
- function sync(el) {
+ function hfx_sync(el) {
   const w = el.querySelector(":scope>.hfdh"); if (!w) return;
   const b = w.querySelector(".hfdhb"), box = w.querySelector(".hfdhl"), n = box.children.length;
   b.textContent = `🏷️ Orang & acara (${n}) ${DH.open ? "▴" : "▾"}`; b.setAttribute("aria-expanded", String(DH.open)); box.hidden = !DH.open
  }
- DH.fold = fold;
+ DH.fold = hfx_fold;
 } catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §900", e) } catch (e2) { } }
 /* ---------- §910. hf185: rancangan TV dilukis (RKHF.tvLukis) (pemilik, idea 4: "Rancangan TV dilukis Hugging Face (berita, kartun, masakan)").
    Skrin TV (tvScreen, untuk semua TV yang dilukis oleh kod: rumah, bilik sewa, TV kampung) menunjukkan lukisan Hugging Face bagi:
@@ -59281,7 +59286,7 @@ try {
  const load = () => { if (im) return; im = new Image(); im.decoding = "async"; im.onload = () => { TL9.ok = true }; im.onerror = () => { TL9.ok = false }; im.src = "img/tv/rancangan.webp?v=" + encodeURIComponent(HF.pntV || "hf185") };
  const TICK = "  Harga getah naik  •  Cuaca: hujan petang di kampung  •  Gotong-royong surau Ahad ini  •  Sukan: Harmoni FC menang 2-1  ";
  const MENU = ["Nasi Goreng Kampung", "Rendang Ayam"];
- function paint(TL, U, V, kind, ch, ts) {
+ function hfx_paint(TL, U, V, kind, ch, ts) {
   ctx.save();
   ctx.beginPath(); ctx.moveTo(TL[0], TL[1]); ctx.lineTo(TL[0] + U[0], TL[1] + U[1]); ctx.lineTo(TL[0] + U[0] + V[0], TL[1] + U[1] + V[1]); ctx.lineTo(TL[0] + V[0], TL[1] + V[1]); ctx.closePath(); ctx.clip();
   ctx.transform(U[0] / 100, U[1] / 100, V[0] / 75, V[1] / 75, TL[0], TL[1]);
@@ -59291,34 +59296,34 @@ try {
   const T = (s, x, y, sz, c, al) => { ctx.fillStyle = c; ctx.font = `900 ${sz}px system-ui,sans-serif`; ctx.textAlign = al || "left"; ctx.textBaseline = "middle"; ctx.fillText(s, x, y) };
   /* a label in a box that fits its text (hf185b: "WARTA BERITA", "Kartun Petang" and the long recipe title ran past their boxes): the font shrinks until the text fits mw */
   const W = (s, sz) => { ctx.font = `900 ${sz}px system-ui,sans-serif`; return ctx.measureText(s).width };
-  const fit = (s, sz, mw) => { while (sz > 3 && W(s, sz) > mw) sz -= .2; return sz };
-  const tag = (s, x, y, sz, mw, bg, c, right) => { sz = fit(s, sz, mw); const w = W(s, sz) + 4, x0 = right ? x - w : x; ctx.fillStyle = bg; ctx.fillRect(x0, y - sz * .8, w, sz * 1.6); T(s, x0 + 2, y + sz * .05, sz, c) };
+  const hfx_fit = (s, sz, mw) => { while (sz > 3 && W(s, sz) > mw) sz -= .2; return sz };
+  const tag = (s, x, y, sz, mw, bg, c, right) => { sz = hfx_fit(s, sz, mw); const w = W(s, sz) + 4, x0 = right ? x - w : x; ctx.fillStyle = bg; ctx.fillRect(x0, y - sz * .8, w, sz * 1.6); T(s, x0 + 2, y + sz * .05, sz, c) };
   if (kind === "berita" || kind === "pagi") {
    ctx.fillStyle = "rgba(200,49,46,.92)"; ctx.fillRect(0, 64, 100, 11);
    tag(kind === "pagi" ? "SELAMAT PAGI" : "WARTA BERITA", 1.5, 5.2, 5.4, 60, "rgba(0,0,0,.55)", "#fff");
    ctx.save(); ctx.beginPath(); ctx.rect(0, 64, 100, 11); ctx.clip(); T(TICK + TICK, -(t * 12 % 260) + 3, 69.6, 6, "#fff"); ctx.restore()
   } else if (kind === "masak") {
    ctx.fillStyle = "rgba(60,30,10,.62)"; ctx.fillRect(0, 63, 100, 12);
-   const s = "Dapur Mak Tok · " + MENU[k]; T(s, 50, 69, fit(s, 5.6, 92), "#fff3c4", "center")
+   const s = "Dapur Mak Tok · " + MENU[k]; T(s, 50, 69, hfx_fit(s, 5.6, 92), "#fff3c4", "center")
   } else {
    tag(kind === "kancil" ? "Sang Kancil" : "Kartun Petang", 98, 6.2, 4.8, 40, "rgba(255,255,255,.8)", "#c8312e", true)
   }
   ctx.restore(); TL9.draws++
  }
- function install() {
+ function hfx_install() {
   if (typeof tvScreen !== "function" || tvScreen.hf910) return;
   const ts0 = tvScreen;
   tvScreen = function (TL, U, V, prog, ch, ts) {
    try {
     const kind = typeof prog === "string" ? prog.split("@")[0] : "";
-    if (TL9.on && FR[kind] && !(typeof TVSTATIC !== "undefined" && performance.now() - TVSTATIC < 1200)) { load(); if (TL9.ok && im && (im.naturalWidth || im.width)) return paint(TL, U, V, kind, ch, ts) }
+    if (TL9.on && FR[kind] && !(typeof TVSTATIC !== "undefined" && performance.now() - TVSTATIC < 1200)) { load(); if (TL9.ok && im && (im.naturalWidth || im.width)) return hfx_paint(TL, U, V, kind, ch, ts) }
    } catch (e) { fail(e); try { ctx.restore() } catch (e2) { } }
    return ts0.apply(this, arguments)
   };
   tvScreen.hf910 = 1
  }
- TL9._t = { paint, setIm: x => { im = x }, install };
- install(); setTimeout(() => { try { install(); load() } catch (e) { fail(e) } }, 1500);
+ TL9._t = { paint: hfx_paint, setIm: x => { im = x }, install: hfx_install };
+ hfx_install(); setTimeout(() => { try { hfx_install(); load() } catch (e) { fail(e) } }, 1500);
 } catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §910", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
