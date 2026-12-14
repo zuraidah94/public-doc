@@ -11236,7 +11236,7 @@ window.__rk={_ev:s=>eval(s),openGuide,GUIDE,bsStep,bsCand,movedKinFix,storyParen
    try {
     const s2 = act(), host = $("#moodh"); if (!s2 || !host) return r;
     let box = $("#hfmoods"); if (!box) { host.insertAdjacentHTML("afterend", `<div id="hfmoods"></div>`); box = $("#hfmoods") }
-    const M = moodlets(s2);
+    const M = (typeof HF.moodlets === "function" ? HF.moodlets : moodlets)(s2);   /* hf183: HF.moodlets is the last wrapper (later sections add their lines there; the name here is this block's own copy) */
     const html = isBaby(s2) ? "" : `<span class="cap">Kenapa mood ${M.total}?</span><span class="hfml">🧺 Keperluan asas <b>${M.base}</b></span>` + moodHelp(s2) + M.L.map(chip).join("");
     if (box.dataset.h !== html) { box.innerHTML = html; box.dataset.h = html }
    } catch (e) { fail(e) }
@@ -59027,11 +59027,15 @@ html body.hfc1 #setpop #mmbtn[aria-pressed="true"]::before{content:"Hidup"}
   a.insertAdjacentHTML("afterbegin", `<button type="button" class="hfmmh" aria-label="Buka atau tutup panel" aria-expanded="false"><i></i></button>`);
   a.querySelector(".hfmmh").addEventListener("click", e => { e.stopPropagation(); setOpen(!MM.open) });
   /* a tab opens the drawer; the tab already open closes it */
+  /* the tabs switch on pointerdown (rk-ringan) and the click after it is dropped, so the drawer answers the pointerdown, before the switch (window, capture);
+     a keyboard click (no pointerdown) still opens it */
+  const tabAct = b => { if (MM.open && b.getAttribute("aria-selected") === "true") { setOpen(false); return true } setOpen(true); setTimeout(() => setOpen(true), 0); return false };
+  addEventListener("pointerdown", e => { try { if (!on() || e.button > 0) return; const b = e.target.closest && e.target.closest("aside.drawer .tabs button[data-tab]"); if (!b) return; MM.tpd = performance.now(); tabAct(b) } catch (e2) { fail(e2) } }, true);
   a.addEventListener("click", e => {
    try {
     if (!on()) return; const b = e.target.closest && e.target.closest(".tabs button[data-tab]"); if (!b) return;
-    if (MM.open && b.getAttribute("aria-selected") === "true") { e.stopImmediatePropagation(); e.preventDefault(); setOpen(false); return }
-    setOpen(true); setTimeout(() => setOpen(true), 0)
+    if (performance.now() - (MM.tpd || 0) < 4000) return;
+    if (tabAct(b)) { e.stopImmediatePropagation(); e.preventDefault() }
    } catch (e2) { fail(e2) }
   }, true);
   return true
