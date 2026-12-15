@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf189", "15 Dis 2026", ["🗺️ Peta Kampung dibuka jauh lebih cepat: tekstur kertas peta kini fail siap, tidak dilukis semula setiap kali peta pertama dibuka"]],
    ["hf188", "15 Dis 2026", ["📶 Muat turun pertama lebih ringan di telefon: gambar jiran dimuat selepas seminit bermain, bukan terus selepas rumah siap"]],
    ["hf187", "15 Dis 2026", ["🗺️ Peta Kampung dilukis tangan: rumput, sungai, laut dan pokok kini lukisan, jalan dan lot kekal di tempat yang sama", "🌴 Pokok peta baharu: pokok bulat, renek, pokok hujan, rhu, kelapa dan pokok paku"]],
    ["hf186", "14 Dis 2026", ["⏱️ Masa bergerak semula: jam dan semua orang tidak lagi kaku (pembaikan untuk Mod Main telefon hf183)", "⏩ Kelajuan baharu: ½×, 1×, 2×, 3× dan 5×"]],
@@ -59380,5 +59381,19 @@ try {
   worldMapSVG = function () { const r = w0.apply(this, arguments); if (!PL.on) return r; try { return hfx_petaDress(r) } catch (e) { fail(e); return r } }
  }
 } catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §920", e) } catch (e2) { } }
+
+/* ---------- 930. Peta dibuka cepat (hf189, owner 15 Dec: "Bila ketik lot, lambat keluar lot dan detail") ----------
+   Measured in Chrome at phone size, CPU 4x: a pin tap on the open map shows its card in ~0.1 s, but the FIRST open of the map took 12-17 s,
+   ~10-15 s of it in one call: RKPaint.paperURL() (section 7, "watercolour regrade + paper") encodes the 192 px paper canvas to a PNG data URI
+   the first time the map is drawn; that first canvas read-back waits for every canvas drawing queued before it. The PNG (119 KB as text)
+   was also pasted into the map's SVG string on every draw. Now the same paper is a file (img/ui/kertas.webp, 22 KB, saved once from
+   RKPaint.paperURL()) and the SVG only names it: no read-back, a smaller SVG, the browser keeps the picture. Same look.
+   RKHF.kertas: { on }. localStorage rkhf_kertas = "0": the old data URI. */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ HF.kertas = { on: 1 };
+ try { if (localStorage.getItem("rkhf_kertas") === "0") HF.kertas.on = 0 } catch (e) { }
+ if (HF.kertas.on && window.RKPaint) window.RKPaint._pu = "img/ui/kertas.webp?v=hf189";
+} catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
