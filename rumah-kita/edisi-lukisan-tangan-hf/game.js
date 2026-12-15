@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf187", "15 Dis 2026", ["🗺️ Peta Kampung dilukis tangan: rumput, sungai, laut dan pokok kini lukisan, jalan dan lot kekal di tempat yang sama", "🌴 Pokok peta baharu: pokok bulat, renek, pokok hujan, rhu, kelapa dan pokok paku"]],
    ["hf186", "14 Dis 2026", ["⏱️ Masa bergerak semula: jam dan semua orang tidak lagi kaku (pembaikan untuk Mod Main telefon hf183)", "⏩ Kelajuan baharu: ½×, 1×, 2×, 3× dan 5×"]],
    ["hf185", "14 Dis 2026", ["📺 Rancangan TV dilukis: Warta Berita, kartun Sang Kancil dan Dapur Mak Tok kini lukisan tangan bergerak perlahan di skrin TV", "🗞️ Jalur berita dan nama resipi tertulis di atas gambar"]],
    ["hf184", "14 Dis 2026", ["🍛 Dalaman lebih hidup: orang duduk makan di kerusi mamak, warung, kafe dan restoran", "🕌 Surau: jemaah berdiri dalam saf menghadap kiblat: imam di depan, saf lelaki di belakangnya, tabir merentang permaidani, saf wanita bertudung di belakang tabir", "🏷️ Butang kakitangan dan acara di lot dilipat jadi satu butang"]],
@@ -59325,5 +59326,53 @@ try {
  TL9._t = { paint: hfx_paint, setIm: x => { im = x }, install: hfx_install };
  hfx_install(); setTimeout(() => { try { hfx_install(); load() } catch (e) { fail(e) } }, 1500);
 } catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §910", e) } catch (e2) { } }
+/* ---------- §920. hf187: Peta Kampung dilukis tangan (RKHF.petaLukis) (pemilik, idea 5: "Peta Kampung dilukis tangan (besar)").
+   Langkah pertama: tanah, sungai, laut dan pokok di Peta Dunia kini lukisan Hugging Face (tools/hf/peta-pek.py; teks sahaja), sementara jalan, lot, bangunan,
+   pin dan tulisan kekal di tempat yang sama (tiada tempat dipindah atau dinamakan semula, tiada data simpanan baharu):
+   (1) rumput: img/peta/rumput.webp diregang atas seluruh tanah (di atas kecerunan hijau lama, legap .88);
+   (2) sungai: img/peta/air.webp di atas dua laluan sungai (lebar 54) dan jalur laut di selatan;
+   (3) pasir: img/peta/pasir.webp di bahagian pasir jalur Destinasi di bawah peta;
+   (4) pokok: tujuh simbol pokok peta (p590a/b/s/t/c/p, p600d/f) mendapat lukisan dari img/peta/pokok.webp (pokok bulat gelap dan cerah, renek, pokok
+       hujan besar, rhu, kelapa, pokok paku) di atas bulatan lama. Jika gambar tidak dimuat, lukisan lama di bawahnya tetap kelihatan.
+   Pembalut worldMapSVG paling luar; peta "stub" (tanpa defs) tidak diubah. Bendera RKHF.petaLukis = { on } (localStorage rkhf_petalukis = "0" = lama). ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §920", e) } catch (e2) { } };
+ const PL = HF.petaLukis = { on: (() => { try { return localStorage.getItem("rkhf_petalukis") !== "0" } catch (e) { return true } })(), n: 0 };
+ const V = () => encodeURIComponent(HF.pntV || "hf187");
+ const SH = { W: 726, H: 150, f: { a: [0, 30, 103, 120], b: [105, 38, 100, 112], s: [207, 80, 81, 70], t: [290, 10, 168, 140], c: [460, 0, 64, 150], p: [526, 10, 107, 140], f: [635, 74, 89, 76] } };
+ /* symbol id -> [sprite, width in map units, foot y (the old shadow's middle)] */
+ const SYM = { p590a: ["a", 30, 12], p590b: ["b", 29, 12], p590s: ["s", 21, 8], p590t: ["t", 46, 16], p590c: ["c", 16, 11], p590p: ["p", 26, 15], p600f: ["f", 22, 8], p600d: ["t", 52, 18] };
+ const spr = (k, w, foot) => {
+  const [sx, sy, sw, sh] = SH.f[k], h = w * sh / sw;
+  return `<svg x="${(-w / 2).toFixed(1)}" y="${(foot - h).toFixed(1)}" width="${w}" height="${h.toFixed(1)}" viewBox="${sx} ${sy} ${sw} ${sh}" preserveAspectRatio="none" overflow="hidden" class="hfxpk"><image href="img/peta/pokok.webp?v=${V()}" width="${SH.W}" height="${SH.H}"/></svg>`
+ };
+ const DEFS = () => `<pattern id="hfxPG" patternUnits="userSpaceOnUse" x="0" y="-540" width="1800" height="1940"><image href="img/peta/rumput.webp?v=${V()}" width="1800" height="1940" preserveAspectRatio="none"/></pattern>` +
+  `<pattern id="hfxPW" patternUnits="userSpaceOnUse" x="0" y="0" width="600" height="600"><image href="img/peta/air.webp?v=${V()}" width="600" height="600" preserveAspectRatio="none"/></pattern>` +
+  `<pattern id="hfxPS" patternUnits="userSpaceOnUse" x="0" y="1100" width="900" height="300"><image href="img/peta/pasir.webp?v=${V()}" width="900" height="900" preserveAspectRatio="none"/></pattern>`;
+ function hfx_petaDress(s2) {
+  if (typeof s2 !== "string" || s2.indexOf("<defs>") < 0 || s2.indexOf("hfxPG") >= 0) return s2;
+  let o = s2.replace("<defs>", "<defs>" + DEFS());
+  /* the ground: after each green gradient rect, the painted grass over it */
+  o = o.replace(/<rect([^>]*?)fill="url\(#(wmg|wmg152)\)"([^>]*)\/>/g, (m, a, id, b) => m + `<rect${a}fill="url(#hfxPG)"${b} opacity=".88" pointer-events="none"/>`);
+  /* the river: the painted water over both stretches */
+  o = o.replace(/<path d="([^"]+)" stroke="url\(#wmr590\)" stroke-width="(\d+)" fill="none"\/>/g, (m, d, w) => m + `<path d="${d}" stroke="url(#hfxPW)" stroke-width="${w - 6}" fill="none" opacity=".8" pointer-events="none"/>`);
+  /* the sea strip and the sandy band under the map */
+  o = o.replace(/<rect x="0" y="1100" width="1800" height="300" fill="url\(#wmdg\)"\/>/, m => m + `<rect x="0" y="1100" width="1800" height="52" fill="url(#hfxPW)" opacity=".75" pointer-events="none"/><rect x="0" y="1160" width="1800" height="240" fill="url(#hfxPS)" opacity=".55" pointer-events="none"/>`);
+  /* the trees */
+  for (const id in SYM) {
+   const i = o.indexOf(`<g id="${id}">`); if (i < 0) continue;
+   const j = o.indexOf("</g>", i); if (j < 0) continue;
+   const [k, w, foot] = SYM[id];
+   o = o.slice(0, j) + spr(k, w, foot) + o.slice(j)
+  }
+  PL.n++;
+  return o
+ }
+ HF.petaDress = hfx_petaDress;
+ if (typeof worldMapSVG === "function") {
+  const w0 = worldMapSVG;
+  worldMapSVG = function () { const r = w0.apply(this, arguments); if (!PL.on) return r; try { return hfx_petaDress(r) } catch (e) { fail(e); return r } }
+ }
+} catch (e) { try { window.RKHF.err = (window.RKHF.err || 0) + 1; console.warn("RKHF §920", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
