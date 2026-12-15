@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf190", "15 Dis 2026", ["🔮 Kuasa Darah: orang berdarah bunian, Mayang atau lagenda boleh ketik orang lain (keluarga, jiran, tetamu) untuk rasuk, pukau, beri cinta, kasih sayang, jadi kawan baik, jadi kaya, jadi pandai dan bertuah", "🌺 Darah Mayang kini ada tenaga Mayang (0–100) yang pulih setiap jam, lebih cepat waktu malam"]],
    ["hf189", "15 Dis 2026", ["🗺️ Peta Kampung dibuka jauh lebih cepat: tekstur kertas peta kini fail siap, tidak dilukis semula setiap kali peta pertama dibuka"]],
    ["hf188", "15 Dis 2026", ["📶 Muat turun pertama lebih ringan di telefon: gambar jiran dimuat selepas seminit bermain, bukan terus selepas rumah siap"]],
    ["hf187", "15 Dis 2026", ["🗺️ Peta Kampung dilukis tangan: rumput, sungai, laut dan pokok kini lukisan, jalan dan lot kekal di tempat yang sama", "🌴 Pokok peta baharu: pokok bulat, renek, pokok hujan, rhu, kelapa dan pokok paku"]],
@@ -59394,6 +59395,179 @@ try {
  HF.kertas = { on: 1 };
  try { if (localStorage.getItem("rkhf_kertas") === "0") HF.kertas.on = 0 } catch (e) { }
  if (HF.kertas.on && window.RKPaint) window.RKPaint._pu = "img/ui/kertas.webp?v=hf189";
+} catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
+
+/* ---------- 940. Kuasa Darah (hf190, owner 15 Dec, idea 7: "darah mayang, darah bunian atau lagenda ada kuasa ke atas orang lain - bila
+   klik orang lain - rasuk, pukau, bagi cinta dan sayang dan kawan ... boleh jadi kaya, boleh pandai, dan banyak lagi") ----------
+   Before: the bunian and legend powers on a person (sections "Kuasa bunian…" / "Kesaktian pada…") were offered on family members in the
+   house only, and Darah Mayang had its own once-a-day powers in the self menu. Now one more entry, "🔮 Kuasa Darah pada …", is added to the
+   menu of ANY other person the holder taps: family (famMenu), the residents of a visited house (visitMenu) and neighbours, relatives and
+   visitors (socialMenu). It is paid from the holder's own pool: tenaga sakti (legend), tenaga ghaib (bunian), or the new tenaga Mayang
+   (0–100, +4 an hour by day, +8 at night) for a Darah Mayang holder with neither. Powers: rasuk (take control of a person here for 2 hours),
+   pukau, beri cinta (adults only, the game's own romance rules), kasih sayang, kawan baik, jadi kaya (once a game week per holder),
+   jadi pandai, bertuah; Mayang: takutkan; Bunian: lupakan dendam. Darah Bunian is stronger at love and pukau, Mayang at rasuk and pukau,
+   lagenda at friendship, wealth and smarts. RKHF.kuasa: { on, n }. localStorage rkhf_kuasa = "0": off. */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF kuasa", e) } catch (e2) { } };
+ const K = HF.kuasa = { on: 1, n: 0 };
+ try { if (localStorage.getItem("rkhf_kuasa") === "0") K.on = 0 } catch (e) { }
+ const has = f => { try { return typeof f === "function" } catch (e) { return false } };
+ const isMayang = x => !!(x && (x.pontiJinak || x.darahMayang));
+ const mayangOf = x => { if (x.mayangT == null) x.mayangT = 60; return x.mayangT };
+ const pool = me => {
+  if (!me || isBaby(me) || me.stage === "child") return null;
+  let P = null; try { P = has(mgPool) ? mgPool(me) : null } catch (e) { P = null }
+  if (P) return Object.assign({ kind: P.k === "ghaib" ? "bunian" : "lagenda" }, P);
+  if (isMayang(me)) return { kind: "mayang", k: "mayang", ic: "🌺", nm: "Mayang", get: () => mayangOf(me), spend: c => { me.mayangT = Math.max(0, mayangOf(me) - c) } };
+  return null
+ };
+ const NAMA = { bunian: "Darah Bunian", mayang: "Darah Mayang", lagenda: "Darah Lagenda" };
+ const KUAT = { bunian: { cinta: 1.25, pukau: 1.25 }, mayang: { rasuk: 1, pukau: 1.25, takut: 1 }, lagenda: { kawan: 1.25, kaya: 1.25, pandai: 1.25 } };
+ const kuat = (P, k) => (KUAT[P.kind] && KUAT[P.kind][k]) || 1;
+ const first = n => String(n || "").split(" ")[0];
+ const night = () => { try { const h = hourF(); return h >= 19 || h < 6 } catch (e) { return false } };
+ const week = () => Math.floor(dayIdx() / 7);
+ /* the person tapped: a Teman (sim) and/or a neighbour id */
+ const T_sim = t => ({ name: t.name, sim: t, nb: t.nbId || null });
+ const T_v = v => {
+  if (v && v.rel && v.rel.name) return { name: v.rel.name, sim: v.rel.needs ? v.rel : null, nb: v.rel.nbId || null };
+  let sim = null; try { if (v.viaSim) sim = simById(v.viaSim) } catch (e) { }
+  try { if (!sim && has(nbSimFind)) { const L = nbSimFind(v.id); if (L) sim = L.x } } catch (e) { }
+  let d = null; try { d = nbDef(v.id) } catch (e) { }
+  return { name: d ? d.name : sim ? sim.name : "?", sim, nb: v.id }
+ };
+ const here = T => !!(T.sim && S.sims.includes(T.sim) && !T.sim.away);
+ const stageOf = T => { if (T.sim) return T.sim.stage; try { return (S.npcs && S.npcs[T.nb] && S.npcs[T.nb].stage) || (nbDef(T.nb) || {}).stage || "adult" } catch (e) { return "adult" } };
+ const n2Of = T => { try { return T.nb ? nbSt(T.nb) : null } catch (e) { return null } };
+ const rel = (me, T, dRel, dRom, bff) => {
+  if (T.sim) { try { pairAdd(me, T.sim, dRel, dRom || 0, bff); return } catch (e) { } }
+  const n2 = n2Of(T); if (!n2) return;
+  n2.rel = clamp((n2.rel || 0) + dRel, -100, 100); if (dRom) n2.rom = clamp((n2.rom || 0) + dRom, 0, 100); if (bff) n2.bff = true
+ };
+ const relNow = (me, T) => { try { if (T.sim) return pairGet(me, T.sim).rel } catch (e) { } const n2 = n2Of(T); return n2 ? Math.round(n2.rel || 0) : 0 };
+ const loveWhy = (me, T) => {
+  const adult = st => st === "adult" || st === "elder";
+  if (!adult(me.stage)) return "hanya orang dewasa boleh beri cinta";
+  if (!adult(stageOf(T))) return "hanya untuk orang dewasa";
+  if (T.sim) { try { return pairRomOK(me, T.sim) ? "" : "tak boleh: keluarga, sudah berkahwin atau tak sesuai" } catch (e) { return "tak boleh sekarang" } }
+  try {
+   const d = nbDef(T.nb), n2 = n2Of(T);
+   if (!d || d.spouse || d.fiance) return "sudah berkahwin atau bertunang";
+   if (n2 && n2.status !== "neighbour") return "sudah jadi keluarga";
+   if (me.partner) return "sudah berpasangan";
+   if (!romOK(me, T.nb)) return "tak sesuai";
+   return ""
+  } catch (e) { return "tak boleh sekarang" }
+ };
+ /* rasuk: the player plays the possessed person for 2 game hours; the holder sits still in a trance; it ends by itself */
+ const rasukEnd = (t, quiet) => {
+  const by = t.hfRasuk && t.hfRasuk.by; t.hfRasuk = null;
+  let me = null; try { me = simById(by) } catch (e) { }
+  if (me) me.hfTrans = 0;
+  if (!quiet) { try { toast(`🌀 Roh ${me ? me.name : "si perasuk"} keluar dari badan ${t.name}. ${t.name} terpinga-pinga, tak ingat apa-apa.`) } catch (e) { } }
+  try { if (me && S.sims.includes(me) && S.active === t.id) selectSim(me.id) } catch (e) { }
+ };
+ setInterval(() => {
+  try {
+   if (!K.on || !window.S || !S.sims) return;
+   for (const x of S.sims) {
+    if (x.hfRasuk && S.t >= x.hfRasuk.until) rasukEnd(x);
+    if (x.hfTrans && x.hfTrans > S.t && x.cur) { try { cancelCur(x); x.queue = [] } catch (e) { } }
+   }
+  } catch (e) { fail(e) }
+ }, 1000);
+ const POW = [
+  ["rasuk", "🌀", "Rasuk", 30, "kawal dia selama 2 jam", (me, T, P) => here(T) && T.sim !== me && !isBaby(T.sim) && T.sim.stage !== "child" ? "" : "hanya remaja/dewasa yang ada di sini", (me, T, P) => {
+   const t = T.sim, until = S.t + Math.round(120 * kuat(P, "rasuk"));
+   t.hfRasuk = { by: me.id, until }; me.hfTrans = until;
+   try { cancelCur(me); me.queue = [] } catch (e) { } try { cancelCur(t); t.queue = [] } catch (e) { }
+   try { selectSim(t.id) } catch (e) { }
+   return `🌀 ${me.name} memejam mata… roh ${first(me.name)} masuk ke badan ${t.name}! Kini anda mengawal ${t.name} selama 2 jam. ${first(me.name)} duduk kaku menunggu.`
+  }],
+  ["pukau", "😵", "Pukau", 20, "dia ikut kata & sayang pada anda", () => "", (me, T, P) => {
+   const v = Math.round(25 * kuat(P, "pukau")); rel(me, T, v, 0);
+   if (T.sim) N2s(T.sim, { fun: 10 });
+   return `😵 ${me.name} merenung mata ${T.name} dan berbisik perlahan… ${T.name} tersenyum dan setuju dengan semua kata ${first(me.name)}. (hubungan +${v})`
+  }],
+  ["cinta", "💘", "Beri cinta", 35, "dia jatuh cinta pada anda", (me, T) => loveWhy(me, T), (me, T, P) => {
+   const v = Math.round(40 * kuat(P, "cinta")); rel(me, T, 15, v);
+   if (T.sim) N2s(T.sim, { fun: 15, social: 15 });
+   return `💘 ${me.name} menghembus bau bunga melur ke arah ${T.name}. Hati ${T.name} berdebar-debar setiap kali nampak ${first(me.name)}. (cinta +${v})`
+  }],
+  ["sayang", "💗", "Kasih sayang", 15, "dia rasa disayangi & gembira", () => "", (me, T) => {
+   rel(me, T, 20, 0); if (T.sim) N2s(T.sim, { fun: 15, social: 25 });
+   return `💗 ${me.name} memeluk ${T.name} dan menyalurkan rasa kasih. ${T.name} rasa tenang dan disayangi. (hubungan +20)`
+  }],
+  ["kawan", "🤝", "Jadi kawan baik", 25, "terus rapat, mungkin kawan baik", () => "", (me, T, P) => {
+   const v = Math.round(35 * kuat(P, "kawan")); const bff = relNow(me, T) + v >= 60; rel(me, T, v, 0, bff);
+   return `🤝 ${me.name} menjabat tangan ${T.name} — tiba-tiba mereka rasa macam dah kenal bertahun-tahun.${bff ? " Kini kawan baik! 💛" : ""} (hubungan +${v})`
+  }],
+  ["kaya", "💰", "Jadi kaya", 40, "RM 2,000 untuk keluarga dia · seminggu sekali", me => me.hfKaya === week() ? "sudah guna minggu ini" : "", (me, T, P) => {
+   const amt = Math.round(2000 * kuat(P, "kaya")); me.hfKaya = week();
+   let where = "";
+   try {
+    const L = T.sim && findSimLoc(T.sim.id);
+    if (L && L.key === S.home) { S.money += amt; where = "duit isi rumah ini" }
+    else if (L && S.homes && S.homes[L.key]) { S.homes[L.key].money = (S.homes[L.key].money || 0) + amt; where = `duit ${homeName(L.key)}` }
+    else { const n2 = n2Of(T); if (n2) n2.kaya = (n2.kaya || 0) + amt; rel(me, T, 10, 0); where = "simpanan dia" }
+   } catch (e) { fail(e) }
+   return `💰 ${me.name} menabur emas bunian di laman ${T.name}. Rezeki melimpah: RM ${amt.toLocaleString("en-MY")} masuk ke ${where}!`
+  }],
+  ["pandai", "🧠", "Jadi pandai", 30, "+logik & +karisma (Teman sahaja)", (me, T) => T.sim && T.sim.skills ? "" : "hanya untuk Teman yang boleh dimainkan", (me, T, P) => {
+   const v = Math.round(60 * kuat(P, "pandai")); try { skillGain(T.sim, "logic", v); skillGain(T.sim, "charisma", Math.round(v / 2)) } catch (e) { fail(e) }
+   return `🧠 ${me.name} meniup ubun-ubun ${T.name}. Kepala ${T.name} rasa terang — mudah faham semua pelajaran. (+logik, +karisma)`
+  }],
+  ["tuah", "🍀", "Bertuah", 20, "kerja cemerlang atau hari yang seronok", () => "", (me, T) => {
+   const t = T.sim; if (t && t.job) { t.job.perf = Math.min(100, (t.job.perf || 0) + 20); return `🍀 ${me.name} mengikat benang tuah di pergelangan ${T.name}. Esok di tempat kerja semua berjalan lancar! (prestasi +20)` }
+   if (t) N2s(t, { fun: 20 }); rel(me, T, 8, 0);
+   return `🍀 ${me.name} mengikat benang tuah di pergelangan ${T.name}. Hari ${T.name} jadi ceria.`
+  }],
+  ["takut", "👻", "Takutkan", 15, "Mayang sahaja · dia jauhi anda", (me, T, P) => P.kind === "mayang" ? "" : "hanya Darah Mayang", (me, T) => {
+   rel(me, T, -10, 0); if (T.sim) N2s(T.sim, { fun: -20 });
+   return `👻 Mata ${me.name} bertukar merah sekelip mata… ${T.name} menjerit dan lari lintang-pukang! (hubungan −10)`
+  }],
+  ["lupa", "🌫️", "Lupakan dendam", 20, "Bunian sahaja · dendam hilang", (me, T, P) => P.kind === "bunian" ? "" : "hanya Darah Bunian", (me, T) => {
+   const n2 = n2Of(T); if (n2) { n2.enemy = false; n2.rel = Math.max(n2.rel || 0, 10) }
+   const r = relNow(me, T); if (r < 10) rel(me, T, 10 - r, 0);
+   return `🌫️ Kabus bunian menyelubungi ${T.name}. Bila kabus hilang, ${T.name} sudah lupa semua sengketa dengan ${first(me.name)}.`
+  }]
+ ];
+ HF.kuasa.POW = POW.map(p => p[0]);
+ const use = (me, P, c, fn) => {
+  if (P.get() < c) { toast(`${P.ic} Tenaga ${P.nm} ${me.name} tak cukup (${Math.round(P.get())}/${c}). Pulih setiap jam, lebih cepat waktu malam.`); return }
+  P.spend(c); let m = ""; try { m = fn() } catch (e) { fail(e) }
+  K.n++; if (m) { toast(m); try { diary(m.replace(/^\S+\s/, "")) } catch (e) { } }
+  try { sfx("promo") } catch (e) { } S.lp = (S.lp || 0) + 3; try { renderAll() } catch (e) { }
+ };
+ const openPow = (me, T, mx, my) => {
+  const P = pool(me); if (!P) return;
+  const g = Math.round(P.get());
+  openMenu(mx, my, `🔮 ${NAMA[P.kind]} → ${T.name}`, `${me.name} · ${P.ic} tenaga ${P.nm} ${g}/100`, POW.map(([k, ic, nm, c, d, ok, fn]) => {
+   let why = ""; try { why = ok(me, T, P) || "" } catch (e) { why = "tak boleh sekarang" }
+   return { label: `${ic} ${nm}`, sub: why || `${c} ${P.nm} · ${d}`, dis: !!why || g < c, fn: () => setTimeout(() => use(me, P, c, () => fn(me, T, P)), 0) }
+  }))
+ };
+ HF.kuasa.open = openPow;
+ /* add the entry to the next top-level menu the wrapped function opens (as the bunian / legend hooks do) */
+ const withEntry = (me, T, mx, my, run) => {
+  const P = K.on && me && T && T.sim !== me && !me.away && !isBaby(me) ? pool(me) : null;
+  if (!P || (T.sim && isBaby(T.sim))) return run();
+  const om = openMenu;
+  const hook = function (sx, sy, title, sub, items) {
+   openMenu = om;
+   try { if (Array.isArray(items)) items.push({ label: `🔮 Kuasa ${NAMA[P.kind].replace("Darah ", "")} pada ${first(T.name)}…`, sub: `rasuk · pukau · cinta · kaya · pandai · ${P.ic} ${Math.round(P.get())}/100`, fn: () => setTimeout(() => openPow(me, T, mx, my), 0) }) } catch (e) { fail(e) }
+   return om.apply(this, arguments)
+  };
+  openMenu = hook;
+  try { return run() } finally { if (openMenu === hook) openMenu = om }
+ };
+ if (has(famMenu)) { const f0 = famMenu; famMenu = function (me, t, mx, my) { const a = arguments; return withEntry(me, t && T_sim(t), mx, my, () => f0.apply(this, a)) } }
+ if (has(visitMenu)) { const v0 = visitMenu; visitMenu = function (me, t, mx, my) { const a = arguments; if (t && t.nbId) return v0.apply(this, a); return withEntry(me, t && T_sim(t), mx, my, () => v0.apply(this, a)) } }
+ if (has(socialMenu)) { const s0 = socialMenu; socialMenu = function (me, v, mx, my) { const a = arguments; let T = null; try { T = v && T_v(v) } catch (e) { } return withEntry(me, T, mx, my, () => s0.apply(this, a)) } }
+ /* the Mayang pool fills every game hour, faster at night */
+ try { HOURX.push(() => { try { for (const x of allSimsEverywhere()) if (isMayang(x) && !(x.sakti != null || x.ghaib != null)) x.mayangT = Math.min(100, mayangOf(x) + (night() ? 8 : 4)) } catch (e) { fail(e) } }) } catch (e) { fail(e) }
+ try { GUIDE.push(["kuasadarah", "🔮", "Kuasa Darah", "Orang berdarah bunian, Mayang atau lagenda boleh guna kuasa pada orang lain.", ["Pilih Teman berdarah bunian, Mayang atau lagenda, kemudian ketik orang lain (keluarga, jiran, tetamu, penghuni rumah yang dilawati) → 🔮 Kuasa … pada ….", "Kuasa: 🌀 rasuk (kawal orang itu 2 jam), 😵 pukau, 💘 beri cinta (dewasa sahaja), 💗 kasih sayang, 🤝 jadi kawan baik, 💰 jadi kaya (seminggu sekali), 🧠 jadi pandai, 🍀 bertuah. Mayang: 👻 takutkan. Bunian: 🌫️ lupakan dendam.", "Bayar dengan tenaga sakti (lagenda), tenaga ghaib (bunian) atau tenaga Mayang — semuanya pulih setiap jam, lebih cepat waktu malam."]]) } catch (e) { }
 } catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
