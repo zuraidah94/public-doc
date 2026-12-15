@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf192", "16 Dis 2026", ["💎 Ketupat mood: ketupat di tengah wau atas kepala Teman aktif bertukar warna ikut mood (hijau gembira, kuning biasa, jingga muram, merah sedih)", "🔔 Bunyi & ganjaran: naik tahap kemahiran, naik pangkat dan duit masuk atau keluar kini ada bunyi dan tulisan terapung"]],
    ["hf191", "15 Dis 2026", ["💍 Pembetulan: drama tidak lagi menjodohkan adik-beradik atau ibu bapa dengan anak (contohnya Tengku Mahkota dengan Tengku Puteri)", "🕊️ Perkahwinan dan cinta sesama darah yang sudah ada dalam simpanan dibatalkan secara automatik, gelaran asal dipulihkan"]],
    ["hf190", "15 Dis 2026", ["🔮 Kuasa Darah: orang berdarah bunian, Mayang atau lagenda boleh ketik orang lain (keluarga, jiran, tetamu) untuk rasuk, pukau, beri cinta, kasih sayang, jadi kawan baik, jadi kaya, jadi pandai dan bertuah", "🌺 Darah Mayang kini ada tenaga Mayang (0–100) yang pulih setiap jam, lebih cepat waktu malam"]],
    ["hf189", "15 Dis 2026", ["🗺️ Peta Kampung dibuka jauh lebih cepat: tekstur kertas peta kini fail siap, tidak dilukis semula setiap kali peta pertama dibuka"]],
@@ -59680,6 +59681,133 @@ try {
  setTimeout(sweepAll, 4500);
  try { HOURX.push(h => { if (h === 6) sweepAll() }) } catch (e) { fail(e) }
  try { if (typeof applyLoaded === "function") { const a0 = applyLoaded; applyLoaded = function () { const r = a0.apply(this, arguments); setTimeout(sweepAll, 1500); return r } } } catch (e) { fail(e) }
+} catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
+
+/* ---------- 960. Rasa main: ketupat mood & ganjaran (hf192, owner 16 Dec: "as game developer and the sims enthusiast, how you improve this game
+   ... nostalgia" -> idea 1 "mood gem + chimes", "No 1 yes") ----------
+   1. The active Teman already wears the wau badge (drawPeopleOverlay). Its round centre now holds a small woven ketupat whose colour follows
+      mood(): green >= 70, yellow 45-69, orange 25-44, red < 25, with a soft glow ring when mood is >= 85 or < 25. Same place, same bob and
+      spin as the wau, so nothing new crowds the screen. Our own Malaysian sign: a ketupat in a wau, not a copied diamond.
+   2. Rewards you can hear and see: a skill reaching a new level (lvlOf, 0-10), a promotion (job.level up) and money moving show a short
+      floating line ("⭐ Memasak tahap 3", "⬆ Naik pangkat!" above that Teman; "+RM 120" / "−RM 35" by the money pill) with the game's own
+      sounds ("want" for a level, "promo", "coin") unless the game played a sound in the last 0.35 s. The first look at a household only
+      takes a snapshot (no pops for what was already there).
+   RKHF.rasa: { on, gem, pops, n }. localStorage rkhf_rasa = "0": all off; rkhf_ketupat = "0": no ketupat (pops stay). */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF rasa", e) } catch (e2) { } };
+ const R = HF.rasa = { on: 1, gem: 1, pops: [], n: { lvl: 0, promo: 0, money: 0 }, lastSfx: 0 };
+ try { if (localStorage.getItem("rkhf_rasa") === "0") R.on = 0; if (localStorage.getItem("rkhf_ketupat") === "0") R.gem = 0 } catch (e) { }
+ if (typeof sfx === "function") { const s0 = sfx; sfx = function () { R.lastSfx = performance.now(); return s0.apply(this, arguments) } }
+ const quiet = () => performance.now() - R.lastSfx > 350;
+ const moodCol = m => m >= 70 ? ["#d9f7c9", "#3fae4f", "#1f6b2c"] : m >= 45 ? ["#fff3b8", "#e7c22b", "#8a6a0a"] : m >= 25 ? ["#ffd9b0", "#ec8a2a", "#8a4210"] : ["#ffc7bf", "#e0443a", "#7a1a14"];
+ const ketupat = (c, k, col, ts) => {
+  c.save();
+  c.beginPath(); c.moveTo(0, -k); c.lineTo(k, 0); c.lineTo(0, k); c.lineTo(-k, 0); c.closePath();
+  const g = c.createLinearGradient(-k, -k, k, k); g.addColorStop(0, col[0]); g.addColorStop(.5, col[1]); g.addColorStop(1, col[2]);
+  c.fillStyle = g; c.fill();
+  c.clip();
+  c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = Math.max(.8, k * .14);
+  for (const f of [-1 / 3, 1 / 3]) {   /* the weave: two palm strips each way, parallel to the sides */
+   const q = f * k;
+   c.beginPath(); c.moveTo(-2 * k, q + 2 * k); c.lineTo(2 * k, q - 2 * k); c.stroke();
+   c.beginPath(); c.moveTo(-2 * k, -2 * k - q); c.lineTo(2 * k, 2 * k - q); c.stroke();
+  }
+  c.restore();
+  c.beginPath(); c.moveTo(0, -k); c.lineTo(k, 0); c.lineTo(0, k); c.lineTo(-k, 0); c.closePath();
+  c.strokeStyle = col[2]; c.lineWidth = Math.max(1, k * .16); c.stroke();
+  /* two short ribbon tails */
+  c.strokeStyle = col[1]; c.lineWidth = Math.max(1, k * .2); c.lineCap = "round";
+  c.beginPath(); c.moveTo(k * .55, k * .55); c.quadraticCurveTo(k * 1.1, k * .9 + Math.sin(ts / 300) * k * .15, k * 1.25, k * 1.35); c.stroke();
+  c.beginPath(); c.moveTo(k * .4, k * .7); c.quadraticCurveTo(k * .75, k * 1.2, k * .7, k * 1.6 + Math.sin(ts / 340) * k * .12); c.stroke();
+ };
+ const pop = (name, text, col) => { R.pops.push({ name, text, col, t0: performance.now() }); if (R.pops.length > 8) R.pops.shift() };
+ HF.rasa.pop = pop;
+ if (typeof drawPeopleOverlay === "function") {
+  const d0 = drawPeopleOverlay;
+  drawPeopleOverlay = function (ts) {
+   const r = d0.apply(this, arguments);
+   if (!R.on) return r;
+   try {
+    const fs = Math.max(10, Math.min(15, TW * .2));
+    let me = null; try { me = act() } catch (e) { }
+    for (const p of PFRAME) {
+     if (!p.active || !R.gem || !me || isBaby(me)) continue;
+     const age = ts - SELT, bounce = Math.sin(ts / 260) * fs * .25, ay = p.top - fs * .6 + bounce;
+     const s2 = fs * .75 * (age < 400 ? 1 + .6 * (1 - age / 400) : 1);
+     let m = 60; try { m = mood(me) } catch (e) { }
+     const col = moodCol(m);
+     ctx.save(); ctx.translate(p.x, ay - s2 * 1.2); ctx.rotate(Math.sin(ts / 700) * .12);
+     if (m >= 85 || m < 25) {
+      const a = .28 + .18 * Math.sin(ts / 220), rg = ctx.createRadialGradient(0, -s2 * .05, s2 * .2, 0, -s2 * .05, s2 * 1.6);
+      rg.addColorStop(0, col[1] + "aa"); rg.addColorStop(1, col[1] + "00"); ctx.globalAlpha = a / .46; ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(0, -s2 * .05, s2 * 1.6, 0, 7); ctx.fill(); ctx.globalAlpha = 1
+     }
+     ctx.translate(0, -s2 * .05);
+     { const k = s2 * .95; ctx.beginPath(); ctx.moveTo(0, -k * 1.18); ctx.lineTo(k * 1.18, 0); ctx.lineTo(0, k * 1.18); ctx.lineTo(-k * 1.18, 0); ctx.closePath(); ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.fill(); ketupat(ctx, k, col, ts) }
+     ctx.restore()
+    }
+    /* floating reward lines above the Teman they belong to */
+    const now = performance.now();
+    R.pops = R.pops.filter(q => now - q.t0 < 2400);
+    const used = new Map();
+    for (const q of R.pops) {
+     const p = PFRAME.find(f => f.name === q.name) || PFRAME.find(f => f.active); if (!p) continue;
+     const k = used.get(p) || 0; used.set(p, k + 1);
+     const t = (now - q.t0) / 2400, y = p.top - fs * 3.6 - t * fs * 2.4 - k * fs * 1.7;
+     ctx.save(); ctx.globalAlpha = t < .1 ? t / .1 : t > .75 ? (1 - t) / .25 : 1;
+     ctx.font = `800 ${Math.round(fs * 1.05)}px system-ui,sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+     ctx.lineWidth = Math.max(3, fs * .3); ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.strokeText(q.text, p.x, y);
+     ctx.fillStyle = q.col; ctx.fillText(q.text, p.x, y); ctx.restore()
+    }
+   } catch (e) { fail(e) }
+   return r
+  }
+ }
+ /* money pops by the money pill (DOM, so they show over every screen) */
+ const css = document.createElement("style");
+ css.textContent = `.rk-moneypop{position:fixed;z-index:9999;pointer-events:none;font:800 14px system-ui,sans-serif;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.95);box-shadow:0 2px 6px rgba(0,0,0,.18);animation:rkmp 1.7s ease-out forwards}.rk-moneypop.up{color:#1f7a34}.rk-moneypop.dn{color:#b3261e}@keyframes rkmp{0%{opacity:0;transform:translate(-50%,6px) scale(.9)}12%{opacity:1;transform:translate(-50%,0) scale(1.05)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px) scale(1)}}`;
+ document.head.appendChild(css);
+ const moneyPop = d => {
+  try {
+   const m = document.getElementById("money"); if (!m || !m.offsetParent) return;
+   const b = m.getBoundingClientRect(), el = document.createElement("div");
+   el.className = "rk-moneypop " + (d > 0 ? "up" : "dn"); el.textContent = (d > 0 ? "+RM " : "−RM ") + Math.abs(Math.round(d)).toLocaleString("en-MY");
+   el.style.left = (b.left + b.width / 2) + "px"; el.style.top = (b.bottom + 4) + "px";
+   document.body.appendChild(el); setTimeout(() => el.remove(), 1800)
+  } catch (e) { }
+ };
+ const SKN = { cooking: "Memasak", logic: "Logik", charisma: "Karisma", fitness: "Kecergasan", creativity: "Kreativiti", mechanical: "Mekanikal", gardening: "Berkebun", music: "Muzik", writing: "Menulis", painting: "Melukis" };
+ const skName = k => SKN[k] || (k.charAt(0).toUpperCase() + k.slice(1));
+ let home0 = null, money0 = null, mT = 0;
+ setInterval(() => {
+  try {
+   if (!R.on || typeof S === "undefined" || !S || !S.sims || HF.warmQuiet) return;
+   if (S.home !== home0 || S.visiting) { home0 = S.home; money0 = S.money; }
+   for (const x of S.sims) {
+    if (!x || isBaby(x) || x.visitFrom) continue;
+    const snap = x._rkLv || (x._rkLv = {});
+    let first = !snap._seen; snap._seen = 1;
+    for (const k of Object.keys(x.skills || {})) {
+     let l = 0; try { l = lvlOf(x, k) } catch (e) { continue }
+     if (snap[k] == null || first) { snap[k] = l; continue }
+     if (l > snap[k]) { snap[k] = l; R.n.lvl++; pop(x.name, `⭐ ${skName(k)} tahap ${l}`, "#b07a00"); if (quiet()) try { sfx("want") } catch (e) { } }
+     else if (l < snap[k]) snap[k] = l
+    }
+    const jl = x.job ? (x.job.level || 0) : -1;
+    if (snap._job == null || first) snap._job = jl;
+    else if (jl > snap._job) { snap._job = jl; R.n.promo++; pop(x.name, "⬆ Naik pangkat!", "#2a5bd7"); if (quiet()) try { sfx("promo") } catch (e) { } }
+    else snap._job = jl
+   }
+   if (money0 == null) money0 = S.money;
+   const d = Math.round(S.money - money0);
+   if (d !== 0 && performance.now() - mT > 600) {
+    money0 = S.money; mT = performance.now(); R.n.money++;
+    moneyPop(d);
+    if (d >= 50 && quiet()) try { sfx("coin") } catch (e) { }
+   }
+  } catch (e) { fail(e) }
+ }, 700);
 } catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
