@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf191", "15 Dis 2026", ["💍 Pembetulan: drama tidak lagi menjodohkan adik-beradik atau ibu bapa dengan anak (contohnya Tengku Mahkota dengan Tengku Puteri)", "🕊️ Perkahwinan dan cinta sesama darah yang sudah ada dalam simpanan dibatalkan secara automatik, gelaran asal dipulihkan"]],
    ["hf190", "15 Dis 2026", ["🔮 Kuasa Darah: orang berdarah bunian, Mayang atau lagenda boleh ketik orang lain (keluarga, jiran, tetamu) untuk rasuk, pukau, beri cinta, kasih sayang, jadi kawan baik, jadi kaya, jadi pandai dan bertuah", "🌺 Darah Mayang kini ada tenaga Mayang (0–100) yang pulih setiap jam, lebih cepat waktu malam"]],
    ["hf189", "15 Dis 2026", ["🗺️ Peta Kampung dibuka jauh lebih cepat: tekstur kertas peta kini fail siap, tidak dilukis semula setiap kali peta pertama dibuka"]],
    ["hf188", "15 Dis 2026", ["📶 Muat turun pertama lebih ringan di telefon: gambar jiran dimuat selepas seminit bermain, bukan terus selepas rumah siap"]],
@@ -59470,10 +59471,11 @@ try {
  };
  setInterval(() => {
   try {
-   if (!K.on || !window.S || !S.sims) return;
-   for (const x of S.sims) {
+   if (!K.on || typeof S === "undefined" || !S || !S.sims) return;
+   for (const x of allSimsEverywhere()) {
     if (x.hfRasuk && S.t >= x.hfRasuk.until) rasukEnd(x);
-    if (x.hfTrans && x.hfTrans > S.t && x.cur) { try { cancelCur(x); x.queue = [] } catch (e) { } }
+    if (x.hfTrans && x.hfTrans > S.t && x.cur && S.sims.includes(x)) { try { cancelCur(x); x.queue = [] } catch (e) { } }
+    else if (x.hfTrans && x.hfTrans <= S.t) x.hfTrans = 0;
    }
   } catch (e) { fail(e) }
  }, 1000);
@@ -59568,6 +59570,116 @@ try {
  /* the Mayang pool fills every game hour, faster at night */
  try { HOURX.push(() => { try { for (const x of allSimsEverywhere()) if (isMayang(x) && !(x.sakti != null || x.ghaib != null)) x.mayangT = Math.min(100, mayangOf(x) + (night() ? 8 : 4)) } catch (e) { fail(e) } }) } catch (e) { fail(e) }
  try { GUIDE.push(["kuasadarah", "🔮", "Kuasa Darah", "Orang berdarah bunian, Mayang atau lagenda boleh guna kuasa pada orang lain.", ["Pilih Teman berdarah bunian, Mayang atau lagenda, kemudian ketik orang lain (keluarga, jiran, tetamu, penghuni rumah yang dilawati) → 🔮 Kuasa … pada ….", "Kuasa: 🌀 rasuk (kawal orang itu 2 jam), 😵 pukau, 💘 beri cinta (dewasa sahaja), 💗 kasih sayang, 🤝 jadi kawan baik, 💰 jadi kaya (seminggu sekali), 🧠 jadi pandai, 🍀 bertuah. Mayang: 👻 takutkan. Bunian: 🌫️ lupakan dendam.", "Bayar dengan tenaga sakti (lagenda), tenaga ghaib (bunian) atau tenaga Mayang — semuanya pulih setiap jam, lebih cepat waktu malam."]]) } catch (e) { }
+} catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
+
+/* ---------- 950. Tiada jodoh sesama darah (hf191, owner 15 Dec: "bila mainkan drama macam terkahwin putera mahkota dan puteri adik
+   beradik") ----------
+   Cause: the Drama Sendiri arcs pick a royal or a single neighbour with DZ_dRoyal / DZ_dSingleOpp, and DZ_wed then marries them, all
+   checked by romOK(me, nbId), which only compares genders. A royal Teman (e.g. Tengku Puteri Sofea) playing "Tari Bertopeng" was matched
+   with Tengku Mahkota Arif, her brother, and finishRoyalWed married them. bloodKin() already knows they are siblings (both have the
+   Sultan & Permaisuri as parents), and pairRomOK uses it, but romOK did not.
+   Now: romOK(me, id) is false when the neighbour IS me or is a Teman who is blood kin of me (bloodKin, i.e. parent, child, sibling,
+   cousin, any shared ancestor); finishRoyalWed refuses a kin couple; and a kin marriage already in a save is undone once: both partner
+   links cleared, a royal's own name and role put back, the queued royal grandchild of that couple dropped, the royal neighbour back to
+   "neighbour". RKHF.kinWed: { on, undone: [...] }. localStorage rkhf_kinwed = "0": off. */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF kinwed", e) } catch (e2) { } };
+ const KW = HF.kinWed = { on: 1, undone: [], blocked: 0 };
+ try { if (localStorage.getItem("rkhf_kinwed") === "0") KW.on = 0 } catch (e) { }
+ const simOfNb = id => {
+  try { const L = (typeof royalArr === "function" && royalArr()) || []; const r = L.find(x => x.nbId === id); if (r) return r } catch (e) { }
+  try { const f = nbSimFind(id); if (f) return f.x } catch (e) { }
+  try { return allSimsEverywhere().find(x => x.nbId === id && !x.visitFrom) || null } catch (e) { return null }
+ };
+ const kin = (a, b) => { try { return !!(a && b && a.id != null && b.id != null && (a.id === b.id || bloodKin(a.id, b.id))) } catch (e) { return false } };
+ HF.kinWed.kin = kin;
+ if (KW.on && typeof romOK === "function") {
+  const r0 = romOK;
+  romOK = function (me, id) {
+   const ok = r0.apply(this, arguments);
+   if (!ok || !me) return ok;
+   try { if (me.nbId && me.nbId === id) { KW.blocked++; return false } const t = simOfNb(id); if (t && kin(me, t)) { KW.blocked++; return false } } catch (e) { fail(e) }
+   return ok
+  }
+ }
+ if (KW.on && typeof finishRoyalWed === "function") {
+  const f0 = finishRoyalWed;
+  finishRoyalWed = function (w2) {
+   try {
+    if (w2 && w2.who === "player") {
+     const a = (findSimLoc(w2.sid) || {}).x, L = (typeof royalArr === "function" && royalArr()) || [], b = L.find(x => x.id === w2.rid);
+     if (kin(a, b)) { KW.blocked++; S.royalWed = null; toast(`🚫 Istiadat dibatalkan: ${a.name} dan ${b.name} sedarah, tidak boleh berkahwin.`); return }
+    }
+   } catch (e) { fail(e) }
+   return f0.apply(this, arguments)
+  }
+ }
+ /* the royals' own names and roles, for undoing a title given by a kin wedding */
+ const ROYAL0 = { "Arif": ["Tengku Mahkota Arif", "mahkota"], "Nur Kasih": ["Tengku Puteri Nur Kasih", "kasih"], "Sofea": ["Tengku Puteri Sofea", "sofea"], "Amir Haikal": ["Tengku Amir Haikal", "amir"] };
+ const WEDROLE = ["menantu", "puanmahkota", "puanmuda"];
+ const restore = x => {
+  if (!x || !WEDROLE.includes(x.rrole)) return;
+  let b = ""; try { b = rbase(x.name) } catch (e) { return }
+  const R = ROYAL0[b];
+  if (R) { x.name = R[0]; x.rrole = R[1] } else if (x.royal) { let fem = false; try { fem = isFemS(x) } catch (e) { } x.name = (fem ? "Tengku Puteri " : "Tengku ") + b; x.rrole = fem ? "kasih" : "putera" }
+  x.title = null; delete x.royalIn
+ };
+ const sweep = () => {
+  if (!KW.on || typeof S === "undefined" || !S || !S.sims) return;
+  try {
+   const all = allSimsEverywhere(), done = new Set();
+   for (const x of all) {
+    if (!x || x.partner == null || done.has(x.id)) continue;
+    const p = all.find(y => y.id === x.partner); if (!p || !kin(x, p)) continue;
+    done.add(x.id); done.add(p.id);
+    const n0 = [x.name, p.name];
+    x.partner = null; if (p.partner === x.id) p.partner = null;
+    restore(x); restore(p);
+    try { S.cucuQ = (S.cucuQ || []).filter(q => q.born || !((n0.includes(q.mom) || n0.includes(q.dad)) && (n0.includes(q.mom) && n0.includes(q.dad)))) } catch (e) { }
+    for (const y of [x, p]) { try { if (y.nbId && y.royal) { const n2 = nbSt(y.nbId); if (n2 && n2.status === "family") { n2.status = "neighbour"; n2.rom = 0 } } } catch (e) { } }
+    try { if (S.royalMove && [S.royalMove.sid, S.royalMove.rid].includes(x.id)) S.royalMove = null } catch (e) { }
+    KW.undone.push(n0.join(" & "));
+    try { toast(`🕊️ Perkahwinan ${n0[0]} dan ${n0[1]} dibatalkan: mereka sedarah. ${x.name} dan ${p.name} kembali seperti asal.`) } catch (e) { }
+    try { diary(`Perkahwinan ${n0[0]} dan ${n0[1]} dibatalkan kerana mereka sedarah.`) } catch (e) { }
+   }
+   if (done.size) { try { regAll && regAll() } catch (e) { } try { renderAll() } catch (e) { } }
+  } catch (e) { fail(e) }
+ };
+ /* owner 15 Dec, 13:33: "terkahwin dan bercinta ada status cinta": the romance score between kin is cleared too, and no longer grows */
+ if (KW.on && typeof pairAdd === "function") {
+  const p0 = pairAdd;
+  pairAdd = function (a, b, dRel2, dRom, bff) {
+   try { if (dRom > 0 && kin(a, b)) { KW.blocked++; arguments[3] = 0 } } catch (e) { }
+   return p0.apply(this, arguments)
+  }
+ }
+ const sweepRom = () => {
+  let n = 0;
+  try {
+   const all = allSimsEverywhere(), byId = new Map(all.map(x => [x.id, x]));
+   for (const [k, r] of Object.entries(S.hrel || {})) {
+    if (!r || !(r.rom > 0)) continue;
+    const [i, j] = k.split("-").map(Number), a = byId.get(i), b = byId.get(j);
+    if (a && b && kin(a, b)) { r.rom = 0; n++ }
+   }
+   for (const y of all) {
+    if (!y.nbId) continue;
+    for (const x of all) {
+     if (x === y || !kin(x, y)) continue;
+     let g = null; try { g = pairGet(x, y) } catch (e) { }
+     if (g && g.rom > 0) { try { pairAdd(x, y, 0, -g.rom) } catch (e) { } n++ }
+    }
+   }
+  } catch (e) { fail(e) }
+  KW.romCleared = (KW.romCleared || 0) + n;
+  return n
+ };
+ { const sw0 = sweep; const sw = () => { sw0(); try { if (KW.on && typeof S !== "undefined" && S && S.sims) sweepRom() } catch (e) { fail(e) } }; HF.kinWed.sweep = sw }
+ const sweepAll = () => HF.kinWed.sweep();
+ setTimeout(sweepAll, 4500);
+ try { HOURX.push(h => { if (h === 6) sweepAll() }) } catch (e) { fail(e) }
+ try { if (typeof applyLoaded === "function") { const a0 = applyLoaded; applyLoaded = function () { const r = a0.apply(this, arguments); setTimeout(sweepAll, 1500); return r } } } catch (e) { fail(e) }
 } catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
