@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf188", "15 Dis 2026", ["📶 Muat turun pertama lebih ringan di telefon: gambar jiran dimuat selepas seminit bermain, bukan terus selepas rumah siap"]],
    ["hf187", "15 Dis 2026", ["🗺️ Peta Kampung dilukis tangan: rumput, sungai, laut dan pokok kini lukisan, jalan dan lot kekal di tempat yang sama", "🌴 Pokok peta baharu: pokok bulat, renek, pokok hujan, rhu, kelapa dan pokok paku"]],
    ["hf186", "14 Dis 2026", ["⏱️ Masa bergerak semula: jam dan semua orang tidak lagi kaku (pembaikan untuk Mod Main telefon hf183)", "⏩ Kelajuan baharu: ½×, 1×, 2×, 3× dan 5×"]],
    ["hf185", "14 Dis 2026", ["📺 Rancangan TV dilukis: Warta Berita, kartun Sang Kancil dan Dapur Mak Tok kini lukisan tangan bergerak perlahan di skrin TV", "🗞️ Jalur berita dan nama resipi tertulis di atas gambar"]],
@@ -26608,7 +26609,7 @@ ${P.n > 0 ? `<p class="cap2">Ambil duit</p><div class="bjc">${outs.map(v => `<bu
       M.on = 0; M.boot = 0; M.L.clear();
       try { go() } catch (e) { fail(e) }
       runAfter(1200);
-      setTimeout(bgStart, 15000)
+      setTimeout(bgStart, HF.bgDelay)
      };
      (M.boot && !HF.noWarm ? Promise.race([warmAll(tok), new Promise(r => setTimeout(r, HF.warmMax + 4000))]) : Promise.resolve()).catch(() => { }).then(() => { if (tok !== M.tok) return; requestAnimationFrame(() => requestAnimationFrame(finish)); setTimeout(finish, 2500) })
     })
@@ -26651,10 +26652,15 @@ ${P.n > 0 ? `<p class="cap2">Ambil duit</p><div class="bjc">${outs.map(v => `<bu
   HF.muatTrip = trip;
   { const od = doSwitch; doSwitch = function (to) { const r = od.apply(this, arguments); try { let nm = ""; try { nm = homeName(to) } catch (e) { } trip(nm ? `Menuju ke ${String(nm).replace(/<[^>]*>/g, "")}…` : "Memuatkan…") } catch (e) { fail(e) } return r } }
   { const oa = applyLoaded; applyLoaded = function () { const r = oa.apply(this, arguments); try { trip("Memuatkan simpanan…") } catch (e) { fail(e) } return r } }
-  /* the rest, quietly: into the browser's cache only, one at a time, low priority */
+  /* the rest, quietly: into the browser's cache only, one at a time, low priority.
+     hf188 (idea 6, "muat turun pertama lebih ringan"): it starts a minute after the house is up (was 15 s), so the first minute of play on
+     a phone does not share the line with ~10 MB of neighbours; on a phone it takes at most 12 neighbour sheets and leaves the royal
+     packs (rj-*, ~1 MB each) to the trip that needs them. Tests: localStorage rkhf_bgdelay = ms. */
+  HF.bgDelay = 60000; try { const v = localStorage.getItem("rkhf_bgdelay"); if (v !== null && +v >= 0) HF.bgDelay = +v } catch (e) { }
+  const bgPhone = () => { try { return matchMedia("(pointer: coarse)").matches || Math.min(innerWidth, innerHeight) < 600 } catch (e) { return false } };
   const bgList = () => {
    const U = [];
-   try { const P = new Set(); for (const H of Object.values(S.homes || {})) for (const f of filesOf(H && H.sims)) if (P.size < 30) P.add("img/orang-hf/" + f); U.push(...P) } catch (e) { }   /* the neighbours' people: at most 30 sheets */
+   try { const ph = bgPhone(), cap = ph ? 12 : 30, P = new Set(); for (const H of Object.values(S.homes || {})) for (const f of filesOf(H && H.sims)) if (P.size < cap && !(ph && /^rj-/.test(f))) P.add("img/orang-hf/" + f); U.push(...P) } catch (e) { }   /* the neighbours' people: at most 30 sheets (12 on a phone, no royal packs) */
    try { if (PNT.solatF) U.push("img/orang-hf/" + PNT.solatF); if (PNT.bayiF) U.push("img/orang-hf/" + PNT.bayiF) } catch (e) { }
    /* hf183: no old painted sheet is fetched any more (teres.webp and banglo.webp are gone: every piece of every model house is a 3D sprite) */
    for (const n of ["laman", "kenduri", "rumahterbuka", "tapak", "lapangan", "ktm"]) U.push(`img/pv/bk_${n}.webp`);
