@@ -22945,7 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
-   ["hf192", "16 Dis 2026", ["💎 Ketupat mood: ketupat di tengah wau atas kepala Teman aktif bertukar warna ikut mood (hijau gembira, kuning biasa, jingga muram, merah sedih)", "🔔 Bunyi & ganjaran: naik tahap kemahiran, naik pangkat dan duit masuk atau keluar kini ada bunyi dan tulisan terapung"]],
+   ["hf192", "16 Dis 2026", ["💎 Ketupat mood: ketupat atas kepala Teman aktif (ganti wau) bertukar warna ikut mood — hijau gembira, kuning biasa, jingga muram, merah sedih", "🔔 Bunyi & ganjaran: naik tahap kemahiran, naik pangkat dan duit masuk atau keluar kini ada bunyi dan tulisan terapung"]],
    ["hf191", "15 Dis 2026", ["💍 Pembetulan: drama tidak lagi menjodohkan adik-beradik atau ibu bapa dengan anak (contohnya Tengku Mahkota dengan Tengku Puteri)", "🕊️ Perkahwinan dan cinta sesama darah yang sudah ada dalam simpanan dibatalkan secara automatik, gelaran asal dipulihkan"]],
    ["hf190", "15 Dis 2026", ["🔮 Kuasa Darah: orang berdarah bunian, Mayang atau lagenda boleh ketik orang lain (keluarga, jiran, tetamu) untuk rasuk, pukau, beri cinta, kasih sayang, jadi kawan baik, jadi kaya, jadi pandai dan bertuah", "🌺 Darah Mayang kini ada tenaga Mayang (0–100) yang pulih setiap jam, lebih cepat waktu malam"]],
    ["hf189", "15 Dis 2026", ["🗺️ Peta Kampung dibuka jauh lebih cepat: tekstur kertas peta kini fail siap, tidak dilukis semula setiap kali peta pertama dibuka"]],
@@ -59685,7 +59685,7 @@ try {
 
 /* ---------- 960. Rasa main: ketupat mood & ganjaran (hf192, owner 16 Dec: "as game developer and the sims enthusiast, how you improve this game
    ... nostalgia" -> idea 1 "mood gem + chimes", "No 1 yes") ----------
-   1. The active Teman already wears the wau badge (drawPeopleOverlay). Its round centre now holds a small woven ketupat whose colour follows
+   1. The active Teman wore the wau badge (drawPeopleOverlay). A woven ketupat now takes its place (owner: the two overlapped); its colour follows
       mood(): green >= 70, yellow 45-69, orange 25-44, red < 25, with a soft glow ring when mood is >= 85 or < 25. Same place, same bob and
       spin as the wau, so nothing new crowds the screen. Our own Malaysian sign: a ketupat in a wau, not a copied diamond.
    2. Rewards you can hear and see: a skill reaching a new level (lvlOf, 0-10), a promotion (job.level up) and money moving show a short
@@ -59726,26 +59726,36 @@ try {
  if (typeof drawPeopleOverlay === "function") {
   const d0 = drawPeopleOverlay;
   drawPeopleOverlay = function (ts) {
-   const r = d0.apply(this, arguments);
+   /* owner 16 Dec 07:37 "Ketupat and wau overlap": with the gem on, the ketupat IS the marker. The base drawing is run with the active
+      figure marked inactive (so it draws no wau, no ring and no name), then the ring, the ketupat and the name are drawn here, in the
+      same places and with the same bob and spin. */
+   let me = null; try { me = act() } catch (e) { }
+   const gem = R.on && R.gem && me && !isBaby(me);
+   const act0 = gem ? PFRAME.filter(p => p.active) : [];
+   const nm0 = act0.map(p => p.name);
+   for (const p of act0) { p.active = false; p.name = "" }   /* no name: the base hover label must not show a second name on it */
+   let r;
+   try { r = d0.apply(this, arguments) } finally { act0.forEach((p, i) => { p.active = true; p.name = nm0[i] }) }
    if (!R.on) return r;
    try {
     const fs = Math.max(10, Math.min(15, TW * .2));
-    let me = null; try { me = act() } catch (e) { }
-    for (const p of PFRAME) {
-     if (!p.active || !R.gem || !me || isBaby(me)) continue;
-     const age = ts - SELT, bounce = Math.sin(ts / 260) * fs * .25, ay = p.top - fs * .6 + bounce;
+    for (const p of act0) {
+     const age = ts - SELT, bounce = Math.sin(ts / 260) * fs * .25, ay = p.top - fs * .6 + bounce, h = p.foot - p.top;
+     if (age < 900) { const t = age / 900; ctx.strokeStyle = `rgba(232,170,40,${(1 - t).toFixed(3)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(p.x, p.foot, h * (.25 + t * .45), h * (.09 + t * .16), 0, 0, 7); ctx.stroke() }
+     ctx.fillStyle = "rgba(240,180,40,.22)"; ctx.beginPath(); ctx.ellipse(p.x, p.foot, h * .26, h * .095, 0, 0, 7); ctx.fill();
      const s2 = fs * .75 * (age < 400 ? 1 + .6 * (1 - age / 400) : 1);
      let m = 60; try { m = mood(me) } catch (e) { }
-     const col = moodCol(m);
-     ctx.save(); ctx.translate(p.x, ay - s2 * 1.2); ctx.rotate(Math.sin(ts / 700) * .12);
+     const col = moodCol(m), k = s2 * 1.15;
+     ctx.save(); ctx.translate(p.x, ay - s2 * 1.1); ctx.rotate(Math.sin(ts / 700) * .14);
      if (m >= 85 || m < 25) {
-      const a = .28 + .18 * Math.sin(ts / 220), rg = ctx.createRadialGradient(0, -s2 * .05, s2 * .2, 0, -s2 * .05, s2 * 1.6);
-      rg.addColorStop(0, col[1] + "aa"); rg.addColorStop(1, col[1] + "00"); ctx.globalAlpha = a / .46; ctx.fillStyle = rg;
-      ctx.beginPath(); ctx.arc(0, -s2 * .05, s2 * 1.6, 0, 7); ctx.fill(); ctx.globalAlpha = 1
+      const a = .55 + .3 * Math.sin(ts / 220), rg = ctx.createRadialGradient(0, 0, k * .3, 0, 0, k * 2);
+      rg.addColorStop(0, col[1] + "aa"); rg.addColorStop(1, col[1] + "00"); ctx.globalAlpha = a; ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(0, 0, k * 2, 0, 7); ctx.fill(); ctx.globalAlpha = 1
      }
-     ctx.translate(0, -s2 * .05);
-     { const k = s2 * .95; ctx.beginPath(); ctx.moveTo(0, -k * 1.18); ctx.lineTo(k * 1.18, 0); ctx.lineTo(0, k * 1.18); ctx.lineTo(-k * 1.18, 0); ctx.closePath(); ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.fill(); ketupat(ctx, k, col, ts) }
-     ctx.restore()
+     ctx.beginPath(); ctx.moveTo(0, -k * 1.2); ctx.lineTo(k * 1.2, 0); ctx.lineTo(0, k * 1.2); ctx.lineTo(-k * 1.2, 0); ctx.closePath(); ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.fill();
+     ketupat(ctx, k, col, ts);
+     ctx.restore();
+     if (p.name) { let bg = col[2]; try { pill(p.x, ay - s2 * 3.2, p.name, bg, "#fff", fs) } catch (e) { } }
     }
     /* floating reward lines above the Teman they belong to */
     const now = performance.now();
