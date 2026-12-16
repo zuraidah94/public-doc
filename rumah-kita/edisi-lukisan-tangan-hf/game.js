@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf194", "16 Dis 2026", ["📻 Radio Rumah Kita: bila radio kaset dihidupkan, kini ada lagu sebenar — enam lagu ciptaan sendiri dalam gaya joget, asli, keroncong, inang, zapin dan kugiran 60-an", "🎤 Bar radio menunjukkan penyanyi (rekaan) dan butang 🎵 Lagu lain", "🎙️ Waktu berita dan bual bicara: jingle radio dan suara juruhebah"]],
    ["hf193", "16 Dis 2026", ["⭐ Keluarga sedia: permainan baru kini boleh mula dengan empat keluarga siap — Keluarga Pak Long Hashim (tiga generasi), Pengantin baru Amir & Hana, Keluarga Cikgu Faridah dan Danial graduan baru", "📖 Setiap keluarga ada cerita, kemahiran, kerja, duit permulaan dan rumah yang sesuai. Nama dan rupa masih boleh diubah", "✏️ Mahu cipta sendiri? Butang bentuk keluarga masih ada di bawah"]],
    ["hf192", "16 Dis 2026", ["💎 Ketupat mood: ketupat atas kepala Teman aktif (ganti wau) bertukar warna ikut mood — hijau gembira, kuning biasa, jingga muram, merah sedih", "🔔 Bunyi & ganjaran: naik tahap kemahiran, naik pangkat dan duit masuk atau keluar kini ada bunyi dan tulisan terapung"]],
    ["hf191", "15 Dis 2026", ["💍 Pembetulan: drama tidak lagi menjodohkan adik-beradik atau ibu bapa dengan anak (contohnya Tengku Mahkota dengan Tengku Puteri)", "🕊️ Perkahwinan dan cinta sesama darah yang sudah ada dalam simpanan dibatalkan secara automatik, gelaran asal dipulihkan"]],
@@ -59889,6 +59890,154 @@ try {
    }
   } catch (e) { fail(e) }
  }, 700);
+} catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
+/* ---------- §980. Radio Rumah Kita: lagu ciptaan sendiri (hf194, owner 16 Dec: "ok" to idea 3, Radio Rumah Kita with original
+   songs). The 📻 radio kaset (stations, programmes and song titles of its own) used to leave the house's gamelan tune playing.
+   Now, while the radio is on and the programme is a song one (Lagu Pilihan Pendengar, Irama Malaysia, Dendang Rakyat, Lagu
+   Syahdu, Kaset), the radio plays a real tune in place of the gamelan: six original compositions written for this game in
+   Malaysian styles (joget, asli, keroncong, inang, zapin, 60s kugiran pop), synthesised in WebAudio (no sound file): biola /
+   seruling / gambus / gitar lead, bass, cak-cuk or strum chords and rebana, gendang, marwas or drum kit as the style wants.
+   Every song title of the radio (also the Raya and Merdeka ones) is given one of the six tunes, a key and a fictional singer.
+   During talk programmes (berita, cerita, bicara, pagi) a soft jingle plays between the DJ's mumbled lines. The radio bar shows
+   "🎤 singer" under the song and a ⏭ Lagu lain button. Music off (🎵) silences it like the rest. Off: rkhf_radio = "0". ---------- */
+try {
+ const HF = window.RKHF, fail = e => { HF.err++; try { console.warn("RKHF", e) } catch (e2) { } };
+ const RD = HF.radio194 = { on: true, next: 0, step: 0, key: "", plays: 0, notes: 0, title: "", art: "", talk: 0, skip: 0 };
+ try { RD.on = localStorage.getItem("rkhf_radio") !== "0" } catch (e) { }
+ /* melodies: [midi, eighths] (0 = rest); chords per bar: [root midi, "M" | "m" | "7"] */
+ const P = str => str.trim().split(/\s+/).map(x => { const [n, d] = x.split(":"); return [n === "-" ? 0 : +n, +d] });
+ const C = str => str.trim().split(/\s+/).map(x => { const q = x.slice(-1), r = +x.slice(0, -1); return [r, q] });
+ const SONGS = [
+  { st: "joget", bpm: 112, bar: 6, lead: "biola", art: "Kugiran Bintang Pagi",
+    mel: P("76:1 81:2 80:1 81:2 81:1 83:1 84:1 83:1 81:2 77:1 81:2 79:1 77:2 76:3 80:1 83:2 81:1 80:1 81:1 76:3 74:1 77:1 81:1 79:1 77:2 76:2 74:1 72:1 71:2 69:3 -:3"),
+    ch: C("57m 57m 50m 52M 57m 50m 52M 57m") },
+  { st: "asli", bpm: 70, bar: 8, lead: "biola", art: "Biduanita Mak Long Rahmah",
+    mel: P("69:3 74:1 77:2 76:2 74:6 -:2 79:3 77:1 76:1 74:1 76:2 73:2 76:2 69:4 77:2 74:1 77:1 81:2 79:2 79:1 77:1 76:1 74:1 70:4 69:2 73:2 76:1 74:1 73:2 74:8"),
+    ch: C("50m 50m 55m 57M 58M 55m 57M 50m") },
+  { st: "keroncong", bpm: 100, bar: 8, lead: "seruling", art: "Orkes Keroncong Harmoni",
+    mel: P("76:3 79:1 76:2 74:2 72:6 -:2 81:3 79:1 77:2 76:2 74:6 -:2 76:2 79:2 84:3 83:1 81:2 77:2 81:2 79:2 77:2 76:2 74:2 71:2 72:6 -:2"),
+    ch: C("48M 45m 53M 55M 48M 53M 557 48M") },
+  { st: "inang", bpm: 112, bar: 4, lead: "biola", art: "Kumpulan Inang Seri Desa",
+    mel: P("74:1 79:1 78:1 79:1 81:1 79:1 74:2 75:1 74:1 72:2 74:2 72:1 69:1 70:1 74:1 79:2 79:1 82:1 79:1 75:1 78:1 81:1 79:1 78:1 79:3 -:1 72:1 75:1 79:2 70:1 74:1 79:2 69:1 74:1 78:1 81:1 79:2 74:2 75:1 79:1 82:2 79:1 75:1 72:2 74:1 72:1 70:1 69:1 67:3 -:1"),
+    ch: C("55m 55m 48m 50M 55m 51M 50M 55m 48m 55m 50M 55m 51M 48m 50M 55m") },
+  { st: "zapin", bpm: 96, bar: 8, lead: "gambus", art: "Zapin Anak Muara",
+    mel: P("74:1 72:1 70:1 69:1 70:1 69:1 67:1 66:1 67:2 66:1 63:1 62:4 67:1 70:1 74:2 75:1 74:1 72:2 74:6 -:2 75:1 74:1 72:1 70:1 72:2 75:2 74:2 75:1 74:1 72:2 70:2 69:1 70:1 69:1 67:1 66:2 63:2 62:6 -:2"),
+    ch: C("50M 50M 55m 50M 48m 50M 55m 50M") },
+  { st: "pop", bpm: 120, bar: 8, lead: "gitar", art: "Kugiran Pelita Senja",
+    mel: P("71:2 74:2 79:3 78:1 76:4 71:2 -:2 72:2 76:2 79:2 76:2 74:6 -:2 79:2 78:1 76:1 74:2 71:2 76:2 74:1 71:1 67:4 69:2 72:2 76:2 74:2 71:2 69:1 71:1 67:4"),
+    ch: C("55M 52m 48M 50M 55M 52m 48M 55M") }
+ ];
+ const SINGER = ["Kugiran Bintang Pagi", "Biduanita Mak Long Rahmah", "Orkes Keroncong Harmoni", "Kumpulan Inang Seri Desa", "Zapin Anak Muara", "Kugiran Pelita Senja", "Biduan Pak Ngah Kamal", "Duo Seri Kenanga"];
+ const hsh = s => { let h = 7; s = String(s); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h };
+ /* a song title → which tune, how far up or down, how fast, which singer */
+ const plan = title => { const h = hsh(title), k = (typeof RDSONG !== "undefined" ? RDSONG.indexOf(title) : -1), n = k >= 0 ? k : h; const si = n % SONGS.length, tr = k >= 0 && k < SONGS.length ? 0 : [0, 2, -2, 3, -3][h % 5], sp = k >= 0 && k < SONGS.length ? 1 : [1, 1.05, .95][h % 3]; const sg = SONGS[si]; return { sg, tr, sp, art: k >= 0 && k < SONGS.length ? sg.art : ["Biduan Pak Ngah Kamal", "Duo Seri Kenanga", "Biduanita Mak Long Rahmah"][(h >>> 3) % 3] } };
+ /* events of one loop of a song: [eighth, midi, eighths, instrument, vol] */
+ const CHQ = { M: [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10] };
+ const evOf = (sg, tr) => {
+  const E = [], bar = sg.bar, nb = sg.ch.length, L = bar * nb;
+  let t = 0; for (const [m, d] of sg.mel) { if (m) E.push([t, m + tr, d, sg.lead, sg.lead === "gambus" ? .085 : .07]); t += d }
+  sg.ch.forEach(([r, q], b) => {
+   const t0 = b * bar, root = r + tr, vs = (CHQ[q] || CHQ.M).map(x => root + 12 + x), bs = root - 12;
+   const add = (u, m, d, ins, v) => E.push([t0 + u, m, d, ins, v]);
+   if (sg.st === "joget") { add(0, bs, 2, "bass", .11); add(3, bs + 7, 2, "bass", .1); for (const u of [1, 2, 4, 5]) vs.forEach(m => add(u, m, .7, "petik", .028)); add(0, 0, 1, "rebana", .26); add(3, 0, 1, "rebana", .2); add(2, 0, 1, "tepuk", .12); add(5, 0, 1, "tepuk", .12) }
+   else if (sg.st === "asli") { add(0, bs, 7, "bass", .09); vs.forEach(m => add(0, m, 8, "pad", .022)); add(0, 0, 1, "rebana", .2); add(5, 0, 1, "rebana", .12); add(6, 0, 1, "rebana", .14); if (b % 4 === 0) add(0, root - 24, 8, "gong", .14) }
+   else if (sg.st === "keroncong") { add(0, bs, 2, "cello", .1); add(3, bs + 7, 1, "cello", .07); add(4, bs + 12, 2, "cello", .09); add(6, bs + 7, 1, "cello", .07); for (const u of [1, 3, 5, 7]) vs.forEach((m, j) => add(u, m + (u % 4 === 1 ? 0 : 12) * (j === 0), .5, "cak", .024)); for (const u of [2, 6]) vs.forEach(m => add(u, m - 12, .6, "cuk", .02)) }
+   else if (sg.st === "inang") { add(0, bs, 1.5, "bass", .11); add(2, bs + 7, 1.5, "bass", .09); vs.forEach(m => { add(1, m, .6, "petik", .026); add(3, m, .6, "petik", .026) }); add(0, 0, 1, "gendang", .24); add(1.5, 0, 1, "tepuk", .1); add(2, 0, 1, "gendang", .16); add(3, 0, 1, "tepuk", .12) }
+   else if (sg.st === "zapin") { add(0, bs, 2, "bass", .11); add(3, bs, 1, "bass", .08); add(6, bs + 7, 2, "bass", .09); vs.forEach(m => add(4, m, 1.5, "pad", .018)); for (const [u, v] of [[0, .26], [1, .13], [2, .13], [3, .2], [5, .13], [6, .22], [7, .13]]) add(u, 0, 1, u === 0 || u === 3 || u === 6 ? "marwas" : "tepuk", v) }
+   else { for (const u of [0, 2, 4, 6]) add(u, bs + (u === 4 ? 7 : u === 6 ? 5 : 0), 1.6, "bass", .1); for (const u of [2, 6]) vs.forEach(m => add(u, m, 1.2, "strum", .028)); add(0, 0, 1, "kick", .22); add(4, 0, 1, "kick", .2); add(2, 0, 1, "snare", .14); add(6, 0, 1, "snare", .14); for (let u = 0; u < 8; u++) add(u, 0, 1, "hat", .035) }
+  });
+  E.sort((a, b) => a[0] - b[0]);
+  return { E, L }
+ };
+ const mtf = m => 440 * Math.pow(2, (m - 69) / 12);
+ let NZ = null;
+ const noise = c => { if (NZ && NZ.c === c) return NZ.b; const n = c.sampleRate * .5 | 0, b = c.createBuffer(1, n, c.sampleRate), a = b.getChannelData(0); for (let i = 0; i < n; i++) a[i] = Math.random() * 2 - 1; NZ = { c, b }; return b };
+ const env = (g, t, v, at, dur) => { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(1e-4, t + dur) };
+ const osc = (c, d, f, t, dur, ty, v, at, filt, vib) => {
+  const o = c.createOscillator(), g = c.createGain(); o.type = ty; o.frequency.setValueAtTime(f, t);
+  let last = o;
+  if (filt) { const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(filt, t); lp.Q.value = .7; o.connect(lp); last = lp }
+  if (vib) { const lf = c.createOscillator(), lg = c.createGain(); lf.frequency.value = 5.2; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * vib, t + Math.min(dur, .35)); lf.connect(lg); lg.connect(o.frequency); lf.start(t); lf.stop(t + dur + .05) }
+  last.connect(g); g.connect(d); env(g, t, v, at, dur); o.start(t); o.stop(t + dur + .05); RD.notes++
+ };
+ const hit = (c, d, t, kind, v) => {
+  const nz = (hp, lp, dur, vv) => { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = noise(c); f.type = hp ? "highpass" : "lowpass"; f.frequency.value = hp || lp; s.connect(f); f.connect(g); g.connect(d); env(g, t, vv, .002, dur); s.start(t, Math.random() * .3); s.stop(t + dur + .05) };
+  const thump = (f0, f1, dur, vv) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .8); o.connect(g); g.connect(d); env(g, t, vv, .003, dur); o.start(t); o.stop(t + dur + .05) };
+  if (kind === "rebana") { thump(150, 70, .22, v); nz(1800, 0, .05, v * .35) }
+  else if (kind === "gendang") { thump(210, 110, .16, v); nz(2500, 0, .04, v * .3) }
+  else if (kind === "marwas") { thump(260, 140, .1, v); nz(3000, 0, .06, v * .5) }
+  else if (kind === "tepuk") nz(2200, 0, .05, v)
+  else if (kind === "kick") thump(120, 45, .2, v)
+  else if (kind === "snare") { nz(1200, 0, .14, v); thump(220, 160, .06, v * .4) }
+  else if (kind === "hat") nz(7000, 0, .03, v)
+  RD.notes++
+ };
+ const play = (c, d, t, ev, e, sp) => {
+  const [, m, n, ins, v] = ev, dur = n * e;
+  if (!m) { hit(c, d, t, ins, v); return }
+  const f = mtf(m);
+  switch (ins) {
+   case "biola": osc(c, d, f, t, dur * .98 + .08, "sawtooth", v, .05, 2400, .012); break;
+   case "seruling": osc(c, d, f, t, dur * .95 + .06, "sine", v * 1.25, .04, 0, .01); osc(c, d, f * 2, t, dur * .9, "triangle", v * .2, .05); break;
+   case "gambus": osc(c, d, f, t, Math.min(dur, .55) + .12, "sawtooth", v, .004, 1800); osc(c, d, f * 2, t, .18, "triangle", v * .3, .002); break;
+   case "gitar": osc(c, d, f, t, dur * .9 + .1, "square", v * .55, .006, 1500, .006); break;
+   case "bass": case "cello": osc(c, d, f, t, Math.min(dur, ins === "cello" ? .4 : 1.2), "triangle", v, .008); break;
+   case "pad": osc(c, d, f, t, dur, "sine", v, .25); break;
+   case "gong": osc(c, d, f, t, 3, "sine", v, .01); osc(c, d, f * 2.76, t, 1.6, "sine", v * .25, .01); break;
+   case "petik": case "cak": case "cuk": case "strum": osc(c, d, f, t + (ins === "strum" ? Math.random() * .02 : 0), Math.max(.12, dur), "triangle", v, .003, 2600); break;
+   default: osc(c, d, f, t, dur, "triangle", v, .01)
+  }
+ };
+ const SONGY = ["permintaan", "irama", "dendang", "malam", "kaset", "raya", "malamraya"];
+ const prog = () => { try { return S.rdKaset && S.t < S.rdKaset ? "kaset" : rdProg(S.rdSt || 0) } catch (e) { return "" } };
+ const want = () => { try { return RD.on && !!S && S.music !== false && !document.hidden && !!radioOn() && !(HF.intro && HF.intro.on) && !document.querySelector(".lt-title") } catch (e) { return false } };
+ let CUR = null;
+ const jingle = (c, d, t, e) => { [[72, 0], [76, 1], [79, 2], [84, 3], [79, 5]].forEach(([m, u]) => osc(c, d, mtf(m), t + u * e, e * 1.6, "triangle", .05, .005)); osc(c, d, mtf(48), t, e * 6, "sine", .05, .02) };
+ const tick = () => {
+  const c = SND.ctx, d = SND.mus; if (!c || !d || c.state !== "running") return false;
+  const pg = prog(), song = SONGY.includes(pg);
+  if (!song) {
+   /* talk programme: no tune, a short jingle now and then and the DJ's voice */
+   if (RD.next < c.currentTime) { jingle(c, d, c.currentTime + .05, .16); RD.next = c.currentTime + 14 + Math.random() * 8; try { const L = (RDDJ[pg] || RDDJ.irama); if (HF.snd && HF.snd.say) setTimeout(() => { try { HF.snd.say(L[Math.floor(Math.random() * L.length)], "DJ " + (RDST[S.rdSt || 0] || {}).n) } catch (e) { } }, 1300) } catch (e) { } }
+   RD.title = ""; RD.art = ""; CUR = null; return true
+  }
+  const title = rdSong(); if (!CUR || CUR.title !== title) { const p = plan(title), ev = evOf(p.sg, p.tr); CUR = { title, ...p, ...ev }; RD.step = 0; RD.next = c.currentTime + .1; RD.plays++; RD.title = title; RD.art = p.art }
+  const e = 60 / (CUR.sg.bpm * CUR.sp) / 2;
+  if (RD.next < c.currentTime - .5) { RD.next = c.currentTime + .05 }
+  while (RD.next < c.currentTime + .35) {
+   const u = RD.step % CUR.L, t = RD.next;
+   for (const ev of CUR.E) { if (ev[0] >= u && ev[0] < u + 1) play(c, d, t + (ev[0] - u) * e, ev, e) }
+   RD.step++; RD.next += e;
+   if (RD.step % CUR.L === 0) RD.next += e * 2   /* a breath before the tune comes round again */
+  }
+  return true
+ };
+ const m0 = musicTick;
+ musicTick = function () {
+  try { if (want()) { if (tick()) { if (SND.ctx) SND.next = SND.ctx.currentTime + .1; return } } else { CUR = null; RD.title = "" } } catch (e) { fail(e) }
+  return m0.apply(this, arguments)
+ };
+ /* ⏭ Lagu lain: the next title of the list (the station and programme stay) */
+ { const r0 = rdSong; rdSong = function () { const b = r0.apply(this, arguments); try { if (!RD.skip) return b; const L = typeof RDSONG !== "undefined" && RDSONG.includes(b) ? RDSONG : (typeof RDRAYA !== "undefined" && RDRAYA.includes(b)) ? RDRAYA : null; if (!L) return b; return L[(L.indexOf(b) + RD.skip) % L.length] } catch (e) { return b } } }
+ document.head.insertAdjacentHTML("beforeend", `<style>#rd90{width:268px!important}#rd90 .hfart{display:flex;align-items:center;gap:6px;margin-top:4px;font:700 10.5px system-ui;color:#f6ead0}#rd90 .hfart span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rd90 .hfart button{flex:none;border:1px solid #6a6a6e;background:#4a4a4e;color:#ffe066;border-radius:999px;font:800 10.5px system-ui;padding:3px 8px;cursor:pointer}</style>`);
+ setInterval(() => {
+  try {
+   const el = document.getElementById("rd90"); if (!el) return;
+   let a = el.querySelector(".hfart");
+   const on = RD.on && !!RD.title && S && S.music !== false;
+   if (!on) { if (a) a.remove(); return }
+   if (!a) { a = document.createElement("div"); a.className = "hfart"; a.innerHTML = `<span></span><button type="button" aria-label="Lagu lain">🎵 Lagu lain</button>`; el.appendChild(a); a.querySelector("button").onclick = ev => { ev.stopPropagation(); RD.skip = (RD.skip || 0) + 1; CUR = null; try { toast(`📻 Lagu seterusnya: “${rdSong()}”`) } catch (e) { } } }
+   const t = `🎤 ${RD.art}`; const sp = a.querySelector("span"); if (sp.textContent !== t) sp.textContent = t
+  } catch (e) { fail(e) }
+ }, 600);
+ HF.radio194.songs = SONGS.map(s => s.st);
+ HF.radio194.render = async (i, sec) => {   /* for tests: render ~sec seconds of song i offline, peak and rms */
+  const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; const sr = 22050, c = new OC(1, Math.round(sr * sec), sr), d = c.createGain(); d.connect(c.destination);
+  const sg = SONGS[i], { E } = evOf(sg, 0), e = 60 / sg.bpm / 2;
+  for (const ev of E) { const t = ev[0] * e; if (t < sec - .2) play(c, d, t, ev, e) }
+  const b = await c.startRendering(), a = b.getChannelData(0); let pk = 0, ss = 0; for (let k = 0; k < a.length; k++) { const v = Math.abs(a[k]); if (v > pk) pk = v; ss += v * v }
+  return { st: sg.st, peak: +pk.toFixed(3), rms: +Math.sqrt(ss / a.length).toFixed(4) }
+ };
 } catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
