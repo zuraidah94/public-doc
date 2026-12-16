@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf196", "16 Dis 2026", ["🖼️ Detik lucu kini bergambar: setiap satu daripada 14 kejadian kelakar ada lukisan cat air sendiri — Oyen dan cawan, nasi hangit, cicak jatuh, remote dalam peti sejuk dan lain-lain"]],
    ["hf195", "16 Dis 2026", ["😂 Detik lucu: sekali-sekala muncul kejadian kelakar di rumah — Oyen tolak cawan, nasi berkerak hangit, cicak jatuh atas kepala, remote TV dalam peti sejuk, gula tertukar garam dan banyak lagi", "👆 Pilih reaksi anda: setiap pilihan ada kesan kecil pada keseronokan, sosial atau perut keluarga", "📔 Setiap detik lucu disimpan dalam diari keluarga"]],
    ["hf194", "16 Dis 2026", ["📻 Radio Rumah Kita: bila radio kaset dihidupkan, kini ada lagu sebenar — enam lagu ciptaan sendiri dalam gaya joget, asli, keroncong, inang, zapin dan kugiran 60-an", "🎤 Bar radio menunjukkan penyanyi (rekaan) dan butang 🎵 Lagu lain", "🎙️ Waktu berita dan bual bicara: jingle radio dan suara juruhebah"]],
    ["hf193", "16 Dis 2026", ["⭐ Keluarga sedia: permainan baru kini boleh mula dengan empat keluarga siap — Keluarga Pak Long Hashim (tiga generasi), Pengantin baru Amir & Hana, Keluarga Cikgu Faridah dan Danial graduan baru", "📖 Setiap keluarga ada cerita, kemahiran, kerja, duit permulaan dan rumah yang sesuai. Nama dan rupa masih boleh diubah", "✏️ Mahu cipta sendiri? Butang bentuk keluarga masih ada di bawah"]],
@@ -60049,7 +60050,11 @@ try {
    map, build mode or a visit. Each one goes into the diary. Off: localStorage rkhf_lucu = "0". Test: RKHF.lucu195.show(id). ---------- */
 try {
  const HF = window.RKHF, fail = e => { HF.err++; try { console.warn("RKHF", e) } catch (e2) { } };
- const LU = HF.lucu195 = { on: true, n: 0, last: -999, day: -1, dayN: 0, shown: [] };
+ const LU = HF.lucu195 = { on: true, pic: true, n: 0, last: -999, day: -1, dayN: 0, shown: [] };
+ /* hf196 (owner 16 Dec: "Letak gambar untuk kisah lucu tadi dari hugging face"): each moment has its own painted picture,
+    img/lucu/<id>.webp (600×400, ~20 KB, text-to-image on Hugging Face, Z-Image-Turbo; img/lucu/SOURCES.md), loaded only when
+    that moment shows. Off: localStorage rkhf_lucupic = "0". */
+ try { LU.pic = localStorage.getItem("rkhf_lucupic") !== "0" } catch (e) { }
  try { LU.on = localStorage.getItem("rkhf_lucu") !== "0" } catch (e) { }
  const home = () => { try { return S.sims.filter(x => !x.away && !x.visitFrom && !isBaby(x) && (x.f === S.view || S.view === 0 || S.view === 1)) } catch (e) { return [] } };
  const kids = () => home().filter(x => x.stage === "child" || x.stage === "teen");
@@ -60081,6 +60086,8 @@ try {
 #hflucu{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 118px);transform:translate(-50%,-14px);opacity:0;transition:opacity .35s ease,transform .35s ease;z-index:75;width:min(360px,92vw);box-sizing:border-box;background:#fffaf0;border:2px solid #3b2a20;border-radius:16px 18px 15px 17px;box-shadow:3px 4px 0 rgba(59,42,32,.3);padding:10px 12px;font:600 13px/1.4 system-ui;color:#2e2418}
 #hflucu.on{opacity:1;transform:translate(-50%,0)}
 #hflucu .hd{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+#hflucu .pic{display:block;width:100%;height:128px;object-fit:cover;object-position:50% 40%;border-radius:12px;margin:2px 0 8px;background:#efe4cf;border:1px solid #e3d5bd}
+@media (max-height:700px){#hflucu .pic{height:96px}}
 #hflucu .hd b{font:800 11px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#a0522d;flex:1}
 #hflucu .hd i{font-style:normal;font-size:26px;line-height:1}
 #hflucu .hd button{border:0;background:none;font-size:16px;cursor:pointer;color:#7a6a5a}
@@ -60110,7 +60117,7 @@ try {
    if (!el) { el = document.createElement("div"); el.id = "hflucu"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); el.hidden = true; document.body.appendChild(el);
     el.addEventListener("click", ev => { const t = ev.target; if (!t || !t.closest) return; const b = t.closest("[data-lu]"); if (b) { ev.stopPropagation(); answer(+b.dataset.lu) } else if (t.closest("[data-lux]")) { ev.stopPropagation(); answer(null) } }) }
    cur = c; LU.n++; LU.shown.push(id); if (LU.shown.length > 20) LU.shown.shift();
-   el.innerHTML = `<div class="hd"><i>${c.e}</i><b>😂 Detik lucu</b><button type="button" data-lux="1" aria-label="Tutup">✕</button></div><div>${esc(c.t)}</div><div class="ac">${c.a.map((a, i) => `<button type="button" data-lu="${i}">${esc(a[0])}</button>`).join("")}</div><p class="rs" hidden></p><div class="bar"><u></u></div>`;
+   el.innerHTML = `<div class="hd"><i>${c.e}</i><b>😂 Detik lucu</b><button type="button" data-lux="1" aria-label="Tutup">✕</button></div>${LU.pic ? `<img class="pic" src="img/lucu/${id}.webp?v=hf196" alt="" onerror="this.remove()">` : ""}<div>${esc(c.t)}</div><div class="ac">${c.a.map((a, i) => `<button type="button" data-lu="${i}">${esc(a[0])}</button>`).join("")}</div><p class="rs" hidden></p><div class="bar"><u></u></div>`;
    el.hidden = false; void el.offsetWidth; el.classList.add("on");
    requestAnimationFrame(() => { try { const u = el.querySelector(".bar u"); if (u) u.style.width = "0%" } catch (e) { } });
    clearTimeout(T); T = setTimeout(() => answer(null), 12000);
