@@ -1,5 +1,5 @@
 # Rumah Kita — Edisi Lukisan Tangan (HF)
 
-Permainan keluarga Malaysia bergaya Sims, lukisan tangan, dalam pelayar. Versi semasa: hf196.
+Permainan keluarga Malaysia bergaya Sims, lukisan tangan, dalam pelayar. Versi semasa: hf197.
 
 Mekanik Pixel Plays dibawa dengan kredit MIT kepada Amir Mushich.

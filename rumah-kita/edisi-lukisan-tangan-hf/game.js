@@ -10983,7 +10983,7 @@ window.__rk={_ev:s=>eval(s),openGuide,GUIDE,bsStep,bsCand,movedKinFix,storyParen
   if (krOK(o.type)) { delete o.rot; if (n) o.kr = DIRS[(DIRS.indexOf(krDef(o.type)) + n) % 4]; else delete o.kr }
   else { delete o.kr; if (n) o.rot = 1; else delete o.rot }
  }
- HF.applyTurn = applyTurn; HF.turnOf = turnOf;
+ HF.applyTurn = applyTurn; HF.turnOf = turnOf; HF.turnsOf = turns; HF.DIRS = DIRS;
  function turnPlacing() { if (!placing) return; placing.hfTurn = ((placing.hfTurn || 0) + 1) % turns(placing.type); showRotBtn(); redrawNow() }
  function showRotBtn() {
   const pb = $("#placebar"); if (!pb || pb.hidden || !placing) return;
@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf197", "16 Dis 2026", ["🛋️ Letak mudah di telefon: pilih perabot, ketik lantai untuk lihat dulu (ada gelang emas), seret dengan jari untuk alih, kemudian ✅ Letak", "↻ Pusing dan 🧲 Rapat dinding kini butang besar terapung di sebelah perabot — Rapat dinding letak perabot di tepi dinding terdekat dan hadap ke dalam bilik"]],
    ["hf196", "16 Dis 2026", ["🖼️ Detik lucu kini bergambar: setiap satu daripada 14 kejadian kelakar ada lukisan cat air sendiri — Oyen dan cawan, nasi hangit, cicak jatuh, remote dalam peti sejuk dan lain-lain"]],
    ["hf195", "16 Dis 2026", ["😂 Detik lucu: sekali-sekala muncul kejadian kelakar di rumah — Oyen tolak cawan, nasi berkerak hangit, cicak jatuh atas kepala, remote TV dalam peti sejuk, gula tertukar garam dan banyak lagi", "👆 Pilih reaksi anda: setiap pilihan ada kesan kecil pada keseronokan, sosial atau perut keluarga", "📔 Setiap detik lucu disimpan dalam diari keluarga"]],
    ["hf194", "16 Dis 2026", ["📻 Radio Rumah Kita: bila radio kaset dihidupkan, kini ada lagu sebenar — enam lagu ciptaan sendiri dalam gaya joget, asli, keroncong, inang, zapin dan kugiran 60-an", "🎤 Bar radio menunjukkan penyanyi (rekaan) dan butang 🎵 Lagu lain", "🎙️ Waktu berita dan bual bicara: jingle radio dan suara juruhebah"]],
@@ -60141,6 +60142,153 @@ try {
  setInterval(() => { try { if (cur && busy() && !(S && S.speed === 0)) answer(null) } catch (e) { fail(e) } }, 1000);
  LU.show = show; LU.ids = M.map(m => m[0]); LU.answer = answer; LU.busy = busy; LU.roll = roll;
  try { CHEATS.lucu = ["😂 Tunjuk satu detik lucu sekarang", () => { const C = M.filter(m => { try { return m[1](hourF() | 0) } catch (e) { return false } }); show((C.length ? rp(C) : M[3])[0]) }] } catch (e) { }
+} catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
+/* ---------- §1000. Letak mudah: easier furniture placing on a phone (hf197, owner 16 Dec, choice 1 of idea 5: "bigger handles, snap
+   to the wall and an easier rotate on the phone"). Before, with a piece chosen from the catalogue, the first tap on the floor put it
+   down at once (no look first), ↻ Pusing sat small in the bar under the house, and there was no way to stand a piece against a wall.
+   Now, on a touch screen, in Bina with a piece held (new or Alih):
+    - the first tap shows it there, see-through, with a gold ring under it and a big floating bar beside it:
+      ✅ Letak · ↻ Pusing · 🧲 Rapat dinding · ✕ Batal (46 px buttons);
+    - drag the piece (start the drag on it or next to it) with one finger to try other tiles; the bar follows;
+    - tap the same tile again, or ✅ Letak, to put it down (the game's own placing: placeOk still decides, the money as before);
+    - 🧲 Rapat dinding moves it to the nearest free tile against a wall (the house's edge or a built wall) and turns a piece that
+      can face four ways to look into the room.
+   The mouse is unchanged (hover shows the piece; click places). Off: localStorage rkhf_letak = "0". RKHF.letak197 for tests. ---------- */
+try {
+ const HF = window.RKHF, fail = e => { HF.err++; try { console.warn("RKHF", e) } catch (e2) { } };
+ const LT = HF.letak197 = { on: true, g: null, ptr: "", drag: null, placed: 0, snaps: 0 };
+ try { LT.on = localStorage.getItem("rkhf_letak") !== "0" } catch (e) { }
+ const coarse = () => { try { return LT.ptr === "touch" || LT.ptr === "pen" || (!LT.ptr && matchMedia("(pointer:coarse)").matches) } catch (e) { return false } };
+ const active = () => { try { return LT.on && typeof mode !== "undefined" && mode === "buy" && tool === "furniture" && !!placing && placing.type !== "stairs" && !!ITEMS[placing.type] && coarse() } catch (e) { return false } };
+ const rel = (x, y) => { const r = cv.getBoundingClientRect(); return [x - r.left, y - r.top] };
+ const scr = (i, j) => { const x = i + .5, y = j + .5, a = x - y, b = x + y; return [OX + a * TW / 2, OY + b * TH / 2] };
+ addEventListener("pointerdown", e => { LT.ptr = e.pointerType || "" }, { capture: true, passive: true });
+ /* the game's place, on the tile chosen here */
+ let force = null;
+ { const st = screenToTile; screenToTile = function () { if (force) return force.slice(); return st.apply(this, arguments) } }
+ const place = () => {
+  try {
+   if (!LT.g || !placing) return false;
+   const t = LT.g; force = t; let r; const before = S.objs.length, mv = placing.moveId;
+   try { r = buildClick(0, 0) } finally { force = null }
+   if (!placing || placing.moveId !== mv || S.objs.length !== before) { LT.placed++; LT.g = null; try { sfx("tap") } catch (e) { } }
+   bar(); try { redrawNow() } catch (e) { }
+   return true
+  } catch (e) { fail(e); force = null; return false }
+ };
+ const T = () => { try { return HF.turnsOf ? HF.turnsOf(placing.type) : 2 } catch (e) { return 2 } };
+ const turn = () => { try { if (!placing) return; placing.hfTurn = ((placing.hfTurn || 0) + 1) % T(); const rb = $("#hfrot"); if (rb) rb.textContent = `↻ Pusing ${placing.hfTurn + 1}/${T()}`; bar(); redrawNow() } catch (e) { fail(e) } };
+ /* the nearest free tile against a wall, and which way a four-way piece then looks (into the room) */
+ const snap = () => {
+  try {
+   if (!placing) return false;
+   const f = S.view, ws = wallSet(f), g = LT.g || [Math.floor(N / 2), Math.floor(N / 2)];
+   let best = null, bd = 1e9;
+   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    let side = null;
+    if (j === 0 || wallBetween(ws, i, j, i, j - 1)) side = "y+";
+    else if (i === 0 || wallBetween(ws, i, j, i - 1, j)) side = "x+";
+    else if (j === N - 1 || wallBetween(ws, i, j, i, j + 1)) side = "y-";
+    else if (i === N - 1 || wallBetween(ws, i, j, i + 1, j)) side = "x-";
+    if (!side) continue;
+    let ok = false; try { ok = placeOk(i, j) === true } catch (e) { }
+    if (!ok) continue;
+    const d = Math.hypot(i - g[0], j - g[1]); if (d < bd) { bd = d; best = [i, j, side] }
+   }
+   if (!best) { toast("🧲 Tiada petak kosong di tepi dinding. Cuba alih perabot lain dahulu."); return false }
+   LT.g = [best[0], best[1]]; hover = LT.g.slice(); LT.snaps++;
+   if (T() === 4 && HF.DIRS && HF.krDef) { const D = HF.DIRS, d0 = D.indexOf(HF.krDef(placing.type)), want = D.indexOf(best[2]); if (d0 >= 0 && want >= 0) placing.hfTurn = ((want - d0) % 4 + 4) % 4; const rb = $("#hfrot"); if (rb) rb.textContent = `↻ Pusing ${placing.hfTurn + 1}/${T()}` }
+   try { navigator.vibrate && navigator.vibrate(10) } catch (e) { }
+   bar(); redrawNow(); return true
+  } catch (e) { fail(e); return false }
+ };
+ const cancel = () => { try { LT.g = null; setPlacing(null); try { renderBuy() } catch (e) { } bar(); redrawNow() } catch (e) { fail(e) } };
+ document.head.insertAdjacentHTML("beforeend", `<style>
+#hfletak{position:fixed;z-index:65;display:flex;gap:6px;padding:6px;background:rgba(43,30,20,.94);border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.35);transform:translate(-50%,-100%);touch-action:manipulation}
+#hfletak[hidden]{display:none}
+#hfletak button{min-width:46px;min-height:46px;border:0;border-radius:14px;background:#fbf5e8;color:#2b1e14;font:800 12px/1.1 system-ui;padding:4px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#hfletak button b{font-size:18px;line-height:1}
+#hfletak button.ok{background:#2f9a5c;color:#fff}
+#hfletak button.ok[disabled]{background:#9aa39c}
+#hfletak .tip{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;background:rgba(43,30,20,.85);color:#fff6dc;font:700 11px system-ui;padding:3px 8px;border-radius:999px;pointer-events:none}
+</style>`);
+ let el = null;
+ const bar = () => {
+  try {
+   const on = active() && !!LT.g;
+   if (!on) { if (el) el.hidden = true; return }
+   if (!el) {
+    el = document.createElement("div"); el.id = "hfletak"; el.setAttribute("role", "toolbar"); el.setAttribute("aria-label", "Letak perabot");
+    el.innerHTML = `<button type="button" class="ok" data-lt="ok"><b>✅</b>Letak</button><button type="button" data-lt="rot"><b>↻</b><span>Pusing</span></button><button type="button" data-lt="snap"><b>🧲</b>Dinding</button><button type="button" data-lt="x"><b>✕</b>Batal</button><span class="tip"></span>`;
+    document.body.appendChild(el);
+    el.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-lt]"); if (!b) return; ev.stopPropagation(); ev.preventDefault(); const k = b.dataset.lt; if (k === "ok") place(); else if (k === "rot") turn(); else if (k === "snap") snap(); else cancel() });
+   }
+   let ok = false, why = ""; try { const r = placeOk(LT.g[0], LT.g[1]); ok = r === true; why = ok ? "" : String(r) } catch (e) { }
+   const okb = el.querySelector('[data-lt="ok"]'); okb.disabled = !ok;
+   const rb = el.querySelector('[data-lt="rot"]'); rb.hidden = T() < 2; rb.querySelector("span").textContent = `Pusing ${(placing.hfTurn || 0) + 1}/${T()}`;
+   el.querySelector(".tip").textContent = ok ? "Seret untuk alih · ketik lagi untuk letak" : why;
+   const r = cv.getBoundingClientRect(), [x, y] = scr(LT.g[0], LT.g[1]), wr = (typeof wrapEl === "function" && wrapEl() || cv).getBoundingClientRect();
+   let px = r.left + x, py = r.top + y - TW * 1.15;
+   el.hidden = false; const w = el.offsetWidth || 250, h = el.offsetHeight || 60;
+   px = Math.max(wr.left + w / 2 + 4, Math.min(wr.right - w / 2 - 4, px, innerWidth - w / 2 - 4)); px = Math.max(w / 2 + 4, px);
+   if (py - h < Math.max(wr.top, 0) + 4) py = r.top + y + TW * .9 + h;   /* no room above: under the piece */
+   py = Math.min(py, Math.min(wr.bottom, innerHeight) - 30);
+   el.style.left = px + "px"; el.style.top = py + "px"; el.hidden = false
+  } catch (e) { fail(e) }
+ };
+ /* keep the ghost on the chosen tile, and draw the gold ring (the handle) under it */
+ HOUSEX.unshift(() => { try { if (active() && LT.g) hover = LT.g.slice() } catch (e) { } });
+ HOUSEX.push((ents, V, ts) => {
+  try {
+   if (!active() || !LT.g) return;
+   const [i, j] = LT.g;
+   ents.push({ d: i + j + 1.01, f: () => { const [x, y] = scr(i, j), pu = .5 + .5 * Math.sin(ts / 260); ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = `rgba(243,190,60,${.65 + .35 * pu})`; ctx.fillStyle = "rgba(243,210,122,.18)"; ctx.beginPath(); ctx.ellipse(x, y, TW * (.62 + .05 * pu), TH * (.62 + .05 * pu), 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore() } })
+  } catch (e) { fail(e) }
+ });
+ /* the first tap shows the piece; a tap on the same tile (or ✅) places it. Section 92 puts a held piece down on the finger's
+    pointerup (a finger resting a moment makes no click on some phones), so the tap is read here, on pointerup, before it: its own
+    step is told the finger did not start with a piece held (lp.pl0), and the click that follows is eaten */
+ cv.addEventListener("pointerup", e => {
+  try {
+   if (!e.isTrusted || !active() || !(e.pointerType === "touch" || e.pointerType === "pen") || !e.isPrimary) return;
+   const TB = HF.tbina; if (TB && TB.lp) TB.lp.pl0 = false;
+   if (LT.drag && LT.drag.on) return;   /* the end of a drag of the piece: it stays where it is shown */
+   if (TB && !TB.lp) return;            /* the finger moved (a scroll) */
+   const t = screenToTile(...rel(e.clientX, e.clientY)); if (t[0] < 0 || t[1] < 0 || t[0] >= N || t[1] >= N) return;
+   HF.noClick = performance.now();
+   if (LT.g && LT.g[0] === t[0] && LT.g[1] === t[1]) { place(); return }
+   LT.g = t; hover = t.slice(); bar(); redrawNow()
+  } catch (er) { fail(er) }
+ }, true);
+ cv.addEventListener("click", e => { try { if (e.isTrusted && active() && LT.g && !force) { e.stopImmediatePropagation(); e.preventDefault() } } catch (er) { } }, true);
+ /* one finger on (or next to) the piece moves it; elsewhere the house scrolls as before */
+ cv.addEventListener("touchstart", e => {
+  try {
+   if (!active() || !LT.g || e.touches.length !== 1) { LT.drag = null; return }
+   const t0 = e.touches[0], [mx, my] = rel(t0.clientX, t0.clientY), [x, y] = scr(LT.g[0], LT.g[1]);
+   if (Math.hypot(mx - x, (my - y) * 1.6) > TW * 1.25) { LT.drag = null; return }
+   LT.drag = { x: t0.clientX, y: t0.clientY, on: false }
+  } catch (er) { fail(er) }
+ }, { passive: true, capture: true });
+ cv.addEventListener("touchmove", e => {
+  const d = LT.drag; if (!d) return;
+  try {
+   const t0 = e.touches[0]; if (!d.on && Math.hypot(t0.clientX - d.x, t0.clientY - d.y) > 6) d.on = true;
+   if (!d.on) return;
+   e.preventDefault(); e.stopPropagation();
+   const t = screenToTile(...rel(t0.clientX, t0.clientY));
+   if (t[0] >= 0 && t[1] >= 0 && t[0] < N && t[1] < N && (t[0] !== LT.g[0] || t[1] !== LT.g[1])) { LT.g = t; hover = t.slice(); bar() }
+  } catch (er) { fail(er) }
+ }, { passive: false, capture: true });
+ const tEnd = e => { const d = LT.drag; LT.drag = null; if (d && d.on) { HF.noClick = performance.now(); if (e.cancelable) e.preventDefault(); bar() } };
+ cv.addEventListener("touchend", tEnd, { passive: false, capture: true });
+ cv.addEventListener("touchcancel", tEnd, { passive: false, capture: true });
+ /* a new piece or the end of placing: the old preview goes */
+ { const sp = setPlacing; setPlacing = function (p) { const r = sp.apply(this, arguments); try { if (!p) LT.g = null; else if (!p.moveId || !LT.g) LT.g = null; bar() } catch (e) { fail(e) } return r } }
+ setInterval(() => { try { if (el && !el.hidden && !active()) el.hidden = true; else if (active() && LT.g) bar() } catch (e) { } }, 300);
+ addEventListener("scroll", () => { try { if (LT.g) bar() } catch (e) { } }, true);
+ LT.place = place; LT.snap = snap; LT.turn = turn; LT.cancel = cancel; LT.bar = bar;
+ try { const gb = GUIDE.find(g2 => g2[0] === "bina"); if (gb) gb[4].push("<b>Letak mudah (telefon):</b> pilih perabot, ketik lantai untuk lihat dulu, seret untuk alih, kemudian ✅ Letak. ↻ Pusing dan 🧲 Rapat dinding ada di bar terapung.") } catch (e) { }
 } catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
