@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf198", "16 Dis 2026", ["🏆 Cabaran keluarga di tab Matlamat: pilih 🪙 Dari Bawah, 🌳 Lima Generasi atau 🌙 Raya dalam 7 Hari", "📋 Setiap cabaran ada 4 langkah, bar kemajuan dan lencana di hujungnya", "🌙 Raya dalam 7 Hari: kemas rumah, buat 3 balang kuih raya, letak 3 hiasan baharu dan makan bersama sebelum pagi Raya"]],
    ["hf197", "16 Dis 2026", ["🛋️ Letak mudah di telefon: pilih perabot, ketik lantai untuk lihat dulu (ada gelang emas), seret dengan jari untuk alih, kemudian ✅ Letak", "↻ Pusing dan 🧲 Rapat dinding kini butang besar terapung di sebelah perabot — Rapat dinding letak perabot di tepi dinding terdekat dan hadap ke dalam bilik"]],
    ["hf196", "16 Dis 2026", ["🖼️ Detik lucu kini bergambar: setiap satu daripada 14 kejadian kelakar ada lukisan cat air sendiri — Oyen dan cawan, nasi hangit, cicak jatuh, remote dalam peti sejuk dan lain-lain"]],
    ["hf195", "16 Dis 2026", ["😂 Detik lucu: sekali-sekala muncul kejadian kelakar di rumah — Oyen tolak cawan, nasi berkerak hangit, cicak jatuh atas kepala, remote TV dalam peti sejuk, gula tertukar garam dan banyak lagi", "👆 Pilih reaksi anda: setiap pilihan ada kesan kecil pada keseronokan, sosial atau perut keluarga", "📔 Setiap detik lucu disimpan dalam diari keluarga"]],
@@ -60290,5 +60291,170 @@ try {
  LT.place = place; LT.snap = snap; LT.turn = turn; LT.cancel = cancel; LT.bar = bar;
  try { const gb = GUIDE.find(g2 => g2[0] === "bina"); if (gb) gb[4].push("<b>Letak mudah (telefon):</b> pilih perabot, ketik lantai untuk lihat dulu, seret untuk alih, kemudian ✅ Letak. ↻ Pusing dan 🧲 Rapat dinding ada di bar terapung.") } catch (e) { }
 } catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
+/* ---------- §1010. Cabaran keluarga: three challenge modes the player picks (hf198, owner 16 Dec, idea 6: "all challenge can
+   choose"). A card at the top of the Matlamat tab offers three challenges, one at a time, each with four steps, a progress bar
+   and a badge at the end:
+    - 🪙 Dari Bawah: the money goes to RM 300 and the house is emptied but for beds, toilet, shower and the stairs (asked twice
+      first); then a basic kitchen, RM 3,000 saved, RM 8,000 of furniture and one promotion at work → 🏆 badge.
+    - 🌳 Lima Generasi: from the eldest in the house (and spouse): anak, cucu, cicit, piut → 🏆 badge and RM 5,000 harta pusaka.
+    - 🌙 Raya dalam 7 Hari: within 7 game days: 🧹 kemas rumah, 🍪 3 balang kuih raya (the 🍪 menu shows for the challenge
+      too), 🏮 3 hiasan baharu, 🍛 makan bersama; on the 7th morning the Raya card (badge and RM 300 duit raya when all four
+      are done; otherwise a try-again).
+   A step done: chime, toast and diary. Stop any time (asked twice). Badges stay. Off: localStorage rkhf_cabaran = "0".
+   RKHF.cabaran198 for tests. ---------- */
+try {
+ const HF = window.RKHF, fail = e => { HF.err++; try { console.warn("RKHF §1010", e) } catch (e2) { } };
+ const CB = HF.cabaran198 = { on: true, ask: null };
+ try { CB.on = localStorage.getItem("rkhf_cabaran") !== "0" } catch (e) { }
+ const st = () => { if (!S.hfCab) S.hfCab = { cur: null, badges: [] }; if (!S.hfCab.badges) S.hfCab.badges = []; return S.hfCab };
+ const rm = n => "RM " + Math.round(n).toLocaleString("en-US");
+ const home = () => (S.sims || []).filter(x => x && !x.visitFrom && !isBaby(x));
+ const val = () => { let v = 0; for (const o of S.objs || []) { const it = ITEMS[o.type]; if (it && it.price) v += it.price } return v };
+ const has = ts => (S.objs || []).some(o => ts.includes(o.type));
+ /* generations from the founders: 1 = the founder pair, 2 = anak, 3 = cucu, 4 = cicit, 5 = piut */
+ const gens = c => {
+  const F = new Set(c.fd || []), memo = new Map(), A = (() => { try { return allSimsEverywhere() } catch (e) { return S.sims } })();
+  const live = new Map(A.map(x => [x.id, x])), P = S.people || {};
+  const par = id => { const x = live.get(id); return (x && x.parents) || (P[id] && P[id].parents) || [] };
+  const nm = id => { const x = live.get(id); return (x && x.name) || (P[id] && P[id].name) || "?" };
+  const dep = (id, seen) => { if (F.has(id)) return 1; if (memo.has(id)) return memo.get(id); if (seen.has(id)) return 0; seen.add(id); let b = 0; for (const p of par(id).slice(0, 2)) { const d = dep(p, seen); if (d > 0) b = Math.max(b, d + 1) } memo.set(id, b); return b };
+  const ids = new Set([...live.keys(), ...Object.keys(P).map(Number)]); const first = {};
+  for (const id of ids) { const d = dep(id, new Set()); if (d >= 2 && !first[d]) first[d] = nm(id) }
+  return first
+ };
+ const C = {
+  bawah: { e: "🪙", nm: "Dari Bawah", tag: "Mula dengan RM 300 dan rumah hampir kosong, kemudian bina hidup sendiri.", badge: "Dari Bawah ke Atas",
+   warn: "Duit jadi RM 300 dan semua perabot hilang kecuali katil, tandas, pancuran dan tangga. Perabot tidak dibayar balik.",
+   steps: [["🍳", "Dapur asas", "Ada peti sejuk dan meja makan", c => has(["fridge", "luxfridge"]) && has(["dining", "mejalipat"])],
+    ["💰", "Simpanan RM 3,000", "Kumpul duit sampai RM 3,000", c => S.money >= 3000],
+    ["🛋️", "Rumah selesa", "Nilai perabot RM 8,000", c => val() >= 8000],
+    ["💼", "Naik pangkat", "Seorang ahli keluarga naik pangkat di tempat kerja", c => home().some(x => x.job && c.lv && x.id in c.lv && (x.job.level || 0) > c.lv[x.id])]],
+   prog: c => [`Duit ${rm(S.money)}`, `Perabot ${rm(val())}`] },
+  generasi: { e: "🌳", nm: "Lima Generasi", tag: "Teruskan satu keluarga hingga lima generasi: anak, cucu, cicit dan piut.", badge: "Lima Generasi",
+   steps: [["👶", "Anak", "Generasi ke-2 lahir", c => !!gens(c)[2]], ["🧒", "Cucu", "Generasi ke-3 lahir", c => !!gens(c)[3]],
+    ["👧", "Cicit", "Generasi ke-4 lahir", c => !!gens(c)[4]], ["🍼", "Piut", "Generasi ke-5 lahir", c => !!gens(c)[5]]],
+   prog: c => { const g = gens(c), out = [`Pengasas: ${c.fdN || "?"}`]; for (let d = 2; d <= 5; d++) if (g[d]) out.push(`Gen ${d}: ${g[d]}`); return out } },
+  raya: { e: "🌙", nm: "Raya dalam 7 Hari", tag: "Raya tiba dalam 7 hari. Siapkan rumah sebelum pagi Raya.", badge: "Raya Sempurna",
+   steps: [["🧹", "Rumah bersih", "Seorang ahli keluarga kemas rumah", c => !!c.kemas],
+    ["🍪", "Kuih raya", "Buat 3 balang kuih raya", c => (c.kuih || 0) >= 3],
+    ["🏮", "Hias rumah", "Letak 3 hiasan baharu", c => (S.objs || []).filter(o => o.id >= c.id0 && ITEMS[o.type] && ITEMS[o.type].decor > 0).length >= 3],
+    ["🍛", "Makan bersama", "Sekeluarga makan pada masa yang sama", c => !!c.makan]],
+   prog: c => { const left = Math.max(0, c.d0 + 7 - dayIdx()); return [left ? `Raya dalam ${left} hari` : "Pagi Raya tiba!", `Kuih ${Math.min(3, c.kuih || 0)}/3 balang`] } }
+ };
+ const doneN = c => (c.done || []).filter(Boolean).length;
+ /* starting */
+ const start = id => {
+  try {
+   const s = st(); if (s.cur || !C[id] || S.visiting) return false;
+   const c = { id, d0: dayIdx(), t0: S.t, done: [0, 0, 0, 0] };
+   if (id === "bawah") {
+    for (const sm of S.sims) { try { cancelCur(sm) } catch (e) { } sm.queue = []; sm.path = [] }
+    const keep = new Set(["bed", "kidbed", "crib", "toilet", "shower", "bathtub", "stairs"]);
+    S.objs = (S.objs || []).filter(o => !ITEMS[o.type] || keep.has(o.type) || (ITEMS[o.type].acts || []).includes("sleep")).map(o => { if (ITEMS[o.type] && !keep.has(o.type) && ITEMS.bed) o.type = "bed"; return o });
+    S.money = 300; c.lv = {}; for (const x of home()) c.lv[x.id] = x.job ? x.job.level || 0 : -1;
+   }
+   if (id === "generasi") { const H = home(); const g0 = Math.min(...H.map(x => x.gen || 1)); const f = H.find(x => (x.gen || 1) === g0 && x.id === (act() || {}).id) || H.find(x => (x.gen || 1) === g0) || H[0]; c.fd = [f.id].concat(f.partner ? [f.partner] : []); c.fdN = f.name }
+   if (id === "raya") { c.id0 = S.nextId || 0; c.kuih = 0 }
+   s.cur = c;
+   try { diary(`${C[id].e} Cabaran bermula: ${C[id].nm}. ${C[id].tag}`) } catch (e) { }
+   try { toast(`${C[id].e} Cabaran ${C[id].nm} bermula! Lihat langkah di tab Matlamat.`) } catch (e) { }
+   try { sfx("promo") } catch (e) { }
+   try { redrawNow() } catch (e) { } try { renderAll() } catch (e) { }
+   check(); return true
+  } catch (e) { fail(e); return false }
+ };
+ const stop = () => { const s = st(); if (!s.cur) return; try { diary(`${C[s.cur.id].e} Cabaran ${C[s.cur.id].nm} dihentikan.`) } catch (e) { } s.cur = null; CB.ask = null; draw() };
+ /* the end */
+ const win = (c, ok) => {
+  const s = st(), K = C[c.id], days = dayIdx() - c.d0 + 1;
+  if (ok) {
+   s.badges.push({ id: c.id, d: dayIdx(), days });
+   if (c.id === "generasi") S.money += 5000;
+   if (c.id === "raya") { S.money += 300; for (const x of home()) try { x.needs.fun = clamp(x.needs.fun + 20, 0, 100); x.needs.social = clamp(x.needs.social + 20, 0, 100) } catch (e) { } }
+   try { diary(`🏆 ${K.nm} selesai dalam ${days} hari! Lencana "${K.badge}".`) } catch (e) { }
+  } else try { diary(`${K.e} ${K.nm}: ${doneN(c)}/4 langkah siap. Cuba lagi lain kali.`) } catch (e) { }
+  s.cur = null; pop(c, ok, days)
+ };
+ const POPT = { bawah: ["🏆", "Dari bawah ke atas!", d => `Dari RM 300 dan rumah kosong, keluarga ini kini selesa. Siap dalam ${d} hari.`],
+  generasi: ["🌳", "Lima generasi!", d => "Dari pengasas hingga piut, nama keluarga terus hidup. Harta pusaka RM 5,000 untuk keluarga."],
+  raya: ["🌙", "Selamat Hari Raya!", d => "Rumah bersih, kuih penuh balang, hiasan berkelip dan semua makan bersama. Maaf zahir dan batin! Duit raya RM 300."] };
+ const pop = (c, ok, days) => {
+  try {
+   let el = $("#hfcabwin"); if (!el) { document.body.insertAdjacentHTML("beforeend", `<div id="hfcabwin" role="dialog" aria-modal="true" hidden></div>`); el = $("#hfcabwin") }
+   const K = C[c.id], P = POPT[c.id];
+   el.innerHTML = ok ? `<div class="bx"><div class="big">${P[0]}</div><b>${esc(P[1])}</b><p>${esc(P[2](days))}</p><div class="md">🏅 Lencana: ${esc(K.badge)}</div><button type="button" data-cbw="1">Alhamdulillah!</button></div>`
+    : `<div class="bx"><div class="big">${K.e}</div><b>${c.id === "raya" ? "Raya sudah tiba" : esc(K.nm)}</b><p>${doneN(c)} daripada 4 langkah siap. Raya tetap meriah, dan cabaran ini boleh dicuba lagi di tab Matlamat.</p><button type="button" data-cbw="1">OK</button></div>`;
+   el.hidden = false; el.querySelector("[data-cbw]").onclick = () => { el.hidden = true; draw() };
+   try { sfx(ok ? "promo" : "tap") } catch (e) { }
+  } catch (e) { fail(e) }
+ };
+ /* checking, every 1.5 s */
+ const check = () => {
+  try {
+   if (!CB.on || typeof S === "undefined" || !S || !S.hfCab || !S.hfCab.cur) return;
+   const c = S.hfCab.cur, K = C[c.id]; if (!K) { S.hfCab.cur = null; return }
+   if (c.id === "raya" && !c.makan) { const H = home(), n = H.filter(x => x.cur && x.cur.act === "makan").length; if (H.length && n >= Math.min(3, H.length)) c.makan = 1 }
+   let ch = false;
+   K.steps.forEach((sp, i) => { if (c.done[i]) return; let ok = false; try { ok = sp[3](c) } catch (e) { } if (ok) { c.done[i] = dayIdx() + 1; ch = true; try { toast(`${sp[0]} Cabaran ${K.nm}: ${sp[1]} siap! (${doneN(c)}/4)`); diary(`${sp[0]} ${K.nm}: ${sp[1]} siap.`); sfx("coin") } catch (e) { } } });
+   if (c.id === "raya") { if (dayIdx() >= c.d0 + 7 && hourF() >= 7) { win(c, doneN(c) === 4); ch = true } }
+   else if (doneN(c) === 4) { win(c, true); ch = true }
+   if (ch) draw()
+  } catch (e) { fail(e) }
+ };
+ setInterval(check, 1500);
+ /* kemas rumah and kuih raya, counted when they finish */
+ { const t0 = toast; toast = function (m) { try { const c = S.hfCab && S.hfCab.cur; if (c && c.id === "raya" && /^🧹 .+ kemas rumah\./.test(String(m))) c.kemas = 1 } catch (e) { } return t0.apply(this, arguments) } }
+ { const k0 = kuihDone; kuihDone = function () { const b = S.kuihRaya || 0; const r = k0.apply(this, arguments); try { const c = S.hfCab && S.hfCab.cur; if (c && c.id === "raya") c.kuih = (c.kuih || 0) + Math.max(0, (S.kuihRaya || 0) - b) } catch (e) { fail(e) } return r } }
+ SELFX.push((me, it) => { try { const c = S.hfCab && S.hfCab.cur; if (!c || c.id !== "raya" || !me || isBaby(me) || !TA.includes(me.stage) || nextRaya(dayIdx()) <= 7) return; it.push({ label: "🍪 Buat kuih raya (Cabaran Raya)", sub: `${c.kuih || 0}/3 balang`, fn: () => enqueue(me, { type: "self", act: "kuihraya" }) }) } catch (e) { fail(e) } });
+ /* the card in the Matlamat tab */
+ document.head.insertAdjacentHTML("beforeend", `<style>
+.hfcab{background:#fffaf0;border:2px solid #3b2a20;border-radius:16px 18px 15px 17px;box-shadow:3px 4px 0 rgba(59,42,32,.25);padding:10px 12px;margin-bottom:10px;color:#2e2418;font:600 13px/1.4 system-ui}
+.hfcab h4{margin:0 0 6px;font:800 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#a0522d}
+.hfcab .ch{display:grid;gap:6px}
+.hfcab .ch button{display:flex;gap:10px;align-items:center;text-align:left;border:1.5px solid #e3d5bd;background:#fbf5e8;border-radius:12px;padding:8px 10px;cursor:pointer;font:inherit;color:inherit;min-height:52px}
+.hfcab .ch button i{font-style:normal;font-size:26px}
+.hfcab .ch button small{display:block;font-weight:500;color:#6a5a48}
+.hfcab .ch button.done{border-color:#d9a441;background:#fff3d6}
+.hfcab .st{display:grid;gap:4px;margin:6px 0}
+.hfcab .st div{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:10px;background:#f6eedd}
+.hfcab .st div.ok{background:#e4f3e6;color:#1f5c37}
+.hfcab .st div span{flex:1}.hfcab .st div small{display:block;font-weight:500;color:#6a5a48}
+.hfcab .cbbar{height:8px;border-radius:5px;background:#eadfca;overflow:hidden;margin:6px 0}
+.hfcab .cbbar u{display:block;height:100%;background:#d9a441;transition:none;animation:none}
+.hfcab .pg{font-size:12px;color:#6a5a48}
+.hfcab .wr{background:#fdecea;border:1.5px solid #e9a39b;border-radius:12px;padding:8px 10px;margin-top:6px;color:#7a1f1f}
+.hfcab .ac{display:flex;gap:6px;margin-top:8px}.hfcab .ac button{flex:1;min-height:40px;border-radius:12px;border:1.5px solid #e3d5bd;background:#fbf5e8;font:700 12.5px system-ui;color:#3a2a1f;cursor:pointer}
+.hfcab .ac button.go{background:#2f7d4a;border-color:#2f7d4a;color:#fff}
+.hfcab .md{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.hfcab .md span{background:#fff3d6;border:1.5px solid #d9a441;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800;color:#7a5608}
+#hfcabwin{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(30,20,10,.45)}
+#hfcabwin[hidden]{display:none}
+#hfcabwin .bx{width:min(340px,88vw);background:#fffaf0;border:2px solid #3b2a20;border-radius:18px;box-shadow:4px 5px 0 rgba(59,42,32,.3);padding:18px 16px;text-align:center;font:600 14px/1.45 system-ui;color:#2e2418}
+#hfcabwin .big{font-size:56px;line-height:1.1;animation:hfcabb 1.2s ease-in-out infinite alternate}
+@keyframes hfcabb{from{transform:scale(1) rotate(-4deg)}to{transform:scale(1.12) rotate(4deg)}}
+#hfcabwin b{display:block;font:800 19px system-ui;margin:6px 0;color:#7a3a14}
+#hfcabwin .md{display:inline-block;margin:6px 0 12px;background:#fff3d6;border:1.5px solid #d9a441;border-radius:999px;padding:4px 12px;font-weight:800;color:#7a5608}
+#hfcabwin button{display:block;width:100%;min-height:44px;border-radius:12px;border:0;background:#2f7d4a;color:#fff;font:800 14px system-ui;cursor:pointer}
+</style>`);
+ const cardHTML = () => {
+  const s = st(), c = s.cur;
+  const md = s.badges.length ? `<div class="md">${s.badges.map(b => `<span>🏅 ${esc(C[b.id] ? C[b.id].badge : b.id)}</span>`).join("")}</div>` : "";
+  if (!c) {
+   const A = CB.ask && C[CB.ask];
+   return `<div class="hfcab" id="hfcabcard"><h4>🏆 Cabaran keluarga</h4>${A ? `<p style="margin:0">${A.e} <b>${esc(A.nm)}</b>: ${esc(A.tag)}</p>${A.warn ? `<div class="wr">⚠️ ${esc(A.warn)}</div>` : ""}<div class="ac"><button type="button" data-cbx="no">Batal</button><button type="button" class="go" data-cbx="go">Mula cabaran</button></div>`
+    : `<p class="pg" style="margin:0 0 6px">Pilih satu cabaran. Setiap cabaran ada 4 langkah dan lencana di hujungnya.</p><div class="ch">${Object.entries(C).map(([k, K]) => `<button type="button" data-cbp="${k}"${s.badges.some(b => b.id === k) ? ' class="done"' : ""}><i>${K.e}</i><span><b>${esc(K.nm)}</b><small>${esc(K.tag)}</small></span></button>`).join("")}</div>`}${md}</div>`
+  }
+  const K = C[c.id], n = doneN(c);
+  return `<div class="hfcab" id="hfcabcard"><h4>${K.e} Cabaran: ${esc(K.nm)}</h4><div class="pg">${K.prog(c).map(esc).join(" · ")}</div><div class="cbbar"><u style="width:${n * 25}%"></u></div><div class="st">${K.steps.map((sp, i) => `<div class="${c.done[i] ? "ok" : ""}"><i style="font-style:normal">${c.done[i] ? "✅" : sp[0]}</i><span><b>${esc(sp[1])}</b><small>${esc(sp[2])}</small></span></div>`).join("")}</div>${CB.ask === "stop" ? `<div class="wr">Hentikan cabaran ini? Langkah yang siap tidak disimpan.</div><div class="ac"><button type="button" data-cbx="no">Teruskan</button><button type="button" data-cbx="stop">Ya, hentikan</button></div>` : `<div class="ac"><button type="button" data-cbx="ask">Hentikan cabaran</button></div>`}${md}</div>`
+ };
+ const bind = el => {
+  el.querySelectorAll("[data-cbp]").forEach(b => b.onclick = () => { CB.ask = b.dataset.cbp; try { sfx("tap") } catch (e) { } draw() });
+  el.querySelectorAll("[data-cbx]").forEach(b => b.onclick = () => { const a = b.dataset.cbx; if (a === "go") { const k = CB.ask; CB.ask = null; start(k) } else if (a === "no") CB.ask = null; else if (a === "ask") CB.ask = "stop"; else if (a === "stop") stop(); draw() });
+ };
+ const draw = () => { try { const el = $("#p-goals"); if (!el) return; const old = $("#hfcabcard"); if (!old) return; old.outerHTML = cardHTML(); bind($("#hfcabcard")) } catch (e) { fail(e) } };
+ { const rg = renderGoals; renderGoals = function () { const r = rg.apply(this, arguments); try { const el = $("#p-goals"); if (CB.on && el && !$("#hfcabcard")) { el.insertAdjacentHTML("afterbegin", cardHTML()); bind($("#hfcabcard")) } } catch (e) { fail(e) } return r } }
+ CB.start = start; CB.stop = stop; CB.check = check; CB.C = C; CB.gens = gens; CB.val = val; CB.draw = draw;
+ try { CHEATS.cabaran = ["🏆 Cabaran: siapkan langkah seterusnya", () => { const c = S.hfCab && S.hfCab.cur; if (!c) return; const i = c.done.indexOf(0); if (i >= 0) c.done[i] = dayIdx() + 1; if (c.id === "raya" && doneN(c) === 4) c.d0 = dayIdx() - 7; check(); draw() }] } catch (e) { }
+ try { GUIDE.push(["cabaran", "🏆", "Cabaran keluarga", "matlamat", ["Di tab Matlamat, pilih satu cabaran: 🪙 Dari Bawah (mula dengan RM 300 dan rumah hampir kosong), 🌳 Lima Generasi (anak, cucu, cicit, piut) atau 🌙 Raya dalam 7 Hari (kemas rumah, kuih raya, hiasan, makan bersama).", "Setiap cabaran ada 4 langkah dan lencana di hujungnya. Cabaran boleh dihentikan bila-bila masa."]]) } catch (e) { }
+} catch (e) { try { console.warn("RKHF §1010", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
