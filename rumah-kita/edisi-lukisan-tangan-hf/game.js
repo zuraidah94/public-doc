@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf193", "16 Dis 2026", ["⭐ Keluarga sedia: permainan baru kini boleh mula dengan empat keluarga siap — Keluarga Pak Long Hashim (tiga generasi), Pengantin baru Amir & Hana, Keluarga Cikgu Faridah dan Danial graduan baru", "📖 Setiap keluarga ada cerita, kemahiran, kerja, duit permulaan dan rumah yang sesuai. Nama dan rupa masih boleh diubah", "✏️ Mahu cipta sendiri? Butang bentuk keluarga masih ada di bawah"]],
    ["hf192", "16 Dis 2026", ["💎 Ketupat mood: ketupat atas kepala Teman aktif (ganti wau) bertukar warna ikut mood — hijau gembira, kuning biasa, jingga muram, merah sedih", "🔔 Bunyi & ganjaran: naik tahap kemahiran, naik pangkat dan duit masuk atau keluar kini ada bunyi dan tulisan terapung"]],
    ["hf191", "15 Dis 2026", ["💍 Pembetulan: drama tidak lagi menjodohkan adik-beradik atau ibu bapa dengan anak (contohnya Tengku Mahkota dengan Tengku Puteri)", "🕊️ Perkahwinan dan cinta sesama darah yang sudah ada dalam simpanan dibatalkan secara automatik, gelaran asal dipulihkan"]],
    ["hf190", "15 Dis 2026", ["🔮 Kuasa Darah: orang berdarah bunian, Mayang atau lagenda boleh ketik orang lain (keluarga, jiran, tetamu) untuk rasuk, pukau, beri cinta, kasih sayang, jadi kawan baik, jadi kaya, jadi pandai dan bertuah", "🌺 Darah Mayang kini ada tenaga Mayang (0–100) yang pulih setiap jam, lebih cepat waktu malam"]],
@@ -24963,6 +24964,15 @@ ${noWau ? `<p class="t">🪁 Belum ada wau buatan sendiri — buat di 🪁 Bengk
 #hfwk{font-size:.8rem;margin-left:1px}
 .clock{cursor:pointer}
 #hfbentuk .shapes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+#hfbentuk .sedia{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:4px}
+#hfbentuk .sedia .sdh{grid-column:1/-1;margin:2px 0 0;font:800 11px system-ui;letter-spacing:.04em;color:#7a6a5a;text-transform:uppercase}
+#hfbentuk .sedia button{text-align:left;border-radius:14px;border:1.5px solid #e3d5bd;background:#fffdf7;color:#3a2a1f;cursor:pointer;padding:8px 9px;display:flex;flex-direction:column;gap:2px;min-height:62px}
+#hfbentuk .sedia button .i{font-size:20px;line-height:1}
+#hfbentuk .sedia button b{font:800 12.5px/1.2 system-ui}
+#hfbentuk .sedia button small{font:700 10.5px/1.2 system-ui;color:#2c6b4a}
+#hfbentuk .sedia button i{display:none;font:600 11px/1.35 system-ui;font-style:normal;color:#5a4a3a;margin-top:3px}
+#hfbentuk .sedia button[aria-pressed=true]{grid-column:1/-1;border-color:#2c6b4a;background:#e9f5ea;box-shadow:0 0 0 2px #2c6b4a inset}
+#hfbentuk .sedia button[aria-pressed=true] i{display:block}
 #hfbentuk .shapes button{min-height:62px;border-radius:14px;border:1.5px solid #e3d5bd;background:#fbf5e8;font:700 11.5px/1.2 system-ui;color:#3a2a1f;cursor:pointer;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 #hfbentuk .shapes button span{font-size:20px}
 #hfbentuk .shapes button[aria-pressed=true]{border-color:#2c6b4a;background:#e9f5ea;box-shadow:0 0 0 2px #2c6b4a inset}
@@ -25368,6 +25378,65 @@ ${noWau ? `<p class="t">🪁 Belum ada wau buatan sendiri — buat di 🪁 Bengk
    ["tunggal", "🧑‍🧒", "Ibu / bapa tunggal", [["kid", "child"]]],
    ["tiga", "👵", "Tiga generasi", [["sp"], ["kid", "child"], ["old"]]]
   ];
+  /* §970 hf193 ⭐ Keluarga sedia (owner 16 Dec: "Next" — idea 2, pick a ready-made family, as The Sims' own households): on
+     step 1 of a new game, four households of our own, each with names, faces, a short story, skills, a job, its money and
+     the house it suits; tapping one fills the list below (names, 🎲, ✏️ still work), a shape button goes back to a free
+     family. Women and teen girls wear tudung, everyone dressed modestly. Off: localStorage rkhf_sedia = "0". */
+  const sdOn = () => { try { return localStorage.getItem("rkhf_sedia") !== "0" } catch (e) { return true } };
+  const WT = (top, topC, bottom, botC) => ({ top, topC, bottom, botC, pat: "none", shoe: "shoes" });
+  const SEDIA = [
+   { id: "hashim", ico: "🌾", nm: "Keluarga Pak Long Hashim", tag: "Tiga generasi · rumah kampung", k: "tiga", rumah: "kampung", money: 1500,
+     cerita: "Pak Long Hashim pulang ke kampung selepas berhenti kerja kilang. Opah Esah simpan resipi rendang turun-temurun, dan Adam baru masuk darjah satu.",
+     hd: { name: "Hashim", fem: false, skin: "#b6825d", hair: "short", hairColor: "#2a1d18", facial: "moustache", casual: WT("shirt", "#5c6c48", "trousers", "#3a3027"), skills: { cooking: 150, logic: 250, charisma: 200 }, job: ["perladangan", 1] },
+     m: [{ role: "sp", stage: "adult", fem: true, name: "Rosnah", hijab: "bawal", hijabColor: "#7a1f2b", casual: WT("blouse", "#e7a3b5", "longskirt", "#7a1f2b"), skills: { cooking: 450, charisma: 150 } },
+      { role: "kid", stage: "child", fem: false, name: "Adam", hair: "crop", casual: WT("tee", "#3a7cb6", "trousers", "#2e3a4f") },
+      { role: "old", stage: "elder", fem: true, name: "Esah", hijab: "instant", hijabColor: "#f4f1ea", casual: WT("blouse", "#23744f", "longskirt", "#5c4a3a"), skills: { cooking: 800, charisma: 300 } }] },
+   { id: "amirhana", ico: "💍", nm: "Pengantin baru Amir & Hana", tag: "Berdua · flat pertama", k: "berdua", rumah: "flat", money: 2500,
+     cerita: "Baru bernikah bulan lepas. Duit hantaran cukup-cukup untuk mula hidup, dan Hana bercita-cita buka gerai kek sendiri.",
+     hd: { name: "Amir", fem: false, skin: "#c48d68", hair: "sidepart", hairColor: "#1f1712", casual: WT("shirt", "#2f5d8a", "trousers", "#2e3a4f"), skills: { logic: 300, charisma: 250 }, job: ["it", 1] },
+     m: [{ role: "sp", stage: "adult", fem: true, name: "Hana", hijab: "shawl", hijabColor: "#e7a3b5", casual: WT("blouse", "#f4f1ea", "longskirt", "#c48bd8"), skills: { cooking: 350, charisma: 300 }, job: ["usahawan", 0] }] },
+   { id: "faridah", ico: "🎒", nm: "Keluarga Cikgu Faridah", tag: "Ibu tunggal, dua anak · flat", k: "tunggal", rumah: "flat", money: 1200,
+     cerita: "Cikgu Faridah mengajar di sekolah rendah dan membesarkan dua anak seorang diri. Irfan mahu menang pertandingan robotik, Alya suka melukis.",
+     hd: { name: "Faridah", fem: true, skin: "#c99673", hijab: "bawal", hijabColor: "#2f5d8a", glasses: "round", casual: WT("blouse", "#2f5d8a", "longskirt", "#2e3a4f"), skills: { logic: 450, charisma: 300, cooking: 200 }, job: ["pendidikan", 2] },
+     m: [{ role: "kid", stage: "teen", fem: false, name: "Irfan", hair: "short", casual: WT("tee", "#23744f", "trousers", "#2e3a4f"), skills: { logic: 250 } },
+      { role: "kid", stage: "child", fem: true, name: "Alya", hair: "twintail", casual: WT("tee", "#e7a3b5", "trousers", "#7c5cc0") }] },
+   { id: "danial", ico: "🧑‍💻", nm: "Danial, graduan baru", tag: "Sendiri · mula dari bawah", k: "sendiri", rumah: "sewa", money: 800,
+     cerita: "Danial baru tamat universiti dan dapat kerja pertama di kilang bandar. Gaji pertama belum masuk, tapi semangat penuh.",
+     hd: { name: "Danial", fem: false, skin: "#c48d68", hair: "quiff", hairColor: "#2a1d18", casual: WT("tee", "#2b2f36", "trousers", "#3b4a6b"), skills: { logic: 200, charisma: 100 }, job: ["manufacturing", 0] },
+     m: [] }
+  ];
+  const sdAp = (d, stage) => {
+   const ap = randomAp(stage === "elder" ? "adult" : stage, !!d.fem); try { setGender(ap, d.fem ? "f" : "m") } catch (e) { }
+   for (const k of ["skin", "hair", "hairColor", "facial", "glasses", "hijab", "hijabColor"]) if (d[k] != null) ap[k] = d[k];
+   if (d.fem && stage !== "child" && !d.hijab) { ap.hijab = "instant"; ap.hijabColor = ap.hijabColor || "#8a5cc0" }
+   if (!d.fem) { ap.hijab = "none" }
+   if (d.casual) ap.casual = Object.assign({}, ap.casual || {}, d.casual);
+   ap.lipstick = false; ap.liner = false; ap.earrings = false; ap.wear = "casual";
+   return ap
+  };
+  const sdPick = id => {
+   try {
+    const F = SEDIA.find(f => f.id === id), hd = S.sims[0]; if (!F || !hd || !BK) return;
+    if (!hd.bangsa) hd.bangsa = "melayu";
+    const old = hd.name; hd.name = F.hd.name; hd.ap = sdAp(F.hd, "adult"); hd.stage = "adult";
+    for (const l of S.log || []) if (l && typeof l.m === "string" && old && l.m.indexOf(old + " ") === 0) l.m = hd.name + l.m.slice(old.length);
+    BK.k = F.k; BK.sedia = F.id;
+    BK.m = F.m.map(d => ({ role: d.role, stage: d.stage, fem: !!d.fem, name: d.name, ap: sdAp(d, d.stage), ed: 1 }));
+    try { renderFamStrip(); renderAll() } catch (e) { }
+    bentukRender()
+   } catch (e) { fail(e) }
+  };
+  const sdApply = (id, hd, made) => {
+   try {
+    const F = SEDIA.find(f => f.id === id); if (!F) return null;
+    const put = (sm, d) => { if (!sm || !d) return; if (d.skills) for (const k in d.skills) sm.skills[k] = Math.max(sm.skills[k] || 0, d.skills[k]); if (d.job && typeof CAREERS === "object" && CAREERS[d.job[0]] && ["adult", "elder"].includes(sm.stage)) sm.job = { career: d.job[0], level: d.job[1], perf: 30 } };
+    put(hd, F.hd); made.forEach(([m, sm], i) => put(sm, F.m[i]));
+    S.money = F.money;
+    try { diary(`⭐ ${F.nm}: ${F.cerita}`) } catch (e) { }
+    return F
+   } catch (e) { fail(e); return null }
+  };
+  HF.sedia = { list: SEDIA, pick: id => sdPick(id), on: sdOn };
   let BK = null, RM = null;
   /* (owner, 8 Nov: "Bentuk keluarga anda sebelum cipta teman anda. Baru edit one by one atau guna yang dah ada.") A brand-new
      game starts with the household, as in The Sims: 1 👪 the family shape — the head ("Anda", an adult) is generated too,
@@ -25400,7 +25469,7 @@ ${noWau ? `<p class="t">🪁 Belum ada wau buatan sendiri — buat di 🪁 Bengk
    const sub = nu ? `Siapa tinggal serumah? Semua sudah dijana. Ubah satu demi satu dalam Cipta Teman, ✏️ atau 🎲 seorang saja, atau terus guna yang ada.` : `Siapa tinggal bersama ${esc(hd.name)}? Tukar nama dan muka dengan cepat — atau ✏️ untuk ubah penuh dalam Cipta Teman.`;
    const go = nu ? `<div class="row bkgo"><button type="button" class="pri" data-bkgo="1">✅ Mula hidup bersama</button><button type="button" class="sec" data-bkw="1">✏️ Ubah satu demi satu dalam Cipta Teman</button></div>` : `<div class="row" style="display:flex;gap:8px;margin-top:10px"><button type="button" class="pri" style="flex:1" data-bkgo="1">✅ Mula hidup bersama</button></div>`;
    const foot = nu ? `Seterusnya: pilih rumah, kemudian terima kunci.` : `Tempat-tempat di bandar dibuka satu demi satu pada hari-hari pertama. Setiap tempat ada setem pasport.`;
-   el.innerHTML = `<div class="bx">${head("👪 Bentuk keluarga anda", "#hfbentuk")}${nu ? stepper(1) : ""}<p class="sub">${sub}</p><div class="shapes" role="group" aria-label="Bentuk keluarga">${SHAPE.map(s => `<button type="button" data-bks="${s[0]}" aria-pressed="${s[0] === BK.k}"${!["adult", "elder"].includes(hd.stage) && s[0] !== "sendiri" ? " disabled" : ""}><span>${s[1]}</span>${esc(s[2])}</button>`).join("")}</div>${pv}${go}<p class="sub" style="margin:8px 0 0">${foot}</p></div>`;
+   el.innerHTML = `<div class="bx">${head("👪 Bentuk keluarga anda", "#hfbentuk")}${nu ? stepper(1) : ""}<p class="sub">${sub}</p>${nu && sdOn() ? `<div class="sedia" role="group" aria-label="Keluarga sedia"><p class="sdh">⭐ Pilih keluarga sedia</p>${SEDIA.map(f => `<button type="button" data-hfsedia="${f.id}" aria-pressed="${BK.sedia === f.id}"><span class="i">${f.ico}</span><b>${esc(f.nm)}</b><small>${esc(f.tag)}</small><i>${esc(f.cerita)}</i></button>`).join("")}<p class="sdh">✏️ Atau bentuk keluarga sendiri</p></div>` : ""}<div class="shapes" role="group" aria-label="Bentuk keluarga">${SHAPE.map(s => `<button type="button" data-bks="${s[0]}" aria-pressed="${!BK.sedia && s[0] === BK.k}"${!["adult", "elder"].includes(hd.stage) && s[0] !== "sendiri" ? " disabled" : ""}><span>${s[1]}</span>${esc(s[2])}</button>`).join("")}</div>${pv}${go}<p class="sub" style="margin:8px 0 0">${foot}</p></div>`;
    el.hidden = false; HF.suriOn = true;
    /* the painted faces arrive a moment later: swap only the pictures (a name being typed keeps its focus) */
    clearTimeout(bkT); let n = 0; const re = () => { try { if (!BK || el.hidden) return; for (const row of el.querySelectorAll(".mem[data-bki]")) { const k = row.dataset.bki, a = row.firstElementChild, h = k === "h" ? avatar(S.sims[0]) : BK.m[+k] ? pic(BK.m[+k].ap, BK.m[+k].stage, +k + 1, BK.m[+k].name) : ""; if (a && h && a.outerHTML !== h) a.outerHTML = h } if (++n < 4) bkT = setTimeout(re, 700) } catch (e) { fail(e) } }; bkT = setTimeout(re, 500)
@@ -25426,7 +25495,7 @@ ${noWau ? `<p class="t">🪁 Belum ada wau buatan sendiri — buat di 🪁 Bengk
     setShape(BK.k); return true
    } catch (e) { fail(e); return false }
   };
-  const setShape = k => { const hd = S.sims[0], sh = SHAPE.find(s => s[0] === k) || SHAPE[0], used = [hd.name], old = BK.m; BK.k = sh[0]; BK.m = sh[3].map((r, i) => { const o = old.find(m => m.role === r[0] && (m.role !== "kid" || m.stage === (r[1] || "child")) && !m.taken); if (o) { o.taken = 1; used.push(o.name); return o } return mkMem(r[0], r[1], hd, used) }); BK.m.forEach(m => delete m.taken); bentukRender() };
+  const setShape = k => { const hd = S.sims[0], sh = SHAPE.find(s => s[0] === k) || SHAPE[0], used = [hd.name]; if (BK.sedia) { delete BK.sedia; BK.m = [] } const old = BK.m; BK.k = sh[0]; BK.m = sh[3].map((r, i) => { const o = old.find(m => m.role === r[0] && (m.role !== "kid" || m.stage === (r[1] || "child")) && !m.taken); if (o) { o.taken = 1; used.push(o.name); return o } return mkMem(r[0], r[1], hd, used) }); BK.m.forEach(m => delete m.taken); bentukRender() };
   HF.bentukOpen = bentukOpen; HF.bentukState = () => BK && { k: BK.k, baru: !!BK.baru, walk: BK.walk == null ? null : BK.walk, m: BK.m.map(m => ({ role: m.role, stage: m.stage, name: m.name, fem: m.fem })) };
   /* ✏️ Ubah satu demi satu: Cipta Teman for "Anda", then each member; Seterusnya › saves and goes on, ‹ Senarai goes back */
   const walkKeys = () => ["h"].concat(BK.m.map((m, i) => i));
@@ -25492,9 +25561,10 @@ ${noWau ? `<p class="t">🪁 Belum ada wau buatan sendiri — buat di 🪁 Bengk
        in the Detik hidup of section 41 (no notice) */
     try { if (sp) { S.honeyDone = S.honeyDone || {}; S.honeyDone[honeyKey(hd, sp)] = 1 } } catch (e) { fail(e) }
     try { if (HF.dhRec) { delete hd.hfDh; HF.dhRec(hd); for (const [, sm] of made) HF.dhRec(sm) } } catch (e) { fail(e) }
+    let SF = null; if (BK.sedia) { SF = sdApply(BK.sedia, hd, made); if (SF) x.sedia = SF.id }
     x.bentuk = BK.k; x.mula = dayIdx(); x.buka = { d0: dayIdx() }; BK = null;
     shut("#hfbentuk");
-    if (nu) { x.rumahP = 1; try { renderFamStrip(); renderAll() } catch (e) { } rumahOpen(true); return true }
+    if (nu) { x.rumahP = 1; try { renderFamStrip(); renderAll() } catch (e) { } rumahOpen(true); try { if (SF && RM && RT[SF.rumah] && RKX().includes(SF.rumah)) { RM.sel = SF.rumah; rumahRender() } } catch (e) { fail(e) } return true }
     famStart();
     return true
    } catch (e) { fail(e); return false }
@@ -25955,6 +26025,7 @@ ${noWau ? `<p class="t">🪁 Belum ada wau buatan sendiri — buat di 🪁 Bengk
     const sp = t.closest("#hfpagi [data-sapa]"); if (sp) { ev.stopPropagation(); const k = sp.dataset.sapa, s2 = who(); if (HF.pagiClose) HF.pagiClose(); if (k === "baru" || k === "jiran" || k === "semua") misGo(k, s2); else misGo(k, s2); return }
     /* Bentuk keluarga */
     const bs = t.closest("#hfbentuk [data-bks]"); if (bs && !bs.disabled) { ev.stopPropagation(); setShape(bs.dataset.bks); return }
+    const bsd = t.closest("#hfbentuk [data-hfsedia]"); if (bsd) { ev.stopPropagation(); try { sfx("tap") } catch (e) { } sdPick(bsd.dataset.hfsedia); return }
     const bf = t.closest("#hfbentuk [data-bkf]"); if (bf) {
      ev.stopPropagation(); const k = bf.dataset.bkf, hd = S.sims[0];
      if (k === "h") { try { const f = isFemAp(hd.ap), w = hd.ap.wear; hd.ap = Object.assign(randomAp(hd.stage === "elder" ? "adult" : hd.stage, f), { wear: w }); for (const m of BK.m) fitAp(m, hd); renderAll() } catch (e) { fail(e) } }
