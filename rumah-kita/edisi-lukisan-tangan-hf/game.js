@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf195", "16 Dis 2026", ["😂 Detik lucu: sekali-sekala muncul kejadian kelakar di rumah — Oyen tolak cawan, nasi berkerak hangit, cicak jatuh atas kepala, remote TV dalam peti sejuk, gula tertukar garam dan banyak lagi", "👆 Pilih reaksi anda: setiap pilihan ada kesan kecil pada keseronokan, sosial atau perut keluarga", "📔 Setiap detik lucu disimpan dalam diari keluarga"]],
    ["hf194", "16 Dis 2026", ["📻 Radio Rumah Kita: bila radio kaset dihidupkan, kini ada lagu sebenar — enam lagu ciptaan sendiri dalam gaya joget, asli, keroncong, inang, zapin dan kugiran 60-an", "🎤 Bar radio menunjukkan penyanyi (rekaan) dan butang 🎵 Lagu lain", "🎙️ Waktu berita dan bual bicara: jingle radio dan suara juruhebah"]],
    ["hf193", "16 Dis 2026", ["⭐ Keluarga sedia: permainan baru kini boleh mula dengan empat keluarga siap — Keluarga Pak Long Hashim (tiga generasi), Pengantin baru Amir & Hana, Keluarga Cikgu Faridah dan Danial graduan baru", "📖 Setiap keluarga ada cerita, kemahiran, kerja, duit permulaan dan rumah yang sesuai. Nama dan rupa masih boleh diubah", "✏️ Mahu cipta sendiri? Butang bentuk keluarga masih ada di bawah"]],
    ["hf192", "16 Dis 2026", ["💎 Ketupat mood: ketupat atas kepala Teman aktif (ganti wau) bertukar warna ikut mood — hijau gembira, kuning biasa, jingga muram, merah sedih", "🔔 Bunyi & ganjaran: naik tahap kemahiran, naik pangkat dan duit masuk atau keluar kini ada bunyi dan tulisan terapung"]],
@@ -60038,6 +60039,101 @@ try {
   const b = await c.startRendering(), a = b.getChannelData(0); let pk = 0, ss = 0; for (let k = 0; k < a.length; k++) { const v = Math.abs(a[k]); if (v > pk) pk = v; ss += v * v }
   return { st: sg.st, peak: +pk.toFixed(3), rms: +Math.sqrt(ss / a.length).toFixed(4) }
  };
+} catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
+/* ---------- §990. Detik lucu: funny everyday moments (hf195, owner 16 Dec: "next" — idea 4). Now and then, while the family is
+   home and the game runs, a small card slides in at the top with an everyday Malaysian home moment drawn from what is really
+   there (the cat, the stove, the TV, the rain, a car, the children): Oyen pushes a cup off the table, the rice gets a burnt
+   crust, a cicak drops on someone watching TV, the remote turns up in the fridge, sugar and salt swapped in the teh tarik …
+   Two quick reactions, each with a small, kind effect on the people in it (fun, social, hunger, a few ringgit); ignored, it closes
+   by itself after 12 s with a small fun lift. At most one every 3 game hours and 4 a day; never over another card, menu, the
+   map, build mode or a visit. Each one goes into the diary. Off: localStorage rkhf_lucu = "0". Test: RKHF.lucu195.show(id). ---------- */
+try {
+ const HF = window.RKHF, fail = e => { HF.err++; try { console.warn("RKHF", e) } catch (e2) { } };
+ const LU = HF.lucu195 = { on: true, n: 0, last: -999, day: -1, dayN: 0, shown: [] };
+ try { LU.on = localStorage.getItem("rkhf_lucu") !== "0" } catch (e) { }
+ const home = () => { try { return S.sims.filter(x => !x.away && !x.visitFrom && !isBaby(x) && (x.f === S.view || S.view === 0 || S.view === 1)) } catch (e) { return [] } };
+ const kids = () => home().filter(x => x.stage === "child" || x.stage === "teen");
+ const grown = () => home().filter(x => x.stage === "adult" || x.stage === "elder");
+ const rp = a => a[Math.floor(Math.random() * a.length)];
+ const has = t => { try { return S.objs.some(o => o.type === t) } catch (e) { return false } };
+ const cat = () => { try { return petsOf().find(p => p.kind === "kucing") || null } catch (e) { return null } };
+ const N = (x, k, v) => { try { if (x && x.needs && x.needs[k] != null) x.needs[k] = clamp(x.needs[k] + v, 0, 100) } catch (e) { } };
+ const all = (k, v) => home().forEach(x => N(x, k, v));
+ /* [id, when(h), build() → {e, t, a: [[label, fn → result line]]}] */
+ const M = [
+  ["kucing", h => !!cat() && home().length > 0, () => { const c = cat(), w = rp(home()); return { e: "🐈", t: `${c.name} tenung cawan teh ${w.name} di tepi meja… lalu tolak perlahan-lahan sampai jatuh. Pang! Dia buat muka tak bersalah.`, a: [["😤 Marah sikit", () => { N(w, "fun", -3); return `${c.name} lari ke bawah kerusi, ekor masih bergoyang.` }], ["📸 Rakam, hantar grup keluarga", () => { N(w, "fun", 10); all("social", 4); return `Grup keluarga penuh dengan 😂. Mak Long minta video lagi.` }]] } }],
+  ["nasi", h => (h >= 11 && h <= 13 || h >= 18 && h <= 20) && (has("stove") || has("fridge")) && grown().length > 0, () => { const w = rp(grown()); return { e: "🍚", t: `${w.name} lupa periuk nasi masih di atas api. Bau hangit satu rumah! Bawahnya kerak, atasnya elok.`, a: [["😋 Makan juga, kerak sedap", () => { all("hunger", 8); N(w, "fun", 6); return "Semua berebut kerak nasi. Rupanya itu bahagian paling sedap." }], ["🍳 Masak semula (RM 5)", () => { S.money -= 5; all("hunger", 12); return "Nasi baru siap. Kerak tadi diberi kepada ayam di belakang." }]] } }],
+  ["cicak", h => (h >= 20 || h < 1) && has("tv") && home().length > 0, () => { const w = rp(home()); return { e: "🦎", t: `Tengah seronok tengok TV, seekor cicak jatuh dari siling betul-betul atas kepala ${w.name}!`, a: [["😱 Menjerit satu kampung", () => { N(w, "fun", 4); all("social", 5); return `${w.name} melompat ke atas sofa. Yang lain ketawa sampai sakit perut.` }], ["😎 Buat-buat tenang", () => { N(w, "fun", 8); return `${w.name} letak cicak di luar tingkap dengan gaya hero. Semua tepuk tangan.` }]] } }],
+  ["remote", h => has("tv") && home().length > 1, () => { const w = rp(home()); return { e: "📺", t: `Alat kawalan TV hilang! Satu rumah selongkar bantal sofa. Akhirnya ${w.name} jumpa… dalam peti sejuk, sebelah tempoyak.`, a: [["🤔 Siapa letak?", () => { all("social", 6); return "Semua tuding jari. Tiada siapa mengaku. Misteri kekal." }], ["😂 Gelak sudah", () => { all("fun", 6); return "Remote sejuk beku, tapi masih boleh tukar siaran." }]] } }],
+  ["gula", h => (h >= 7 && h <= 10 || h >= 16 && h <= 18) && grown().length > 0, () => { const w = rp(grown()), v = rp(home()); return { e: "🧂", t: `${w.name} bancuh teh tarik untuk semua. ${v === w ? "Hirup sekali" : v.name + " hirup sekali"}… masin! Gula dan garam tertukar balang.`, a: [["🫖 Bancuh semula", () => { all("fun", 4); all("hunger", 5); return "Teh tarik kali kedua manis dan berbuih tinggi." }], ["🏷️ Tampal label pada balang", () => { N(w, "fun", 3); return "Balang kini berlabel: GULA (betul-betul) dan GARAM (jangan cuba)." }]] } }],
+  ["stokin", h => h >= 8 && h <= 18 && home().length > 0, () => { const w = rp(home()); return { e: "🧦", t: `Lepas basuh baju, ${w.name} cuma jumpa sebelah stokin. Sebelah lagi hilang entah ke mana, macam biasa.`, a: [["🔍 Cari bawah mesin basuh", () => { N(w, "fun", 3); return "Jumpa tiga stokin lain yang hilang bulan lepas. Tapi bukan yang ini." }], ["🧦 Pakai tak sama warna", () => { N(w, "fun", 7); return `${w.name} pakai stokin belang dan bintik. Katanya fesyen terkini.` }]] } }],
+  ["tertidur", h => (h >= 13 && h <= 16 || h >= 21) && has("sofa") && grown().length > 0, () => { const w = rp(grown()), k = kids()[0]; return { e: "😴", t: `${w.name} tertidur depan TV, mulut terbuka, dengkur sayup-sayup${k ? `. ${k.name} pegang telefon, sedia ambil gambar` : ""}.`, a: [["🤫 Biar dia rehat", () => { N(w, "energy", 10); return `${w.name} bangun segar. "Saya tak tidur pun, saya rehatkan mata."` }], ["📸 Gambar kenangan", () => { N(w, "energy", 6); all("fun", 6); return "Gambar itu kini jadi gambar profil grup keluarga." }]] } }],
+  ["hujan", h => h >= 9 && h <= 18 && !!S.weather && (S.weather.type === "rain" || S.weather.type === "storm") && home().length > 0, () => { const w = rp(home()); return { e: "🌧️", t: `Hujan turun tiba-tiba! "Angkat kain!" ${w.name} berlari ke ampaian sambil semua orang ikut menjerit.`, a: [["🏃 Lumba angkat kain", () => { all("fun", 6); N(w, "hygiene", -5); return "Kain selamat, rambut basah. Kain pelikat jiran pun terangkat sekali." }], ["🙈 Dah terlambat", () => { all("fun", 3); return "Kain kena jemur semula esok. Sekurang-kurangnya dah dibilas percuma." }]] } }],
+  ["nyamuk", h => (h >= 22 || h < 5) && home().length > 0, () => { const w = rp(home()); return { e: "🦟", t: `Nyamuk berdengung di telinga ${w.name} tengah malam. Pap! ${w.name} tertepuk pipi sendiri. Nyamuk terlepas.`, a: [["🔌 Pasang ubat nyamuk", () => { N(w, "energy", 5); return "Bau ubat nyamuk lingkar, tidur nyenyak sampai subuh." }], ["⚔️ Berperang sampai menang", () => { N(w, "fun", 6); N(w, "energy", -4); return `Jam 2 pagi, ${w.name} umumkan kemenangan. Pipi masih merah.` }]] } }],
+  ["kunci", h => !!S.car && h >= 7 && h <= 9 && grown().length > 0, () => { const w = rp(grown()); return { e: "🔑", t: `${w.name} kelam-kabut cari kunci kereta sebelum pergi kerja… satu rumah tolong cari. Rupanya ada dalam poket seluar sendiri.`, a: [["🤦 Gelak pada diri sendiri", () => { N(w, "fun", 6); all("social", 3); return "Semua dapat cerita untuk diulang di meja makan malam nanti." }], ["🪝 Pasang penyangkut kunci", () => { N(w, "fun", 2); return "Penyangkut kunci kini di tepi pintu. Kita tengok berapa lama ia digunakan." }]] } }],
+  ["tembikai", h => kids().length > 0 && h >= 12 && h <= 19, () => { const k = rp(kids()); return { e: "🍉", t: `${k.name} tertelan biji tembikai dan mula risau: "Nanti pokok tembikai tumbuh dalam perut tak?"`, a: [["🌱 \"Ya, esok berbuah!\"", () => { N(k, "fun", 8); return `${k.name} pandang perut lama-lama, kemudian ketawa bila sedar diusik.` }], ["📚 Terangkan dengan sains", () => { try { k.skills.logic = (k.skills.logic || 0) + 15 } catch (e) { } return `${k.name} kini tahu biji itu keluar sendiri. Dan dia rasa sangat pandai.` }]] } }],
+  ["pisang", h => h >= 15 && h <= 18 && home().length > 0, () => { const w = rp(home()); return { e: "🍌", t: `Mak cik sebelah hantar sepinggan pisang goreng panas "sebab terlebih goreng". ${w.name} tahu itu bukan kebetulan.`, a: [["🍰 Balas dengan kuih", () => { S.money -= 6; all("social", 8); return "Pinggan dipulangkan penuh dengan kuih. Persahabatan jiran makin erat." }], ["😋 Habiskan dulu", () => { all("hunger", 15); all("fun", 4); return "Pinggan licin dalam lima minit. Balas esok, insya-Allah." }]] } }],
+  ["lipas", h => (h >= 21 || h < 2) && home().length > 1, () => { const w = rp(home()); return { e: "🪳", t: `Seekor lipas terbang masuk ruang tamu. Semua orang tiba-tiba jadi pelari pecut, kecuali ${w.name} yang pegang selipar.`, a: [["🩴 Serahkan pada hero", () => { N(w, "fun", 8); all("social", 4); return `${w.name} digelar "Pahlawan Selipar" sepanjang minggu.` }], ["🚪 Buka pintu, halau keluar", () => { all("fun", 4); return "Lipas keluar ikut pintu. Semua yakin dia akan kembali." }]] } }],
+  ["ayam", h => { try { return isKamp() && h >= 7 && h <= 17 && home().length > 0 } catch (e) { return false } }, () => { const w = rp(home()); return { e: "🐔", t: `Seekor ayam kampung masuk rumah melalui pintu dapur dan berjalan dengan yakin ke ruang tamu. ${w.name} terkejut.`, a: [["🏃 Kejar keluar", () => { N(w, "fun", 7); N(w, "energy", -3); return "Selepas tiga pusingan keliling meja, ayam keluar sendiri dengan bangga." }], ["🌾 Umpan dengan beras", () => { N(w, "fun", 4); return "Ayam ikut jejak beras ke luar. Dapur kini ada jejak beras pula." }]] } }]
+ ];
+ const busy = () => { try { if (!S || S.speed === 0 || S.visiting || S.pendingEvent || S.over || mode === "buy" || HF.pagiOn || HF.rakOn || HF.suriOn && !$("#hfbentuk").hidden) return true; if (typeof cac !== "undefined" && cac) return true; const c = $("#choice"); if (c && !c.hidden) return true; const km = $("#kmap"); if (km && !km.hidden) return true; if (document.querySelector(".lt-title") || (HF.intro && HF.intro.on)) return true; for (const d of document.querySelectorAll("body > [role=dialog]")) if (!d.hidden && d.id !== "hflucu" && d.offsetParent !== null) return true; if (typeof isHouseV === "function" && !isHouseV(S.view)) return true; return false } catch (e) { return true } };
+ document.head.insertAdjacentHTML("beforeend", `<style>
+#hflucu{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 118px);transform:translate(-50%,-14px);opacity:0;transition:opacity .35s ease,transform .35s ease;z-index:75;width:min(360px,92vw);box-sizing:border-box;background:#fffaf0;border:2px solid #3b2a20;border-radius:16px 18px 15px 17px;box-shadow:3px 4px 0 rgba(59,42,32,.3);padding:10px 12px;font:600 13px/1.4 system-ui;color:#2e2418}
+#hflucu.on{opacity:1;transform:translate(-50%,0)}
+#hflucu .hd{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+#hflucu .hd b{font:800 11px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#a0522d;flex:1}
+#hflucu .hd i{font-style:normal;font-size:26px;line-height:1}
+#hflucu .hd button{border:0;background:none;font-size:16px;cursor:pointer;color:#7a6a5a}
+#hflucu .ac{display:flex;gap:6px;margin-top:8px}
+#hflucu .ac button{flex:1;min-height:38px;border-radius:12px;border:1.5px solid #e3d5bd;background:#fbf5e8;font:700 12px/1.25 system-ui;color:#3a2a1f;cursor:pointer;padding:5px 6px}
+#hflucu .ac button:first-child{background:#e9f5ea;border-color:#9fcaa8;color:#1f5c37}
+#hflucu .rs{margin-top:6px;font:700 12.5px/1.4 system-ui;color:#1f5c37}
+#hflucu .bar{height:3px;border-radius:2px;background:#eadfca;margin-top:8px;overflow:hidden}
+#hflucu .bar u{display:block;height:100%;background:#d9a441;width:100%;transition:width 12s linear}
+</style>`);
+ let el = null, T = 0, cur = null;
+ const close = () => { try { clearTimeout(T); if (el) { el.classList.remove("on"); const e2 = el; setTimeout(() => { try { if (e2 && !e2.classList.contains("on")) e2.hidden = true } catch (e) { } }, 400) } cur = null } catch (e) { fail(e) } };
+ const answer = i => {
+  try {
+   if (!cur) return; const c = cur; cur = null; clearTimeout(T);
+   const res = i == null ? (home().forEach(x => N(x, "fun", 3)), "Semua tersenyum dan teruskan hari.") : (c.a[i] ? c.a[i][1]() : "");
+   try { diary(`${c.e} ${c.t}${res ? " " + res : ""}`) } catch (e) { }
+   if (el) { el.querySelector(".ac").innerHTML = ""; const r = el.querySelector(".rs"); r.textContent = res; r.hidden = !res; const b = el.querySelector(".bar"); if (b) b.hidden = true }
+   T = setTimeout(close, i == null ? 600 : 3800);
+   try { renderAll() } catch (e) { }
+  } catch (e) { fail(e); close() }
+ };
+ const show = id => {
+  try {
+   const m = M.find(x => x[0] === id); if (!m) return false;
+   let c = null; try { c = m[2]() } catch (e) { c = null } if (!c || /undefined/.test(c.t)) return false;
+   if (!el) { el = document.createElement("div"); el.id = "hflucu"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); el.hidden = true; document.body.appendChild(el);
+    el.addEventListener("click", ev => { const t = ev.target; if (!t || !t.closest) return; const b = t.closest("[data-lu]"); if (b) { ev.stopPropagation(); answer(+b.dataset.lu) } else if (t.closest("[data-lux]")) { ev.stopPropagation(); answer(null) } }) }
+   cur = c; LU.n++; LU.shown.push(id); if (LU.shown.length > 20) LU.shown.shift();
+   el.innerHTML = `<div class="hd"><i>${c.e}</i><b>😂 Detik lucu</b><button type="button" data-lux="1" aria-label="Tutup">✕</button></div><div>${esc(c.t)}</div><div class="ac">${c.a.map((a, i) => `<button type="button" data-lu="${i}">${esc(a[0])}</button>`).join("")}</div><p class="rs" hidden></p><div class="bar"><u></u></div>`;
+   el.hidden = false; void el.offsetWidth; el.classList.add("on");
+   requestAnimationFrame(() => { try { const u = el.querySelector(".bar u"); if (u) u.style.width = "0%" } catch (e) { } });
+   clearTimeout(T); T = setTimeout(() => answer(null), 12000);
+   try { sfx("want") } catch (e) { }
+   return true
+  } catch (e) { fail(e); return false }
+ };
+ const roll = h => {
+  try {
+   if (!LU.on || cur || busy()) return;
+   const d = dayIdx(); if (LU.day !== d) { LU.day = d; LU.dayN = 0 }
+   if (LU.dayN >= 4 || S.t - LU.last < 180) return;
+   if (Math.random() > .3) return;
+   const C = M.filter(m => { try { return m[1](h) && !LU.shown.slice(-6).includes(m[0]) } catch (e) { return false } });
+   if (!C.length) return;
+   if (show(rp(C)[0])) { LU.dayN++; LU.last = S.t }
+  } catch (e) { fail(e) }
+ };
+ HOURX.push(h => roll(h));
+ /* another card or screen opened over it: it closes quietly (the small fun lift of "ignored") */
+ setInterval(() => { try { if (cur && busy() && !(S && S.speed === 0)) answer(null) } catch (e) { fail(e) } }, 1000);
+ LU.show = show; LU.ids = M.map(m => m[0]); LU.answer = answer; LU.busy = busy; LU.roll = roll;
+ try { CHEATS.lucu = ["😂 Tunjuk satu detik lucu sekarang", () => { const C = M.filter(m => { try { return m[1](hourF() | 0) } catch (e) { return false } }); show((C.length ? rp(C) : M[3])[0]) }] } catch (e) { }
 } catch (e) { try { console.warn("RKHF", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
