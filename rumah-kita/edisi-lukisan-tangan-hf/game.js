@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf202", "17 Dis 2026", ["🚗 Jalan hidup: kereta, motosikal dan budak berbasikal lalu di jalan kampung tepi rumah sepanjang hari", "⏰ Paling sibuk pagi 7 hingga 9 dan petang 5 hingga 7; malam hanya kereta dan motosikal", "🔔 Budak berbasikal kadang-kadang bunyikan loceng", "🎨 Semua kenderaan dilukis di Hugging Face"]],
    ["hf201", "17 Dis 2026", ["🛵 Roti Man lalu di jalan kampung tepi rumah setiap petang (antara 5 dan 7 malam), ikut serong rumah, dengan lagunya sendiri dan berhenti dekat pagar", "🛣️ Jalan kampung berturap kini kelihatan di tepi pagar rumah kampung", "🍞 Ketik motosikalnya untuk beli roti krim, kaya, kelapa, gulung coklat atau sebuku roti, atau belanja roti krim untuk semua", "🎨 Gambar Roti Man dan roti dilukis di Hugging Face"]],
    ["hf200", "17 Dis 2026", ["🧹 Skrin lebih kemas: satu notis sahaja di skrin pada satu masa, yang lain menunggu giliran", "🔔 Berita jiran, drama grup dan notis telefon masuk ke senarai 🔔 tanpa muncul di skrin", "💡 Petua Mak kini sekali sehari, satu baris kecil, dan tidak menindih kad lain"]],
    ["hf199", "17 Dis 2026", ["📖 Mod Cerita di tab Matlamat: setiap keluarga sedia ada kisah sendiri dalam 4 bab, dan Kisah Kita untuk mana-mana keluarga", "🖼️ 20 gambar bab dilukis di Hugging Face", "🎯 Setiap bab ada satu matlamat; bab siap memberi RM 200, dan kisah tamat memberi lencana dan RM 1,000"]],
@@ -60681,7 +60682,7 @@ try {
   } catch (e) { fail(e) }
  };
  document.head.insertAdjacentHTML("beforeend", `<style>
-#hfroti{position:absolute;left:-200px;top:0;width:110px;z-index:7;cursor:pointer;transform-origin:50% 92%;will-change:left,top}
+#hfroti{position:absolute;left:-200px;top:0;width:110px;z-index:5;cursor:pointer;pointer-events:auto;transform-origin:50% 92%;will-change:left,top}
 #hfroti img{display:block;width:100%;height:auto;animation:hfrotib .45s ease-in-out infinite alternate;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
 @keyframes hfrotib{from{transform:translateY(0)}to{transform:translateY(-2px)}}
 #hfroti .bb{position:absolute;left:4px;top:-30px;white-space:nowrap;background:#fffaf0;border:1.5px solid #3b2a20;border-radius:12px;padding:3px 9px;font:800 11.5px system-ui;color:#2e2418;box-shadow:2px 2px 0 rgba(59,42,32,.25)}
@@ -60703,9 +60704,13 @@ try {
  const road = () => { try { if (HF.k3d && HF.k3d.use && HF.k3d.use()) return { y: N + 6, z: KG, a: -4, s: 6, b: N + 7 }; /* the painted kampung plot (§164) with its soil edge reaches about y = N+4.5: the road runs just outside its front fence, the stop is by its stepping stones */ if (isKamp()) return { y: N + 1.47, z: KG, a: -3, s: 4.0, b: N + 3.2 }; return { y: N + .32, z: 0, a: -1.6, s: N / 2, b: N + 1.6 } } catch (e) { return null } };
  /* where the bike stands for a road position x, in the stage's own pixels; if the road is out of the zoomed view,
     el._fb rides a line of the same slope across the bottom of the view instead */
- const pos = (el, x) => { try { const R = road(), stage = el.parentElement, cvE = document.getElementById("cv"); if (!R || !stage || !cvE || !W) return null; const cr = cvE.getBoundingClientRect(), sr = stage.getBoundingClientRect(), k = cr.width / W; const w = Math.max(54, Math.min(120, TW * 1.2 * k)), h = w * 509 / 380; if (el._fb) { const sw = sr.width, sh = sr.height, u = (x - R.a) / (R.s - R.a), cx = -w * .6 + u * (sw * .5 + w * .6); return { l: cx - w * .58, t: sh - 92 - h * .96 + (cx - sw * .5) * (TH / TW), w, h } } const q = P(x, R.y, R.z); return { l: cr.left - sr.left + q[0] * k - w * .58, t: cr.top - sr.top + q[1] * k - h * .96, w, h } } catch (e) { return null } };
- const seen = (el, x) => { const o = pos(el, x), sr = el.parentElement.getBoundingClientRect(); return !!o && o.l >= 4 && o.l + o.w <= sr.width - 4 && o.t >= 30 && o.t + o.h <= sr.height - 70 };
- const place = (el, x) => { const o = pos(el, x); if (!o) return false; el.style.width = o.w + "px"; el.style.left = o.l + "px"; el.style.top = o.t + "px"; return true };
+ /* the road's own window: a clipping box over the house picture (#cvwrap) and nothing else, so the Roti Man and the traffic
+    never ride over the zoom bar under it */
+ const box = () => { const stage = document.getElementById("stage"), wr = document.getElementById("cvwrap"); if (!stage) return null; let b = document.getElementById("hfroad"); if (!b) { b = document.createElement("div"); b.id = "hfroad"; b.style.cssText = "position:absolute;overflow:hidden;pointer-events:none;z-index:7"; stage.appendChild(b) } else if (b.parentElement !== stage) stage.appendChild(b); if (wr) { const s0 = stage.getBoundingClientRect(), w0 = wr.getBoundingClientRect(); b.style.left = (w0.left - s0.left - stage.clientLeft) + "px"; b.style.top = (w0.top - s0.top - stage.clientTop) + "px"; b.style.width = wr.clientWidth + "px"; b.style.height = wr.clientHeight + "px" } else { b.style.left = b.style.top = "0"; b.style.width = b.style.height = "100%" } return b };
+ RM.box = box;
+ const pos = (el, x) => { try { const R = road(), stage = box(), cvE = document.getElementById("cv"); if (!R || !stage || !cvE || !W) return null; const cr = cvE.getBoundingClientRect(), sr = stage.getBoundingClientRect(), k = cr.width / W; const w = Math.max(54, Math.min(120, TW * 1.2 * k)), h = w * 509 / 380; if (el._fb) { const sw = sr.width, sh = sr.height, u = (x - R.a) / (R.s - R.a), cx = -w * .6 + u * (sw * .5 + w * .6); return { l: cx - w * .58, t: sh - 18 - h * .96 + (cx - sw * .5) * (TH / TW), w, h } } const q = P(x, R.y - (R.y > N + 5 ? .5 : 0), R.z); return { l: cr.left - sr.left + q[0] * k - w * .58, t: cr.top - sr.top + q[1] * k - h * .96, w, h } } catch (e) { return null } };
+ const seen = (el, x) => { const o = pos(el, x), sr = el.parentElement.getBoundingClientRect(); return !!o && o.l >= 4 && o.l + o.w <= sr.width - 4 && o.t >= 30 && o.t + o.h <= sr.height - 8 };
+ const place = (el, x) => { const o = pos(el, x); if (!o) return false; el.style.width = o.w + "px"; el.style.left = o.l + "px"; el.style.top = o.t + "px"; try { const d = Math.max(.5, 1 - darkness(hourF()) * 1.1).toFixed(2); if (el._sh !== d) { el._sh = d; const im = el.querySelector("img"); if (im) im.style.filter = `brightness(${d}) drop-shadow(0 3px 2px rgba(0,0,0,.25))` } } catch (e) { } return true };
  /* the stop: the gate if it is in view, else the nearest place on the road that is in view, else the fallback line */
  const off = (el, x, dir) => { const sr = el.parentElement.getBoundingClientRect(); for (let n = 0; n < 160; n++, x += dir * .5) { const o = pos(el, x); if (!o) return x; if (dir > 0 ? (o.l > sr.width || o.t > sr.height) : (o.l + o.w < 0 || o.t + o.h < 0)) return x } return x };
  const look = el => { const R = road(); for (let d = 0; d <= R.b - R.a; d += .25) for (const x of [R.s + d, R.s - d]) if (x > R.a + .5 && x < R.b - .5 && seen(el, x)) return x; return null };
@@ -60751,7 +60756,7 @@ try {
    const stage = document.getElementById("stage"); if (!stage) return false;
    if (getComputedStyle(stage).position === "static") stage.style.position = "relative";
    const el = document.createElement("div"); el.id = "hfroti"; el.innerHTML = `<div class="bb">🛵 Roti Man! Ketik untuk beli</div><div class="bk"><img src="img/rotiman/motor.webp?v=hf201b" alt="Roti Man"></div>`;
-   stage.appendChild(el); RM.el = el; RM.rides++; RM.dia = 0; st().d = dayIdx();
+   (box() || stage).appendChild(el); RM.el = el; RM.rides++; RM.dia = 0; st().d = dayIdx();
    el.onclick = ev => { ev.stopPropagation(); card() };
    { const x1 = stopAt(el), x0 = off(el, x1, -1) - (RM.pan ? 6 : 0); el._x = x0; place(el, x0); run(el, x0, x1, 3600) }
    tune(); setTimeout(tune, 5200);
@@ -60774,10 +60779,50 @@ try {
  setInterval(() => { try { const el = RM.el; if (!el || el.classList.contains("go")) return; const w = document.getElementById("hfrotiw"), open = w && !w.hidden; let cov = dio(); if (!cov && !open) { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * .6; const sr = el.parentElement.getBoundingClientRect(); if (!el._raf && x > sr.left && x < sr.right && y > sr.top && y < sr.bottom) { const t = document.elementFromPoint(x, y); cov = !!(t && !el.contains(t) && !t.closest("#stage,#toasts,#toasttop,#hfpetua")) } } if (cov) { RM.why = (dio() ? "dio" : "cover"); if (w) w.hidden = true; clearTimeout(RM.lt); leave() } } catch (e) { fail(e) } }, 700);
  /* the kampung road itself, beside the painted plot (§164), drawn on the field right after the plot picture: a tarred lane
     with pale kerbs and a dashed white line, at the same angle as the house; the Roti Man (and only he, for now) rides it */
- try { const kb2 = drawKampungBack; drawKampungBack = function (h, f, ts) { const r = kb2.apply(this, arguments); try { if (f === 0 && HF.k3d && HF.k3d.use && HF.k3d.use() && RM.on) { const y0 = N + 5.3, y1 = N + 6.7, a = -30, b = 40, z = KG; poly([P(a, y0 - .12, z), P(b, y0 - .12, z), P(b, y1 + .12, z), P(a, y1 + .12, z)], "#b9ad8c"); poly([P(a, y0, z), P(b, y0, z), P(b, y1, z), P(a, y1, z)], "#6f6d68"); poly([P(a, y0, z), P(b, y0, z), P(b, y0 + .07, z), P(a, y0 + .07, z)], "rgba(255,255,255,.18)"); const ym = (y0 + y1) / 2; for (let x = a; x < b; x += 1.1) poly([P(x, ym - .04, z), P(x + .55, ym - .04, z), P(x + .55, ym + .04, z), P(x, ym + .04, z)], "rgba(245,240,225,.85)") } } catch (e) { fail(e) } return r } } catch (e) { fail(e) }
- RM.ride = ride; RM.card = card; RM.leave = leave; RM.tune = tune; RM.items = ITEMS2;
+ try { const kb2 = drawKampungBack; drawKampungBack = function (h, f, ts) { const r = kb2.apply(this, arguments); try { if (f === 0 && HF.k3d && HF.k3d.use && HF.k3d.use()) { const y0 = N + 5.3, y1 = N + 6.7, a = -30, b = 40, z = KG; poly([P(a, y0 - .12, z), P(b, y0 - .12, z), P(b, y1 + .12, z), P(a, y1 + .12, z)], "#b9ad8c"); poly([P(a, y0, z), P(b, y0, z), P(b, y1, z), P(a, y1, z)], "#6f6d68"); poly([P(a, y0, z), P(b, y0, z), P(b, y0 + .07, z), P(a, y0 + .07, z)], "rgba(255,255,255,.18)"); const ym = (y0 + y1) / 2; for (let x = a; x < b; x += 1.1) poly([P(x, ym - .04, z), P(x + .55, ym - .04, z), P(x + .55, ym + .04, z), P(x, ym + .04, z)], "rgba(245,240,225,.85)") } } catch (e) { fail(e) } return r } } catch (e) { fail(e) }
+ RM.road = road; RM.ride = ride; RM.card = card; RM.leave = leave; RM.tune = tune; RM.items = ITEMS2;
  try { CHEATS.rotiman = ["🛵 Roti Man lalu sekarang", () => ride(true)] } catch (e) { }
  try { GUIDE.push(["rotiman", "🛵", "Roti Man lalu", "rumah", ["Setiap petang antara 5 dan 7 malam, Roti Man lalu di jalan tepi rumah dengan lagunya bila ada orang di rumah, dan berhenti dekat pagar.", "Ketik motosikalnya untuk beli roti krim, kaya, kelapa, gulung coklat atau sebuku roti, atau belanja roti krim untuk semua."]]) } catch (e) { }
 } catch (e) { try { console.warn("RKHF §1040", e) } catch (e2) { } }
+
+/* ---------- §1050. Jalan hidup (hf202, owner 17 Dec: "Jalan hidup" from the offered list: cars, motorbikes and kids on bicycles
+   pass on the road in front of the house). The kampung road of §1040 (beside the painted plot of §164) gets traffic: a red and
+   a blue hatchback, a makcik in tudung on a green kapcai, a pak cik on a red one, a boy and a girl (in tudung) on bicycles, all
+   painted on Hugging Face from text prompts only (img/jalan, SOURCES.md): the "-a" pictures ride toward the viewer (+x, near
+   lane), the "-b" ones away (-x, far lane). Busier at 7–9 and 17–19, a few at night (cars and motorbikes only, darker), kids
+   only 8–18; at most three on the road; none start while the Roti Man is on the road; frozen while paused; none while a mini-game is open, away from home or on another floor.
+   A boy's or girl's bicycle may ring its bell once (our own two notes). Off: localStorage rkhf_jalan = "0". RKHF.jalan202. ---------- */
+try {
+ const HF = window.RKHF, fail = e => { HF.err++; try { console.warn("RKHF §1050", e) } catch (e2) { } };
+ const RM = HF.roti201 || {};
+ const JL = HF.jalan202 = { on: true, list: [], spawned: 0, next: 0, raf: 0 };
+ try { JL.on = localStorage.getItem("rkhf_jalan") !== "0" } catch (e) { }
+ const V = "?v=hf202";
+ const KIND = [
+  { id: "kereta-a", d: 1, sp: 2.4, sz: 1.7, ar: 271 / 340, n: "car" }, { id: "kereta-b", d: -1, sp: 2.2, sz: 1.7, ar: 245 / 340, n: "car" },
+  { id: "motor-a", d: 1, sp: 1.9, sz: .95, ar: 361 / 260, n: "moto" }, { id: "motor-b", d: -1, sp: 2, sz: .95, ar: 409 / 260, n: "moto" },
+  { id: "basikal-a", d: 1, sp: .95, sz: .85, ar: 396 / 240, n: "kid" }, { id: "basikal-b", d: -1, sp: .9, sz: .85, ar: 342 / 240, n: "kid" }];
+ try { document.head.insertAdjacentHTML("beforeend", `<style id="hfjalan-css">.hfjl{position:absolute;left:-400px;top:0;pointer-events:none;will-change:left,top}.hfjl img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.22))}.hfjl.kid img{animation:hfjlb .5s ease-in-out infinite alternate}@keyframes hfjlb{from{transform:translateY(0)}to{transform:translateY(-1.5px)}}</style>`) } catch (e) { }
+ const live = () => { try { return JL.on && typeof S !== "undefined" && S && S.view === 0 && !S.visiting && !S.over && HF.k3d && HF.k3d.use && HF.k3d.use() && RM.road && !(RM.dio && RM.dio()) } catch (e) { return false } };
+ const pos = (v, x) => { try { const R = RM.road(), stage = RM.box && RM.box(), cvE = document.getElementById("cv"); if (!R || !stage || !cvE || !W) return null; const cr = cvE.getBoundingClientRect(), sr = stage.getBoundingClientRect(), k = cr.width / W; const w = Math.max(26, Math.min(170, TW * v.k.sz * k)), h = w * v.k.ar; const q = P(x, R.y + (v.k.d > 0 ? .34 : -.34), R.z); return { l: cr.left - sr.left + q[0] * k - w * .5, t: cr.top - sr.top + q[1] * k - h * .93, w } } catch (e) { return null } };
+ const place = v => { const o = pos(v, v.x); if (!o) return; const e = v.el.style; e.width = o.w + "px"; e.left = o.l + "px"; e.top = o.t + "px"; const d = shade().toFixed(2); if (v.sh !== d) { v.sh = d; e.filter = `brightness(${d})` } };
+ const bell = () => { try { if (!S.sfx || !SND.ctx) return; const c = SND.ctx, t = c.currentTime + .05; for (const [f, d] of [[2093, 0], [2637, .13], [2093, .32], [2637, .45]]) { const o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.05, t + d + .01); g.gain.exponentialRampToValueAtTime(.0005, t + d + .22); o.connect(g); g.connect(SND.master || c.destination); o.start(t + d); o.stop(t + d + .25) } } catch (e) { } };
+ const hr = () => { try { return hourF() } catch (e) { return 12 } };
+ const shade = () => { try { return Math.max(.5, 1 - darkness(hr()) * 1.1) } catch (e) { return 1 } };
+ const spawn = id => { try { const stage = RM.box && RM.box(); if (!stage || !RM.road) return false; const h = hr(), night = h < 6.5 || h >= 20.5; let ks = KIND.filter(k => !(k.n === "kid" && (h < 8 || h >= 18))); if (night) ks = ks.filter(k => k.n !== "kid"); if (id) ks = KIND.filter(k => k.id === id); if (!ks.length) return false; const k = ks[Math.floor(Math.random() * ks.length)];
+   if (JL.list.some(v => v.k.d === k.d && Math.abs(v.x - (k.d > 0 ? v.a : v.b)) < 4)) return false;   /* keep a gap in the lane */
+   const R = RM.road(), a = R.a - 6, b = R.b + 6, el = document.createElement("div"); el.className = "hfjl " + k.n; el.style.zIndex = k.d > 0 ? 8 : 6; el.innerHTML = `<img src="img/jalan/${k.id}.webp${V}" alt="">`; stage.appendChild(el);
+   const v = { k, el, a, b, x: k.d > 0 ? a : b, sp: k.sp * (.85 + Math.random() * .3) }; JL.list.push(v); JL.spawned++; place(v); if (k.n === "kid" && Math.random() < .5) setTimeout(bell, 1500 + Math.random() * 2500); loop(); return true } catch (e) { fail(e); return false } };
+ const drop = v => { try { v.el.remove() } catch (e) { } JL.list = JL.list.filter(u => u !== v) };
+ let last = 0;
+ const step = now => { JL.raf = 0; try { const dt = Math.min(.1, last ? (now - last) / 1000 : 0); last = now; const run = live() && S.speed > 0; if (!live()) { JL.list.slice().forEach(drop) } for (const v of JL.list.slice()) { if (run) v.x += v.k.d * v.sp * dt * Math.min(2, Math.max(.5, S.speed)); place(v); if ((v.k.d > 0 && v.x > v.b) || (v.k.d < 0 && v.x < v.a)) drop(v) } } catch (e) { fail(e) } if (JL.list.length) JL.raf = requestAnimationFrame(step); else last = 0 };
+ const loop = () => { if (!JL.raf) { last = 0; JL.raf = requestAnimationFrame(step) } };
+ /* how often: a gap in seconds by the hour */
+ const gap = () => { const h = hr(); if (h < 5.5 || h >= 23) return 60 + Math.random() * 60; if ((h >= 7 && h < 9) || (h >= 17 && h < 19)) return 4 + Math.random() * 6; if (h >= 20.5) return 18 + Math.random() * 20; return 9 + Math.random() * 12 };
+ setInterval(() => { try { if (!live() || S.speed === 0 || document.hidden) return; const now = performance.now(); if (!JL.next) JL.next = now + 3000; if (now < JL.next) return; JL.next = now + gap() * 1000; if (JL.list.length < 3 && !RM.el) spawn()   /* the road is left clear while the Roti Man is there */ } catch (e) { fail(e) } }, 1000);
+ JL.spawn = spawn; JL.kinds = KIND.map(k => k.id);
+ try { CHEATS.jalan = ["🚗 Kenderaan lalu di jalan sekarang", () => spawn()] } catch (e) { }
+ try { GUIDE.push(["jalan", "🚗", "Jalan hidup", "rumah", ["Kereta, motosikal dan budak berbasikal lalu di jalan kampung tepi rumah sepanjang hari.", "Paling sibuk waktu pagi 7 hingga 9 dan petang 5 hingga 7. Waktu malam hanya kereta dan motosikal, budak berbasikal antara 8 pagi dan 6 petang."]]) } catch (e) { }
+} catch (e) { try { console.warn("RKHF §1050", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
