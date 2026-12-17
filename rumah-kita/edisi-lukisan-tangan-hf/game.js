@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf200", "17 Dis 2026", ["🧹 Skrin lebih kemas: satu notis sahaja di skrin pada satu masa, yang lain menunggu giliran", "🔔 Berita jiran, drama grup dan notis telefon masuk ke senarai 🔔 tanpa muncul di skrin", "💡 Petua Mak kini sekali sehari, satu baris kecil, dan tidak menindih kad lain"]],
    ["hf199", "17 Dis 2026", ["📖 Mod Cerita di tab Matlamat: setiap keluarga sedia ada kisah sendiri dalam 4 bab, dan Kisah Kita untuk mana-mana keluarga", "🖼️ 20 gambar bab dilukis di Hugging Face", "🎯 Setiap bab ada satu matlamat; bab siap memberi RM 200, dan kisah tamat memberi lencana dan RM 1,000"]],
    ["hf198", "16 Dis 2026", ["🏆 Cabaran keluarga di tab Matlamat: pilih 🪙 Dari Bawah, 🌳 Lima Generasi atau 🌙 Raya dalam 7 Hari", "📋 Setiap cabaran ada 4 langkah, bar kemajuan dan lencana di hujungnya", "🌙 Raya dalam 7 Hari: kemas rumah, buat 3 balang kuih raya, letak 3 hiasan baharu dan makan bersama sebelum pagi Raya"]],
    ["hf197", "16 Dis 2026", ["🛋️ Letak mudah di telefon: pilih perabot, ketik lantai untuk lihat dulu (ada gelang emas), seret dengan jari untuk alih, kemudian ✅ Letak", "↻ Pusing dan 🧲 Rapat dinding kini butang besar terapung di sebelah perabot — Rapat dinding letak perabot di tepi dinding terdekat dan hadap ke dalam bilik"]],
@@ -60581,5 +60582,74 @@ try {
  try { CHEATS.cerita = ["📖 Mod Cerita: siapkan bab sekarang", () => { CR.force = 1; check() }] } catch (e) { }
  try { GUIDE.push(["cerita", "📖", "Mod Cerita", "matlamat", ["Di tab Matlamat, pilih kisah keluarga anda: setiap keluarga sedia (Pak Long Hashim, Amir & Hana, Cikgu Faridah, Danial) ada kisah sendiri, dan Kisah Kita untuk mana-mana keluarga.", "Setiap kisah ada 4 bab bergambar. Siapkan matlamat bab untuk dapat RM 200; bab terakhir memberi lencana dan RM 1,000."]]) } catch (e) { }
 } catch (e) { try { console.warn("RKHF §1020", e) } catch (e2) { } }
+/* ---------- §1030. Skrin kemas: fewer, tidier notices during play (hf200, owner 17 Dec: "Try to minimize the bar and popup
+   during game play, don't too messy and not organize"). Before, several notices could sit on the screen together: up to three
+   toasts stacked under the clock, the 💡 Petua Mak card (up to 3 a day, 14 s, three lines) over them, and a Detik lucu or a
+   story card on top. Now:
+    - one toast at a time, 2.2 s apart at least; the next waits its turn (three at most, the rest go to the 🔔 list);
+    - news that is not about what the player just did (neighbours' news, WhatsApp-style group drama, phone and graphics
+      notices, houses set up elsewhere) goes quietly to the 🔔 list instead of the screen;
+    - the same toast twice within 10 s shows once;
+    - 💡 Petua Mak shows once a day at most, as one compact line for 8 s, and only when no other card or toast is up; other tips
+      go to the 🔔 list;
+    - while a big card is open (Detik lucu, morning card, a story or challenge popup, a choice), toasts wait and the tip hides.
+   Off: localStorage rkhf_kemas = "0". RKHF.kemas200 for tests. ---------- */
+try {
+ const HF = window.RKHF, fail = e => { HF.err++; try { console.warn("RKHF §1030", e) } catch (e2) { } };
+ const KM = HF.kemas200 = { on: true, q: [], last: 0, seen: new Map(), bell: 0, held: 0 };
+ try { KM.on = localStorage.getItem("rkhf_kemas") !== "0" } catch (e) { }
+ const NEWS = /^(🤰|🔥|👨‍👩‍👧|💬|📱|🔋|📰|📣|🗞️|🏘️ Jiran)|siap dipasang|Drama dalam grup|grup WasapKita|WasapKita|Gramku|Ciap|\(Rumah [^)]*\)/;
+ const vis = id => { const e = document.getElementById(id); if (!e || e.hidden) return false; const cs = getComputedStyle(e); return cs.display !== "none" && cs.visibility !== "hidden" && +cs.opacity > .05 && e.getClientRects().length > 0 };   /* fixed cards have no offsetParent */
+ const bigCard = () => { try { return vis("hfpagi") || vis("hfcabwin") || vis("hfcerwin") || vis("choice") || (vis("hflucu") && document.getElementById("hflucu").classList.contains("on")) } catch (e) { return false } };
+
+ const tipUp = () => { try { return !!(KM.ptOn && vis("hfpetua")) } catch (e) { return false } };
+ const toBell = m => { try { const s = String(m), ic = (s.match(/^\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*/u) || ["🔔"])[0]; if (HF.inbox) { HF.inbox(ic, s.slice(ic.length).trim() || s); KM.bell++ } } catch (e) { fail(e) } };
+ /* every notice ends up as an element in #toasts (or #toasttop while a panel is open), whatever path made it, so the order is
+    kept there: this takes over from RKQuiet (v67), which replaced the notice showing by each new one at once */
+ const MIN = 2600, LIFE = 4200;
+ KM.cur = null; KM.at = 0;
+ const take = (box, el) => { for (const c of [...box.children]) if (c !== el) c.remove(); if (el.parentNode !== box) box.prepend(el); KM.cur = el; KM.at = performance.now(); KM.last = KM.at; clearTimeout(el._kmT); el._kmT = setTimeout(() => { try { el.remove() } catch (e) { } }, LIFE) };
+ const onAdd = (box, el) => {
+  if (!el || el.nodeType !== 1 || el._km) return; el._km = 1;
+  const m = (el.textContent || "").trim(), now = performance.now();
+  try { if (window.RKQuiet && Date.now() - RKQuiet.boot < 12000) { el.remove(); return } } catch (e) { }   /* the opening burst (it is in the Diari) */
+  for (const [k, t] of KM.seen) if (now - t > 60000) KM.seen.delete(k);
+  if (m && KM.seen.has(m)) { el.remove(); return } if (m) KM.seen.set(m, now);
+  if (NEWS.test(m) && !/Ketik|👉/.test(m)) { el.remove(); toBell(m); return }
+  if (/Ringkasan hari ini|Ketik|👉/.test(m)) { take(box, el); return }
+  const busy = KM.cur && KM.cur.isConnected && now - KM.at < MIN || tipUp();
+  if (busy || bigCard() || KM.q.length) { el.remove(); if (KM.q.length >= 3) { const o = KM.q.shift(); toBell((o[1].textContent || "").trim()) } KM.q.push([box, el]); KM.held++; return }
+  take(box, el)
+ };
+ const watch = box => { if (!box || box._km) return; box._km = 1; try { new MutationObserver(R => { if (!KM.on) return; for (const r of R) for (const n of r.addedNodes) onAdd(box, n) }).observe(box, { childList: true }) } catch (e) { fail(e) } };
+ const hook = () => { try { if (KM.on && window.RKQuiet) RKQuiet.on = false; watch(document.getElementById("toasts")); watch(document.getElementById("toasttop")) } catch (e) { fail(e) } };
+ hook(); setInterval(hook, 2000);
+ setInterval(() => { try { if (!KM.q.length || bigCard() || tipUp()) return; if (KM.cur && KM.cur.isConnected && performance.now() - KM.at < MIN) return; const [box, el] = KM.q.shift(); const c = el.cloneNode(true); c._km = 1; take(box, c) }   /* a copy: the game's own 4 s timer on the original would cut it short */ catch (e) { fail(e) } }, 300);
+ /* Petua Mak: once a day, one compact line, never over another notice */
+ document.head.insertAdjacentHTML("beforeend", `<style>
+body.hfkemas #hfpetua{padding:6px 10px!important;min-height:0!important;gap:8px!important;border-radius:14px!important;max-width:380px!important}
+body.hfkemas #hfpetua .l{font-size:18px!important}
+body.hfkemas #hfpetua small{display:none!important}
+body.hfkemas #hfpetua p{font:600 12.5px/1.3 system-ui!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.hfkemas #toasts .toast:nth-child(n+2){display:none}
+</style>`);
+ const tick = () => {
+  try {
+   document.body.classList.toggle("hfkemas", !!KM.on);
+   if (!KM.on || typeof S === "undefined" || !S) return;
+   const el = document.getElementById("hfpetua"); if (!el || el.hidden) { KM.ptOn = 0; return }
+   const st = S.hfKemas || (S.hfKemas = {}), txt = (el.querySelector("p") || el).textContent.trim();
+   if (KM.ptOn && KM.ptTxt === txt) { if (bigCard()) el.hidden = true; return }
+   const toastUp = !!(KM.cur && KM.cur.isConnected) || !!document.querySelector("#toasts > *") || KM.q.length > 0;
+   KM.why = [st.pt === dayIdx(), bigCard(), toastUp].join(",");
+   if (st.pt === dayIdx() || bigCard() || toastUp) { el.hidden = true; if (txt && st.ptB !== txt) { st.ptB = txt; toBell("💡 Petua Mak: " + txt) } return }
+   st.pt = dayIdx(); KM.ptOn = 1; KM.ptTxt = txt; setTimeout(() => { try { el.hidden = true } catch (e) { } }, 8000)
+  } catch (e) { fail(e) }
+ };
+ setInterval(tick, 250);
+ /* decide the moment the tip appears, not on the next interval (a busy phone delays timers) */
+ setInterval(() => { try { const el = document.getElementById("hfpetua"); if (el && !el._km) { el._km = 1; new MutationObserver(() => tick()).observe(el, { attributes: true, attributeFilter: ["hidden"], childList: true, subtree: true }) } } catch (e) { fail(e) } }, 1000);
+ try { GUIDE.push(["kemas", "🔔", "Skrin kemas", "rumah", ["Satu notis sahaja di skrin pada satu masa; yang lain menunggu giliran.", "Berita jiran, drama grup dan notis telefon masuk ke senarai 🔔 tanpa muncul di skrin. 💡 Petua Mak muncul sekali sehari sahaja."]]) } catch (e) { }
+} catch (e) { try { console.warn("RKHF §1030", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
