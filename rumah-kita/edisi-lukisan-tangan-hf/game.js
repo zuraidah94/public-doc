@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf201", "17 Dis 2026", ["🛵 Roti Man lalu di jalan kampung tepi rumah setiap petang (antara 5 dan 7 malam), ikut serong rumah, dengan lagunya sendiri dan berhenti dekat pagar", "🛣️ Jalan kampung berturap kini kelihatan di tepi pagar rumah kampung", "🍞 Ketik motosikalnya untuk beli roti krim, kaya, kelapa, gulung coklat atau sebuku roti, atau belanja roti krim untuk semua", "🎨 Gambar Roti Man dan roti dilukis di Hugging Face"]],
    ["hf200", "17 Dis 2026", ["🧹 Skrin lebih kemas: satu notis sahaja di skrin pada satu masa, yang lain menunggu giliran", "🔔 Berita jiran, drama grup dan notis telefon masuk ke senarai 🔔 tanpa muncul di skrin", "💡 Petua Mak kini sekali sehari, satu baris kecil, dan tidak menindih kad lain"]],
    ["hf199", "17 Dis 2026", ["📖 Mod Cerita di tab Matlamat: setiap keluarga sedia ada kisah sendiri dalam 4 bab, dan Kisah Kita untuk mana-mana keluarga", "🖼️ 20 gambar bab dilukis di Hugging Face", "🎯 Setiap bab ada satu matlamat; bab siap memberi RM 200, dan kisah tamat memberi lencana dan RM 1,000"]],
    ["hf198", "16 Dis 2026", ["🏆 Cabaran keluarga di tab Matlamat: pilih 🪙 Dari Bawah, 🌳 Lima Generasi atau 🌙 Raya dalam 7 Hari", "📋 Setiap cabaran ada 4 langkah, bar kemajuan dan lencana di hujungnya", "🌙 Raya dalam 7 Hari: kemas rumah, buat 3 balang kuih raya, letak 3 hiasan baharu dan makan bersama sebelum pagi Raya"]],
@@ -60651,5 +60652,132 @@ body.hfkemas #toasts .toast:nth-child(n+2){display:none}
  setInterval(() => { try { const el = document.getElementById("hfpetua"); if (el && !el._km) { el._km = 1; new MutationObserver(() => tick()).observe(el, { attributes: true, attributeFilter: ["hidden"], childList: true, subtree: true }) } } catch (e) { fail(e) } }, 1000);
  try { GUIDE.push(["kemas", "🔔", "Skrin kemas", "rumah", ["Satu notis sahaja di skrin pada satu masa; yang lain menunggu giliran.", "Berita jiran, drama grup dan notis telefon masuk ke senarai 🔔 tanpa muncul di skrin. 💡 Petua Mak muncul sekali sehari sahaja."]]) } catch (e) { }
 } catch (e) { try { console.warn("RKHF §1030", e) } catch (e2) { } }
+/* ---------- §1040. Roti Man lalu (hf201, owner 17 Dec: "Roti Man lalu", "Guna hugging face untuk roti man"). Once each game
+   evening, at a time between 17:00 and 19:00 while someone is at home, the Roti Man rides his blue kapcai with the bread box
+   into the bottom of the house view, plays his tune (our own few notes, not a recording), waits about 10 s and rides on.
+   Tap him (or the bubble) for the bread card: roti krim, kaya, kelapa, gulung coklat and a loaf; one for whoever is chosen,
+   or "Belanja semua" for everyone at home (hunger and a little fun). Pictures painted on Hugging Face from text prompts only
+   (img/rotiman). Not while paused, building, visiting or a big card is open. Off: localStorage rkhf_rotiman = "0".
+   RKHF.roti201 for tests. ---------- */
+try {
+ const HF = window.RKHF, fail = e => { HF.err++; try { console.warn("RKHF §1040", e) } catch (e2) { } };
+ const RM = HF.roti201 = { on: true, el: null, card: null, bought: 0, rides: 0 };
+ try { RM.on = localStorage.getItem("rkhf_rotiman") !== "0" } catch (e) { }
+ const ITEMS2 = [["🥐", "Roti krim", 1.5, 18], ["🟢", "Roti kaya", 1.5, 18], ["🥥", "Roti kelapa", 1.5, 18], ["🍫", "Roti gulung coklat", 2, 20], ["🍞", "Roti putih sebuku", 3.8, 30]];
+ const st = () => S.hfRoti || (S.hfRoti = {});
+ const vis = id => { const e = document.getElementById(id); if (!e || e.hidden) return false; const cs = getComputedStyle(e); return cs.display !== "none" && cs.visibility !== "hidden" && e.getClientRects().length > 0 };
+ const home = () => (S.sims || []).filter(x => x && !x.visitFrom && !isBaby(x) && !x.away);
+ const busy = () => { try { return !S || S.speed === 0 || S.visiting || S.over || (typeof mode !== "undefined" && mode === "buy") || vis("hfpagi") || vis("choice") || vis("hfcabwin") || vis("hfcerwin") || (vis("hflucu") && document.getElementById("hflucu").classList.contains("on")) || !!(RM.dio && RM.dio()) } catch (e) { return true } };
+ const rm = n => "RM " + n.toFixed(2);
+ /* the tune: a horn "pon-pon" and a little skipping melody */
+ const tune = () => {
+  try {
+   if (typeof SND === "undefined" || !SND.ctx || S.sfx === false || SND.ctx.state !== "running") return;
+   const c = SND.ctx, d = SND.master || c.destination, t0 = c.currentTime + .05;
+   const n = (f, t, dur, ty, v) => { const o = c.createOscillator(), g = c.createGain(); o.type = ty; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .015); g.gain.exponentialRampToValueAtTime(1e-4, t + dur); o.connect(g); g.connect(d); o.start(t); o.stop(t + dur + .05) };
+   n(392, t0, .18, "square", .05); n(392, t0 + .24, .3, "square", .05);
+   const M = [72, 76, 79, 76, 74, 77, 79, 0, 81, 79, 76, 72, 74, 72]; let t = t0 + .75;
+   for (const m of M) { if (m) n(440 * Math.pow(2, (m - 69) / 12), t, .2, "triangle", .06); t += .17 }
+  } catch (e) { fail(e) }
+ };
+ document.head.insertAdjacentHTML("beforeend", `<style>
+#hfroti{position:absolute;left:-200px;top:0;width:110px;z-index:7;cursor:pointer;transform-origin:50% 92%;will-change:left,top}
+#hfroti img{display:block;width:100%;height:auto;animation:hfrotib .45s ease-in-out infinite alternate;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+@keyframes hfrotib{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+#hfroti .bb{position:absolute;left:4px;top:-30px;white-space:nowrap;background:#fffaf0;border:1.5px solid #3b2a20;border-radius:12px;padding:3px 9px;font:800 11.5px system-ui;color:#2e2418;box-shadow:2px 2px 0 rgba(59,42,32,.25)}
+#hfroti.go .bb{display:none}
+#hfrotiw{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:translateX(-50%);z-index:80;width:min(360px,94vw);background:#fffaf0;border:2px solid #3b2a20;border-radius:18px;box-shadow:4px 5px 0 rgba(59,42,32,.3);padding:10px 12px;font:600 13px/1.35 system-ui;color:#2e2418}
+#hfrotiw[hidden]{display:none}
+#hfrotiw .pic{display:block;width:100%;height:78px;object-fit:cover;border-radius:12px;background:#efe4cf}
+#hfrotiw .hd{display:flex;align-items:center;gap:8px;margin:8px 0 4px}#hfrotiw .hd b{flex:1;font:800 15px system-ui;color:#7a3a14}
+#hfrotiw .hd button{border:0;background:none;font-size:18px;cursor:pointer;color:#7a6a5a;min-width:36px;min-height:36px}
+#hfrotiw .who{font-size:12px;color:#6a5a48;margin-bottom:4px}
+#hfrotiw .ls{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#hfrotiw .ls button{display:flex;align-items:center;gap:6px;text-align:left;border:1.5px solid #e3d5bd;background:#fbf5e8;border-radius:12px;padding:5px 8px;font:700 12px/1.2 system-ui;color:#3a2a1f;cursor:pointer;min-height:44px}
+#hfrotiw .ls button i{display:block;font-size:11.5px}
+#hfrotiw .ls button span{flex:1}#hfrotiw .ls button i{font-style:normal;color:#2f7d4a;font-weight:800}
+#hfrotiw .all{margin-top:8px;width:100%;min-height:42px;border-radius:12px;border:0;background:#2f7d4a;color:#fff;font:800 13.5px system-ui;cursor:pointer}
+</style>`);
+ /* the road beside the house, in the house's own angle: kampung uses its sand road (y = N+1.47) and stops at the gate,
+    the other homes use the strip just outside the front edge of the lot; the bike is placed by P() every frame, so zoom and pan follow */
+ const road = () => { try { if (HF.k3d && HF.k3d.use && HF.k3d.use()) return { y: N + 6, z: KG, a: -4, s: 6, b: N + 7 }; /* the painted kampung plot (§164) with its soil edge reaches about y = N+4.5: the road runs just outside its front fence, the stop is by its stepping stones */ if (isKamp()) return { y: N + 1.47, z: KG, a: -3, s: 4.0, b: N + 3.2 }; return { y: N + .32, z: 0, a: -1.6, s: N / 2, b: N + 1.6 } } catch (e) { return null } };
+ /* where the bike stands for a road position x, in the stage's own pixels; if the road is out of the zoomed view,
+    el._fb rides a line of the same slope across the bottom of the view instead */
+ const pos = (el, x) => { try { const R = road(), stage = el.parentElement, cvE = document.getElementById("cv"); if (!R || !stage || !cvE || !W) return null; const cr = cvE.getBoundingClientRect(), sr = stage.getBoundingClientRect(), k = cr.width / W; const w = Math.max(54, Math.min(120, TW * 1.2 * k)), h = w * 509 / 380; if (el._fb) { const sw = sr.width, sh = sr.height, u = (x - R.a) / (R.s - R.a), cx = -w * .6 + u * (sw * .5 + w * .6); return { l: cx - w * .58, t: sh - 92 - h * .96 + (cx - sw * .5) * (TH / TW), w, h } } const q = P(x, R.y, R.z); return { l: cr.left - sr.left + q[0] * k - w * .58, t: cr.top - sr.top + q[1] * k - h * .96, w, h } } catch (e) { return null } };
+ const seen = (el, x) => { const o = pos(el, x), sr = el.parentElement.getBoundingClientRect(); return !!o && o.l >= 4 && o.l + o.w <= sr.width - 4 && o.t >= 30 && o.t + o.h <= sr.height - 70 };
+ const place = (el, x) => { const o = pos(el, x); if (!o) return false; el.style.width = o.w + "px"; el.style.left = o.l + "px"; el.style.top = o.t + "px"; return true };
+ /* the stop: the gate if it is in view, else the nearest place on the road that is in view, else the fallback line */
+ const off = (el, x, dir) => { const sr = el.parentElement.getBoundingClientRect(); for (let n = 0; n < 160; n++, x += dir * .5) { const o = pos(el, x); if (!o) return x; if (dir > 0 ? (o.l > sr.width || o.t > sr.height) : (o.l + o.w < 0 || o.t + o.h < 0)) return x } return x };
+ const look = el => { const R = road(); for (let d = 0; d <= R.b - R.a; d += .25) for (const x of [R.s + d, R.s - d]) if (x > R.a + .5 && x < R.b - .5 && seen(el, x)) return x; return null };
+ /* when the house is zoomed in and the road is out of the picture, the view slides over to the gate (as a person turns to the
+    sound of the horn), and slides back after he has gone if nobody has moved it meanwhile */
+ const pan = el => { try { const wr = document.getElementById("cvwrap"), R = road(); if (!wr || wr.scrollWidth <= wr.clientWidth + 2) return null; const o = pos(el, R.s), sr = el.parentElement.getBoundingClientRect(); if (!o) return null; const sl0 = wr.scrollLeft, want = Math.max(0, Math.min(wr.scrollWidth - wr.clientWidth, sl0 + o.l - Math.max(16, sr.width * .5 - o.w * 1.2))); wr.scrollLeft = want; const x = look(el); if (x == null) { wr.scrollLeft = sl0; return null } RM.pan = { wr, sl0, sl1: wr.scrollLeft, fol: !!HF.follow }; HF.follow = false; wr.scrollLeft = sl0;   /* the follow camera rests while he is here */ try { wr.scrollTo({ left: RM.pan.sl1, behavior: "smooth" }) } catch (e) { wr.scrollLeft = RM.pan.sl1 } return x } catch (e) { return null } };
+ const unpan = () => { try { const P0 = RM.pan; RM.pan = null; if (P0 && P0.fol) { HF.follow = true; return } if (P0 && Math.abs(P0.wr.scrollLeft - P0.sl1) < 3) { try { P0.wr.scrollTo({ left: P0.sl0, behavior: "smooth" }) } catch (e) { P0.wr.scrollLeft = P0.sl0 } } } catch (e) { } };
+ const stopAt = el => { el._fb = false; let x = look(el); if (x == null) x = pan(el); if (x != null) return x; el._fb = true; return road().s };
+ const run = (el, x0, x1, ms, done) => { const t0 = performance.now(); const f = now => { try { if (!el.isConnected) return; const t = Math.min(1, (now - t0) / ms), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; el._x = x0 + (x1 - x0) * e; place(el, el._x); if (t < 1) el._raf = requestAnimationFrame(f); else { el._raf = 0; if (done) done() } } catch (e2) { fail(e2) } }; cancelAnimationFrame(el._raf || 0); el._raf = requestAnimationFrame(f) };
+ const leave = () => { try { const el = RM.el; if (!el || el.classList.contains("go")) return; el.classList.add("go"); const x0 = el._x != null ? el._x : (road() || { s: 4 }).s; run(el, x0, off(el, x0, 1) + 1, 3000, () => { try { el.remove() } catch (e) { } if (RM.el === el) RM.el = null; setTimeout(unpan, 400) }) } catch (e) { fail(e) } };
+ /* while he waits at the gate, keep him on the road when the house is zoomed or moved */
+ setInterval(() => { try { const el = RM.el; if (el && !el._raf && el._x != null) place(el, el._x) } catch (e) { } }, 250);
+ const eat = (x, it) => { try { x.needs.hunger = clamp(x.needs.hunger + it[3], 0, 100); x.needs.fun = clamp(x.needs.fun + 4, 0, 100) } catch (e) { } };
+ const cardClose = () => { const w = document.getElementById("hfrotiw"); if (w) w.hidden = true; clearTimeout(RM.lt); RM.lt = setTimeout(leave, 1500) };
+ const card = () => {
+  try {
+   clearTimeout(RM.lt);
+   let w = document.getElementById("hfrotiw"); if (!w) { document.body.insertAdjacentHTML("beforeend", `<div id="hfrotiw" role="dialog" aria-label="Roti Man" hidden></div>`); w = document.getElementById("hfrotiw") }
+   const me = act(), H = home(), allP = 1.5 * H.length;
+   w.innerHTML = `<img class="pic" src="img/rotiman/roti.webp?v=hf201" alt="" onerror="this.remove()"><div class="hd"><b>🛵 Roti Man Pak Mamat</b><button type="button" data-rmx="1" aria-label="Tutup">✕</button></div><div class="who">Untuk ${esc(me && !isBaby(me) ? me.name : "keluarga")} · duit ${rm(S.money)}</div><div class="ls">${ITEMS2.map((it, i) => `<button type="button" data-rmi="${i}">${it[0]} <span>${esc(it[1])}<i>${rm(it[2])}</i></span></button>`).join("")}</div>${H.length > 1 ? `<button type="button" class="all" data-rma="1">🛍️ Belanja semua roti krim (${rm(allP)})</button>` : ""}`;
+   w.hidden = false;
+   w.querySelector("[data-rmx]").onclick = cardClose;
+   w.querySelectorAll("[data-rmi]").forEach(b => b.onclick = () => {
+    const it = ITEMS2[+b.dataset.rmi], x = act(); if (!x || isBaby(x)) return;
+    if (S.money < it[2]) { toast("Duit tak cukup untuk " + it[1] + "."); return }
+    S.money -= it[2]; eat(x, it); RM.bought++; st().buy = (st().buy || 0) + 1;
+    try { sfx("buy") } catch (e) { } toast(`${it[0]} ${x.name} beli ${it[1]} (${rm(it[2])}). Sedap!`);
+    try { if (!RM.dia) { RM.dia = 1; diary(`🛵 Roti Man lalu. ${x.name} beli ${it[1]}.`) } } catch (e) { }
+    try { renderAll() } catch (e) { } card()
+   });
+   const a = w.querySelector("[data-rma]"); if (a) a.onclick = () => {
+    const H2 = home(), p = 1.5 * H2.length; if (S.money < p) { toast("Duit tak cukup untuk belanja semua."); return }
+    S.money -= p; for (const x of H2) eat(x, ITEMS2[0]); RM.bought += H2.length; st().buy = (st().buy || 0) + H2.length;
+    try { sfx("buy") } catch (e) { } toast(`🥐 Belanja roti krim untuk ${H2.length} orang (${rm(p)}). Semua senyum!`);
+    try { diary(`🛵 Roti Man lalu. Belanja roti krim untuk semua.`) } catch (e) { }
+    try { renderAll() } catch (e) { } cardClose()
+   };
+  } catch (e) { fail(e) }
+ };
+ const ride = force => {
+  try {
+   if (RM.el || (!force && (!RM.on || busy() || !home().length))) return false;
+   const stage = document.getElementById("stage"); if (!stage) return false;
+   if (getComputedStyle(stage).position === "static") stage.style.position = "relative";
+   const el = document.createElement("div"); el.id = "hfroti"; el.innerHTML = `<div class="bb">🛵 Roti Man! Ketik untuk beli</div><div class="bk"><img src="img/rotiman/motor.webp?v=hf201b" alt="Roti Man"></div>`;
+   stage.appendChild(el); RM.el = el; RM.rides++; RM.dia = 0; st().d = dayIdx();
+   el.onclick = ev => { ev.stopPropagation(); card() };
+   { const x1 = stopAt(el), x0 = off(el, x1, -1) - (RM.pan ? 6 : 0); el._x = x0; place(el, x0); run(el, x0, x1, 3600) }
+   tune(); setTimeout(tune, 5200);
+   clearTimeout(RM.lt); RM.lt = setTimeout(() => { const w = document.getElementById("hfrotiw"); if (!w || w.hidden) leave() }, 12500);
+   return true
+  } catch (e) { fail(e); return false }
+ };
+ setInterval(() => {
+  try {
+   if (!RM.on || typeof S === "undefined" || !S) return;
+   const s = st(), d = dayIdx(); if (s.d === d) return;
+   if (s.pd !== d) { s.pd = d; s.at = 17 * 60 + Math.floor(Math.random() * 120) }
+   const m = S.t % 1440; if (m < s.at || m > 19.5 * 60) return;
+   ride()
+  } catch (e) { fail(e) }
+ }, 1000);
+ /* a screen that opens over the house (a mini-game, a full panel): the Roti Man rides on and his card closes */
+ const dio = () => { try { return !!((HF.dioBusy && HF.dioBusy()) || HF.masakOn || HF.kbrOn || HF.kebunOn || HF.kedaiOn || HF.sidaiOn) } catch (e) { return false } };
+ RM.dio = dio;
+ setInterval(() => { try { const el = RM.el; if (!el || el.classList.contains("go")) return; const w = document.getElementById("hfrotiw"), open = w && !w.hidden; let cov = dio(); if (!cov && !open) { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * .6; const sr = el.parentElement.getBoundingClientRect(); if (!el._raf && x > sr.left && x < sr.right && y > sr.top && y < sr.bottom) { const t = document.elementFromPoint(x, y); cov = !!(t && !el.contains(t) && !t.closest("#stage,#toasts,#toasttop,#hfpetua")) } } if (cov) { RM.why = (dio() ? "dio" : "cover"); if (w) w.hidden = true; clearTimeout(RM.lt); leave() } } catch (e) { fail(e) } }, 700);
+ /* the kampung road itself, beside the painted plot (§164), drawn on the field right after the plot picture: a tarred lane
+    with pale kerbs and a dashed white line, at the same angle as the house; the Roti Man (and only he, for now) rides it */
+ try { const kb2 = drawKampungBack; drawKampungBack = function (h, f, ts) { const r = kb2.apply(this, arguments); try { if (f === 0 && HF.k3d && HF.k3d.use && HF.k3d.use() && RM.on) { const y0 = N + 5.3, y1 = N + 6.7, a = -30, b = 40, z = KG; poly([P(a, y0 - .12, z), P(b, y0 - .12, z), P(b, y1 + .12, z), P(a, y1 + .12, z)], "#b9ad8c"); poly([P(a, y0, z), P(b, y0, z), P(b, y1, z), P(a, y1, z)], "#6f6d68"); poly([P(a, y0, z), P(b, y0, z), P(b, y0 + .07, z), P(a, y0 + .07, z)], "rgba(255,255,255,.18)"); const ym = (y0 + y1) / 2; for (let x = a; x < b; x += 1.1) poly([P(x, ym - .04, z), P(x + .55, ym - .04, z), P(x + .55, ym + .04, z), P(x, ym + .04, z)], "rgba(245,240,225,.85)") } } catch (e) { fail(e) } return r } } catch (e) { fail(e) }
+ RM.ride = ride; RM.card = card; RM.leave = leave; RM.tune = tune; RM.items = ITEMS2;
+ try { CHEATS.rotiman = ["🛵 Roti Man lalu sekarang", () => ride(true)] } catch (e) { }
+ try { GUIDE.push(["rotiman", "🛵", "Roti Man lalu", "rumah", ["Setiap petang antara 5 dan 7 malam, Roti Man lalu di jalan tepi rumah dengan lagunya bila ada orang di rumah, dan berhenti dekat pagar.", "Ketik motosikalnya untuk beli roti krim, kaya, kelapa, gulung coklat atau sebuku roti, atau belanja roti krim untuk semua."]]) } catch (e) { }
+} catch (e) { try { console.warn("RKHF §1040", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
