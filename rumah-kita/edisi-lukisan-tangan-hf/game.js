@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf199", "17 Dis 2026", ["📖 Mod Cerita di tab Matlamat: setiap keluarga sedia ada kisah sendiri dalam 4 bab, dan Kisah Kita untuk mana-mana keluarga", "🖼️ 20 gambar bab dilukis di Hugging Face", "🎯 Setiap bab ada satu matlamat; bab siap memberi RM 200, dan kisah tamat memberi lencana dan RM 1,000"]],
    ["hf198", "16 Dis 2026", ["🏆 Cabaran keluarga di tab Matlamat: pilih 🪙 Dari Bawah, 🌳 Lima Generasi atau 🌙 Raya dalam 7 Hari", "📋 Setiap cabaran ada 4 langkah, bar kemajuan dan lencana di hujungnya", "🌙 Raya dalam 7 Hari: kemas rumah, buat 3 balang kuih raya, letak 3 hiasan baharu dan makan bersama sebelum pagi Raya"]],
    ["hf197", "16 Dis 2026", ["🛋️ Letak mudah di telefon: pilih perabot, ketik lantai untuk lihat dulu (ada gelang emas), seret dengan jari untuk alih, kemudian ✅ Letak", "↻ Pusing dan 🧲 Rapat dinding kini butang besar terapung di sebelah perabot — Rapat dinding letak perabot di tepi dinding terdekat dan hadap ke dalam bilik"]],
    ["hf196", "16 Dis 2026", ["🖼️ Detik lucu kini bergambar: setiap satu daripada 14 kejadian kelakar ada lukisan cat air sendiri — Oyen dan cawan, nasi hangit, cicak jatuh, remote dalam peti sejuk dan lain-lain"]],
@@ -60456,5 +60457,129 @@ try {
  try { CHEATS.cabaran = ["🏆 Cabaran: siapkan langkah seterusnya", () => { const c = S.hfCab && S.hfCab.cur; if (!c) return; const i = c.done.indexOf(0); if (i >= 0) c.done[i] = dayIdx() + 1; if (c.id === "raya" && doneN(c) === 4) c.d0 = dayIdx() - 7; check(); draw() }] } catch (e) { }
  try { GUIDE.push(["cabaran", "🏆", "Cabaran keluarga", "matlamat", ["Di tab Matlamat, pilih satu cabaran: 🪙 Dari Bawah (mula dengan RM 300 dan rumah hampir kosong), 🌳 Lima Generasi (anak, cucu, cicit, piut) atau 🌙 Raya dalam 7 Hari (kemas rumah, kuih raya, hiasan, makan bersama).", "Setiap cabaran ada 4 langkah dan lencana di hujungnya. Cabaran boleh dihentikan bila-bila masa."]]) } catch (e) { }
 } catch (e) { try { console.warn("RKHF §1010", e) } catch (e2) { } }
+/* ---------- §1020. Mod Cerita: story chapters (hf199, owner 17 Dec: "Mod Cerita"). Each ready-made family of §970 has its own
+   story in four chapters, and any family can play "Kisah Kita". A card at the top of the Matlamat tab: pick a story, then each
+   chapter shows a painted picture (img/cerita, Hugging Face, text prompts only), a short story line and one goal; when the goal
+   is met a popup closes the chapter (RM 200), and after chapter 4 the story ends with a badge and RM 1,000. Stop any time
+   (asked twice). Off: localStorage rkhf_cerita = "0". RKHF.cerita199 for tests. ---------- */
+try {
+ const HF = window.RKHF, fail = e => { HF.err++; try { console.warn("RKHF §1020", e) } catch (e2) { } };
+ const CR = HF.cerita199 = { on: true, ask: null };
+ try { CR.on = localStorage.getItem("rkhf_cerita") !== "0" } catch (e) { }
+ const st = () => { if (!S.hfCer) S.hfCer = { cur: null, done: [] }; if (!S.hfCer.done) S.hfCer.done = []; return S.hfCer };
+ const home = () => (S.sims || []).filter(x => x && !x.visitFrom && !isBaby(x));
+ const who = n => (S.sims || []).find(x => x && x.name === n && !x.visitFrom) || null;
+ const hd = () => home()[0] || S.sims[0];
+ const lv = (x, k) => { try { return lvlOf(x, k) } catch (e) { return 0 } };
+ const anySkill = (k, n) => home().some(x => lv(x, k) >= n);
+ const has = ts => (S.objs || []).some(o => ts.includes(o.type));
+ const val = () => { let v = 0; for (const o of S.objs || []) { const it = ITEMS[o.type]; if (it && it.price) v += it.price } return v };
+ const promo = (c, x) => { const L = c.lv || {}; const A = x ? [x] : home(); return A.some(y => y && y.job && y.id in L && (y.job.level || 0) > L[y.id]) };
+ const babyOf = ns => { const ids = ns.map(who).filter(Boolean).map(x => x.id); if (!ids.length) return false; const P = S.people || {}; return (S.sims || []).some(x => (x.parents || []).some(p => ids.includes(p))) || Object.values(P).some(p => p && (p.parents || []).some(q => ids.includes(q))) };
+ const nmHd = () => (hd() || {}).name || "Keluarga";
+ const ST = {
+  hashim: { e: "🌾", nm: "Keluarga Pak Long Hashim", ch: [
+   ["Resipi rendang Opah", "Opah Esah mahu turunkan resipi rendang turun-temurun. Siapa yang akan mewarisinya?", "Seorang ahli keluarga capai Masakan tahap 3", c => anySkill("cooking", 3), "Rendang Opah kini ada pewaris. Satu rumah wangi kerisik dan serai!"],
+   ["Adam ke sekolah", "Adam baru masuk darjah satu dan perlukan tempat belajar sendiri.", "Beli meja belajar untuk Adam", c => has(["mejabelajar", "computer"]), "Adam belajar dengan tekun di meja barunya, dan ayah tolong semak kerja rumah."],
+   ["Baiki rumah pusaka", "Tangga rumah pusaka sudah reput. Pak Long perlu simpan duit untuk membaikinya.", "Kumpul RM 4,000", c => S.money >= 4000, "Tangga baharu siap. Adam tolong hulurkan paku!"],
+   ["Kenduri kesyukuran", "Pak Long berniat buat kenduri untuk orang kampung bila rezeki bertambah.", "Pak Long Hashim naik pangkat", c => promo(c, who("Hashim")), "Kenduri kesyukuran meriah. Orang kampung makan bersama di serambi."]] },
+  amirhana: { e: "💍", nm: "Pengantin baru Amir & Hana", ch: [
+   ["Rumah pertama kami", "Kotak masih bersusun di flat pertama Amir dan Hana. Rumah ini perlu rasa seperti rumah.", "Ada meja makan dan sofa", c => has(["dining", "mejalipat"]) && has(["sofa", "luxsofa"]), "Kotak terakhir dibuka. Flat kecil ini kini rumah mereka berdua."],
+   ["Kek pertama Hana", "Hana bercita-cita buka gerai kek sendiri. Dia perlu berlatih dahulu.", "Hana capai Masakan tahap 4", c => { const h = who("Hana"); return h ? lv(h, "cooking") >= 4 : anySkill("cooking", 4) }, "Kek pandan pertama Hana gebu dan wangi. Amir tepuk tangan!"],
+   ["Tabung rumah idaman", "Amir dan Hana mula menabung untuk rumah yang lebih besar.", "Kumpul RM 8,000", c => S.money >= 8000, "Tabung semakin berat. Rumah idaman kini lebih dekat."],
+   ["Cahaya mata", "Rumah ini akan lebih meriah dengan suara si kecil.", "Amir dan Hana dapat cahaya mata", c => babyOf(["Amir", "Hana"]), "Selamat datang, si kecil! Amir menangis gembira."]] },
+  faridah: { e: "🎒", nm: "Keluarga Cikgu Faridah", ch: [
+   ["Meja belajar baharu", "Irfan dan Alya selalu belajar di lantai. Cikgu Faridah mahu ubah itu.", "Beli meja belajar", c => has(["mejabelajar", "computer"]), "Meja belajar siap dipasang. Irfan pegang skru, Alya susun pensel warna."],
+   ["Robot Irfan", "Irfan mahu menang pertandingan robotik sekolah.", "Irfan capai Logik tahap 4", c => { const x = who("Irfan"); return x ? lv(x, "logic") >= 4 : anySkill("logic", 4) }, "Robot kotak Irfan bergerak! Ibu dan Alya bersorak."],
+   ["Hari keluarga", "Cikgu Faridah sibuk bekerja. Anak-anak rindu masa bersama ibu.", "Semua ahli keluarga gembira (Seronok 70+) serentak", c => { const H = home(); return H.length > 0 && H.every(x => x.needs && x.needs.fun >= 70) }, "Piknik di taman: Irfan main layang-layang, Alya melukis pokok."],
+   ["Cikgu cemerlang", "Sekolah akan memilih guru cemerlang tahun ini.", "Cikgu Faridah naik pangkat", c => promo(c, who("Faridah")), "Cikgu Faridah terima sijil guru cemerlang, dan anak-anaknya bertepuk paling kuat."]] },
+  danial: { e: "🧑‍💻", nm: "Danial, graduan baru", ch: [
+   ["Gaji pertama", "Danial tinggal di bilik sewa kecil dan makan mi segera setiap malam.", "Kumpul RM 2,000", c => S.money >= 2000, "Gaji pertama masuk! Malam ini masih mi segera, tapi senyumannya lebar."],
+   ["Motosikal sendiri", "Naik bas ke kilang setiap hari memang memenatkan.", "Beli motosikal atau kereta", c => !!(S.bike || S.car), "Kapcai merah pertama Danial. Pak cik jiran bagi tanda bagus."],
+   ["Naik pangkat", "Penyelia kilang mula perasan kerja Danial yang kemas.", "Danial naik pangkat", c => promo(c, who("Danial")), "Danial kini penyelia. Rakan sekerja bertepuk tangan."],
+   ["Jumpa jodoh", "Mak di kampung sudah bertanya, bila mahu berumah tangga?", "Danial ada pasangan", c => { const x = who("Danial") || hd(); return !!(x && x.partner) }, "Majlis merisik berjalan lancar. Semua tersenyum di ruang tamu."]] },
+  kita: { e: "🏡", nm: "Kisah Kita", any: 1, ch: [
+   ["Langkah pertama", "Keluarga {n} baru bermula di rumah ini. Semuanya perlu dibina sedikit demi sedikit.", "Kumpul RM 2,000", c => S.money >= 2000, "Simpanan pertama terkumpul. Kunci rumah ini terasa lebih bermakna."],
+   ["Belajar sesuatu", "Setiap ahli keluarga ada bakat. Masa untuk mengasahnya.", "Seorang ahli keluarga capai mana-mana kemahiran tahap 3", c => ["cooking", "logic", "charisma"].some(k => anySkill(k, 3)), "Ilmu baharu dikongsi bersama. Satu rumah ketawa di dapur."],
+   ["Rezeki bertambah", "Kerja keras akhirnya akan dihargai.", "Seorang ahli keluarga naik pangkat", c => promo(c), "Naik pangkat! Kek coklat dan air oren di meja makan."],
+   ["Rumah impian", "Rumah ini mahu jadi tempat paling selesa di dunia.", "Nilai perabot RM 10,000", c => val() >= 10000, "Rumah impian siap. Petang ini semua berkumpul di ruang tamu."]] }
+ };
+ const pic = (k, i) => `img/cerita/${k}${i + 1}.webp?v=hf199`;
+ const tx = s => String(s).replace(/\{n\}/g, nmHd());
+ const avail = () => { const s = (S.hfSuri && S.hfSuri.sedia) || ""; return Object.keys(ST).filter(k => k === "kita" || k === s) };
+ const snap = c => { c.lv = {}; for (const x of home()) c.lv[x.id] = x.job ? x.job.level || 0 : -1 };
+ const start = k => {
+  try { const s = st(); if (s.cur || !ST[k]) return false; const c = { k, i: 0, d0: dayIdx() }; snap(c); s.cur = c; try { diary(`📖 Mod Cerita bermula: ${ST[k].nm}.`) } catch (e) { } try { sfx("promo") } catch (e) { } pop("bab"); draw(); return true } catch (e) { fail(e); return false }
+ };
+ const stop = () => { const s = st(); if (!s.cur) return; try { diary(`📖 ${ST[s.cur.k].nm} dihentikan pada bab ${s.cur.i + 1}.`) } catch (e) { } s.cur = null; CR.ask = null; draw() };
+ /* the popups: a new chapter, a chapter done, the end */
+ const pop = (kind, info) => {
+  try {
+   let el = $("#hfcerwin"); if (!el) { document.body.insertAdjacentHTML("beforeend", `<div id="hfcerwin" role="dialog" aria-modal="true" hidden></div>`); el = $("#hfcerwin") }
+   const s = st(), c = s.cur || info, K = ST[c.k], i = kind === "bab" ? c.i : info.i, C = K.ch[i];
+   const head = kind === "bab" ? `📖 ${esc(K.nm)} · Bab ${i + 1}/4` : kind === "tamat" ? `🏆 ${esc(K.nm)} · Tamat` : `✅ Bab ${i + 1} selesai`;
+   const body = kind === "bab" ? `<b>${esc(C[0])}</b><p>${esc(tx(C[1]))}</p><div class="gl">🎯 ${esc(tx(C[2]))}</div>` : `<b>${esc(C[0])}</b><p>${esc(tx(C[4]))}</p><div class="gl">${kind === "tamat" ? `🏅 Lencana: Tamat ${esc(K.nm)} · +RM 1,000` : "+RM 200"}</div>`;
+   el.innerHTML = `<div class="bx"><img src="${pic(c.k, i)}" alt="" onerror="this.remove()"><div class="hd">${head}</div>${body}<button type="button" data-cerw="1">${kind === "bab" ? "Mula bab" : kind === "tamat" ? "Alhamdulillah!" : "Bab seterusnya"}</button></div>`;
+   el.hidden = false;
+   el.querySelector("[data-cerw]").onclick = () => { el.hidden = true; if (kind === "siap" && st().cur) pop("bab"); draw() };
+  } catch (e) { fail(e) }
+ };
+ const check = () => {
+  try {
+   if (!CR.on || typeof S === "undefined" || !S || !S.hfCer || !S.hfCer.cur) return;
+   const s = S.hfCer, c = s.cur, K = ST[c.k]; if (!K) { s.cur = null; return }
+   if ($("#hfcerwin") && !$("#hfcerwin").hidden) return;
+   let ok = !!CR.force; CR.force = 0; if (!ok) try { ok = !!K.ch[c.i][3](c) } catch (e) { }
+   if (!ok) return;
+   const i = c.i; try { diary(`📖 ${K.nm}, bab ${i + 1}: ${K.ch[i][0]} selesai.`); toast(`📖 Bab ${i + 1} selesai: ${K.ch[i][0]}!`); sfx("coin") } catch (e) { }
+   if (i >= 3) { S.money += 1000; s.done.push({ k: c.k, d: dayIdx() }); s.cur = null; pop("tamat", { k: c.k, i }) }
+   else { S.money += 200; c.i++; snap(c); pop("siap", { k: c.k, i }) }
+   draw()
+  } catch (e) { fail(e) }
+ };
+ setInterval(check, 2000);
+ document.head.insertAdjacentHTML("beforeend", `<style>
+.hfcer{background:#fffaf0;border:2px solid #3b2a20;border-radius:16px 18px 15px 17px;box-shadow:3px 4px 0 rgba(59,42,32,.25);padding:10px 12px;margin-bottom:10px;color:#2e2418;font:600 13px/1.4 system-ui}
+.hfcer h4{margin:0 0 6px;font:800 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#a0522d}
+.hfcer .ls{display:grid;gap:6px}
+.hfcer .ls button{display:flex;gap:10px;align-items:center;text-align:left;border:1.5px solid #e3d5bd;background:#fbf5e8;border-radius:12px;padding:6px 8px;cursor:pointer;font:inherit;color:inherit;min-height:56px}
+.hfcer .ls button img{width:72px;height:48px;object-fit:cover;border-radius:8px;flex:none}
+.hfcer .ls button small{display:block;font-weight:500;color:#6a5a48}
+.hfcer .pc{display:block;width:100%;height:120px;object-fit:cover;border-radius:12px;margin:2px 0 8px;background:#efe4cf}
+.hfcer .dots{display:flex;gap:5px;margin:4px 0 6px}.hfcer .dots i{flex:1;height:6px;border-radius:4px;background:#eadfca}.hfcer .dots i.on{background:#d9a441}
+.hfcer .gl{padding:6px 9px;border-radius:10px;background:#f6eedd;margin:6px 0}
+.hfcer .wr{background:#fdecea;border:1.5px solid #e9a39b;border-radius:12px;padding:8px 10px;margin-top:6px;color:#7a1f1f}
+.hfcer .ac{display:flex;gap:6px;margin-top:8px}.hfcer .ac button{flex:1;min-height:40px;border-radius:12px;border:1.5px solid #e3d5bd;background:#fbf5e8;font:700 12.5px system-ui;color:#3a2a1f;cursor:pointer}
+.hfcer .md{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.hfcer .md span{background:#fff3d6;border:1.5px solid #d9a441;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800;color:#7a5608}
+#hfcerwin{position:fixed;inset:0;z-index:91;display:flex;align-items:center;justify-content:center;background:rgba(30,20,10,.5)}
+#hfcerwin[hidden]{display:none}
+#hfcerwin .bx{width:min(360px,90vw);max-height:92vh;overflow:auto;background:#fffaf0;border:2px solid #3b2a20;border-radius:18px;box-shadow:4px 5px 0 rgba(59,42,32,.3);padding:12px;font:600 14px/1.45 system-ui;color:#2e2418}
+#hfcerwin img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;background:#efe4cf}
+#hfcerwin .hd{margin:8px 0 2px;font:800 11px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#a0522d}
+#hfcerwin b{display:block;font:800 18px system-ui;color:#7a3a14;margin:2px 0 4px}
+#hfcerwin p{margin:0 0 8px}
+#hfcerwin .gl{padding:7px 10px;border-radius:10px;background:#fff3d6;border:1.5px solid #d9a441;font-weight:800;color:#7a5608;margin-bottom:10px}
+#hfcerwin button{display:block;width:100%;min-height:44px;border-radius:12px;border:0;background:#2f7d4a;color:#fff;font:800 14px system-ui;cursor:pointer}
+</style>`);
+ const cardHTML = () => {
+  const s = st(), c = s.cur;
+  const md = s.done.length ? `<div class="md">${s.done.map(d => `<span>🏅 ${esc(ST[d.k] ? ST[d.k].nm : d.k)}</span>`).join("")}</div>` : "";
+  if (!c) {
+   const A = avail();
+   return `<div class="hfcer" id="hfcercard"><h4>📖 Mod Cerita</h4><p style="margin:0 0 6px;color:#6a5a48;font-size:12px">Pilih satu kisah. Setiap kisah ada 4 bab bergambar.</p><div class="ls">${A.map(k => `<button type="button" data-cerp="${k}"><img src="${pic(k, 0)}" alt="" onerror="this.remove()"><span><b>${ST[k].e} ${esc(ST[k].nm)}</b><small>${esc(tx(ST[k].ch[0][1]))}</small></span></button>`).join("")}</div>${md}</div>`
+  }
+  const K = ST[c.k], C = K.ch[c.i];
+  return `<div class="hfcer" id="hfcercard"><h4>📖 ${esc(K.nm)} · Bab ${c.i + 1}/4</h4><img class="pc" src="${pic(c.k, c.i)}" alt="" onerror="this.remove()"><div class="dots">${[0, 1, 2, 3].map(i => `<i class="${i < c.i ? "on" : ""}"></i>`).join("")}</div><b>${esc(C[0])}</b><div style="color:#4a3a2a">${esc(tx(C[1]))}</div><div class="gl">🎯 ${esc(tx(C[2]))}</div>${CR.ask === "stop" ? `<div class="wr">Hentikan kisah ini? Bab yang siap tidak disimpan.</div><div class="ac"><button type="button" data-cerx="no">Teruskan</button><button type="button" data-cerx="stop">Ya, hentikan</button></div>` : `<div class="ac"><button type="button" data-cerx="ask">Hentikan kisah</button></div>`}${md}</div>`
+ };
+ const bind = el => {
+  el.querySelectorAll("[data-cerp]").forEach(b => b.onclick = () => start(b.dataset.cerp));
+  el.querySelectorAll("[data-cerx]").forEach(b => b.onclick = () => { const a = b.dataset.cerx; if (a === "ask") CR.ask = "stop"; else if (a === "no") CR.ask = null; else if (a === "stop") stop(); draw() });
+ };
+ const draw = () => { try { const old = $("#hfcercard"); if (!old) return; old.outerHTML = cardHTML(); bind($("#hfcercard")) } catch (e) { fail(e) } };
+ { const rg = renderGoals; renderGoals = function () { const r = rg.apply(this, arguments); try { const el = $("#p-goals"); if (CR.on && el && !$("#hfcercard")) { el.insertAdjacentHTML("afterbegin", cardHTML()); bind($("#hfcercard")) } } catch (e) { fail(e) } return r } }
+ CR.start = start; CR.stop = stop; CR.check = check; CR.ST = ST; CR.avail = avail; CR.draw = draw; CR.pop = pop;
+ try { CHEATS.cerita = ["📖 Mod Cerita: siapkan bab sekarang", () => { CR.force = 1; check() }] } catch (e) { }
+ try { GUIDE.push(["cerita", "📖", "Mod Cerita", "matlamat", ["Di tab Matlamat, pilih kisah keluarga anda: setiap keluarga sedia (Pak Long Hashim, Amir & Hana, Cikgu Faridah, Danial) ada kisah sendiri, dan Kisah Kita untuk mana-mana keluarga.", "Setiap kisah ada 4 bab bergambar. Siapkan matlamat bab untuk dapat RM 200; bab terakhir memberi lencana dan RM 1,000."]]) } catch (e) { }
+} catch (e) { try { console.warn("RKHF §1020", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
