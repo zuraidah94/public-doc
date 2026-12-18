@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf206", "19 Dis 2026", ["🚌 Bas sekolah berhenti di pintu pagar pagi dan petang, dan tunggu anak-anak yang masih bersiap", "🚛 Lori sampah datang Selasa dan Jumaat: keluarkan tong sampah, kalau terlepas sampah bertimbun", "📰 Budak surat khabar datang setiap pagi: baca berita kampung, cuaca dan notis dalam Harian Harmoni", "🚲 Anak-anak naik basikal di jalan raya bila keluar dan bila pulang", "🎨 Semua dilukis di Hugging Face dalam gaya sama seperti Roti Man"]],
    ["hf205", "18 Dis 2026", ["💬 Sembang di pagar: jiran yang lalu kadang-kadang berhenti di pagar dan bersembang dengan ahli keluarga yang lapang", "🌧️ Musim tengkujuh beberapa hari: hujan lebih kerap, lopak air di jalan, jiran berjalan berpayung dan penjual jarang lalu", "🌙 Malam kampung: lampu jalan menyala, bulan di langit, kelip-kelip di rumput tepi jalan dan lampu kereta serta motosikal", "🏍️ Waktu petang lebih ramai orang naik motor pulang kerja", "🛣️ Roti Man, Abang Ikan dan Pak Cik Aiskrim kini sentiasa lalu dan berhenti di jalan raya, tak lagi melintas atas rumah bila gambar dizum dekat"]],
    ["hf204", "18 Dis 2026", ["✉️ Posmen Pos Harmoni datang lewat pagi, Isnin hingga Sabtu, membawa sepucuk surat untuk keluarga", "📦 Rider kurier menghantar bungkusan Belanja Kita ke depan rumah, dan boleh diberi tip", "🐟 Abang Ikan lalu waktu pagi: beli ikan, udang dan sotong untuk dapur", "🍦 Pak Cik Aiskrim lalu waktu petang dengan locengnya: beli seorang atau belanja semua", "🐓 Bunyi kampung: ayam berkokok waktu subuh dan titis hujan atas bumbung zink, selain burung dan cengkerik", "🎨 Semua dilukis di Hugging Face dalam gaya sama seperti Roti Man"]],
    ["hf203", "18 Dis 2026", ["🕊️ Bila Sultan mangkat, anak kecil Baginda tinggal bersama ibu masing-masing", "👑 Sultan baharu bersemayam di Istana Harmoni bersama bondanya, Paduka Bonda Tuanku", "👑 Kerabat diraja boleh berkahwin dengan tokoh lagenda, termasuk sebagai isteri kedua", "👸 Lagenda yang berkahwin dengan Sultan menjadi Tuanku Permaisuri atau Che Puan, dengan Tengku Mahkota menjadi Tengku Puan Mahkota", "💍 Lagenda yang berkahwin dengan kerabat lain menjadi Che Puan, dan suami lagenda kepada puteri menjadi Menantu Diraja", "🏰 Pasangan diraja dan lagenda tinggal di Istana Harmoni bersama anak-anak, dan puteri mereka boleh menjadi Tengku Puteri Mahkota", "🕊️ Gelaran kekal walaupun pasangan diraja sudah mangkat"]],
@@ -61143,7 +61144,7 @@ try {
 #hfvendw .ltr b{display:block;font:800 13.5px system-ui;color:#7a3a14;margin-bottom:2px}
 </style>`);
   const cardClose = () => { const w = document.getElementById("hfvendw"); if (w) w.hidden = true; clearTimeout(V.lt); V.lt = setTimeout(leave, 1500) };
-  const leave = () => { try { const el = V.el; if (!el || el.classList.contains("go")) return; el.classList.add("go"); { const w = document.getElementById("hfvendw"); if (w) w.hidden = true } const x0 = el._x != null ? el._x : (RM.road() || { s: 4 }).s; RM.run(el, x0, RM.off(el, x0, 1) + 1, 3000, () => { try { el.remove() } catch (e) { } if (V.el === el) { V.el = null; V.k = null } setTimeout(RM.unpan, 400) }) } catch (e) { fail(e) } };
+  const leave = () => { try { const el = V.el; if (!el || el.classList.contains("go")) return; el.classList.add("go"); try { const K0 = KIND[V.k]; if (K0 && K0.gone) K0.gone() } catch (e) { fail(e) } { const w = document.getElementById("hfvendw"); if (w) w.hidden = true } const x0 = el._x != null ? el._x : (RM.road() || { s: 4 }).s; RM.run(el, x0, RM.off(el, x0, 1) + 1, 3000, () => { try { el.remove() } catch (e) { } if (V.el === el) { V.el = null; V.k = null } setTimeout(RM.unpan, 400) }) } catch (e) { fail(e) } };
   const pickLetter = () => { const L = LETTERS.filter(l => !l[4] || Math.random() < l[4]); return L[Math.floor(Math.random() * L.length)] };
   const card = () => {
    try {
@@ -61159,11 +61160,13 @@ try {
      body = V.read ? `<div class="ltr"><b>${L[0]} ${esc(L[1])}</b>${esc(L[2])}</div><button type="button" class="all" data-vx="1">Terima kasih, Abang Pos</button>` : `<div class="who">Ada sepucuk surat untuk keluarga ${esc(who)}.</div><button type="button" class="all" data-vread="1">✉️ Buka surat</button>`;
     } else if (V.k === "kurier") {
      body = `<div class="who">${V.what ? esc(V.what) + " sudah sampai." : "Bungkusan anda sudah sampai."} Barang sudah diletak di rumah.</div><button type="button" class="all" data-vtip="1"${S.money < 2 ? " disabled" : ""}>🙏 Beri tip RM 2</button><button type="button" class="all sec" data-vx="1">Terima kasih</button>`;
+    } else if (K.body) {
+     body = K.body(who);   /* hf206: the school bus, the rubbish lorry and the paperboy (§1090) write their own card */
     } else {
      body = `<div class="who">Untuk ${esc(who)} · duit ${rm(S.money)}</div><div class="ls">${K.items.map((it, i) => `<button type="button" data-vi="${i}"${S.money < it[2] ? " disabled" : ""}><span>${it[0]} ${esc(it[1])}</span><i>${rm(it[2])}</i></button>`).join("")}</div>`;
      if (V.k === "aiskrim" && H.length > 1) body += `<button type="button" class="all" data-vall="1"${S.money < 2 * H.length ? " disabled" : ""}>🍦 Belanja aiskrim kon semua (${H.length} orang, ${rm(2 * H.length)})</button>`;
     }
-    w.innerHTML = `<img class="pic" src="img/jalan2/${K.card}?v=hf204" alt="" onerror="this.remove()"><div class="hd"><b>${esc(K.nm)}</b><button type="button" data-vc="1" aria-label="Tutup">✕</button></div>${body}`;
+    w.innerHTML = `<img class="pic" src="img/${K.dir || "jalan2"}/${K.card}?v=${K.v || "hf204"}" alt=""" onerror="this.remove()"><div class="hd"><b>${esc(K.nm)}</b><button type="button" data-vc="1" aria-label="Tutup">✕</button></div>${body}`;
     w.hidden = false;
     w.querySelector("[data-vc]").onclick = cardClose;
     const x1 = w.querySelector("[data-vx]"); if (x1) x1.onclick = cardClose;
@@ -61179,6 +61182,7 @@ try {
      try { if (!V.dia) { V.dia = 1; diary(`${K.nm.split(" ")[0]} ${K.nm.replace(/^\S+\s/, "")} lalu. ${x.name} beli ${it[1].toLowerCase()}.`) } } catch (e) { }
      try { renderAll() } catch (e) { } card()
     });
+    try { if (K.wire) K.wire(w, cardClose, card) } catch (e) { fail(e) }
     const al = w.querySelector("[data-vall]"); if (al) al.onclick = () => { const H2 = home(), p = 2 * H2.length; if (S.money < p) { toast("Duit tak cukup untuk belanja semua."); return } S.money -= p; for (const x of H2) fun(x, 12, 6); V.bought += H2.length; toast(`🍦 Belanja aiskrim kon untuk ${H2.length} orang (${rm(p)}). Semua senyum!`); try { diary("🍦 Pak Cik Aiskrim lalu. Belanja aiskrim kon untuk semua.") } catch (e) { } try { sfx("buy") } catch (e) { } try { renderAll() } catch (e) { } cardClose() };
    } catch (e) { fail(e) }
   };
@@ -61189,13 +61193,15 @@ try {
     const stage = document.getElementById("stage"); if (!stage) return false;
     if (getComputedStyle(stage).position === "static") stage.style.position = "relative";
     const el = document.createElement("div"); el.className = "hfvend"; el.id = "hfvend"; el._ar = K.ar; el._hh = K.hh;
-    el.innerHTML = `<div class="bb">${K.bb}</div><img src="img/jalan2/${K.img}?v=hf204" alt="${esc(K.nm.replace(/^\S+\s/, ""))}">`;
+    el.innerHTML = `<div class="bb">${K.bb}</div><img src="img/${K.dir || "jalan2"}/${K.img}?v=${K.v || "hf204"}" alt="${esc(K.nm.replace(/^\S+\s/, ""))}">`;
     { const w = document.getElementById("hfvendw"); if (w) w.hidden = true }
     (RM.box() || stage).appendChild(el); V.el = el; V.k = k; V.dia = 0; V.read = 0; V.letter = null; V.rides[k] = (V.rides[k] || 0) + 1;
     el.onclick = ev => { ev.stopPropagation(); card() };
     { const x1 = RM.stopAt(el), x0 = RM.off(el, x1, -1) - (RM.pan ? 6 : 0); el._x = x0; RM.place(el, x0); RM.run(el, x0, x1, 3600) }
     K.tune(); setTimeout(() => { try { if (V.el === el) K.tune() } catch (e) { } }, 4800);
-    clearTimeout(V.lt); V.lt = setTimeout(() => { const w = document.getElementById("hfvendw"); if (!w || w.hidden) leave() }, k === "kurier" ? 9000 : 12500);
+    /* hf206: K.wait sets the stop; while K.hold() is true (children still boarding) he waits on, a second at a time, at most 40 s more */
+    let holds = 0; const fin = () => { try { if (V.el !== el) return; if (K.hold && holds++ < 40 && K.hold()) { V.lt = setTimeout(fin, 1000); return } const w = document.getElementById("hfvendw"); if (!w || w.hidden) leave() } catch (e) { fail(e) } };
+    clearTimeout(V.lt); V.lt = setTimeout(fin, K.wait || (k === "kurier" ? 9000 : 12500));
     return true
    } catch (e) { fail(e); return false }
   };
@@ -61343,5 +61349,95 @@ try {
  try { CHEATS.tengkujuh = ["🌧️ Mulakan musim tengkujuh", () => tkStart()]; CHEATS.sembangpagar = ["💬 Jiran berhenti bersembang di pagar", () => KP.chat()] } catch (e) { }
  try { GUIDE.push(["kampung205", "🌙", "Sembang di pagar, musim tengkujuh dan malam kampung", "rumah", ["Jiran yang lalu di tepi jalan kadang-kadang berhenti di pagar untuk bersembang dengan ahli keluarga yang lapang (8 pagi hingga 7 petang, bila tak hujan). Keperluan sosial dan persahabatan naik sedikit.", "Musim tengkujuh datang sekali-sekala selama 5 hingga 7 hari: hujan lebih kerap, lopak air di jalan, jiran berjalan berpayung dan penjual jarang lalu.", "Waktu malam lampu jalan menyala, bulan kelihatan, kelip-kelip berkelip di rumput tepi jalan dan kereta serta motosikal memasang lampu. Waktu petang lebih ramai orang naik motor pulang kerja."]]) } catch (e) { }
 } catch (e) { try { console.warn("RKHF §1080", e) } catch (e2) { } }
+
+/* ---------- §1090. Bas sekolah, lori sampah, surat khabar pagi, anak naik basikal (hf206, owner 19 Dec: "Semua" for the four
+   offered ideas). Four more users of the kampung road (§1040/§1050), painted on Hugging Face from text prompts only (img/jalan3):
+   - Bas sekolah: on school days the yellow bus stops at the gate about 7:15 when a child of the family is going to school; it waits
+     (a second at a time, at most about 40 s more) while the children are still leaving the house, then goes with them; about
+     14:50 it brings them back and waits till they are home. Not on holidays or when the school is closed for haze.
+   - Lori sampah: Tuesday and Friday mornings (9:00–11:00). Tap and put the bin out (mess −3); if nobody taps, someone free at home
+     often does it on their own; if it is missed, the rubbish piles up (mess +2) until the next lorry.
+   - Surat khabar pagi: every morning 6:30–7:10 the paperboy throws Harian Harmoni at the gate; tap him to read: the latest news
+     of the kampung (the game's own Warta), the weather and a small notice. Reading cheers up whoever reads it.
+   - Anak naik basikal: when a child or teen of the family goes out on an outing (any errand away from home) they ride off on a
+     bicycle along the road, and ride back to the gate when they come home, with their name over them.
+   Uses the sellers' road machinery of §1070 (one at a time, never with the Roti Man). RKHF.jalan206; off: localStorage
+   rkhf_jalan206 = "0". ---------- */
+try {
+ const HF = window.RKHF, fail = e => { HF.err++; try { console.warn("RKHF §1090", e) } catch (e2) { } };
+ const RM = HF.roti201 || {}, V = HF.vend204 || {};
+ const J6 = HF.jalan206 = { on: true, rides: 0, bins: 0, missed: 0, papers: 0, bus: 0 };
+ try { J6.on = localStorage.getItem("rkhf_jalan206") !== "0" } catch (e) { }
+ const K = V.kindDef;
+ if (K && V.go && RM.place && RM.run) {
+  const nm = s => String(s || "").split(" ")[0];
+  const home = () => (S.sims || []).filter(x => x && !x.visitFrom && !isBaby(x) && !x.away);
+  const fun = (x, n) => { try { x.needs.fun = clamp(x.needs.fun + n, 0, 100) } catch (e) { } };
+  const note = a => { try { if (typeof SND === "undefined" || !SND.ctx || S.sfx === false || SND.ctx.state !== "running") return; const c = SND.ctx, d = SND.master || c.destination, t0 = c.currentTime + .05; for (const [fq, t, du, ty, v] of a) { const o = c.createOscillator(), g = c.createGain(); o.type = ty; o.frequency.setValueAtTime(fq, t0 + t); g.gain.setValueAtTime(0, t0 + t); g.gain.linearRampToValueAtTime(v, t0 + t + .012); g.gain.exponentialRampToValueAtTime(1e-4, t0 + t + du); o.connect(g); g.connect(d); o.start(t0 + t); o.stop(t0 + t + du + .05) } } catch (e) { } };
+  const tad = x => { try { return typeof isTadika === "function" && isTadika(x) } catch (e) { return false } };
+  const pupil = x => x && !x.visitFrom && !x.royal && CT.includes(x.stage) && !tad(x) && !(x.asrama && x.stage === "teen");
+  const schoolDay = d => { try { if (d % 7 >= 5) return false; if (typeof festOn === "function" && festOn(d)) return false; if (typeof hazeAPI === "function" && hazeAPI(d) > 200) return false; return true } catch (e) { return false } };
+  const names = L => { const n = L.map(x => nm(x.name)); return n.length <= 1 ? n.join("") : n.slice(0, -1).join(", ") + " dan " + n[n.length - 1] };
+  const tm = () => S.t % 1440;
+
+  /* ---- the school bus ---- */
+  K.bas = { dir: "jalan3", v: "hf206", img: "bas.webp", ar: 420 / 302, hh: 2.6, nm: "🚌 Bas Sekolah Pak Cik Kamal", bb: "🚌 Bas sekolah!", card: "kad-bas.webp", wait: 9000,
+   tune: () => note([[392, 0, .2, "square", .05], [330, .26, .35, "square", .05]]),
+   body: () => { const am = J6.trip === "pagi"; const L = am ? (S.sims || []).filter(x => pupil(x) && !x.away) : (S.sims || []).filter(x => pupil(x) && x.away === "school");
+    return `<div class="who">${am ? (L.length ? `Pak Cik Kamal tunggu ${esc(names(L))} di pintu pagar. Cepat sikit, nanti lambat ke sekolah!` : "Semua anak dah naik bas. Pak Cik Kamal lambai sebelum bertolak.") : (L.length ? `Bas hantar ${esc(names(L))} balik dari sekolah.` : "Semua anak dah turun dari bas.")}</div><button type="button" class="all" data-v6w="1">👋 Lambai Pak Cik Kamal</button>` },
+   wire: (w, close) => { const b = w.querySelector("[data-v6w]"); if (b) b.onclick = () => { for (const x of home()) fun(x, 2); toast("👋 Pak Cik Kamal bunyikan hon dan lambai balik."); close() } },
+   hold: () => { try { const m = tm(); if (J6.trip === "pagi") return m < 7.5 * 60 + 45 && (S.sims || []).some(x => pupil(x) && !x.away && x.lastOut !== dayIdx()); return m < 15 * 60 + 15 && (S.sims || []).some(x => pupil(x) && x.away === "school") } catch (e) { return false } },
+   gone: () => { try { const d = dayIdx(); if (J6.trip === "pagi") { const L = (S.sims || []).filter(x => pupil(x) && x.away === "school"); if (L.length) { toast(`🚌 Bas sekolah bertolak bersama ${names(L)}.`); try { diary(`🚌 ${names(L)} naik bas sekolah Pak Cik Kamal.`) } catch (e) { } } } else { const L = (S.sims || []).filter(x => pupil(x) && !x.away && x.lastOut === d); if (L.length) toast(`🚌 ${names(L)} turun dari bas sekolah. Selamat sampai di rumah!`) } } catch (e) { fail(e) } } };
+
+  /* ---- the rubbish lorry ---- */
+  const binOut = how => { try { if (J6.bin === dayIdx()) return; J6.bin = dayIdx(); J6.bins++; S.mess = Math.max(0, (S.mess || 0) - 3); toast(how) } catch (e) { fail(e) } };
+  K.sampah = { dir: "jalan3", v: "hf206", img: "sampah.webp", ar: 420 / 248, hh: 2.2, nm: "🚛 Lori Sampah Majlis", bb: "🚛 Sampah! Ketik untuk buang", card: "kad-sampah.webp", wait: 13000,
+   tune: () => note([[150, 0, .4, "sawtooth", .03], [150, .5, .4, "sawtooth", .03], [880, 1.1, .15, "square", .03], [880, 1.35, .15, "square", .03]]),
+   body: () => J6.bin === dayIdx() ? `<div class="who">Tong sampah dah di tepi jalan. Pekerja majlis angkut dan masukkan ke dalam lori.</div><button type="button" class="all sec" data-vx="1">Terima kasih, bang</button>` : `<div class="who">Lori sampah datang hari Selasa dan Jumaat. Kalau terlepas, sampah bertimbun sampai lori datang lagi.</div><button type="button" class="all" data-v6b="1">🗑️ Keluarkan tong sampah</button>`,
+   wire: (w, close, card) => { const b = w.querySelector("[data-v6b]"); if (b) b.onclick = () => { const x = act(); binOut(`🗑️ ${x && !isBaby(x) ? nm(x.name) : "Keluarga"} keluarkan tong sampah. Rumah lebih kemas.`); try { renderAll() } catch (e) { } card() } },
+   gone: () => { try { const d = dayIdx(); if (J6.bin === d) return; const L = home().filter(x => TA.includes(x.stage) && !(x.cur && ACT[x.cur.act] && ACT[x.cur.act].sleep)); if (L.length && Math.random() < .6) { binOut(`🗑️ ${nm(L[Math.floor(Math.random() * L.length)].name)} sempat kejar lori dan buang sampah. Fuh!`); return } J6.missed++; J6.bin = d; S.mess = Math.min(20, (S.mess || 0) + 2); toast("🚛 Terlepas lori sampah. Sampah bertimbun sampai lori datang lagi."); try { diary("🚛 Terlepas lori sampah hari ini.") } catch (e) { } } catch (e) { fail(e) } } };
+
+  /* ---- the morning paper ---- */
+  const NOTICE = ["Gotong-royong bersihkan longkang di balai raya Sabtu ini, 8 pagi.", "Kedai Pak Ali: gula dan tepung murah minggu ini.", "Kelas mengaji untuk kanak-kanak di surau, selepas Asar.", "Pertandingan sepak takraw antara kampung bermula bulan depan.", "Klinik Desa buka pemeriksaan kesihatan percuma hari Rabu.", "Pasar malam kampung setiap Khamis di tepi padang."];
+  const heads = () => { try { const W2 = typeof wartaS === "function" ? wartaS() : null, d = dayIdx(); const L = W2 && W2.log ? W2.log.filter(x => x.d >= d - 3).slice(-4).reverse() : []; return L.map(x => String(x.t)).filter(t => !/→|Ketik|Tonton:/.test(t)).slice(0, 3) } catch (e) { return [] } };
+  const HARI = ["Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu", "Ahad"];
+  const wx = () => { try { if (HF.kp205 && HF.kp205.tkOn && HF.kp205.tkOn()) return "🌧️ Musim tengkujuh: hujan kerap, jaga-jaga jalan licin."; if (S.weather) return "🌧️ Hujan pagi ini. Bawa payung."; return "☀️ Cerah dan panas, mungkin hujan petang." } catch (e) { return "" } };
+  K.akhbar = { dir: "jalan3", v: "hf206", img: "akhbar.webp", ar: 300 / 351, hh: 1.15, nm: "📰 Harian Harmoni", bb: "📰 Surat khabar!", card: "kad-akhbar.webp", wait: 9000,
+   tune: () => note([[2093, 0, .2, "sine", .04], [2637, .14, .25, "sine", .04]]),
+   body: () => { const H = heads(), n = NOTICE[dayIdx() % NOTICE.length]; return `<div class="ltr"><b>${esc(HARI[dayIdx() % 7])}, hari ${dayIdx() + 1} · Berita kampung</b>${H.length ? H.map(t => "• " + esc(t)).join("<br>") : "• Kampung aman damai. Tiada berita besar semalam."}</div><div class="who">${esc(wx())}<br>📌 ${esc(n)}</div><button type="button" class="all" data-v6p="1">📖 Baca surat khabar</button>` },
+   wire: (w, close) => { const b = w.querySelector("[data-v6p]"); if (b) b.onclick = () => { const x = act(); if (x && !isBaby(x)) { fun(x, 5); toast(`📖 ${nm(x.name)} baca Harian Harmoni sambil minum teh.`) } J6.papers++; close() } },
+   gone: () => { try { if (!J6.paperT || J6.paperT !== dayIdx()) { J6.paperT = dayIdx(); const H = heads(); if (H.length) toast(`📰 Surat khabar pagi: ${H[0]}`) } } catch (e) { } } };
+
+  /* the day's visits: bus 7:15 and 14:50 on school days, paper 6:30–7:10, lorry Tuesday and Friday 9–11 */
+  const st = () => S.hfJ6 || (S.hfJ6 = {});
+  setInterval(() => {
+   try {
+    if (!J6.on || typeof S === "undefined" || !S || S.over || V.el || RM.el || S.speed === 0) return;
+    const d = dayIdx(), m = tm(), s = st();
+    if (schoolDay(d) && s.am !== d && m >= 7 * 60 + 10 && m < 7 * 60 + 35 && (S.sims || []).some(x => pupil(x) && !x.away && x.lastOut !== d)) { J6.trip = "pagi"; if (V.go("bas", true)) { s.am = d; J6.bus++ } return }
+    if (s.pm !== d && m >= 14 * 60 + 48 && m < 15 * 60 + 5 && (S.sims || []).some(x => pupil(x) && x.away === "school")) { J6.trip = "petang"; if (V.go("bas", true)) { s.pm = d; J6.bus++ } return }
+    if (s.pp !== d && m >= (s.ppAt || 0) && m < 7 * 60 + 10) { if (s.ppD !== d) { s.ppD = d; s.ppAt = 6 * 60 + 30 + Math.floor(Math.random() * 30); return } if (V.go("akhbar")) s.pp = d; return }
+    if ([1, 4].includes(d % 7) && s.lr !== d && m < 11 * 60) { if (s.lrD !== d) { s.lrD = d; s.lrAt = 9 * 60 + Math.floor(Math.random() * 90); return } if (m >= s.lrAt && V.go("sampah")) s.lr = d; return }
+   } catch (e) { fail(e) }
+  }, 1000);
+
+  /* ---- children on bicycles ---- */
+  J6.riders = [];
+  const ride = (x, back) => { try { if (!RM.box || !RM.road) return false; const box = RM.box(), R = RM.road(); if (!box || !R) return false; const fem = (() => { try { return isFemS(x) } catch (e) { return false } })();
+    const el = document.createElement("div"); el.className = "hfvend hfkid"; el._ar = fem ? 280 / 374 : 280 / 387; el._hh = x.stage === "teen" ? 1.05 : .92;
+    el.innerHTML = `<div class="bb">🚲 ${esc(nm(x.name))}</div><img src="img/jalan3/${fem ? "basikal-p" : "basikal-l"}.webp?v=hf206" alt="">`; el.style.pointerEvents = "none"; box.appendChild(el); J6.riders.push(el); J6.rides++;
+    const done = () => { try { el.remove() } catch (e) { } J6.riders = J6.riders.filter(e2 => e2 !== el) };
+    if (back) { const x1 = R.s, x0 = RM.off(el, x1, -1) - 1; el._x = x0; RM.place(el, x0); RM.run(el, x0, x1, 4200, () => { el.classList.add("go"); setTimeout(done, 700) }) }
+    else { const x0 = R.s, x1 = RM.off(el, x0, 1) + 1; el._x = x0; RM.place(el, x0); setTimeout(() => { el.classList.add("go") }, 2500); RM.run(el, x0, x1, 4200, done) }
+    try { const b = (Math.random() < .5); if (b) note([[2093, 0, .18, "sine", .04], [2637, .13, .22, "sine", .04]]) } catch (e) { }
+    return true } catch (e) { fail(e); return false } };
+  J6.ride = ride;
+  const prev = new Map();
+  setInterval(() => { try { if (!J6.on || typeof S === "undefined" || !S || S.view !== 0 || S.visiting) { prev.clear(); return } for (const x of S.sims || []) { if (!x || x.visitFrom || !CT.includes(x.stage)) continue; const was = prev.get(x.id), now = x.away ? (x.errand ? "out" : x.away) : null; prev.set(x.id, now); if (was === undefined) continue; if (!was && now === "out" && J6.riders.length < 2) ride(x, false); else if (was === "out" && !now && J6.riders.length < 2) ride(x, true) } } catch (e) { fail(e) } }, 700);
+
+  try { Object.assign(CHEATS, { bassekolah: ["🚌 Bas sekolah datang sekarang", () => { J6.trip = (S.sims || []).some(x => pupil(x) && x.away === "school") ? "petang" : "pagi"; V.go("bas", true) }], lorisampah: ["🚛 Lori sampah datang sekarang", () => { V.go("sampah", true) }], suratkhabar: ["📰 Budak surat khabar datang sekarang", () => { V.go("akhbar", true) }], anakbasikal: ["🚲 Anak keluar naik basikal", () => { const x = (S.sims || []).find(y => y && !y.visitFrom && CT.includes(y.stage)); if (x) ride(x, false); else toast("Tiada anak dalam keluarga.") }] }) } catch (e) { }
+  try { GUIDE.push(["jalan206", "🚌", "Bas sekolah, lori sampah, surat khabar dan basikal", "rumah", ["Hari persekolahan, bas sekolah berhenti di pintu pagar kira-kira 7.15 pagi dan tunggu anak-anak yang masih bersiap, kemudian hantar balik kira-kira 2.50 petang.", "Lori sampah datang Selasa dan Jumaat pagi. Ketik dan keluarkan tong sampah supaya rumah lebih kemas. Kalau terlepas, sampah bertimbun.", "Budak surat khabar datang setiap pagi 6.30 hingga 7. Ketik untuk baca Harian Harmoni: berita kampung, cuaca dan notis.", "Bila anak-anak keluar ke mana-mana, mereka naik basikal di jalan raya dan kayuh balik ke pintu pagar bila pulang."]]) } catch (e) { }
+ }
+} catch (e) { try { console.warn("RKHF §1090", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
