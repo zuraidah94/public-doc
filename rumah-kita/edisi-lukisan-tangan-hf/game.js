@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf204", "18 Dis 2026", ["✉️ Posmen Pos Harmoni datang lewat pagi, Isnin hingga Sabtu, membawa sepucuk surat untuk keluarga", "📦 Rider kurier menghantar bungkusan Belanja Kita ke depan rumah, dan boleh diberi tip", "🐟 Abang Ikan lalu waktu pagi: beli ikan, udang dan sotong untuk dapur", "🍦 Pak Cik Aiskrim lalu waktu petang dengan locengnya: beli seorang atau belanja semua", "🐓 Bunyi kampung: ayam berkokok waktu subuh dan titis hujan atas bumbung zink, selain burung dan cengkerik", "🎨 Semua dilukis di Hugging Face dalam gaya sama seperti Roti Man"]],
    ["hf203", "18 Dis 2026", ["🕊️ Bila Sultan mangkat, anak kecil Baginda tinggal bersama ibu masing-masing", "👑 Sultan baharu bersemayam di Istana Harmoni bersama bondanya, Paduka Bonda Tuanku", "👑 Kerabat diraja boleh berkahwin dengan tokoh lagenda, termasuk sebagai isteri kedua", "👸 Lagenda yang berkahwin dengan Sultan menjadi Tuanku Permaisuri atau Che Puan, dengan Tengku Mahkota menjadi Tengku Puan Mahkota", "💍 Lagenda yang berkahwin dengan kerabat lain menjadi Che Puan, dan suami lagenda kepada puteri menjadi Menantu Diraja", "🏰 Pasangan diraja dan lagenda tinggal di Istana Harmoni bersama anak-anak, dan puteri mereka boleh menjadi Tengku Puteri Mahkota", "🕊️ Gelaran kekal walaupun pasangan diraja sudah mangkat"]],
    ["hf202", "18 Dis 2026", ["🚗 Jalan hidup: kereta, motosikal dan budak berbasikal lalu di jalan kampung tepi rumah sepanjang hari", "↔️ Kereta datang dari dua arah, setiap satu dalam lorongnya sendiri", "🚶 Jiran berjalan kaki di tepi jalan dan kadang-kadang singgah ke rumah", "⏰ Paling sibuk pagi 7 hingga 9 dan petang 5 hingga 7; malam hanya kereta dan motosikal", "🔔 Budak berbasikal kadang-kadang bunyikan loceng", "🛣️ Jalan kampung dilebarkan supaya kedua-dua lorong muat", "🎨 Semua kenderaan dan Roti Man dilukis semula di Hugging Face dalam gaya sama seperti watak Nadia"]],
    ["hf201", "17 Dis 2026", ["🛵 Roti Man lalu di jalan kampung tepi rumah setiap petang (antara 5 dan 7 malam), ikut serong rumah, dengan lagunya sendiri dan berhenti dekat pagar", "🛣️ Jalan kampung berturap kini kelihatan di tepi pagar rumah kampung", "🍞 Ketik motosikalnya untuk beli roti krim, kaya, kelapa, gulung coklat atau sebuku roti, atau belanja roti krim untuk semua", "🎨 Gambar Roti Man dan roti dilukis di Hugging Face"]],
@@ -43719,7 +43720,7 @@ try {
  const bits = () => [S.sfx !== false ? 1 : 0, S.music !== false ? 1 : 0, S.voice !== false ? 1 : 0].join("");
  /* renderTop() sets aria-pressed of every ".speed button" from the game speed (the sound switches share that group), so the
     ⚙️ list showed every switch as "Tutup" after the next redraw; while the list is open it is put right again after each redraw */
- const syncBtns = () => { try { if (!S) return; for (const [id, on] of [["sfxbtn", S.sfx !== false], ["musbtn", S.music !== false], ["ambbtn", P.amb !== 0], ["vocbtn", S.voice !== false], ["senybtn", P.main === 1], ["ujibtn", false]]) { const b = document.getElementById(id); if (b && b.getAttribute("aria-pressed") !== String(on)) b.setAttribute("aria-pressed", String(on)); if (b && (id === "ambbtn" || id === "vocbtn")) { const ti = (id === "ambbtn" ? "Bunyi suasana: hujan, cengkerik, angin" : "Suara berbual (gumam)") + (on ? " · hidup" : " · tutup"); if (b.title !== ti) b.title = ti } } const tg = $("#voicetg"); if (tg) tg.checked = S.voice !== false } catch (e) { } };
+ const syncBtns = () => { try { if (!S) return; for (const [id, on] of [["sfxbtn", S.sfx !== false], ["musbtn", S.music !== false], ["ambbtn", P.amb !== 0], ["vocbtn", S.voice !== false], ["senybtn", P.main === 1], ["ujibtn", false]]) { const b = document.getElementById(id); if (b && b.getAttribute("aria-pressed") !== String(on)) b.setAttribute("aria-pressed", String(on)); if (b && (id === "ambbtn" || id === "vocbtn")) { const ti = (id === "ambbtn" ? "Bunyi suasana: ayam, burung, cengkerik, hujan" : "Suara berbual (gumam)") + (on ? " · hidup" : " · tutup"); if (b.title !== ti) b.title = ti } } const tg = $("#voicetg"); if (tg) tg.checked = S.voice !== false } catch (e) { } };
  { const r0 = renderTop; renderTop = function () { const r = r0.apply(this, arguments); try { const p = document.getElementById("setpop"); if (p && p.classList.contains("open")) syncBtns() } catch (e) { } return r } }
  document.addEventListener("click", e => { const t = e.target; if (t && t.closest && t.closest("#setbtn")) setTimeout(syncBtns, 0) }, true);
  const keep = () => { try { if (!S || A.obj !== S) return; const b = bits(); if (b === A.snap) return; A.snap = b; P.sfx = +b[0]; P.mus = +b[1]; P.voc = +b[2]; saveP(); syncBtns() } catch (e) { fail(e) } };
@@ -43891,6 +43892,25 @@ try {
   const n = 2 + (rn() * 3 | 0), f0 = 2400 + rn() * 1300;
   for (let i = 0; i < n; i++) { const o = c.createOscillator(), g = c.createGain(), tt = t + i * .13; o.type = "sine"; o.frequency.setValueAtTime(f0 * (1 + i * .02), tt); o.frequency.exponentialRampToValueAtTime(f0 * 1.25, tt + .09); g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(v, tt + .012); g.gain.exponentialRampToValueAtTime(1e-4, tt + .1); o.connect(g); g.connect(d); trk(o); o.start(tt); o.stop(tt + .12) }
  };
+ /* hf204 (owner 18 Dec: "bunyi lembut ikut waktu, ayam berkokok waktu subuh, burung, cengkerik waktu malam dan hujan atas bumbung"):
+    a far-off rooster at dawn in the kampung ("ku-ku-ru-kuuuk": a buzzy voice through two formants, last note long and falling), and
+    the patter of rain drops on the zinc roof when the house is in view while it rains (short bright ticks over the soft rain bed) */
+ const rooster = (c, d, t, v) => {
+  try {
+   const f = c.createBiquadFilter(), f2 = c.createBiquadFilter(), lp = c.createBiquadFilter(), g = c.createGain(), o = c.createOscillator(), vib = c.createOscillator(), vg = c.createGain();
+   f.type = "bandpass"; f.frequency.value = 950; f.Q.value = 3; f2.type = "bandpass"; f2.frequency.value = 2100; f2.Q.value = 4; lp.type = "lowpass"; lp.frequency.value = 2600;
+   o.type = "sawtooth"; vib.frequency.value = 24; vg.gain.value = 9; vib.connect(vg); vg.connect(o.frequency);
+   const b = .82 + rn() * .3, S4 = [[0, .13, 520, 560], [.2, .13, 560, 600], [.4, .2, 600, 700], [.68, .85, 760, 430]];
+   g.gain.setValueAtTime(0, t);
+   for (const [dt, du, a1, a2] of S4) { const tt = t + dt; o.frequency.setValueAtTime(a1 * b, tt); o.frequency.linearRampToValueAtTime(a2 * b, tt + du); g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(v, tt + .03); g.gain.setValueAtTime(v, tt + du - .05); g.gain.linearRampToValueAtTime(0, tt + du) }
+   o.connect(f); o.connect(f2); f.connect(lp); f2.connect(lp); lp.connect(g); g.connect(d); trk(o); trk(vib); o.start(t); vib.start(t); o.stop(t + 1.6); vib.stop(t + 1.6)
+  } catch (e) { fail(e) }
+ };
+ const roofDrops = (c, d, t, v, n) => {
+  try {
+   for (let i = 0; i < n; i++) { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), tt = t + rn() * 1.1; s.buffer = noiseBuf(c); f.type = "bandpass"; f.frequency.value = 2600 + rn() * 2600; f.Q.value = 6; g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(v * (.5 + rn() * .5), tt + .002); g.gain.exponentialRampToValueAtTime(1e-4, tt + .04 + rn() * .03); s.connect(f); f.connect(g); g.connect(d); trk(s); s.start(tt, rn() * 1.5); s.stop(tt + .09) }
+  } catch (e) { fail(e) }
+ };
  const kill = (k, l) => { try { l.nodes.forEach(n => { try { n.stop() } catch (e) { } }); try { l.g.disconnect() } catch (e) { } if (A.L[k] === l) delete A.L[k] } catch (e) { } };
  const want = (c, B, k, v, build, jit) => {
   let l = A.L[k];
@@ -43916,6 +43936,10 @@ try {
    const now = performance.now();
    if (!hush && V.w === 2) { if (!A.th) A.th = now + 6000 + rn() * 9000; if (now > A.th) { thunder(c, B.am, c.currentTime + .1); A.th = now + 20000 + rn() * 35000 } } else A.th = 0;
    if (!hush && V.bird && S.gfx !== "jimat" && rn() < (V.dawn ? .4 : .2)) bird(c, B.am, c.currentTime + .05, .02 * (V.inH ? .5 : 1))
+   /* hf204: the rooster at dawn (kampung, dry weather, about once in 25 to 60 s, a second one far away now and then) */
+   if (!hush && V.dawn && !V.w && S.area !== "bandar" && HF.kokok204 !== false) { if (!A.rk) A.rk = now + 3000 + rn() * 6000; if (now > A.rk) { rooster(c, B.am, c.currentTime + .05, .022 * (V.inH ? .6 : 1)); A.kokok = (A.kokok || 0) + 1; if (rn() < .35) rooster(c, B.am, c.currentTime + 1.9, .009); A.rk = now + 25000 + rn() * 35000 } } else A.rk = 0;
+   /* hf204: drops on the zinc roof while it rains and the house is in view */
+   if (!hush && V.w && V.inH && HF.zink204 !== false) { roofDrops(c, B.am, c.currentTime + .05, V.w === 2 ? .03 : .018, V.w === 2 ? 16 : 8); A.zink = (A.zink || 0) + 1 }
   } catch (e) { fail(e) }
  };
 
@@ -43990,11 +44014,11 @@ try {
 
  /* ---- ⚙️ Tetapan: two more switches beside Bunyi kesan and Muzik ---- */
  { const st = document.createElement("style"); st.id = "rk-bunyi-css";
-  st.textContent = `@media (max-width:700px){html body.hfc1:not(.x0):not(.x1) #setpop #ambbtn::after{content:"Bunyi suasana (hujan, cengkerik)"}html body.hfc1:not(.x0):not(.x1) #setpop #ambbtn::before,html body.hfc1:not(.x0):not(.x1) #setpop #vocbtn::before{content:"Tutup"}html body.hfc1:not(.x0):not(.x1) #setpop #ambbtn[aria-pressed="true"]::before,html body.hfc1:not(.x0):not(.x1) #setpop #vocbtn[aria-pressed="true"]::before{content:"Hidup"}html body.hfc1:not(.x0):not(.x1) #setpop #vocbtn::after{content:"Suara berbual (gumam)"}html body.hfc1:not(.x0):not(.x1) #setpop #ujibtn::after{content:"Uji bunyi"}html body.hfc1:not(.x0):not(.x1) #setpop #senybtn::after{content:"Bunyi walau suis senyap"}html body.hfc1:not(.x0):not(.x1) #setpop #senybtn::before{content:"Tutup"}html body.hfc1:not(.x0):not(.x1) #setpop #senybtn[aria-pressed="true"]::before{content:"Hidup"}#setpop #ujistat:not(:empty){display:block;margin:4px 4px 2px;max-width:260px;font-size:12px;line-height:1.35;color:var(--muted)}}@media (min-width:701px){#ujibtn,#senybtn,#ujistat{display:none!important}}#ujistat:empty{display:none}`;
+  st.textContent = `@media (max-width:700px){html body.hfc1:not(.x0):not(.x1) #setpop #ambbtn::after{content:"Bunyi suasana (ayam, burung, hujan)"}html body.hfc1:not(.x0):not(.x1) #setpop #ambbtn::before,html body.hfc1:not(.x0):not(.x1) #setpop #vocbtn::before{content:"Tutup"}html body.hfc1:not(.x0):not(.x1) #setpop #ambbtn[aria-pressed="true"]::before,html body.hfc1:not(.x0):not(.x1) #setpop #vocbtn[aria-pressed="true"]::before{content:"Hidup"}html body.hfc1:not(.x0):not(.x1) #setpop #vocbtn::after{content:"Suara berbual (gumam)"}html body.hfc1:not(.x0):not(.x1) #setpop #ujibtn::after{content:"Uji bunyi"}html body.hfc1:not(.x0):not(.x1) #setpop #senybtn::after{content:"Bunyi walau suis senyap"}html body.hfc1:not(.x0):not(.x1) #setpop #senybtn::before{content:"Tutup"}html body.hfc1:not(.x0):not(.x1) #setpop #senybtn[aria-pressed="true"]::before{content:"Hidup"}#setpop #ujistat:not(:empty){display:block;margin:4px 4px 2px;max-width:260px;font-size:12px;line-height:1.35;color:var(--muted)}}@media (min-width:701px){#ujibtn,#senybtn,#ujistat{display:none!important}}#ujistat:empty{display:none}`;
   document.head.appendChild(st);
   let tries = 0; const t = setInterval(() => { try { const pop = $("#setpop"), g = pop && (pop.querySelector(".speed") || pop);
    if (g) { const mk = (id, em, ti, fn) => { if ($("#" + id)) return; const b = document.createElement("button"); b.type = "button"; b.id = id; b.textContent = em; b.title = ti; b.setAttribute("aria-pressed", "true"); b.addEventListener("click", e => { e.stopPropagation(); fn() }); g.appendChild(b) };
-    mk("ambbtn", "🌧️", "Bunyi suasana: hujan, cengkerik, angin", () => setAmb(P.amb === 0));
+    mk("ambbtn", "🌧️", "Bunyi suasana: ayam, burung, cengkerik, hujan", () => setAmb(P.amb === 0));
     mk("vocbtn", "🗣️", "Suara berbual (gumam)", () => { adopt(); setVoice(S.voice === false); if (S.voice !== false) { const a = act(); if (a) gumam(a) } });
     mk("ujibtn", "🔊", "Uji bunyi: ketuk + nada, papar keadaan bunyi", () => { uji() });
     mk("senybtn", "🔔", "Bunyi walau suis senyap iPhone (lalai: tutup, suis senyap dihormati)", () => setMain(P.main !== 1)); const sb = $("#senybtn"); if (sb) sb.setAttribute("aria-pressed", String(P.main === 1));
@@ -44026,7 +44050,7 @@ try {
 
  HF.snd = {
   play: n => play(n), say, gumam, setMusic, setSfx, setVoice, setAmbience: setAmb, render, uji, unlock, setMain, level: peakNow, tick: () => { ambTick(); talkTick() },
-  live: () => A.live.size,
+  live: () => A.live.size, kokok: () => { const c = ctx(), B = boot(); if (c && B) rooster(c, B.am, c.currentTime + .05, .022); return A.kokok || 0 }, zink: () => A.zink || 0,
   state: () => { const c = ctx(); return { ctx: c ? c.state : "none", limiter: !!(A.B && A.B.lim), music: musOn(), sfx: sfxOn(), voice: S ? S.voice !== false : true, amb: P.amb !== 0, live: A.live.size, layers: Object.keys(A.L), bank: A.syl ? A.syl.length : 0, plays: Object.assign({}, A.plays), clickAvgMs: A.n ? +(A.cost / A.n).toFixed(3) : 0, clickMaxMs: +A.maxMs.toFixed(2), clicks: A.n, lines: A.lines || 0, session: (() => { try { return navigator.audioSession ? navigator.audioSession.type : null } catch (e) { return null } })(), main: P.main === 1, ios: IOS, au: !!A.au && !A.au.paused, level: +peakNow().toFixed(4), weather: weatherNow(), title: titleOn, saved: Object.assign({}, P) } },
   _bank: () => (A.syl || []).map(x => ({ c: x.c, v: x.v, a: Array.from(x.a) })), levels: () => levels(), profile: w => { const q = whoOf(w); return { k: q.k, rate: +q.rate.toFixed(3) } }, prefs: () => Object.assign({}, P)
  }
@@ -60709,7 +60733,7 @@ try {
     never ride over the zoom bar under it */
  const box = () => { const stage = document.getElementById("stage"), wr = document.getElementById("cvwrap"); if (!stage) return null; let b = document.getElementById("hfroad"); if (!b) { b = document.createElement("div"); b.id = "hfroad"; b.style.cssText = "position:absolute;overflow:hidden;pointer-events:none;z-index:7"; stage.appendChild(b) } else if (b.parentElement !== stage) stage.appendChild(b); if (wr) { const s0 = stage.getBoundingClientRect(), w0 = wr.getBoundingClientRect(); b.style.left = (w0.left - s0.left - stage.clientLeft) + "px"; b.style.top = (w0.top - s0.top - stage.clientTop) + "px"; b.style.width = wr.clientWidth + "px"; b.style.height = wr.clientHeight + "px" } else { b.style.left = b.style.top = "0"; b.style.width = b.style.height = "100%" } return b };
  RM.box = box;
- const pos = (el, x) => { try { const R = road(), stage = box(), cvE = document.getElementById("cv"); if (!R || !stage || !cvE || !W) return null; const cr = cvE.getBoundingClientRect(), sr = stage.getBoundingClientRect(), k = cr.width / W; const h = Math.max(40, TW * 1.15 * k), w = h * 380 / 500;   /* same scale as the traffic of §1050 */ if (el._fb) { const sw = sr.width, sh = sr.height, u = (x - R.a) / (R.s - R.a), cx = -w * .6 + u * (sw * .5 + w * .6); return { l: cx - w * .58, t: sh - 18 - h * .96 + (cx - sw * .5) * (TH / TW), w, h } } const q = P(x, R.y - (R.y > N + 5 ? 1 : 0), R.z); return { l: cr.left - sr.left + q[0] * k - w * .58, t: cr.top - sr.top + q[1] * k - h * .96, w, h } } catch (e) { return null } };
+ const pos = (el, x) => { try { const R = road(), stage = box(), cvE = document.getElementById("cv"); if (!R || !stage || !cvE || !W) return null; const cr = cvE.getBoundingClientRect(), sr = stage.getBoundingClientRect(), k = cr.width / W; const h = Math.max(40, TW * 1.15 * k * (el._hh || 1)), w = h * (el._ar || 380 / 500);   /* same scale as the traffic of §1050 */ if (el._fb) { const sw = sr.width, sh = sr.height, u = (x - R.a) / (R.s - R.a), cx = -w * .6 + u * (sw * .5 + w * .6); return { l: cx - w * .58, t: sh - 18 - h * .96 + (cx - sw * .5) * (TH / TW), w, h } } const q = P(x, R.y - (R.y > N + 5 ? 1 : 0), R.z); return { l: cr.left - sr.left + q[0] * k - w * .58, t: cr.top - sr.top + q[1] * k - h * .96, w, h } } catch (e) { return null } };
  const seen = (el, x) => { const o = pos(el, x), sr = el.parentElement.getBoundingClientRect(); return !!o && o.l >= 4 && o.l + o.w <= sr.width - 4 && o.t >= 30 && o.t + o.h <= sr.height - 8 };
  const place = (el, x) => { const o = pos(el, x); if (!o) return false; el.style.width = o.w + "px"; el.style.left = o.l + "px"; el.style.top = o.t + "px"; try { const d = Math.max(.5, 1 - darkness(hourF()) * 1.1).toFixed(2); if (el._sh !== d) { el._sh = d; const im = el.querySelector("img"); if (im) im.style.filter = `brightness(${d}) drop-shadow(0 3px 2px rgba(0,0,0,.25))` } } catch (e) { } return true };
  /* the stop: the gate if it is in view, else the nearest place on the road that is in view, else the fallback line */
@@ -60782,6 +60806,8 @@ try {
     with pale kerbs and a dashed white line, at the same angle as the house; the Roti Man (and only he, for now) rides it */
  try { const kb2 = drawKampungBack; drawKampungBack = function (h, f, ts) { const r = kb2.apply(this, arguments); try { if (f === 0 && HF.k3d && HF.k3d.use && HF.k3d.use()) { const y0 = N + 5, y1 = N + 7.4, a = -30, b = 40, z = KG; poly([P(a, N + 4.55, z), P(b, N + 4.55, z), P(b, y0 - .12, z), P(a, y0 - .12, z)], "#c7b68f"); poly([P(a, y0 - .12, z), P(b, y0 - .12, z), P(b, y1 + .12, z), P(a, y1 + .12, z)], "#b9ad8c");   /* the footpath on the house side, then the kerbs */ poly([P(a, y0, z), P(b, y0, z), P(b, y1, z), P(a, y1, z)], "#6f6d68"); poly([P(a, y0, z), P(b, y0, z), P(b, y0 + .07, z), P(a, y0 + .07, z)], "rgba(255,255,255,.18)"); const ym = (y0 + y1) / 2; for (let x = a; x < b; x += 1.1) poly([P(x, ym - .04, z), P(x + .55, ym - .04, z), P(x + .55, ym + .04, z), P(x, ym + .04, z)], "rgba(245,240,225,.85)") } } catch (e) { fail(e) } return r } } catch (e) { fail(e) }
  RM.road = road; RM.ride = ride; RM.card = card; RM.leave = leave; RM.tune = tune; RM.items = ITEMS2;
+ /* hf204: the other sellers and the post use the same road, stop and slide (§1070) */
+ RM.pos = pos; RM.place = place; RM.off = off; RM.stopAt = stopAt; RM.run = run; RM.unpan = unpan; RM.busy = busy; RM.home = home;
  try { CHEATS.rotiman = ["🛵 Roti Man lalu sekarang", () => ride(true)] } catch (e) { }
  try { GUIDE.push(["rotiman", "🛵", "Roti Man lalu", "rumah", ["Setiap petang antara 5 dan 7 malam, Roti Man lalu di jalan tepi rumah dengan lagunya bila ada orang di rumah, dan berhenti dekat pagar.", "Ketik motosikalnya untuk beli roti krim, kaya, kelapa, gulung coklat atau sebuku roti, atau belanja roti krim untuk semua."]]) } catch (e) { }
 } catch (e) { try { console.warn("RKHF §1040", e) } catch (e2) { } }
@@ -61039,5 +61065,151 @@ try {
   setTimeout(() => { try { if (on() && S && S.sims) legendSweep() } catch (e) { fail(e) } }, 3400);
  }
 } catch (e) { try { console.warn("RKHF §1060", e) } catch (e2) { } }
+
+/* ---------- §1070. Posmen, kurier dan penjual lain (hf204, owner 18 Dec: "Posmen dan kurier", then "Penjual lain: pak cik aiskrim dan
+   penjual ikan pun lalu di jalan, dan boleh dibeli macam Roti Man"). Four more people use the kampung road of §1040/§1050, each
+   painted on Hugging Face from text prompts only in the look of the Roti Man and the traffic (img/jalan2):
+   - Abang Ikan (fish seller) in the morning 8:00–10:00: fresh fish, prawns and squid for the kitchen (portions in the pantry);
+   - Posmen Pos Harmoni late morning 10:00–12:00, Monday to Saturday: one letter for the family (a postcard, an invitation, a
+     school letter, a bill already paid, now and then a money order from the grandparents);
+   - Pak Cik Aiskrim in the afternoon 14:00–16:30 with his umbrella cart and bell: cones, potong bars and bread with ice cream;
+   - the courier rider of Kilat Harmoni brings the parcels of Belanja Kita and the other phone shops when they arrive, in place of
+     the small drawn bike (arriveAt "parcel"); tap him to say thanks or give a RM 2 tip.
+   They ride in, play their own few notes, stop by the gate and wait about 12 s (tap for the card), then ride on; one at a time on
+   the road, never with the Roti Man; not while paused, building, visiting or a big card is open. Each stops by once a day.
+   RKHF.vend204 for tests; localStorage rkhf_penjual = "0" turns the three daily visits off (the courier still comes). ---------- */
+try {
+ const HF = window.RKHF, fail = e => { HF.err++; try { console.warn("RKHF §1070", e) } catch (e2) { } };
+ const RM = HF.roti201;
+ const V = HF.vend204 = { on: true, el: null, k: null, rides: {}, bought: 0, mail: 0 };
+ try { V.on = localStorage.getItem("rkhf_penjual") !== "0" } catch (e) { }
+ if (RM && RM.run && RM.stopAt) {
+  const st = () => S.hfVend || (S.hfVend = {});
+  const rm = n => "RM " + n.toFixed(2);
+  const home = () => (S.sims || []).filter(x => x && !x.visitFrom && !isBaby(x) && !x.away);
+  const fun = (x, n, h) => { try { x.needs.fun = clamp(x.needs.fun + n, 0, 100); if (h) x.needs.hunger = clamp(x.needs.hunger + h, 0, 100) } catch (e) { } };
+  const note = (f, a) => { try { if (typeof SND === "undefined" || !SND.ctx || S.sfx === false || SND.ctx.state !== "running") return; const c = SND.ctx, d = SND.master || c.destination, t0 = c.currentTime + .05; for (const [fq, t, du, ty, v] of a) { const o = c.createOscillator(), g = c.createGain(); o.type = ty; o.frequency.setValueAtTime(fq, t0 + t); g.gain.setValueAtTime(0, t0 + t); g.gain.linearRampToValueAtTime(v, t0 + t + .012); g.gain.exponentialRampToValueAtTime(1e-4, t0 + t + du); o.connect(g); g.connect(d); o.start(t0 + t); o.stop(t0 + t + du + .05) } } catch (e) { fail(e) } };
+  const LETTERS = [
+   ["💌", "Poskad dari Sabah", "Sepupu di Kota Kinabalu hantar poskad pantai: \"Rindu masakan Mak! Raya nanti kami balik.\"", () => { for (const x of home()) fun(x, 6) }],
+   ["💍", "Kad jemputan kahwin", "Anak Pak Cik Hamid akan bernikah Sabtu depan. Seluruh keluarga dijemput ke majlis di dewan kampung.", () => { for (const x of home()) fun(x, 3) }],
+   ["📚", "Surat dari sekolah", "Pihak sekolah mengucapkan tahniah: anak-anak hadir penuh bulan ini dan dapat sijil kehadiran.", () => { for (const x of home()) if (["child", "teen"].includes(x.stage)) fun(x, 10) }],
+   ["🧾", "Bil elektrik", "Bil elektrik bulan ini. Sudah dibayar secara automatik, tiada tunggakan.", () => { }],
+   ["📰", "Risalah kedai baharu", "Kedai runcit baharu di pekan buka minggu ini, ada cabutan bertuah untuk pelanggan awal.", () => { }],
+   ["💸", "Wang pos dari Atuk dan Opah", "Atuk dan Opah kirim wang pos RM 50: \"Belikan kuih untuk cucu-cucu.\"", () => { S.money += 50 }, .12]
+  ];
+  const KIND = {
+   ikan: { img: "ikan.webp", ar: 300 / 320, hh: 1.05, nm: "🐟 Abang Ikan Rahman", bb: "🐟 Ikan segar! Ketik untuk beli", card: "kad-ikan.webp", from: 8 * 60, to: 10 * 60, days: [0, 1, 2, 3, 4, 5, 6],
+    items: [["🐟", "Ikan kembung sekilo", 12, 3], ["🐠", "Ikan selar sekilo", 10, 3], ["🍤", "Udang setengah kilo", 18, 2], ["🦑", "Sotong setengah kilo", 14, 2], ["🐡", "Ikan merah seekor", 20, 3]],
+    tune: () => note(0, [[196, 0, .22, "square", .05], [196, .3, .35, "square", .05], [247, .9, .25, "triangle", .05], [220, 1.2, .4, "triangle", .05]]) },
+   posmen: { img: "posmen.webp", ar: 300 / 377, hh: 1.05, nm: "✉️ Posmen Pos Harmoni", bb: "✉️ Surat! Ketik untuk terima", card: "kad-pos.webp", from: 10 * 60, to: 12 * 60, days: [0, 1, 2, 3, 4, 5],
+    tune: () => note(0, [[1318, 0, .5, "sine", .04], [1318, .25, .6, "sine", .035]]) },
+   aiskrim: { img: "aiskrim.webp", ar: 330 / 364, hh: 1.35, nm: "🍦 Pak Cik Aiskrim Din", bb: "🍦 Aiskrim! Ketik untuk beli", card: "kad-aiskrim.webp", from: 14 * 60, to: 16.5 * 60, days: [0, 1, 2, 3, 4, 5, 6],
+    items: [["🍦", "Aiskrim kon", 2, 6, 12], ["🌽", "Aiskrim potong jagung", 1.5, 5, 10], ["🫘", "Aiskrim potong kacang merah", 1.5, 5, 10], ["🥥", "Aiskrim kelapa cawan", 2.5, 6, 12], ["🍞", "Roti aiskrim", 2.5, 12, 12]],
+    tune: () => { const M = [76, 79, 84, 79, 76, 79, 84, 88]; note(0, M.map((m, i) => [440 * Math.pow(2, (m - 69) / 12), i * .2, .35, "sine", .045])) } },
+   kurier: { img: "kurier.webp", ar: 300 / 294, hh: .95, nm: "📦 Kurier Kilat Harmoni", bb: "📦 Bungkusan sampai!", card: "kad-pos.webp",
+    tune: () => note(0, [[440, 0, .12, "square", .04], [440, .17, .12, "square", .04]]) }
+  };
+  V.kinds = Object.keys(KIND);
+  document.head.insertAdjacentHTML("beforeend", `<style>
+.hfvend{position:absolute;left:-200px;top:0;width:110px;z-index:5;cursor:pointer;pointer-events:auto;transform-origin:50% 92%;will-change:left,top}
+.hfvend img{display:block;width:100%;height:auto;animation:hfrotib .45s ease-in-out infinite alternate;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+.hfvend .bb{position:absolute;left:4px;top:-30px;white-space:nowrap;background:#fffaf0;border:1.5px solid #3b2a20;border-radius:12px;padding:3px 9px;font:800 11.5px system-ui;color:#2e2418;box-shadow:2px 2px 0 rgba(59,42,32,.25)}
+.hfvend.go .bb{display:none}
+#hfvendw{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:translateX(-50%);z-index:80;width:min(360px,94vw);background:#fffaf0;border:2px solid #3b2a20;border-radius:18px;box-shadow:4px 5px 0 rgba(59,42,32,.3);padding:10px 12px;font:600 13px/1.35 system-ui;color:#2e2418}
+#hfvendw[hidden]{display:none}
+#hfvendw .pic{display:block;width:100%;height:78px;object-fit:cover;border-radius:12px;background:#efe4cf}
+#hfvendw .hd{display:flex;align-items:center;gap:8px;margin:8px 0 4px}#hfvendw .hd b{flex:1;font:800 15px system-ui;color:#7a3a14}
+#hfvendw .hd button{border:0;background:none;font-size:18px;cursor:pointer;color:#7a6a5a;min-width:36px;min-height:36px}
+#hfvendw .who{font-size:12px;color:#6a5a48;margin-bottom:4px}
+#hfvendw .ls{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#hfvendw .ls button{display:flex;align-items:center;gap:6px;text-align:left;border:1.5px solid #e3d5bd;background:#fbf5e8;border-radius:12px;padding:5px 8px;font:700 12px/1.2 system-ui;color:#3a2a1f;cursor:pointer;min-height:44px}
+#hfvendw .ls button span{flex:1}#hfvendw .ls button i{display:block;font-style:normal;font-size:11.5px;color:#2f7d4a;font-weight:800}
+#hfvendw .all{margin-top:8px;width:100%;min-height:42px;border-radius:12px;border:0;background:#2f7d4a;color:#fff;font:800 13.5px system-ui;cursor:pointer}
+#hfvendw .all.sec{background:#efe4cf;color:#3a2a1f}
+#hfvendw .ltr{background:#fff;border:1.5px dashed #d9c6a3;border-radius:12px;padding:8px 10px;margin:4px 0;font:600 13px/1.4 system-ui}
+#hfvendw .ltr b{display:block;font:800 13.5px system-ui;color:#7a3a14;margin-bottom:2px}
+</style>`);
+  const cardClose = () => { const w = document.getElementById("hfvendw"); if (w) w.hidden = true; clearTimeout(V.lt); V.lt = setTimeout(leave, 1500) };
+  const leave = () => { try { const el = V.el; if (!el || el.classList.contains("go")) return; el.classList.add("go"); { const w = document.getElementById("hfvendw"); if (w) w.hidden = true } const x0 = el._x != null ? el._x : (RM.road() || { s: 4 }).s; RM.run(el, x0, RM.off(el, x0, 1) + 1, 3000, () => { try { el.remove() } catch (e) { } if (V.el === el) { V.el = null; V.k = null } setTimeout(RM.unpan, 400) }) } catch (e) { fail(e) } };
+  const pickLetter = () => { const L = LETTERS.filter(l => !l[4] || Math.random() < l[4]); return L[Math.floor(Math.random() * L.length)] };
+  const card = () => {
+   try {
+    clearTimeout(V.lt);
+    const K = KIND[V.k]; if (!K) return;
+    let w = document.getElementById("hfvendw"); if (!w) { document.body.insertAdjacentHTML("beforeend", `<div id="hfvendw" role="dialog" hidden></div>`); w = document.getElementById("hfvendw") }
+    w.setAttribute("aria-label", K.nm.replace(/^\S+\s/, ""));
+    const me = act(), H = home(), who = me && !isBaby(me) ? me.name : "keluarga";
+    let body = "";
+    if (V.k === "posmen") {
+     if (!V.letter) V.letter = pickLetter();
+     const L = V.letter;
+     body = V.read ? `<div class="ltr"><b>${L[0]} ${esc(L[1])}</b>${esc(L[2])}</div><button type="button" class="all" data-vx="1">Terima kasih, Abang Pos</button>` : `<div class="who">Ada sepucuk surat untuk keluarga ${esc(who)}.</div><button type="button" class="all" data-vread="1">✉️ Buka surat</button>`;
+    } else if (V.k === "kurier") {
+     body = `<div class="who">${V.what ? esc(V.what) + " sudah sampai." : "Bungkusan anda sudah sampai."} Barang sudah diletak di rumah.</div><button type="button" class="all" data-vtip="1"${S.money < 2 ? " disabled" : ""}>🙏 Beri tip RM 2</button><button type="button" class="all sec" data-vx="1">Terima kasih</button>`;
+    } else {
+     body = `<div class="who">Untuk ${esc(who)} · duit ${rm(S.money)}</div><div class="ls">${K.items.map((it, i) => `<button type="button" data-vi="${i}"${S.money < it[2] ? " disabled" : ""}><span>${it[0]} ${esc(it[1])}</span><i>${rm(it[2])}</i></button>`).join("")}</div>`;
+     if (V.k === "aiskrim" && H.length > 1) body += `<button type="button" class="all" data-vall="1"${S.money < 2 * H.length ? " disabled" : ""}>🍦 Belanja aiskrim kon semua (${H.length} orang, ${rm(2 * H.length)})</button>`;
+    }
+    w.innerHTML = `<img class="pic" src="img/jalan2/${K.card}?v=hf204" alt="" onerror="this.remove()"><div class="hd"><b>${esc(K.nm)}</b><button type="button" data-vc="1" aria-label="Tutup">✕</button></div>${body}`;
+    w.hidden = false;
+    w.querySelector("[data-vc]").onclick = cardClose;
+    const x1 = w.querySelector("[data-vx]"); if (x1) x1.onclick = cardClose;
+    const rd = w.querySelector("[data-vread]"); if (rd) rd.onclick = () => { V.read = 1; V.mail++; const L = V.letter; try { L[3]() } catch (e) { fail(e) } try { sfx("buy") } catch (e) { } toast(`${L[0]} ${L[1]}: ${L[2]}`); try { diary(`${L[0]} Posmen hantar ${L[1].toLowerCase()}.`) } catch (e) { } try { renderAll() } catch (e) { } card() };
+    const tp = w.querySelector("[data-vtip]"); if (tp) tp.onclick = () => { if (S.money < 2) return; S.money -= 2; for (const x of home()) fun(x, 2); toast("🙏 Rider: \"Terima kasih bos! Semoga murah rezeki.\""); try { renderAll() } catch (e) { } cardClose() };
+    w.querySelectorAll("[data-vi]").forEach(b => b.onclick = () => {
+     const it = K.items[+b.dataset.vi], x = act(); if (!x || isBaby(x)) return;
+     if (S.money < it[2]) { toast("Duit tak cukup untuk " + it[1] + "."); return }
+     S.money -= it[2]; V.bought++; st().buy = (st().buy || 0) + 1;
+     if (V.k === "ikan") { S.pantry = (S.pantry || 0) + it[3]; toast(`${it[0]} ${x.name} beli ${it[1]} (${rm(it[2])}). +${it[3]} hidangan di dapur.`) }
+     else { fun(x, it[4], it[3]); toast(`${it[0]} ${x.name} beli ${it[1]} (${rm(it[2])}). Sejuk dan sedap!`) }
+     try { sfx("buy") } catch (e) { }
+     try { if (!V.dia) { V.dia = 1; diary(`${K.nm.split(" ")[0]} ${K.nm.replace(/^\S+\s/, "")} lalu. ${x.name} beli ${it[1].toLowerCase()}.`) } } catch (e) { }
+     try { renderAll() } catch (e) { } card()
+    });
+    const al = w.querySelector("[data-vall]"); if (al) al.onclick = () => { const H2 = home(), p = 2 * H2.length; if (S.money < p) { toast("Duit tak cukup untuk belanja semua."); return } S.money -= p; for (const x of H2) fun(x, 12, 6); V.bought += H2.length; toast(`🍦 Belanja aiskrim kon untuk ${H2.length} orang (${rm(p)}). Semua senyum!`); try { diary("🍦 Pak Cik Aiskrim lalu. Belanja aiskrim kon untuk semua.") } catch (e) { } try { sfx("buy") } catch (e) { } try { renderAll() } catch (e) { } cardClose() };
+   } catch (e) { fail(e) }
+  };
+  const go = (k, force) => {
+   try {
+    const K = KIND[k]; if (!K) return false;
+    if (V.el || RM.el || (!force && (RM.busy() || !home().length))) return false;
+    const stage = document.getElementById("stage"); if (!stage) return false;
+    if (getComputedStyle(stage).position === "static") stage.style.position = "relative";
+    const el = document.createElement("div"); el.className = "hfvend"; el.id = "hfvend"; el._ar = K.ar; el._hh = K.hh;
+    el.innerHTML = `<div class="bb">${K.bb}</div><img src="img/jalan2/${K.img}?v=hf204" alt="${esc(K.nm.replace(/^\S+\s/, ""))}">`;
+    { const w = document.getElementById("hfvendw"); if (w) w.hidden = true }
+    (RM.box() || stage).appendChild(el); V.el = el; V.k = k; V.dia = 0; V.read = 0; V.letter = null; V.rides[k] = (V.rides[k] || 0) + 1;
+    el.onclick = ev => { ev.stopPropagation(); card() };
+    { const x1 = RM.stopAt(el), x0 = RM.off(el, x1, -1) - (RM.pan ? 6 : 0); el._x = x0; RM.place(el, x0); RM.run(el, x0, x1, 3600) }
+    K.tune(); setTimeout(() => { try { if (V.el === el) K.tune() } catch (e) { } }, 4800);
+    clearTimeout(V.lt); V.lt = setTimeout(() => { const w = document.getElementById("hfvendw"); if (!w || w.hidden) leave() }, k === "kurier" ? 9000 : 12500);
+    return true
+   } catch (e) { fail(e); return false }
+  };
+  /* keep the one waiting at the gate on the road when the house is zoomed or moved; close his card under a mini-game */
+  setInterval(() => { try { const el = V.el; if (!el) return; if (!el._raf && el._x != null) RM.place(el, el._x); if (!el.classList.contains("go") && RM.dio && RM.dio()) { const w = document.getElementById("hfvendw"); if (w) w.hidden = true; leave() } } catch (e) { } }, 250);
+  /* the day's visits */
+  setInterval(() => {
+   try {
+    if (!V.on || typeof S === "undefined" || !S || V.el || RM.el) return;
+    const s = st(), d = dayIdx(), m = S.t % 1440;
+    for (const k of ["ikan", "posmen", "aiskrim"]) {
+     const K = KIND[k], q = s[k] || (s[k] = {}); if (q.d === d || !K.days.includes(d % 7)) continue;
+     if (q.pd !== d) { q.pd = d; q.at = K.from + Math.floor(Math.random() * Math.max(1, K.to - K.from - 30)) }
+     if (m < q.at || m > K.to) continue;
+     if (go(k)) { q.d = d; return }
+    }
+   } catch (e) { fail(e) }
+  }, 1000);
+  /* the courier brings what the phone shops send, in place of the small drawn bike */
+  if (typeof arriveAt === "function") {
+   const aa0 = arriveAt;
+   arriveAt = function (kind) { try { if (kind === "parcel" && HF.kurier204 !== false && !V.el && !RM.el && go("kurier", true)) return } catch (e) { fail(e) } return aa0.apply(this, arguments) };
+  }
+  V.go = go; V.card = card; V.leave = leave; V.letters = LETTERS; V.kindDef = KIND;
+  try { Object.assign(CHEATS, { penjualikan: ["🐟 Penjual ikan lalu sekarang", () => { go("ikan", true) }], posmen: ["✉️ Posmen datang sekarang", () => { go("posmen", true) }], aiskrim: ["🍦 Pak cik aiskrim lalu sekarang", () => { go("aiskrim", true) }], kurier: ["📦 Kurier hantar bungkusan sekarang", () => { go("kurier", true) }] }) } catch (e) { }
+  try { GUIDE.push(["penjual", "🍦", "Posmen, kurier dan penjual", "rumah", ["Abang Ikan lalu pagi 8 hingga 10. Beli ikan, udang atau sotong dan dapur dapat beberapa hidangan.", "Posmen datang lewat pagi, Isnin hingga Sabtu, membawa sepucuk surat untuk keluarga. Ketik dan buka suratnya.", "Pak Cik Aiskrim lalu petang 2 hingga 4.30 dengan locengnya. Beli aiskrim untuk seorang atau belanja semua.", "Bila bungkusan dari Belanja Kita sampai, rider kurier berhenti di depan rumah. Ketik untuk beri tip.", "Bunyi kampung: ayam berkokok waktu subuh, burung pada siang hari, cengkerik waktu malam dan titis hujan atas bumbung zink."]]) } catch (e) { }
+ }
+} catch (e) { try { console.warn("RKHF §1070", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
