@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf205", "18 Dis 2026", ["💬 Sembang di pagar: jiran yang lalu kadang-kadang berhenti di pagar dan bersembang dengan ahli keluarga yang lapang", "🌧️ Musim tengkujuh beberapa hari: hujan lebih kerap, lopak air di jalan, jiran berjalan berpayung dan penjual jarang lalu", "🌙 Malam kampung: lampu jalan menyala, bulan di langit, kelip-kelip di rumput tepi jalan dan lampu kereta serta motosikal", "🏍️ Waktu petang lebih ramai orang naik motor pulang kerja"]],
    ["hf204", "18 Dis 2026", ["✉️ Posmen Pos Harmoni datang lewat pagi, Isnin hingga Sabtu, membawa sepucuk surat untuk keluarga", "📦 Rider kurier menghantar bungkusan Belanja Kita ke depan rumah, dan boleh diberi tip", "🐟 Abang Ikan lalu waktu pagi: beli ikan, udang dan sotong untuk dapur", "🍦 Pak Cik Aiskrim lalu waktu petang dengan locengnya: beli seorang atau belanja semua", "🐓 Bunyi kampung: ayam berkokok waktu subuh dan titis hujan atas bumbung zink, selain burung dan cengkerik", "🎨 Semua dilukis di Hugging Face dalam gaya sama seperti Roti Man"]],
    ["hf203", "18 Dis 2026", ["🕊️ Bila Sultan mangkat, anak kecil Baginda tinggal bersama ibu masing-masing", "👑 Sultan baharu bersemayam di Istana Harmoni bersama bondanya, Paduka Bonda Tuanku", "👑 Kerabat diraja boleh berkahwin dengan tokoh lagenda, termasuk sebagai isteri kedua", "👸 Lagenda yang berkahwin dengan Sultan menjadi Tuanku Permaisuri atau Che Puan, dengan Tengku Mahkota menjadi Tengku Puan Mahkota", "💍 Lagenda yang berkahwin dengan kerabat lain menjadi Che Puan, dan suami lagenda kepada puteri menjadi Menantu Diraja", "🏰 Pasangan diraja dan lagenda tinggal di Istana Harmoni bersama anak-anak, dan puteri mereka boleh menjadi Tengku Puteri Mahkota", "🕊️ Gelaran kekal walaupun pasangan diraja sudah mangkat"]],
    ["hf202", "18 Dis 2026", ["🚗 Jalan hidup: kereta, motosikal dan budak berbasikal lalu di jalan kampung tepi rumah sepanjang hari", "↔️ Kereta datang dari dua arah, setiap satu dalam lorongnya sendiri", "🚶 Jiran berjalan kaki di tepi jalan dan kadang-kadang singgah ke rumah", "⏰ Paling sibuk pagi 7 hingga 9 dan petang 5 hingga 7; malam hanya kereta dan motosikal", "🔔 Budak berbasikal kadang-kadang bunyikan loceng", "🛣️ Jalan kampung dilebarkan supaya kedua-dua lorong muat", "🎨 Semua kenderaan dan Roti Man dilukis semula di Hugging Face dalam gaya sama seperti watak Nadia"]],
@@ -60839,7 +60840,7 @@ try {
  const shade = () => { try { return Math.max(.5, 1 - darkness(hr()) * 1.1) } catch (e) { return 1 } };
  const spawn = id => { try { const stage = RM.box && RM.box(); if (!stage || !RM.road) return false; const h = hr(), night = h < 6.5 || h >= 20.5; let ks = KIND.filter(k => !(k.n === "kid" && (h < 8 || h >= 18))); if (night) ks = ks.filter(k => k.n !== "kid"); if (id) ks = KIND.filter(k => k.id === id); if (!ks.length) return false; const k = ks[Math.floor(Math.random() * ks.length)];
    if (JL.list.some(v => v.k.d === k.d && Math.abs(v.x - (k.d > 0 ? v.a : v.b)) < 4)) return false;   /* keep a gap in the lane */
-   const R = RM.road(), a = R.a - 6, b = R.b + 6, el = document.createElement("div"); el.className = "hfjl " + k.n; el.style.zIndex = k.d > 0 ? 8 : 6; el.innerHTML = `<img src="img/jalan/${k.id}.webp${V}" alt="">`; stage.appendChild(el);
+   const R = RM.road(), a = R.a - 6, b = R.b + 6, el = document.createElement("div"); el.className = "hfjl " + k.n; el.dataset.d = k.d; el.style.zIndex = k.d > 0 ? 8 : 6; el.innerHTML = `<img src="img/jalan/${k.id}.webp${V}" alt="">`; stage.appendChild(el);
    const v = { k, el, a, b, x: k.d > 0 ? a : b, sp: k.sp * (.85 + Math.random() * .3) }; JL.list.push(v); JL.spawned++; place(v); if (k.n === "kid" && Math.random() < .5) setTimeout(bell, 1500 + Math.random() * 2500); loop(); return true } catch (e) { fail(e); return false } };
  const drop = v => { try { v.el.remove() } catch (e) { } JL.list = JL.list.filter(u => u !== v) };
  let last = 0;
@@ -60857,6 +60858,8 @@ try {
  const canVisit = () => { try { return !S.visitor && !S.party && !S.visiting && (typeof anyoneHome !== "function" || anyoneHome()) } catch (e) { return false } };
  const walkOne = id0 => { try { const L = nbs(); const n = id0 ? (S.nb || []).find(x => x.id === id0) : L[Math.floor(Math.random() * L.length)]; if (!n || !RM.road) return false; const R = RM.road(), d = Math.random() < .5 ? 1 : -1;
    const w = { id: n.id, d, x: d > 0 ? R.a - 2 : R.b + 2, sing: canVisit() && (n.rel || 0) > -20 && Math.random() < .35, stop: 0, a: { id: 9000 + (++wid), x: 0, y: N + 4.76, zOff: KG, path: [1], face: [d, 0] } };
+   /* hf205: a neighbour who does not come in may stop at the fence for a chat (§1080 decides) */
+   if (!w.sing && JL.chatOK && (n.rel || 0) > -20) { try { w.chat = !!JL.chatOK(n) } catch (e) { } }
    try { w.ap = nbAp(n.id); w.stage = (S.npcs && S.npcs[n.id] && S.npcs[n.id].stage) || nbDef(n.id).stage || "adult" } catch (e) { return false }
    if (!w.ap) return false; JL.walkers.push(w); JL.walked++; return true } catch (e) { fail(e); return false } };
  setInterval(() => { try { if (!live() || S.speed === 0 || document.hidden) return; const h = hr(), now = performance.now(); if (h < 7 || h >= 20) return; if (!JL.wnext) JL.wnext = now + 8000; if (now < JL.wnext) return; JL.wnext = now + ((h >= 17 && h < 19) ? 15 + Math.random() * 20 : 25 + Math.random() * 30) * 1000; if (JL.walkers.length < 2) walkOne() } catch (e) { fail(e) } }, 1000);
@@ -60864,11 +60867,11 @@ try {
    if (!JL.walkers.length) { wlast = 0; return r } if (f !== 0 || !live()) { JL.walkers.length = 0; return r }
    const R = RM.road(), dt = wlast ? Math.min(1, Math.max(0, (ts - wlast) / 1000)) : 0; wlast = ts; const run = S.speed > 0;
    for (const w of JL.walkers.slice()) {
-    if (w.stop) { if (ts >= w.stop) { JL.walkers = JL.walkers.filter(u => u !== w); if (canVisit()) { try { spawnVisitor(w.id, Math.round(90 + Math.random() * 60)); JL.dropped++ } catch (e) { fail(e) } } continue } }
-    else if (run) { const x0 = w.x; w.x += w.d * .55 * dt * Math.min(2, Math.max(.5, S.speed)); if (w.sing && (x0 - R.s) * (w.x - R.s) <= 0) { w.x = R.s; w.stop = ts + 1500; w.a.path = []; w.a.face = [0, -1] } }
+    if (w.stop) { if (ts >= w.stop) { if (w.chat) { w.stop = 0; w.chat = false; w.a.face = [w.d, 0]; w.a.path = [1]; try { JL.chatEnd && JL.chatEnd(w) } catch (e) { fail(e) } } else { JL.walkers = JL.walkers.filter(u => u !== w); if (canVisit()) { try { spawnVisitor(w.id, Math.round(90 + Math.random() * 60)); JL.dropped++ } catch (e) { fail(e) } } continue } } }
+    else if (run) { const x0 = w.x; w.x += w.d * .55 * dt * Math.min(2, Math.max(.5, S.speed)); if ((w.sing || w.chat) && (x0 - R.s) * (w.x - R.s) <= 0) { w.x = R.s; w.stop = ts + 1500; w.a.path = []; w.a.face = [0, -1]; if (w.chat) { let ms = 0; try { ms = JL.chatStart ? JL.chatStart(w) : 0 } catch (e) { fail(e) } if (ms > 0) w.stop = ts + ms; else { w.chat = false; w.stop = 0; w.a.face = [w.d, 0]; w.a.path = [1] } } } }
     if ((w.d > 0 && w.x > R.b + 3) || (w.d < 0 && w.x < R.a - 3)) { JL.walkers = JL.walkers.filter(u => u !== w); continue }
     w.a.x = w.x; if (!run && !w.stop) w.a.path = [1];
-    try { drawPerson(w.a, w.ap, ts, w.stage, null, "casual") } catch (e) { fail(e); JL.walkers = JL.walkers.filter(u => u !== w) }
+    try { drawPerson(w.a, w.ap, ts, w.stage, null, "casual"); if (JL.after) JL.after(w, ts) } catch (e) { fail(e); JL.walkers = JL.walkers.filter(u => u !== w) }
    } } catch (e) { fail(e) } return r } } catch (e) { fail(e) }
  JL.walk = walkOne;
  JL.spawn = spawn; JL.kinds = KIND.map(k => k.id);
@@ -61195,8 +61198,8 @@ try {
     const s = st(), d = dayIdx(), m = S.t % 1440;
     for (const k of ["ikan", "posmen", "aiskrim"]) {
      const K = KIND[k], q = s[k] || (s[k] = {}); if (q.d === d || !K.days.includes(d % 7)) continue;
-     if (q.pd !== d) { q.pd = d; q.at = K.from + Math.floor(Math.random() * Math.max(1, K.to - K.from - 30)) }
-     if (m < q.at || m > K.to) continue;
+     if (q.pd !== d) { q.pd = d; q.at = K.from + Math.floor(Math.random() * Math.max(1, K.to - K.from - 30)); q.skip = false; try { q.skip = !!(V.skipDay && V.skipDay(k)) } catch (e) { } }
+     if (q.skip || m < q.at || m > K.to) continue;
      if (go(k)) { q.d = d; return }
     }
    } catch (e) { fail(e) }
@@ -61211,5 +61214,124 @@ try {
   try { GUIDE.push(["penjual", "🍦", "Posmen, kurier dan penjual", "rumah", ["Abang Ikan lalu pagi 8 hingga 10. Beli ikan, udang atau sotong dan dapur dapat beberapa hidangan.", "Posmen datang lewat pagi, Isnin hingga Sabtu, membawa sepucuk surat untuk keluarga. Ketik dan buka suratnya.", "Pak Cik Aiskrim lalu petang 2 hingga 4.30 dengan locengnya. Beli aiskrim untuk seorang atau belanja semua.", "Bila bungkusan dari Belanja Kita sampai, rider kurier berhenti di depan rumah. Ketik untuk beri tip.", "Bunyi kampung: ayam berkokok waktu subuh, burung pada siang hari, cengkerik waktu malam dan titis hujan atas bumbung zink."]]) } catch (e) { }
  }
 } catch (e) { try { console.warn("RKHF §1070", e) } catch (e2) { } }
+
+/* ---------- §1080. Sembang di pagar, musim tengkujuh, malam kampung (hf205, owner 18 Dec: "Semua" for the three offered ideas).
+   (1) Sembang di pagar: a neighbour walking on the footpath (§1050) sometimes stops at the stepping stones by the fence; a free
+       family member (teen or older, at home, idle) walks to the front and the two have a short chat in speech bubbles (the
+       §179 bubbles). Social need and the neighbour's friendship go up a little. Not when raining, 8 AM to 7 PM.
+   (2) Musim tengkujuh: now and then (about every three to six game weeks) a rainy season of 5 to 7 days: rain far more often from
+       6 AM to 10 PM, puddles on the road and footpath (they stay a while after the rain), neighbours walk with umbrellas and
+       less often, and the sellers of §1070 come on fewer days. Any rain also leaves puddles. Cheat "tengkujuh".
+   (3) Malam kampung: two street lamps by the footpath (painted on the canvas, lit at night with a warm pool of light on the
+       road), a moon in the top corner of the night sky, fireflies blinking on the grass beside the road when it's dry, headlights
+       on the cars and motorbikes, and in the evening more riders coming home.
+   Only in the Kampung 3D house view, like §1050. Off: localStorage rkhf_kampung205 = "0". RKHF.kp205. ---------- */
+try {
+ const HF = window.RKHF, fail = e => { HF.err++; try { console.warn("RKHF §1080", e) } catch (e2) { } };
+ const RM = HF.roti201 || {}, JL = HF.jalan202 || {}, V = HF.vend204 || {};
+ const KP = HF.kp205 = { on: true, chats: 0, puddles: 0, lamps: [-2.6, 13.6], umb: 0 };
+ try { KP.on = localStorage.getItem("rkhf_kampung205") !== "0" } catch (e) { }
+ const hr = () => { try { return hourF() } catch (e) { return 12 } };
+ const raining = () => { try { return !!(S.weather && /rain|storm/.test(S.weather.type || "")) } catch (e) { return false } };
+ const k3 = () => { try { return KP.on && S && S.view === 0 && !S.visiting && HF.k3d && HF.k3d.use && HF.k3d.use() && RM.road } catch (e) { return false } };
+ const hs = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h };
+
+ /* ---- (2) the rainy season ---- */
+ const tk = () => { const T = S.hfTk || (S.hfTk = { on: false, from: 0, to: 0, last: -99, d: -1 }); return T };
+ const tkOn = () => { try { const T = S.hfTk; return !!(T && T.on && dayIdx() < T.to) } catch (e) { return false } };
+ KP.tkOn = tkOn;
+ const tkStart = (days) => { try { const T = tk(), d = dayIdx(); T.on = true; T.from = d; T.to = d + (days || 5 + Math.floor(Math.random() * 3)); T.last = d;
+   toast("🌧️ Musim tengkujuh bermula. Hujan akan kerap turun beberapa hari ini, jadi sediakan payung!");
+   try { wa("Tok Ketua", "🌧️ Musim tengkujuh dah sampai. Jaga-jaga jalan licin dan lopak air ya. Penjual pun mungkin jarang lalu.") } catch (e) { }
+   try { diary && diary("🌧️ Musim tengkujuh bermula di kampung.") } catch (e) { }
+   if (!S.weather) try { startWeather("rain") } catch (e) { } return true } catch (e) { fail(e); return false } };
+ KP.tkStart = tkStart;
+ setInterval(() => { try { if (!KP.on || typeof S === "undefined" || !S || S.over) return; const T = tk(), d = dayIdx(); if (T.d === d) return; T.d = d;
+   if (T.on && d >= T.to) { T.on = false; T.last = d; toast("🌤️ Musim tengkujuh dah berlalu. Cuaca kembali cerah."); return }
+   if (!T.on && d - T.last >= 20 && Math.random() < .1) tkStart() } catch (e) { fail(e) } }, 2000);
+ try { const wh0 = weatherHour; weatherHour = function (h) { const r = wh0.apply(this, arguments); try { if (tkOn() && !S.weather && h >= 6 && h <= 22 && Math.random() < .22) startWeather(Math.random() < .12 ? "storm" : "rain") } catch (e) { fail(e) } return r } } catch (e) { fail(e) }
+ /* sellers come on fewer days in the season */
+ V.skipDay = k => tkOn() && Math.random() < .6;
+ /* fewer people out walking in the rain */
+ let bumped = 0;
+ setInterval(() => { try { if (!raining() || !JL.wnext) return; const now = performance.now(); if (JL.wnext !== bumped && JL.wnext - now < 1500 && Math.random() < .6) { JL.wnext = now + (30 + Math.random() * 40) * 1000; bumped = JL.wnext } } catch (e) { fail(e) } }, 1000);
+
+ /* puddles on the road and the footpath: fixed spots, more in the season; they stay about two game hours after the rain */
+ const PUD = []; for (let i = 0; i < 16; i++) { const r = (hs("pud" + i) % 1000) / 1000, r2 = (hs("pdy" + i) % 1000) / 1000, r3 = (hs("pds" + i) % 1000) / 1000; PUD.push({ x: -4 + r * 21, y: i % 5 === 0 ? N + 4.62 + r2 * .2 : N + 5.3 + r2 * 1.8, s: .28 + r3 * .32, tk: i >= 8 }) }
+ const puddles = ts => { const wet = raining(); if (wet) S.hfPud = S.t + 120; if (!wet && !(S.hfPud && S.t < S.hfPud)) return; const z = KG + .004, tkk = tkOn(), fade = wet ? 1 : Math.max(.25, Math.min(1, (S.hfPud - S.t) / 120));
+  for (const p of PUD) { if (p.tk && !tkk) continue; KP.puddles++;
+   const [cx, cy] = P(p.x, p.y, z), rx = p.s * TW * .62, ry = rx * TH / TW;
+   ctx.save(); ctx.globalAlpha = fade; ctx.fillStyle = "rgba(72,88,108,.55)"; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(cx + rx * .35, cy - ry * .2, rx * .6, ry * .55, 0, 0, 7); ctx.fill();
+   ctx.fillStyle = "rgba(205,220,240,.28)"; ctx.beginPath(); ctx.ellipse(cx - rx * .25, cy - ry * .25, rx * .35, ry * .22, 0, 0, 7); ctx.fill();
+   if (wet) { ctx.strokeStyle = "rgba(225,235,250,.6)"; ctx.lineWidth = 1; for (let k = 0; k < 2; k++) { const ph = ((ts / 900 + p.s * 7 + k * .5) % 1); ctx.globalAlpha = (1 - ph) * .8; ctx.beginPath(); ctx.ellipse(cx + (k ? rx * .3 : -rx * .2), cy, rx * .7 * ph + 1, ry * .7 * ph + .5, 0, 0, 7); ctx.stroke() } }
+   ctx.restore() } };
+
+ /* the street lamps: poles on the outer edge of the footpath, drawn with the front of the plot so they stand in front of it */
+ const lampHead = x => [x, N + 4.95, KG + 2.75];
+ const poles = () => { for (const x of KP.lamps) { const y = N + 4.62, z0 = KG; ctx.save(); ctx.strokeStyle = "#4a4f55"; ctx.lineCap = "round"; ctx.lineWidth = Math.max(2, TW * .055); const b = P(x, y, z0), t = P(x, y, z0 + 2.8); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(t[0], t[1]); ctx.stroke();
+   const hd = P(...lampHead(x)); ctx.lineWidth = Math.max(1.5, TW * .035); ctx.beginPath(); ctx.moveTo(t[0], t[1]); ctx.quadraticCurveTo(t[0] + (hd[0] - t[0]) * .5, t[1] - TW * .1, hd[0], hd[1]); ctx.stroke();
+   ctx.fillStyle = "#3b4046"; ctx.beginPath(); ctx.ellipse(hd[0], hd[1], TW * .13, TW * .05, 0, 0, 7); ctx.fill();
+   const lit = darkness(hr()) > 0; ctx.fillStyle = lit ? "#fff1c2" : "#d9dccf"; ctx.beginPath(); ctx.ellipse(hd[0], hd[1] + TW * .035, TW * .08, TW * .03, 0, 0, 7); ctx.fill();
+   ctx.fillStyle = "#5a5f64"; ctx.beginPath(); ctx.ellipse(b[0], b[1], TW * .07, TW * .035, 0, 0, 7); ctx.fill(); ctx.restore() } };
+
+ try { const kb4 = drawKampungBack; drawKampungBack = function (h, f, ts) { const r = kb4.apply(this, arguments); try { if (f === 0 && k3()) puddles(ts) } catch (e) { fail(e) } return r } } catch (e) { fail(e) }
+ try { const kf = drawKampungFront; drawKampungFront = function (ts) { const r = kf.apply(this, arguments); try { if (k3()) poles() } catch (e) { fail(e) } return r } } catch (e) { fail(e) }
+
+ /* ---- (3) the night: light pools, the moon, fireflies; drawn after the night shade (drawWeather follows it) ---- */
+ const FF = []; for (let i = 0; i < 16; i++) { const r = (hs("ff" + i) % 1000) / 1000, r2 = (hs("fy" + i) % 1000) / 1000; FF.push({ x: -3.5 + r * 20, y: i % 2 ? N + 7.75 + r2 * .8 : N + 4.05 + r2 * .4, p: r * 6.28, z: .2 + r2 * .45 }) }
+ KP.ff = 0;
+ const night = ts => { const h = hr(), dk = darkness(h); if (dk <= 0) return; ctx.save(); ctx.globalCompositeOperation = "lighter";
+  for (const x of KP.lamps) { const hd = P(...lampHead(x)), gr = P(x, N + 5.4, KG), R1 = TW * 2.1;
+   let g = ctx.createRadialGradient(hd[0], hd[1], 0, hd[0], hd[1], TW * .55); g.addColorStop(0, `rgba(255,226,150,${(.9 * dk / .42).toFixed(3)})`); g.addColorStop(1, "rgba(255,226,150,0)"); ctx.fillStyle = g; ctx.fillRect(hd[0] - TW, hd[1] - TW, TW * 2, TW * 2);
+   ctx.save(); ctx.translate(gr[0], gr[1]); ctx.scale(1, TH / TW); g = ctx.createRadialGradient(0, 0, 0, 0, 0, R1); g.addColorStop(0, `rgba(255,205,120,${(.55 * dk / .42).toFixed(3)})`); g.addColorStop(1, "rgba(255,205,120,0)"); ctx.fillStyle = g; ctx.fillRect(-R1, -R1, R1 * 2, R1 * 2); ctx.restore() }
+  if (!S.weather && (h >= 19.4 || h < 5.6)) {
+   /* the moon, near the top of the view (clear of the corner badges) */
+   const mx = W * .36, my = Math.max(30, H * .075), mr = Math.max(10, Math.min(22, TW * .32)); let g = ctx.createRadialGradient(mx, my, mr * .6, mx, my, mr * 3.2); g.addColorStop(0, "rgba(240,236,210,.35)"); g.addColorStop(1, "rgba(240,236,210,0)"); ctx.fillStyle = g; ctx.fillRect(mx - mr * 3.2, my - mr * 3.2, mr * 6.4, mr * 6.4);
+   ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = "#f3eed6"; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(190,185,160,.45)"; for (const [a, b, c] of [[-.3, -.2, .22], [.25, .15, .17], [-.05, .4, .12], [.35, -.35, .1]]) { ctx.beginPath(); ctx.arc(mx + a * mr, my + b * mr, c * mr, 0, 7); ctx.fill() } ctx.globalCompositeOperation = "lighter";
+   /* fireflies */
+   for (const q of FF) { const t = ts / 1000, x = q.x + Math.sin(t * .35 + q.p) * .45, y = q.y + Math.cos(t * .28 + q.p * 1.3) * .18, a = Math.max(0, Math.sin(t * 1.6 + q.p * 2.1)) ** 2; if (a < .04) continue; KP.ff++;
+    const [px, py] = P(x, y, KG + q.z + Math.sin(t * .9 + q.p) * .12); let gg = ctx.createRadialGradient(px, py, 0, px, py, 7); gg.addColorStop(0, `rgba(215,255,140,${(a * .55).toFixed(3)})`); gg.addColorStop(1, "rgba(215,255,140,0)"); ctx.fillStyle = gg; ctx.fillRect(px - 7, py - 7, 14, 14); ctx.fillStyle = `rgba(235,255,170,${a.toFixed(3)})`; ctx.beginPath(); ctx.arc(px, py, 1.6, 0, 7); ctx.fill() } }
+  ctx.restore() };
+ try { const dw = drawWeather; drawWeather = function (ts, est) { const r = dw.apply(this, arguments); try { if (est === false && k3()) night(ts) } catch (e) { fail(e) } return r } } catch (e) { fail(e) }
+
+ /* headlights: at night the road box gets "nt"; the picture is shaded, not its light */
+ try { document.head.insertAdjacentHTML("beforeend", `<style id="hfkp205-css">#hfroad.nt .hfjl{filter:none!important}#hfroad.nt .hfjl img{filter:brightness(.55) drop-shadow(0 3px 2px rgba(0,0,0,.22))}#hfroad.nt .hfjl.car::after,#hfroad.nt .hfjl.moto::after{content:"";position:absolute;top:38%;width:70%;height:42%;background:radial-gradient(closest-side,rgba(255,244,190,.95),rgba(255,236,160,.35) 55%,rgba(255,236,160,0));mix-blend-mode:screen;pointer-events:none}#hfroad.nt .hfjl.moto::after{top:30%;width:55%;height:36%}#hfroad.nt .hfjl[data-d="1"]::after{right:-42%}#hfroad.nt .hfjl[data-d="-1"]::after{left:-42%}</style>`) } catch (e) { }
+ /* in the evening, more riders coming home */
+ let rnext = 0;
+ setInterval(() => { try { const box = document.getElementById("hfroad"), h = hr(); if (box) box.classList.toggle("nt", !!(k3() && (h >= 19.2 || h < 6.2))); if (!k3() || S.speed === 0 || document.hidden || !JL.spawn) return; if (!(h >= 17.5 && h < 20.5)) return; const now = performance.now(); if (now < rnext) return; rnext = now + (9 + Math.random() * 10) * 1000; if ((JL.list || []).length < 3 && !RM.el) JL.spawn(Math.random() < .7 ? (Math.random() < .5 ? "motor-a" : "motor-b") : (Math.random() < .5 ? "kereta-a" : "kereta-b")) } catch (e) { fail(e) } }, 1000);
+
+ /* ---- umbrellas for the walkers in the rain ---- */
+ const UMC = ["#c8312e", "#2f6db0", "#2f8a4c", "#7c4cb0", "#d98a1f", "#1f6f78"];
+ JL.after = (w, ts) => { try { if (!raining() || w.a._sx == null || w.a._top == null) return; KP.umb++; const x = w.a._sx, y = w.a._top - TW * .12, r = TW * .42, c = UMC[hs(w.id) % UMC.length];
+  ctx.save(); ctx.strokeStyle = "#3a2e22"; ctx.lineWidth = Math.max(1.2, TW * .025); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + TW * .04, y + TW * .5); ctx.stroke();
+  ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - r, y); ctx.quadraticCurveTo(x - r * .9, y - r * .85, x, y - r * .78); ctx.quadraticCurveTo(x + r * .9, y - r * .85, x + r, y); for (let k = 0; k < 4; k++) { const a = x + r - (k + 1) * r * .5; ctx.quadraticCurveTo(a + r * .25, y - r * .14, a, y) } ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "rgba(0,0,0,.18)"; ctx.lineWidth = 1; for (const k of [-.5, 0, .5]) { ctx.beginPath(); ctx.moveTo(x, y - r * .78); ctx.lineTo(x + k * r, y); ctx.stroke() } ctx.restore() } catch (e) { fail(e) } };
+
+ /* ---- (1) a chat at the fence ---- */
+ /* who can come out: at home on the ground floor, teen or older, awake; someone idle first, else someone at an easy pastime (TV, sofa, games...) who stops for a moment */
+ const EASY = new Set(["relax", "tv", "games", "fish", "water", "read", "cool", "tiktok", "sunbathe", "teapetang", "dam"]);
+ const ok0 = x => x && !x.away && !x.visitFrom && x.f === 0 && ["teen", "adult", "elder"].includes(x.stage) && !(x.cur && ACT[x.cur.act] && ACT[x.cur.act].sleep);
+ const free = () => { try { const L = (S.sims || []).filter(ok0); const idle = L.filter(x => !x.cur && !(x.path && x.path.length)); return idle.length ? idle : L.filter(x => x.cur && x.cur.type === "obj" && EASY.has(x.cur.act)) } catch (e) { return [] } };
+ JL.chatOK = n => { const h = hr(); if (!KP.on || raining() || h < 8 || h >= 19 || S.visitor || S.party) return false; if (!free().length) return false; return Math.random() < .4 };
+ const nm = s => String(s || "").split(" ")[0];
+ const nbName = id => { try { return (nbDef(id) || {}).name || "Jiran" } catch (e) { return "Jiran" } };
+ JL.chatStart = w => { try { const L = free(); if (!L.length) { try { HF.phone && HF.phone.say && HF.phone.say(new Proxy(w.a, { get: (t, k) => k === "name" ? nbName(w.id) : t[k] }), "Assalamualaikum! Semua sihat?", { kind: "salam", ms: 2600 }) } catch (e) { } KP.waves = (KP.waves || 0) + 1; return 0 } const m = L.find(x => x.id === S.active) && Math.random() < .5 ? L.find(x => x.id === S.active) : L[Math.floor(Math.random() * L.length)]; const R = RM.road(); const gx = Math.max(0, Math.min(N - 1, Math.round(R.s - .5)));
+   if (m.cur) try { cancelCur(m) } catch (e) { }
+   /* to the front of the house, as near the stepping stones as the furniture allows */
+   try { const G = new Set(); for (let y = N - 1; y >= N - 3; y--) for (let x = Math.max(0, gx - 3); x <= Math.min(N - 1, gx + 3); x++) G.add(key(x, y)); KP.went = goTo(m, 0, G) } catch (e) { KP.went = "err" }
+   try { m.queue = []; m.emote = { k: "wave", until: S.t + 16 } } catch (e) { }   /* waves at the fence and stays for the chat (the game's own wave, which also holds free will) */
+   const def = nbDef(w.id), n = (S.nb || []).find(z => z.id === w.id), nbn = def ? def.name : "Jiran";
+   const sp = new Proxy(w.a, { get: (t, k) => k === "name" ? nbn : t[k] }); const b = n && (n.rel || 0) >= 30 ? "b" : "n";
+   const kinds = raining() ? ["cuaca"] : ["salam", "khabar", "anak", "cuaca", "gosip", "makan"];
+   /* they talk once the family member has reached the front (or after about six seconds) */
+   let tries = 0; const talk = () => { try { if (m.path && m.path.length && ++tries < 12) { setTimeout(talk, 500); return } try { m.emote = { k: "wave", until: Math.max(S.t + 10, (m.emote && m.emote.until) || 0) } } catch (e) { } HF.phone && HF.phone.exchange && HF.phone.exchange(sp, m, kinds[Math.floor(Math.random() * kinds.length)], b) } catch (e) { fail(e) } }; setTimeout(talk, 1000);
+   try { if (m.needs) m.needs.social = Math.min(100, (m.needs.social || 0) + 12); if (n) n.rel = Math.min(100, (n.rel || 0) + 3) } catch (e) { }
+   KP.chats++; w.chatWith = m.id; toast(`💬 ${nbn} berhenti di pagar dan bersembang dengan ${nm(m.name)}.`); return 15000 } catch (e) { fail(e); return 0 } };
+ JL.chatEnd = w => { try { const m = (S.sims || []).find(x => x.id === w.chatWith); if (m && HF.phone && HF.phone.say) HF.phone.say(new Proxy(w.a, { get: (t, k) => k === "name" ? (nbDef(w.id) || {}).name || "Jiran" : t[k] }), "Okeylah, saya jalan dulu. Assalamualaikum!", { kind: "jawab", ms: 3000 }) } catch (e) { fail(e) } };
+ KP.chat = () => { try { if (!JL.walk || !JL.walkers) return false; JL.walkers.length = 0; const save = JL.chatOK; JL.chatOK = () => true; const ok = JL.walk(); JL.chatOK = save; return ok } catch (e) { fail(e); return false } };
+
+ try { CHEATS.tengkujuh = ["🌧️ Mulakan musim tengkujuh", () => tkStart()]; CHEATS.sembangpagar = ["💬 Jiran berhenti bersembang di pagar", () => KP.chat()] } catch (e) { }
+ try { GUIDE.push(["kampung205", "🌙", "Sembang di pagar, musim tengkujuh dan malam kampung", "rumah", ["Jiran yang lalu di tepi jalan kadang-kadang berhenti di pagar untuk bersembang dengan ahli keluarga yang lapang (8 pagi hingga 7 petang, bila tak hujan). Keperluan sosial dan persahabatan naik sedikit.", "Musim tengkujuh datang sekali-sekala selama 5 hingga 7 hari: hujan lebih kerap, lopak air di jalan, jiran berjalan berpayung dan penjual jarang lalu.", "Waktu malam lampu jalan menyala, bulan kelihatan, kelip-kelip berkelip di rumput tepi jalan dan kereta serta motosikal memasang lampu. Waktu petang lebih ramai orang naik motor pulang kerja."]]) } catch (e) { }
+} catch (e) { try { console.warn("RKHF §1080", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
