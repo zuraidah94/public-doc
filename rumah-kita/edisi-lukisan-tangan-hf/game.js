@@ -22945,7 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
-   ["hf203", "18 Dis 2026", ["👑 Kerabat diraja boleh berkahwin dengan tokoh lagenda, termasuk sebagai isteri kedua", "👸 Lagenda yang berkahwin dengan Sultan menjadi Tuanku Permaisuri atau Che Puan, dengan Tengku Mahkota menjadi Tengku Puan Mahkota", "💍 Lagenda yang berkahwin dengan kerabat lain menjadi Che Puan, dan suami lagenda kepada puteri menjadi Menantu Diraja", "🏰 Pasangan diraja dan lagenda tinggal di Istana Harmoni bersama anak-anak, dan puteri mereka boleh menjadi Tengku Puteri Mahkota", "🕊️ Gelaran kekal walaupun pasangan diraja sudah mangkat"]],
+   ["hf203", "18 Dis 2026", ["🕊️ Bila Sultan mangkat, anak kecil Baginda tinggal bersama ibu masing-masing", "👑 Sultan baharu bersemayam di Istana Harmoni bersama bondanya, Paduka Bonda Tuanku", "👑 Kerabat diraja boleh berkahwin dengan tokoh lagenda, termasuk sebagai isteri kedua", "👸 Lagenda yang berkahwin dengan Sultan menjadi Tuanku Permaisuri atau Che Puan, dengan Tengku Mahkota menjadi Tengku Puan Mahkota", "💍 Lagenda yang berkahwin dengan kerabat lain menjadi Che Puan, dan suami lagenda kepada puteri menjadi Menantu Diraja", "🏰 Pasangan diraja dan lagenda tinggal di Istana Harmoni bersama anak-anak, dan puteri mereka boleh menjadi Tengku Puteri Mahkota", "🕊️ Gelaran kekal walaupun pasangan diraja sudah mangkat"]],
    ["hf202", "18 Dis 2026", ["🚗 Jalan hidup: kereta, motosikal dan budak berbasikal lalu di jalan kampung tepi rumah sepanjang hari", "↔️ Kereta datang dari dua arah, setiap satu dalam lorongnya sendiri", "🚶 Jiran berjalan kaki di tepi jalan dan kadang-kadang singgah ke rumah", "⏰ Paling sibuk pagi 7 hingga 9 dan petang 5 hingga 7; malam hanya kereta dan motosikal", "🔔 Budak berbasikal kadang-kadang bunyikan loceng", "🛣️ Jalan kampung dilebarkan supaya kedua-dua lorong muat", "🎨 Semua kenderaan dan Roti Man dilukis semula di Hugging Face dalam gaya sama seperti watak Nadia"]],
    ["hf201", "17 Dis 2026", ["🛵 Roti Man lalu di jalan kampung tepi rumah setiap petang (antara 5 dan 7 malam), ikut serong rumah, dengan lagunya sendiri dan berhenti dekat pagar", "🛣️ Jalan kampung berturap kini kelihatan di tepi pagar rumah kampung", "🍞 Ketik motosikalnya untuk beli roti krim, kaya, kelapa, gulung coklat atau sebuku roti, atau belanja roti krim untuk semua", "🎨 Gambar Roti Man dan roti dilukis di Hugging Face"]],
    ["hf200", "17 Dis 2026", ["🧹 Skrin lebih kemas: satu notis sahaja di skrin pada satu masa, yang lain menunggu giliran", "🔔 Berita jiran, drama grup dan notis telefon masuk ke senarai 🔔 tanpa muncul di skrin", "💡 Petua Mak kini sekali sehari, satu baris kecil, dan tidak menindih kad lain"]],
@@ -60929,7 +60929,7 @@ try {
      const rp = legRoyalSpouse(x);
      if (rp) { if (sulRole(rp) && isFemS(x)) { if (legTitleFix(x, rp)) n2++ } else if (!rp._late) { if (legMenantu(x)) n2++ } continue }
      /* widowed from a royal: she keeps her title and her place (divorced or remarried to a commoner: she leaves, as before) */
-     if (x.legRoy203 && x.royal && x.partner == null && x.legRoySp != null && !(liveSim(x.legRoySp) && !liveSim(x.legRoySp).dead)) continue;
+     if (x.legRoy203 && x.royal && x.partner == null && x.legRoySp != null && !(liveSim(x.legRoySp) && !liveSim(x.legRoySp).dead) && !((x.rrole === "chepuanx" || x.rrole === "chepuan") && isLateSul(x.legRoySp) && !(S.mourn != null && dayIdx() <= S.mourn))) continue;
      const H2 = k === S.home ? null : S.homes?.[k];
      const annex = (k === S.home ? S.annexFor : H2 && H2.annexFor) != null;
      const inIst = k === PAL && !x.eventFrom || annex;
@@ -60952,6 +60952,69 @@ try {
   }
   /* a legend who married into the family stays royal after her husband dies */
   if (typeof isRoyalSim === "function") { const irs = isRoyalSim; isRoyalSim = function (x) { try { if (on() && x && x.legRoy203 && x.royal && !x.dead) return true } catch (e) { } return irs.apply(this, arguments) } }
+  /* ---- owner 18 Dec (same version): "jika raja mati, anak masih kecil akan ikut ibu tinggal bersama kecuali putera mahkota
+     yang jadi raja akan duduk istana harmoni bersama ibunya yang akan jadi Paduka Bonda". When the Sultan dies:
+     - the new Sultan's mother becomes Paduka Bonda Tuanku <name> and stays at the palace with him, also when she was a Che
+       Puan (who would otherwise leave the palace after the mourning days, v60);
+     - a young child (baby to teen) of the late Sultan whose mother leaves the palace goes to live with her (still a Tengku);
+       the game does not bring such a child back to the palace while young;
+     - a legend Che Puan of the late Sultan leaves like any other Che Puan (her young children with her), while a legend
+       Permaisuri or the new Sultan's legend mother stays as Paduka Bonda. ---- */
+  const PB = LR.bonda = { made: 0, kids: 0 };
+  const isLateSul = id => { try { const q = S.people && S.people[id]; return !!q && q.dead && !liveSim(id) && (q.wasRole === "sultan" || q.wasRole === "sultantua" || /^(Almarhum )?(Tuanku Sultan|Paduka Ayahanda)/.test(q.name || "")) } catch (e) { return false } };
+  const momOf2 = c => { try { for (const id of c.parents || []) { const m = liveSim(id); if (m && !m.dead && isFemS(m)) return m } } catch (e) { } return null };
+  const dadLate = c => { try { return (c.parents || []).some(id => isLateSul(id)) } catch (e) { return false } };
+  const makeBonda = (m, sul) => {
+   try {
+    if (!m || m.dead || m.rrole === "permaisuritua" || m.rrole === "permaisuri" && m.partner === sul.id) return false;
+    const old = m.name, k = legKey2(m), base = k && DZ_LEG[k] ? DZ_LEG[k].n : rbase(m.name);
+    m.rrole = "permaisuritua"; m.royal = true; m.royalIn = true; m.consort = null; m.title = null; m.name = "Paduka Bonda Tuanku " + base;
+    if (k) { m.legRoy203 = 1; const lt = (sul.parents || []).find(id => isLateSul(id)); if (lt != null) m.legRoySp = lt }
+    try { rSyncName(m) } catch (e) { sync(m, k) }
+    PB.made++;
+    const L = findSimLoc(m.id); if (L && L.key !== PAL && L.key !== S.home && !m.visitFrom) { try { toIstana([m]) } catch (e) { fail(e) } }
+    const t = `👑 ${old} kini ${m.name} — bonda kepada ${sul.name}, dan bersemayam di Istana Harmoni bersama Baginda.`;
+    try { toast(t); wartaAdd("diraja", t); diary(t.replace(/^\S+\s/, "")) } catch (e) { }
+    return true
+   } catch (e) { fail(e); return false }
+  };
+  const bondaSweep = () => {
+   if (!on()) return 0;
+   let n = 0;
+   try {
+    const sul = typeof curSultan === "function" ? curSultan() : null;
+    if (sul && !sul.dead) { const m = momOf2(sul); if (m && (sul.parents || []).some(id => isLateSul(id)) && makeBonda(m, sul)) n++ }
+    /* young children of the late Sultan live where their mother lives */
+    const groups = new Map();
+    for (const [c, k] of allSimsEv()) {
+     if (!c || c.dead || c.visitFrom || c.eventFrom || !MINOR(c) || c.rrole === "sultan" || !dadLate(c)) continue;
+     const m = momOf2(c); if (!m || m.visitFrom || m.eventFrom) continue;
+     const ML = findSimLoc(m.id); if (!ML || ML.key === k) continue;
+     const g = k + "|" + ML.key; if (!groups.has(g)) groups.set(g, { m, from: k, to: ML.key, kids: [] }); groups.get(g).kids.push(c)
+    }
+    for (const G of groups.values()) {
+     try { relocate(G.kids, G.from, G.to) } catch (e) { fail(e); continue }
+     for (const c of G.kids) { c.ikutIbu203 = G.m.id; try { if (c.nbId && S.npcs && S.npcs[c.nbId]) S.npcs[c.nbId].home = G.to } catch (e) { } }
+     n += G.kids.length; PB.kids += G.kids.length;
+     const t = `🏡 ${G.kids.map(c => c.name).join(", ")} tinggal bersama bonda, ${G.m.name}, di ${G.to === S.home ? "rumah anda" : G.to === PAL ? "Istana Harmoni" : homeName(G.to)}.`;
+     try { toast(t); wartaAdd("diraja", t); diary(t.replace(/^\S+\s/, "")) } catch (e) { }
+    }
+    if (n) try { regAll() } catch (e) { }
+   } catch (e) { fail(e) }
+   return n
+  };
+  LR.bondaSweep = bondaSweep;
+  if (typeof succeed === "function") { const sc0 = succeed; succeed = function () { const r = sc0.apply(this, arguments); try { bondaSweep() } catch (e) { fail(e) } return r } }
+  HOURX.push(() => { try { bondaSweep() } catch (e) { fail(e) } });
+  /* a young child living with the mother is not taken back to the palace */
+  { const ti3 = toIstana; toIstana = function (unit) { try { if (on()) { const U = (Array.isArray(unit) ? unit : [unit]).filter(c => { if (!(c && c.ikutIbu203 != null && MINOR(c) && c.rrole !== "sultan")) return true; const m = liveSim(c.ikutIbu203), ML = m && !m.dead ? findSimLoc(m.id) : null; return !ML || ML.key === PAL }); if (!U.length) return false; if (Array.isArray(unit) && U.length !== unit.length) return ti3.call(this, U) } } catch (e) { fail(e) } return ti3.apply(this, arguments) } }
+  /* a long royal name ("Tuanku Sultan Amir Haikal (bawah pemangku)", "Paduka Bonda Tuanku Puteri Gunung Ledang") is longer than
+     the 40 letters the name check allows, so the game replaced it with a random name ("Tuanku Aiman"); a name is now checked
+     without its royal titles and the regency mark */
+  if (typeof validName === "function") {
+   const vn0 = validName, TT = /^(?:(?:Paduka Bonda|Paduka Ayahanda|Tuanku Permaisuri|Tuanku Sultan|Tengku Puan Mahkota|Tengku Puteri Mahkota|Tengku Mahkota|Tengku Puan Muda|Tengku Puan|Tengku Puteri|Che Puan Besar|Che Puan|Tuanku|Tengku|Raja Muda|Almarhum) )+/;
+   validName = function (n) { try { if (vn0(n)) return true; if (!on() || typeof n !== "string" || n.length > 70) return false; const b = n.replace(/ \((?:Pemangku|bawah pemangku)\)$/, "").replace(TT, ""); return b !== n && b.length >= 2 && vn0(b) } catch (e) { return vn0(n) } };
+  }
   /* test and quick-play: marry a single legend to the Sultan / the heir / a prince now */
   const wed = role => {
    const all = allSimsEv();
@@ -60972,7 +61035,7 @@ try {
   };
   LR.wed = wed;
   try { Object.assign(CHEATS, { sultanlagenda: ["💍 Sultan bujang berkahwin dengan tokoh lagenda (jadi Tuanku Permaisuri)", () => wed("sultan")], mahkotalagenda: ["💍 Tengku Mahkota bujang berkahwin dengan tokoh lagenda (jadi Tengku Puan Mahkota)", () => wed("mahkota")], puteralagenda: ["💍 Kerabat diraja bujang berkahwin dengan tokoh lagenda (jadi Che Puan)", () => wed("putera")] }) } catch (e) { }
-  try { GUIDE.push(["dirajalagenda", "👑", "Diraja dan lagenda", "keluarga", ["Kerabat diraja boleh berkahwin dengan tokoh lagenda, termasuk sebagai isteri kedua.", "Isteri Sultan menjadi Tuanku Permaisuri atau Che Puan, isteri Tengku Mahkota menjadi Tengku Puan Mahkota, isteri kerabat lain menjadi Che Puan.", "Pasangan itu tinggal di Istana Harmoni dan anak-anak mereka kerabat diraja, jadi puteri mereka boleh menjadi Tengku Puteri Mahkota.", "Gelaran kekal walaupun pasangan diraja sudah mangkat."]]) } catch (e) { }
+  try { GUIDE.push(["dirajalagenda", "👑", "Diraja dan lagenda", "keluarga", ["Kerabat diraja boleh berkahwin dengan tokoh lagenda, termasuk sebagai isteri kedua.", "Isteri Sultan menjadi Tuanku Permaisuri atau Che Puan, isteri Tengku Mahkota menjadi Tengku Puan Mahkota, isteri kerabat lain menjadi Che Puan.", "Pasangan itu tinggal di Istana Harmoni dan anak-anak mereka kerabat diraja, jadi puteri mereka boleh menjadi Tengku Puteri Mahkota.", "Gelaran kekal walaupun pasangan diraja sudah mangkat.", "Bila Sultan mangkat, anak kecil Baginda tinggal bersama ibu masing-masing. Sultan baharu bersemayam di Istana bersama bondanya, yang bergelar Paduka Bonda Tuanku."]]) } catch (e) { }
   setTimeout(() => { try { if (on() && S && S.sims) legendSweep() } catch (e) { fail(e) } }, 3400);
  }
 } catch (e) { try { console.warn("RKHF §1060", e) } catch (e2) { } }
