@@ -22947,6 +22947,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf215", "19 Dis 2026", ["😊 Tab Keperluan kini ada tab kecil: Keadaan, Diari dan Alat", "🪑 Tab Bina kini ada tab kecil: Perabot, Binaan, Gaya dan Urus (Batal / Semula dan mod bina kekal di atas)"]],
    ["hf214", "19 Dis 2026", ["👨‍👩‍👧 Tab Keluarga kini ada tab kecil: Isi rumah, Jiran, Rumah lain dan Tetapan"]],
    ["hf213", "19 Dis 2026", ["🎯 Tab Matlamat kini ada tab kecil seperti Kerjaya: 📋 Hari ini, 🏘️ Jiran, 📖 Cerita, 🎯 Aspirasi dan 📚 Koleksi"]],
    ["hf212", "19 Dis 2026", ["⚙️ Bar kawalan lebih kemas: di komputer, semua suis bunyi, grafik dan mod kini dalam satu senarai Tetapan ⚙️", "🧭 Bar menu satu baris: tingkat, Kampung, Salasilah dan Khabar dalam satu bar", "💼 Tab Kerjaya kini ada 4 bahagian: Kerja, Kerja sendiri (termasuk Buka Kedai), Belajar dan Kemahiran; bisnes yang belum dimulakan dilipat", "💪 Kemahiran dikaitkan dengan kerja dan kerja sendiri: setiap kerja dan bisnes tunjuk kemahiran berkaitan (ketik untuk lihat), setiap kemahiran tunjuk di mana ia digunakan", "🧹 Keperluan: butang jarang guna dalam ⋯ Lagi; kad jiran di Keluarga tidak melimpah lagi"]],
@@ -61901,14 +61902,16 @@ ${P} #setpop #ujibtn,${P} #setpop #senybtn,${P} #setpop #ujistat{display:none!im
 .hf212-more{display:block;width:100%;margin-top:6px;padding:9px 12px;border:1px dashed var(--line);border-radius:12px;background:rgba(255,255,255,.4);font:inherit;font-weight:800;font-size:13px;color:var(--ink);cursor:pointer;text-align:center}
 .hf212-more:hover{background:rgba(255,255,255,.7)}
 /* Kerjaya sub-tabs */
-#p-goals.hf212s:not([hidden]),#p-family.hf212s:not([hidden]){display:flex;flex-direction:column;gap:10px}
+#p-goals.hf212s:not([hidden]),#p-family.hf212s:not([hidden]),#p-needs.hf212s:not([hidden]),#p-buy.hf212s:not([hidden]){display:flex;flex-direction:column;gap:10px}
 #p-goals.hf212s>*{margin-top:0!important;margin-bottom:0!important}
 #p-family.hf212s>.card,#p-family.hf212s>.field{margin-top:0!important;margin-bottom:0!important}
-#p-family>.hf212-sub,#p-goals>.hf212-sub,#p-career>.hf212-sub{order:-9;position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:3px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--panel);background-image:var(--lt-paper);box-shadow:0 3px 8px -6px rgba(60,35,15,.5)}
-#p-family>.hf212-sub button,#p-goals>.hf212-sub button,#p-career>.hf212-sub button{border:0;border-radius:9px;padding:8px 2px;font:inherit;font-weight:800;font-size:12px;line-height:1.15;color:var(--ink);background:none;cursor:pointer;touch-action:manipulation}
-#p-family>.hf212-sub button[aria-selected="true"],#p-goals>.hf212-sub button[aria-selected="true"],#p-career>.hf212-sub button[aria-selected="true"]{background:var(--lth-wood,#6e4627);color:#f8edd2}
+#p-needs>.hf212-sub,#p-buy>.hf212-sub,#p-family>.hf212-sub,#p-goals>.hf212-sub,#p-career>.hf212-sub{order:-9;position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:3px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--panel);background-image:var(--lt-paper);box-shadow:0 3px 8px -6px rgba(60,35,15,.5)}
+#p-needs>.hf212-sub button,#p-buy>.hf212-sub button,#p-family>.hf212-sub button,#p-goals>.hf212-sub button,#p-career>.hf212-sub button{border:0;border-radius:9px;padding:8px 2px;font:inherit;font-weight:800;font-size:12px;line-height:1.15;color:var(--ink);background:none;cursor:pointer;touch-action:manipulation}
+#p-needs>.hf212-sub button[aria-selected="true"],#p-buy>.hf212-sub button[aria-selected="true"],#p-family>.hf212-sub button[aria-selected="true"],#p-goals>.hf212-sub button[aria-selected="true"],#p-career>.hf212-sub button[aria-selected="true"]{background:var(--lth-wood,#6e4627);color:#f8edd2}
 #p-career[data-sub=kerja]>[data-g]:not([data-g=kerja]),#p-career[data-sub=sendiri]>[data-g]:not([data-g=sendiri]),#p-career[data-sub=belajar]>[data-g]:not([data-g=belajar]),#p-career[data-sub=skill]>[data-g]:not([data-g=skill]){display:none!important}
 #p-career.hf212s>.hfsk-go{display:none!important}
+#p-needs[data-sub=keadaan]>[data-g]:not([data-g=keadaan]),#p-needs[data-sub=diari]>[data-g]:not([data-g=diari]),#p-needs[data-sub=alat]>[data-g]:not([data-g=alat]),#p-buy[data-sub=perabot]>[data-g]:not([data-g=perabot]),#p-buy[data-sub=binaan]>[data-g]:not([data-g=binaan]),#p-buy[data-sub=gaya]>[data-g]:not([data-g=gaya]),#p-buy[data-sub=urus]>[data-g]:not([data-g=urus]){display:none!important}
+#p-needs .row .acts.hf212-all>.hf212-lagi{display:none!important}
 #p-family[data-sub=rumah]>[data-g]:not([data-g=rumah]),#p-family[data-sub=jiran]>[data-g]:not([data-g=jiran]),#p-family[data-sub=lain]>[data-g]:not([data-g=lain]),#p-family[data-sub=tetapan]>[data-g]:not([data-g=tetapan]){display:none!important}
 #p-goals[data-sub=hari] [data-g]:not([data-g=hari]),#p-goals[data-sub=jiran] [data-g]:not([data-g=jiran]),#p-goals[data-sub=cerita] [data-g]:not([data-g=cerita]),#p-goals[data-sub=aspirasi] [data-g]:not([data-g=aspirasi]),#p-goals[data-sub=koleksi] [data-g]:not([data-g=koleksi]){display:none!important}
 #p-goals>.hf212-sub{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
@@ -62090,6 +62093,48 @@ ${P} #setpop #ujibtn,${P} #setpop #senybtn,${P} #setpop #ujistat{display:none!im
    if (pf.firstElementChild !== bar) pf.insertBefore(bar, pf.firstElementChild);
    if (pf.dataset.sub !== fsub) fSet(fsub, pf); else for (const b of bar.querySelectorAll("button")) { const v = String(b.dataset.sub === fsub); if (b.getAttribute("aria-selected") !== v) b.setAttribute("aria-selected", v) }
   };
+  /* --- generic sub-tabs for Keperluan and Bina (owner 19 Dis: "Keperluan, matlamat and bina pon sama"). A child the
+     classifier returns null for stays in every sub-tab (Bina: the mode switch, Batal / Semula and the status line). --- */
+  const SUBST = {};
+  const makeSubs = (id, SUBS, cls) => {
+   const pn = document.getElementById(id); if (!pn) return;
+   const st = SUBST[id] = SUBST[id] || { k: null };
+   const have = new Set();
+   for (const c of [...pn.children]) { if (c.classList.contains("hf212-sub")) continue; const g = cls(c); if (!g) { if (c.dataset.g) delete c.dataset.g; continue } if (c.dataset.g !== g) c.dataset.g = g; have.add(g) }
+   const shown = SUBS.filter(([k]) => have.has(k));
+   let bar = pn.querySelector(":scope>.hf212-sub");
+   if (shown.length < 2) { if (bar) bar.remove(); pn.classList.remove("hf212s"); delete pn.dataset.sub; return }
+   pn.classList.add("hf212s");
+   if (!st.k || !have.has(st.k)) st.k = shown[0][0];
+   const set = k => { st.k = k; pn.dataset.sub = k; for (const b of pn.querySelectorAll(":scope>.hf212-sub button")) b.setAttribute("aria-selected", String(b.dataset.sub === k)) };
+   const sig = shown.map(s => s[0]).join();
+   if (!bar || bar.dataset.sig !== sig) {
+    if (bar) bar.remove();
+    bar = document.createElement("div"); bar.className = "hf212-sub"; bar.setAttribute("role", "tablist"); bar.dataset.sig = sig;
+    bar.innerHTML = shown.map(([k, n]) => `<button type="button" role="tab" data-sub="${k}">${n}</button>`).join("");
+    bar.addEventListener("click", e => { const b = e.target.closest("button[data-sub]"); if (b) { set(b.dataset.sub); bar.scrollIntoView({ block: "nearest" }) } });
+   }
+   if (pn.firstElementChild !== bar) pn.insertBefore(bar, pn.firstElementChild);
+   if (pn.dataset.sub !== st.k) set(st.k); else for (const b of bar.querySelectorAll("button")) { const v = String(b.dataset.sub === st.k); if (b.getAttribute("aria-selected") !== v) b.setAttribute("aria-selected", v) }
+  };
+  const NSUBS = [["keadaan", "😊 Keadaan"], ["diari", "📓 Diari"], ["alat", "🛠️ Alat"]];
+  const nCls = c => {
+   if (c.id === "cloudcard" || (c.classList.contains("row") && c.querySelector("#fw,#guideopen,#newgame"))) return "alat";
+   if (c.querySelector(".diary,#diary") || /^Diari keluarga/.test(c.textContent.trim())) return "diari";
+   return "keadaan";
+  };
+  const BSUBS = [["perabot", "🪑 Perabot"], ["binaan", "🧱 Binaan"], ["gaya", "🎨 Gaya"], ["urus", "🧹 Urus"]];
+  const bCls = c => {
+   if (c.classList.contains("bcat") || c.classList.contains("hfsearch") || c.classList.contains("cat") || c.id === "hfsimpancard") return "perabot";
+   if (c.matches("p.hint") && /Pilih satu item/.test(c.textContent)) return "perabot";
+   if (c.classList.contains("hfbr")) return "binaan";
+   if (c.classList.contains("hfgaya") || c.id === "kpncard") return "gaya";
+   const t = c.textContent.trim().slice(0, 40);
+   if (/^(Tingkat atas|Bilik & sekatan|Jenis rumah)/.test(t)) return "binaan";
+   if (/^🪄 Hias/.test(t)) return "gaya";
+   if (/^Pembantu upahan/.test(t) || (c.matches("p.hint") && /^Bil mingguan/.test(t))) return "urus";
+   return null;
+  };
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#p-career .hf212-sk[data-gosk]"); if (b) { e.stopPropagation(); goSkill(b.dataset.gosk) } }, true);
 
   const tidy = () => {
@@ -62126,13 +62171,15 @@ ${P} #setpop #ujibtn,${P} #setpop #senybtn,${P} #setpop #ujistat{display:none!im
     if (pc) try { subCareer(pc) } catch (e) { try { console.warn("RKHF §1160 sub", e) } catch (e2) { } }
     { const pg = document.getElementById("p-goals"); if (pg) try { subGoals(pg) } catch (e) { try { console.warn("RKHF §1160 goals", e) } catch (e2) { } } }
     { const pf = document.getElementById("p-family"); if (pf) try { subFamily(pf) } catch (e) { try { console.warn("RKHF §1160 family", e) } catch (e2) { } } }
+    try { makeSubs("p-needs", NSUBS, nCls); makeSubs("p-buy", BSUBS, bCls) } catch (e) { try { console.warn("RKHF §1160 subs", e) } catch (e2) { } }
     /* Keperluan */
     const na = document.querySelector("#p-needs .row .acts");
     if (na) {
      const keep = new Set(["guideopen", "dgopen", "svopen"]);
      let n = 0;
      for (const b of na.children) { if (b.classList.contains("hf212-lagi")) continue; const x = !keep.has(b.id); b.classList.toggle("hf212-x", x); if (x) n++ }
-     na.classList.toggle("hf212-open", nOpen);
+     const pnd = document.getElementById("p-needs"), all = !!(pnd && pnd.classList.contains("hf212s"));
+     na.classList.toggle("hf212-open", nOpen || all); na.classList.toggle("hf212-all", all);
      let lb = na.querySelector(":scope>.hf212-lagi");
      if (!n) { if (lb) lb.remove() }
      else {
