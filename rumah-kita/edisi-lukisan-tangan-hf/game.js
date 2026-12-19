@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf208", "19 Dis 2026", ["🎪 Kenduri seberang jalan: khemah, kereta tetamu dan kompang pada hari kenduri jiran; ketik khemah untuk pergi", "🚒 Jentera bomba dan 🚑 ambulans sekali-sekala lalu dengan siren, kenderaan lain beri laluan", "🚑 Ambulans bertolak dari pintu pagar bila ahli keluarga dibawa ke hospital", "🎨 Semua dilukis di Hugging Face dalam gaya sama seperti Roti Man"]],
    ["hf207", "19 Dis 2026", ["😂 Detik lucu kini keluar sekali sehari sahaja", "📺 Drama Kampung muncul sendiri sekali sehari; episod lain masih boleh dimainkan dari senarai drama", "✕ Semua popup ada butang pangkah yang besar dan senang ditekan untuk tutup"]],
    ["hf206", "19 Dis 2026", ["🚌 Bas sekolah berhenti di pintu pagar pagi dan petang, dan tunggu anak-anak yang masih bersiap", "🚛 Lori sampah datang Selasa dan Jumaat: keluarkan tong sampah, kalau terlepas sampah bertimbun", "📰 Budak surat khabar datang setiap pagi: baca berita kampung, cuaca dan notis dalam Harian Harmoni", "🚲 Anak-anak naik basikal di jalan raya bila keluar dan bila pulang", "🎨 Semua dilukis di Hugging Face dalam gaya sama seperti Roti Man"]],
    ["hf205", "18 Dis 2026", ["💬 Sembang di pagar: jiran yang lalu kadang-kadang berhenti di pagar dan bersembang dengan ahli keluarga yang lapang", "🌧️ Musim tengkujuh beberapa hari: hujan lebih kerap, lopak air di jalan, jiran berjalan berpayung dan penjual jarang lalu", "🌙 Malam kampung: lampu jalan menyala, bulan di langit, kelip-kelip di rumput tepi jalan dan lampu kereta serta motosikal", "🏍️ Waktu petang lebih ramai orang naik motor pulang kerja", "🛣️ Roti Man, Abang Ikan dan Pak Cik Aiskrim kini sentiasa lalu dan berhenti di jalan raya, tak lagi melintas atas rumah bila gambar dizum dekat"]],
@@ -61492,5 +61493,107 @@ try {
  setInterval(scan, 500);
  TT.scan = scan;
 } catch (e) { try { console.warn("RKHF §1100", e) } catch (e2) { } }
+
+/* ---------- §1110. Kenduri seberang jalan, bomba dan ambulans (hf208, owner 19 Dec: "No 2 and 3 first" from the offered list).
+   (1) Kenduri seberang jalan: on the day of a neighbour's kenduri (the invitation of the base game, S.nbKenduri, two days ahead),
+       from 10:00 to 17:00 a painted kenduri tent with guests stands across the road from the house, guests' cars are parked on
+       the far verge, and the kompang plays once when the majlis starts (11:30–12:30). Tap the tent (or its label) for a card:
+       "Semua pergi kenduri" sends everyone at home who may go (the base game's own "Hadir kenduri jiran" errand, 11:30–16:00).
+   (2) Bomba dan ambulans: now and then (every two to four game days, 8 AM to 10 PM) a fire engine or an ambulance passes on the
+       road with its siren and flashing lights; the other cars and motorbikes slow down to give way, and someone at home says
+       something. When a member of the family is taken to hospital, an ambulance leaves from the gate.
+   Pictures img/jalan4 (Hugging Face, text prompts only). Only in the Kampung 3D house view, like §1050. RKHF.jalan208; off:
+   localStorage rkhf_jalan208 = "0". ---------- */
+try {
+ const HF = window.RKHF, fail = e => { HF.err++; try { console.warn("RKHF §1110", e) } catch (e2) { } };
+ const RM = HF.roti201 || {}, JL = HF.jalan202 || {};
+ const J8 = HF.jalan208 = { on: true, kend: 0, kompang: 0, went: 0, em: 0, slowed: 0 };
+ try { J8.on = localStorage.getItem("rkhf_jalan208") !== "0" } catch (e) { }
+ const IMV = "?v=hf208";
+ const hr = () => { try { return hourF() } catch (e) { return 12 } };
+ const live = () => { try { return J8.on && S && S.view === 0 && !S.visiting && !S.over && HF.k3d && HF.k3d.use && HF.k3d.use() && RM.road && RM.box && !(RM.dio && RM.dio()) } catch (e) { return false } };
+ const nm = s => String(s || "").split(" ")[0];
+ const home = () => (S.sims || []).filter(x => x && !x.away && !x.visitFrom && !isBaby(x));
+ /* where a picture stands on the kampung plot, in the road window's own pixels */
+ const posAt = (x, y, z, hT, ar, ay) => { try { const box = RM.box(), cvE = document.getElementById("cv"); if (!box || !cvE || !W) return null; const cr = cvE.getBoundingClientRect(), sr = box.getBoundingClientRect(), k = cr.width / W; const h = Math.max(16, TW * hT * k), w = h * ar; const q = P(x, y, z); return { l: cr.left - sr.left + q[0] * k - w * .5, t: cr.top - sr.top + q[1] * k - h * ay, w, h } } catch (e) { return null } };
+ const put = (el, o) => { if (!o) return; const s = el.style; s.width = o.w + "px"; s.left = o.l + "px"; s.top = o.t + "px" };
+ const shade = () => { try { return Math.max(.5, 1 - darkness(hr()) * 1.1) } catch (e) { return 1 } };
+ const tone = (f0, f1, t, du, ty, v) => { try { if (typeof SND === "undefined" || !SND.ctx || S.sfx === false || SND.ctx.state !== "running") return; const c = SND.ctx, d = SND.master || c.destination, t0 = c.currentTime + t; const o = c.createOscillator(), g = c.createGain(); o.type = ty; o.frequency.setValueAtTime(f0, t0); if (f1 !== f0) o.frequency.linearRampToValueAtTime(f1, t0 + du); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .02); g.gain.setValueAtTime(v, t0 + du - .05); g.gain.linearRampToValueAtTime(0, t0 + du); o.connect(g); g.connect(d); o.start(t0); o.stop(t0 + du + .05) } catch (e) { } };
+ try { document.head.insertAdjacentHTML("beforeend", `<style id="hfj8-css">
+.hfk8{position:absolute;left:-600px;top:0;pointer-events:none}.hfk8 img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.22))}
+.hfk8.tent{pointer-events:auto;cursor:pointer}
+.hfk8 .bb{position:absolute;left:50%;transform:translateX(-50%);top:-28px;white-space:nowrap;background:#fffaf0;border:1.5px solid #3b2a20;border-radius:12px;padding:3px 9px;font:800 11.5px system-ui;color:#2e2418;box-shadow:2px 2px 0 rgba(59,42,32,.25);pointer-events:auto;cursor:pointer}
+.hfem{position:absolute;left:-600px;top:0;pointer-events:none;will-change:left,top}.hfem img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.22))}
+.hfem::before{content:"";position:absolute;left:30%;top:-6%;width:40%;height:30%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,40,40,.85),rgba(255,40,40,0));mix-blend-mode:screen;animation:hfemf .5s steps(2) infinite}
+@keyframes hfemf{0%{background:radial-gradient(closest-side,rgba(255,40,40,.85),rgba(255,40,40,0))}100%{background:radial-gradient(closest-side,rgba(60,110,255,.85),rgba(60,110,255,0))}}
+#hfkendw{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:translateX(-50%);z-index:80;width:min(360px,94vw);background:#fffaf0;border:2px solid #3b2a20;border-radius:18px;box-shadow:4px 5px 0 rgba(59,42,32,.3);padding:10px 12px;font:600 13px/1.35 system-ui;color:#2e2418}
+#hfkendw[hidden]{display:none}#hfkendw .pic{display:block;width:100%;height:86px;object-fit:cover;border-radius:12px;background:#efe4cf}
+#hfkendw .hd{display:flex;align-items:center;gap:8px;margin:8px 0 4px}#hfkendw .hd b{flex:1;font:800 15px system-ui;color:#7a3a14}
+#hfkendw .who{font-size:12.5px;color:#5a4a38;margin-bottom:6px}
+#hfkendw .all{margin-top:6px;width:100%;min-height:42px;border-radius:12px;border:0;background:#2f7d4a;color:#fff;font:800 13.5px system-ui;cursor:pointer}#hfkendw .all[disabled]{background:#b9c7bb}
+</style>`) } catch (e) { }
+
+ /* ---- (1) the kenduri across the road ---- */
+ const K8 = { tent: null, cars: [] };
+ const kendNow = () => { try { const K = S.nbKenduri, h = hr(); return !!(K && K.day === dayIdx() && h >= 10 && h < 17) } catch (e) { return false } };
+ J8.kendNow = kendNow;
+ const hostName = () => { try { const K = S.nbKenduri; return (K && nbDef(K.host) && nbDef(K.host).name) || "jiran" } catch (e) { return "jiran" } };
+ const kompang = () => { try { J8.kompang++; for (let i = 0; i < 16; i++) { const t = i * .32 + (i % 4 === 3 ? .08 : 0); tone(110, 70, t, .16, "sine", .09); tone(420, 300, t, .05, "triangle", .025) } } catch (e) { } };
+ const canGo = () => home().filter(x => { try { return errOk(x, "kendurinb") } catch (e) { return false } });
+ const card = () => {
+  try {
+   const K = S.nbKenduri; if (!K) return;
+   let w = document.getElementById("hfkendw"); if (!w) { document.body.insertAdjacentHTML("beforeend", `<div id="hfkendw" role="dialog" aria-label="Kenduri" hidden></div>`); w = document.getElementById("hfkendw") }
+   const L = canGo(), h = hr(), went = Object.keys(K.went || {}).length;
+   w.innerHTML = `<img class="pic" src="img/jalan4/kad-kenduri.webp${IMV}" alt="" onerror="this.remove()"><div class="hd"><b>🎪 ${esc(K.type || "Kenduri")} · ${esc(hostName())}</b><button type="button" data-k8x="1" aria-label="Tutup">✕</button></div><div class="who">${h < 11.5 ? "Majlis bermula 11:30 pagi di rumah " + esc(hostName()) + " seberang jalan. Khemah dah siap dipasang." : h < 16 ? "Majlis sedang berlangsung di seberang jalan. Tetamu ramai, kompang dah berbunyi." : "Majlis hampir selesai. Tuan rumah sedang mengemas."}${went ? ` ${went} orang dari keluarga anda dah datang.` : ""}</div><button type="button" class="all" data-k8go="1"${L.length ? "" : " disabled"}>🤲 ${L.length ? `Pergi kenduri (${esc(L.map(x => nm(x.name)).join(", "))})` : h < 11.5 ? "Boleh pergi mulai 11:30 pagi" : "Tiada yang boleh pergi sekarang"}</button>`;
+   w.hidden = false;
+   w.querySelector("[data-k8x]").onclick = () => { w.hidden = true };
+   const g = w.querySelector("[data-k8go]"); if (g) g.onclick = () => { const L2 = canGo(); for (const x of L2) { try { enqueue(x, { type: "errand", act: "kendurinb" }) } catch (e) { fail(e) } } if (L2.length) { J8.went += L2.length; toast(`🤲 ${L2.map(x => nm(x.name)).join(", ")} bersiap ke ${String(K.type || "kenduri").toLowerCase()} di rumah ${hostName()}.`) } w.hidden = true };
+  } catch (e) { fail(e) }
+ };
+ J8.card = card;
+ const kendDraw = () => {
+  try {
+   const on = live() && kendNow(), box = on && RM.box();
+   if (!on) { if (K8.tent) { K8.tent.remove(); K8.tent = null } K8.cars.forEach(c => c.remove()); K8.cars = []; const w = document.getElementById("hfkendw"); if (w && !w.hidden && !kendNow()) w.hidden = true; return }
+   if (!K8.tent) { const el = document.createElement("div"); el.className = "hfk8 tent"; el.style.zIndex = 3; el.innerHTML = `<div class="bb">🎪 ${esc(S.nbKenduri.type || "Kenduri")}! Ketik</div><img src="img/jalan4/khemah.webp${IMV}" alt="">`; el.onclick = ev => { ev.stopPropagation(); card() }; box.appendChild(el); K8.tent = el; J8.kend++;
+    for (const [id, x] of [["kereta-c", 0.1], ["kereta-b", 9.2]]) { const c = document.createElement("div"); c.className = "hfk8"; c.style.zIndex = 4; c._x = x; c._ar = id === "kereta-c" ? 340 / 263 : 340 / 266; c.innerHTML = `<img src="img/jalan/${id}.webp?v=hf202b" alt="">`; box.appendChild(c); K8.cars.push(c) } }
+   const o = posAt(5.3, N + 7.95, KG, 2.8, 520 / 362, .9); put(K8.tent, o);
+   if (o) { const bb = K8.tent.querySelector(".bb"), bw = bb.offsetWidth || 150, cx = o.l + o.w / 2; const off = Math.max(0, 6 - (cx - bw / 2)); bb.style.transform = `translateX(calc(-50% + ${off}px))` }
+   for (const c of K8.cars) put(c, posAt(c._x, N + 7.75, KG, 1.3, c._ar, .7));
+   const d = shade().toFixed(2); for (const e of [K8.tent, ...K8.cars]) { const im = e.querySelector("img"); if (im && im._sh !== d) { im._sh = d; im.style.filter = `brightness(${d}) drop-shadow(0 3px 2px rgba(0,0,0,.22))` } }
+   const h = hr(), K = S.nbKenduri; if (h >= 11.5 && h < 12.5 && K.kompangD !== dayIdx() && S.speed > 0) { K.kompangD = dayIdx(); kompang(); toast(`🥁 Kompang berbunyi di seberang jalan: ${String(K.type || "kenduri").toLowerCase()} di rumah ${hostName()} dah bermula.`) }
+  } catch (e) { fail(e) }
+ };
+ setInterval(kendDraw, 250);
+
+ /* ---- (2) fire engine and ambulance ---- */
+ const EM = { bomba: { img: "bomba.webp", ar: 420 / 322, hh: 1.9, nm: "Jentera bomba", ic: "🚒" }, ambulans: { img: "ambulans.webp", ar: 360 / 324, hh: 1.55, nm: "Ambulans", ic: "🚑" } };
+ const siren = k => { try { if (k === "bomba") { for (let i = 0; i < 8; i++) tone(i % 2 ? 640 : 860, i % 2 ? 640 : 860, i * .48, .46, "square", .022) } else { for (let i = 0; i < 4; i++) { tone(650, 1300, i * 1.1, .55, "sawtooth", .018); tone(1300, 650, i * 1.1 + .55, .55, "sawtooth", .018) } } } catch (e) { } };
+ J8.cur = null;
+ const pass = (k, fromGate) => {
+  try {
+   if (J8.cur || !live()) return false; const E = EM[k]; if (!E) return false; const box = RM.box(), R = RM.road(); if (!box || !R) return false;
+   const el = document.createElement("div"); el.className = "hfem hfjl car"; el.dataset.d = "1"; el.style.zIndex = 9; el.innerHTML = `<img src="img/jalan4/${E.img}${IMV}" alt="${E.nm}">`; box.appendChild(el);
+   const v = { el, x: fromGate ? R.s : R.a - 1.5, k }; J8.cur = v; J8.em++;
+   const slowed = []; for (const u of (JL.list || [])) { if (u._sp0 == null) { u._sp0 = u.sp; u.sp = u.sp * .25; slowed.push(u); J8.slowed++ } }
+   siren(k); setTimeout(() => { try { if (J8.cur === v) siren(k) } catch (e) { } }, 4200);
+   const sims = home().filter(x => TA.includes(x.stage)); if (sims.length) { const x = sims[Math.floor(Math.random() * sims.length)]; const L = k === "bomba" ? ["Eh, bomba! Mana yang terbakar tu?", "Bunyi siren bomba. Moga semua selamat.", "Ya Allah, bomba laju betul. Mudah-mudahan tak ada yang cedera."] : ["Ambulans lalu. Semoga pesakit tu selamat.", "Bunyi ambulans. Ke tepi, bagi laluan!", "Moga dipermudahkan urusan orang sakit tu."]; try { HF.phone && HF.phone.say && HF.phone.say(x, L[Math.floor(Math.random() * L.length)], { kind: "jawab", ms: 3600 }) } catch (e) { } }
+   toast(`${E.ic} ${E.nm} lalu dengan siren. Kenderaan lain ke tepi beri laluan.`);
+   let last = 0; const step = now => { try { if (!el.isConnected) return finish(); const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now; if (S.speed > 0) v.x += 3.4 * dt * Math.min(2, Math.max(.6, S.speed)); put(el, posAt(v.x, R.y + .62, R.z, E.hh, E.ar, .66)); const im = el.querySelector("img"), d = shade().toFixed(2); if (im._sh !== d) { im._sh = d; im.style.filter = `brightness(${d})` } if (v.x > R.b + 7 || !live()) return finish(); requestAnimationFrame(step) } catch (e) { fail(e); finish() } };
+   const finish = () => { try { el.remove() } catch (e) { } for (const u of slowed) { if (u._sp0 != null) { u.sp = u._sp0; u._sp0 = null } } if (J8.cur === v) J8.cur = null };
+   requestAnimationFrame(step); return true
+  } catch (e) { fail(e); return false }
+ };
+ J8.pass = pass;
+ const st = () => S.hfEm8 || (S.hfEm8 = { next: -1, at: 0 });
+ setInterval(() => { try { if (!J8.on || typeof S === "undefined" || !S || S.over || S.speed === 0) return; const s = st(), d = dayIdx(); if (s.next < 0) { s.next = d + 1 + Math.floor(Math.random() * 3); s.at = 8 * 60 + Math.floor(Math.random() * 14 * 60) } if (d > s.next) { s.next = d; s.at = Math.max(S.t % 1440 + 30, 8 * 60) } if (d === s.next && S.t % 1440 >= s.at && live() && !J8.cur && !RM.el) { if (pass(Math.random() < .5 ? "bomba" : "ambulans")) { s.next = d + 2 + Math.floor(Math.random() * 3); s.at = 8 * 60 + Math.floor(Math.random() * 14 * 60) } } } catch (e) { fail(e) } }, 1000);
+ /* a member of the family taken to hospital leaves in an ambulance from the gate */
+ const was = new Map();
+ setInterval(() => { try { if (!J8.on || typeof S === "undefined" || !S) return; for (const x of S.sims || []) { if (!x || x.visitFrom) continue; const a = x.away || null, p = was.get(x.id); was.set(x.id, a); if (p === undefined) continue; if (a === "hospital" && p !== "hospital" && live() && !J8.cur) { pass("ambulans", true); toast(`🚑 Ambulans membawa ${nm(x.name)} ke hospital.`) } } } catch (e) { fail(e) } }, 800);
+
+ try { Object.assign(CHEATS, { kenduriseberang: ["🎪 Kenduri di seberang jalan hari ini", () => { try { const d = dayIdx(); const n = (S.nb || []).find(z => z && z.status === "neighbour" && nbDef(z.id)); if (!n) { toast("Tiada jiran untuk buat kenduri."); return } S.nbKenduri = { host: n.id, type: "Kenduri kahwin", rewangDay: d - 1, day: d, helped: {}, went: {} }; const h = hr(); if (h < 10 || h >= 17) S.t = d * 1440 + 11 * 60 + 25; toast("🎪 Kenduri kahwin di seberang jalan hari ini.") } catch (e) { fail(e) } }], bomba: ["🚒 Jentera bomba lalu sekarang", () => pass("bomba")], ambulans: ["🚑 Ambulans lalu sekarang", () => pass("ambulans")] }) } catch (e) { }
+ try { GUIDE.push(["jalan208", "🎪", "Kenduri seberang jalan, bomba dan ambulans", "rumah", ["Bila jiran buat kenduri, khemah kenduri berdiri di seberang jalan dari pukul 10 pagi hingga 5 petang, kereta tetamu parkir di tepi jalan dan kompang berbunyi bila majlis bermula.", "Ketik khemah untuk menghantar semua yang ada di rumah ke kenduri (11:30 pagi hingga 4 petang).", "Sekali-sekala jentera bomba atau ambulans lalu dengan siren. Kenderaan lain memperlahankan kereta untuk beri laluan.", "Bila ahli keluarga dibawa ke hospital, ambulans bertolak dari pintu pagar."]]) } catch (e) { }
+} catch (e) { try { console.warn("RKHF §1110", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
