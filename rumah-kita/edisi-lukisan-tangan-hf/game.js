@@ -22947,6 +22947,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf212", "19 Dis 2026", ["⚙️ Bar kawalan lebih kemas: di komputer, semua suis bunyi, grafik dan mod kini dalam satu senarai Tetapan ⚙️", "🧭 Bar menu satu baris: tingkat, Kampung, Salasilah dan Khabar dalam satu bar", "💼 Tab Kerjaya lebih kemas: kerja semasa di atas, bisnes yang belum dimulakan dilipat", "🧹 Keperluan: butang jarang guna dalam ⋯ Lagi; kad jiran di Keluarga tidak melimpah lagi"]],
    ["hf211", "19 Dis 2026", ["😊 Potret hidup: potret keluarga dan jiran bernafas perlahan, bergoyang sedikit dan berkelip mata sekali-sekala", "🪶 Ringan, tanpa fail tambahan; telefon dengan tetapan kurangkan gerakan kekal diam"]],
    ["hf210", "19 Dis 2026", ["🏠 Penjual, posmen, kurier, bas sekolah, lori sampah dan tong sampah hanya muncul di jalan depan rumah, bukan di lot awam seperti rumah ibadah atau zoo", "✕ Kad mereka tertutup sendiri bila anda pergi ke lot lain"]],
    ["hf209", "19 Dis 2026", ["🥬 Van sayur Pak Cik Yusof datang tiga pagi seminggu: beli sayur, telur, cili, pisang atau borong seminggu", "🐄 Lembu, kambing, ibu ayam dan anak-anak, atau itik berbaris melintas jalan; kereta berhenti beri laluan", "👆 Ketik haiwan yang melintas untuk melihat telatahnya", "🪟 Satu popup sahaja: detik lucu, petua, drama dan kad pilihan tunggu sehingga permainan kecil atau kad yang dibuka ditutup dulu", "🎨 Van dan haiwan dilukis di Hugging Face dalam gaya yang sama"]],
@@ -61838,5 +61839,132 @@ img.pnth:not(.dekat){transform-origin:50% 100%;animation:hfnafas var(--nf,4.2s) 
   } catch (e) { fail(e) }
  }, 200);
 } catch (e) { try { console.warn("RKHF §1150", e) } catch (e2) { } }
+
+/* ---------- §1160 (hf212): kemas bar kawalan, bar menu dan tab (owner 19 Dis: "improve control bar and menu bar and
+   making not too messy kerjaya tab and other tab"). Only layout and grouping; every button keeps its id and handler.
+   - Computer screens: the 11 small toggles (🔊 🎵 Lancar Ringkas 🔄 📱 🍳 🌧️ 🗣️) go behind the same ⚙️ Tetapan list the
+     phone already uses, each with its name and Hidup/Tutup; the top row is now clock, money, ❚❚ 1×…5×, ⚙️.
+   - Menu bar: Bawah / Tingkat / Laman | Kampung | Salasilah | Khabar become one bar with thin dividers.
+   - Kerjaya: current job first; in Kerja sendiri only businesses already running show, the rest fold behind
+     "＋ Lihat N bisnes lain"; each row shows name, one line and the pay line (Layak and Aktiviti move to the row's tooltip).
+   - Keperluan: Panduan, Ringkasan, Simpan / Muat stay; the other 8 (incl. 🔄 Mula semula) fold behind "⋯ Lagi".
+   - Keluarga: jiran cards keep their buttons inside the card (👗 Pakaian becomes an icon with a label on hover).
+   Flag RKHF.kemas212 = false at load: old look. ---------- */
+try {
+ const RK = window.RKHF = window.RKHF || {};
+ if (RK.kemas212 !== false) {
+  const P = "html body.hfc1:not(.x0):not(.x1)";
+  const lab = (id, on, off) => `${P} #setpop #${id}::after{content:"${on}"}` + (off ? `${P} #setpop #${id}::before{content:"Tutup"}${P} #setpop #${id}[aria-pressed="true"]::before{content:"Hidup"}` : "");
+  document.head.insertAdjacentHTML("beforeend", `<style id="hf212">
+@media (min-width:701px){
+${P} header.top .status{flex-wrap:nowrap;align-items:center}
+${P} header.top .status>.hfset{order:9}
+${P} .hfset{display:block;position:relative;flex:none}
+${P} #setbtn{display:flex;align-items:center;justify-content:center;width:42px;height:40px;padding:0;border:1px solid var(--line);border-radius:12px 15px 13px 16px;background:var(--panel);background-image:var(--lt-paper);font-size:20px;cursor:pointer}
+${P} #setbtn[aria-expanded="true"]{background:var(--ink);color:var(--bg)}
+${P} #setpop{display:none;position:absolute;top:46px;right:0;z-index:60;width:300px;max-height:calc(100vh - 120px);overflow:auto;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);background-image:var(--lt-paper);box-shadow:0 14px 30px -10px rgba(50,30,10,.55)}
+${P} #setpop.open{display:block}
+${P} .hfsett{display:block;margin:2px 4px 6px;font-weight:800;font-size:13px;color:var(--muted)}
+${P} .hfsetw{display:block;margin:0 4px 8px;font-size:12px;line-height:1.3;color:var(--muted)}
+${P} .hfsetw:empty{display:none}
+${P} #setpop .speed{display:flex!important;flex-direction:column!important;gap:4px!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+${P} #setpop .speed button{display:flex!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;height:40px!important;min-height:40px!important;line-height:normal!important;padding:0 12px!important;font-size:17px!important;text-align:left;justify-content:flex-start!important;border-radius:10px!important;background:rgba(255,255,255,.35);color:var(--ink)!important;opacity:1!important;box-sizing:border-box}
+${P} #setpop .speed button[aria-pressed="true"]{background:var(--ink)!important;color:var(--bg)!important}
+${P} #setpop .speed button::after{order:1;font-size:13.5px!important;font-weight:700}
+${P} #setpop .speed button::before,${P} #setpop .speed button .gfxlab{order:2;margin-left:auto;font-size:12.5px!important;font-weight:800;opacity:.8}
+${lab("sfxbtn", "Bunyi kesan", 1)}${lab("musbtn", "Muzik", 1)}${lab("gfxbtn", "Grafik")}${lab("lampubtn", "Lampu & kelip-kelip")}
+${lab("mmbtn", "Mod Main telefon", 1)}${lab("mkskipbtn", "Masak langkah demi langkah", 1)}${lab("ambbtn", "Bunyi suasana", 1)}${lab("vocbtn", "Suara berbual", 1)}
+${P} #setpop #resetbtn{order:99;color:var(--bad)!important;margin-top:6px!important;border-top:1px dashed var(--line)!important}
+${P} #setpop #resetbtn::after{content:"Mula semula"}
+${P} #setpop #mmbtn{font-size:17px!important}
+${P} #setpop #ujibtn,${P} #setpop #senybtn,${P} #setpop #ujistat{display:none!important}
+}
+/* one menu bar */
+.famstrip .acts.hf212m{display:flex;flex-wrap:nowrap;align-items:center;gap:0!important;padding:3px!important;border:1px solid var(--line);border-radius:14px 11px 15px 12px;background:var(--panel);background-image:var(--lt-paper);box-shadow:0 2px 0 rgba(60,35,15,.12)}
+.famstrip .acts.hf212m>.floors{border:0!important;box-shadow:none!important;background:none!important;margin:0!important;padding:0 2px!important;flex-wrap:nowrap!important}
+.famstrip .acts.hf212m>.floors:not([hidden])~.floors:not([hidden]){border-left:1.5px dashed var(--line)!important;padding-left:4px!important;margin-left:2px!important}
+.famstrip .acts.hf212m .floors button{white-space:nowrap}
+.famstrip .acts.hf212m .floors button:disabled{display:none}
+/* Kerjaya */
+#p-career.hf212k:not([hidden]){display:flex;flex-direction:column;gap:10px}
+#p-career.hf212k>*{margin-top:0!important;margin-bottom:0!important}
+#p-career .hf212-job{order:-4}
+#p-career>.hfsk-go{order:-3;align-self:flex-start}
+#p-career>.hfks{order:-2}
+#p-career>.hfkmc{order:-1}
+#p-career .hfks .nmc{padding-top:6px!important;padding-bottom:6px!important}
+#p-career .hfks .nmc .wh,#p-career .hfks .nmc .ak{display:none!important}
+#p-career .hfks .nmc .nm small:not(.rw){display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+#p-career .hfks:not(.hf212-open) .nmc.hf212-idle{display:none!important}
+.hf212-more{display:block;width:100%;margin-top:6px;padding:9px 12px;border:1px dashed var(--line);border-radius:12px;background:rgba(255,255,255,.4);font:inherit;font-weight:800;font-size:13px;color:var(--ink);cursor:pointer;text-align:center}
+.hf212-more:hover{background:rgba(255,255,255,.7)}
+/* Keperluan */
+#p-needs .row .acts:not(.hf212-open)>.hf212-x{display:none!important}
+#p-needs .row .acts>.hf212-lagi{order:98}
+#p-needs .row .acts>#newgame{order:99}
+/* Keluarga: jiran cards */
+#p-family .relgrid .nb .acts{flex-wrap:nowrap!important;justify-content:center;gap:3px!important}
+#p-family .relgrid .nb .acts .btn{flex:0 1 36px;min-width:0!important;max-width:40px;height:30px!important;min-height:30px!important;line-height:30px!important;padding:0!important;text-align:center;justify-content:center}
+</style>`);
+  let kOpen = false, nOpen = false, busy = false;
+  const tidy = () => {
+   busy = false;
+   try {
+    const acts = document.querySelector(".famstrip .acts"); if (acts && !acts.classList.contains("hf212m")) acts.classList.add("hf212m");
+    /* Kerjaya */
+    const pc = document.getElementById("p-career");
+    if (pc) {
+     pc.classList.add("hf212k");
+     for (const c of pc.children) if (c.classList.contains("card") && c.querySelector(":scope>.jobtitle") && c.querySelector(":scope>dl.kv")) c.classList.add("hf212-job");
+     const ks = pc.querySelector(".hfks");
+     if (ks) {
+      let idle = 0;
+      for (const r of ks.querySelectorAll(".nmc")) {
+       const b = r.querySelector(".nmb"), i = !!b && /^\s*Mulakan\s*$/.test(b.textContent);
+       r.classList.toggle("hf212-idle", i); if (i) idle++;
+       if (!r.title) { const t = [...r.querySelectorAll(".wh,.ak")].map(s => s.textContent.trim()).filter(Boolean).join(" · "); if (t) r.title = t }
+      }
+      ks.classList.toggle("hf212-open", kOpen);
+      let mb = ks.querySelector(":scope>.hf212-more");
+      if (!idle) { if (mb) mb.remove() }
+      else {
+       if (!mb) { mb = document.createElement("button"); mb.type = "button"; mb.className = "hf212-more"; mb.addEventListener("click", () => { kOpen = !kOpen; tidy() }); ks.appendChild(mb) }
+       else if (mb !== ks.lastElementChild) ks.appendChild(mb);
+       const tx = kOpen ? "Sembunyikan senarai ▴" : `＋ Lihat ${idle} bisnes lain untuk dimulakan ▾`;
+       if (mb.textContent !== tx) mb.textContent = tx;
+       mb.setAttribute("aria-expanded", String(kOpen));
+      }
+     }
+    }
+    /* Keperluan */
+    const na = document.querySelector("#p-needs .row .acts");
+    if (na) {
+     const keep = new Set(["guideopen", "dgopen", "svopen"]);
+     let n = 0;
+     for (const b of na.children) { if (b.classList.contains("hf212-lagi")) continue; const x = !keep.has(b.id); b.classList.toggle("hf212-x", x); if (x) n++ }
+     na.classList.toggle("hf212-open", nOpen);
+     let lb = na.querySelector(":scope>.hf212-lagi");
+     if (!n) { if (lb) lb.remove() }
+     else {
+      if (!lb) { lb = document.createElement("button"); lb.type = "button"; lb.className = "btn hf212-lagi"; lb.addEventListener("click", () => { nOpen = !nOpen; tidy() }); na.appendChild(lb) }
+      const tx = nOpen ? "▴ Kurang" : `⋯ Lagi (${n})`; if (lb.textContent !== tx) lb.textContent = tx;
+      lb.setAttribute("aria-expanded", String(nOpen));
+     }
+    }
+    /* Keluarga */
+    for (const b of document.querySelectorAll("#p-family .relgrid .nb button[data-kolnpc]")) if (b.textContent.trim() !== "👗") { b.textContent = "👗"; b.title = "Pakaian"; b.setAttribute("aria-label", "Pakaian") }
+   } catch (e) { try { console.warn("RKHF §1160", e) } catch (e2) { } }
+  };
+  const later = () => { if (!busy) { busy = true; requestAnimationFrame(tidy) } };
+  const hook = (n = 0) => {
+   const d = document.querySelector(".drawer"), f = document.querySelector(".famstrip");
+   if (!d || !f) { if (n < 40) setTimeout(() => hook(n + 1), 300); return }
+   const mo = new MutationObserver(later);
+   mo.observe(d, { childList: true, subtree: true }); mo.observe(f, { childList: true });
+   tidy();
+  };
+  hook();
+ }
+} catch (e) { try { console.warn("RKHF §1160", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
