@@ -22947,6 +22947,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf217", "19 Dis 2026", ["🛏️ Rumah lain tak lagi penuh perabot berganda (katil, almari, sofa, meja makan, TV…): lebihan dibuang automatik di semua rumah lain"]],
    ["hf216", "19 Dis 2026", ["🆕 Bila versi baharu diterbitkan, bar kecil muncul di atas: ketik untuk terus muat versi terkini (tiada lagi versi lama tersimpan)"]],
    ["hf215", "19 Dis 2026", ["😊 Tab Keperluan kini ada tab kecil: Keadaan, Diari dan Alat", "🪑 Tab Bina kini ada tab kecil: Perabot, Binaan, Gaya dan Urus (Batal / Semula dan mod bina kekal di atas)"]],
    ["hf214", "19 Dis 2026", ["👨‍👩‍👧 Tab Keluarga kini ada tab kecil: Isi rumah, Jiran, Rumah lain dan Tetapan"]],
@@ -62234,4 +62235,70 @@ try {
  document.addEventListener("visibilitychange", () => { if (!document.hidden) check() });
 } catch (e) { try { console.warn("RKHF §1170", e) } catch (e2) { } }
 
+/* ---------- §1180 (hf217): perabot berganda di rumah lain (owner 19 Dis: "Kalau pergi dekat rumah lain selalu perabot auto
+   banyak duplicate - betulkan dan fix untuk semua rumah lain"). Several first-entry passes (layout, theme, furnish) each add a
+   full set on top of what a house already has, so a neighbour house ends up with 3 katil, 3 almari, 2 meja makan... Objects carry
+   no "bought" mark, so this trims by sensible caps per type (per house or per floor), removing the LATEST-added copies first
+   (auto-adds are appended), on every house except the player's own "main". Runs on load for all houses and after each switch.
+   Off: RKHF.dedup217 = false. */
+try {
+ (function () {
+  const R = (typeof RKHF === "object" && RKHF) || (window.RKHF = window.RKHF || {});
+  const HOUSE = [ /* [types, cap(n sims)] per house */
+   [["bed", "kingbed", "kidbed"], n => Math.max(1, n)],
+   [["crib"], () => 1],
+   [["almari", "almarikaca"], n => Math.max(2, n)],
+   [["mesinbasuh"], () => 1], [["pengering"], () => 1], [["ampaian"], () => 1],
+   [["piano"], () => 1], [["aquarium"], () => 1], [["singgahsana"], () => 1]
+  ];
+  const FLOOR = [ /* per floor */
+   [["sofa", "luxsofa"], 2], [["tv", "tvwall"], 1], [["mejakopi"], 1], [["dining", "dining8"], 1],
+   [["bookshelf"], 2], [["stove"], 1], [["fridge", "luxfridge"], 1], [["island"], 1], [["kerusirotan"], 4],
+   [["bncermin"], 1], [["bnpelita"], 2], [["bnkecapi"], 1], [["periuknasi"], 1], [["rakpinggan"], 1]
+  ];
+  function trim(objs, n) {
+   if (!Array.isArray(objs) || !objs.length) return [];
+   const drop = new Set();
+   const cut = (list, cap) => { let keep = 0; for (const o of list) { if (keep < cap) keep++; else drop.add(o) } };
+   for (const [ts, capf] of HOUSE) cut(objs.filter(o => o && ts.includes(o.type)), capf(n));
+   const floors = [...new Set(objs.map(o => o && o.f))];
+   for (const f of floors) for (const [ts, cap] of FLOOR) cut(objs.filter(o => o && o.f === f && ts.includes(o.type)), cap);
+   return [...drop];
+  }
+  function cleanCur() {
+   if (R.dedup217 === false || !S || S.home === "main" || !Array.isArray(S.objs)) return 0;
+   const d = trim(S.objs, (S.sims || []).length); if (!d.length) return 0;
+   const ids = new Set(d.map(o => o.id));
+   S.objs = S.objs.filter(o => !ids.has(o.id));
+   for (const s2 of S.sims || []) { try { s2.queue = (s2.queue || []).filter(q => !ids.has(q.obj)); if (s2.cur && ids.has(s2.cur.obj)) cancelCur(s2) } catch (e) { } }
+   try { renderAll() } catch (e) { }
+   return d.length;
+  }
+  function cleanAll() {
+   if (R.dedup217 === false || !S || !S.homes) return 0;
+   let tot = 0;
+   for (const [k, h] of Object.entries(S.homes)) {
+    if (k === "main" || k === S.home || !h || !Array.isArray(h.objs)) continue;
+    const d = trim(h.objs, (h.sims || []).length); if (!d.length) continue;
+    const ids = new Set(d.map(o => o.id)); h.objs = h.objs.filter(o => !ids.has(o.id)); tot += d.length;
+   }
+   return tot + cleanCur();
+  }
+  R.dedup217fn = { trim, cleanCur, cleanAll };
+  if (typeof switchHome === "function") {
+   const sw0 = switchHome;
+   switchHome = function () {
+    const r = sw0.apply(this, arguments);
+    try { cleanCur() } catch (e) { }
+    setTimeout(() => { try { cleanCur() } catch (e) { } }, 600);
+    setTimeout(() => { try { cleanCur() } catch (e) { } }, 3000);
+    return r;
+   };
+  }
+  if (typeof start === "function") {
+   const st0 = start;
+   start = function () { const r = st0.apply(this, arguments); setTimeout(() => { try { cleanAll() } catch (e) { } }, 6000); setInterval(() => { try { cleanAll() } catch (e) { } }, 20000); return r };   /* LM re-lays other homes in the background */
+  }
+ })();
+} catch (e) { try { console.warn("RKHF §1180", e) } catch (e2) { } }
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
