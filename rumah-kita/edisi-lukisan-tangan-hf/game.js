@@ -22945,7 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
-   ["hf209", "19 Dis 2026", ["🥬 Van sayur Pak Cik Yusof datang tiga pagi seminggu: beli sayur, telur, cili, pisang atau borong seminggu", "🐄 Lembu, kambing, ibu ayam dan anak-anak, atau itik berbaris melintas jalan; kereta berhenti beri laluan", "👆 Ketik haiwan yang melintas untuk melihat telatahnya", "🎨 Van dan haiwan dilukis di Hugging Face dalam gaya yang sama"]],
+   ["hf209", "19 Dis 2026", ["🥬 Van sayur Pak Cik Yusof datang tiga pagi seminggu: beli sayur, telur, cili, pisang atau borong seminggu", "🐄 Lembu, kambing, ibu ayam dan anak-anak, atau itik berbaris melintas jalan; kereta berhenti beri laluan", "👆 Ketik haiwan yang melintas untuk melihat telatahnya", "🪟 Satu popup sahaja: detik lucu, petua, drama dan kad pilihan tunggu sehingga permainan kecil atau kad yang dibuka ditutup dulu", "🎨 Van dan haiwan dilukis di Hugging Face dalam gaya yang sama"]],
    ["hf208", "19 Dis 2026", ["🎪 Kenduri seberang jalan: khemah, kereta tetamu dan kompang pada hari kenduri jiran; ketik khemah untuk pergi", "🚒 Jentera bomba dan 🚑 ambulans sekali-sekala lalu dengan siren, kenderaan lain beri laluan", "🚑 Ambulans bertolak dari pintu pagar bila ahli keluarga dibawa ke hospital", "🎨 Semua dilukis di Hugging Face dalam gaya sama seperti Roti Man"]],
    ["hf207", "19 Dis 2026", ["😂 Detik lucu kini keluar sekali sehari sahaja", "📺 Drama Kampung muncul sendiri sekali sehari; episod lain masih boleh dimainkan dari senarai drama", "✕ Semua popup ada butang pangkah yang besar dan senang ditekan untuk tutup"]],
    ["hf206", "19 Dis 2026", ["🚌 Bas sekolah berhenti di pintu pagar pagi dan petang, dan tunggu anak-anak yang masih bersiap", "🚛 Lori sampah datang Selasa dan Jumaat: keluarkan tong sampah, kalau terlepas sampah bertimbun", "📰 Budak surat khabar datang setiap pagi: baca berita kampung, cuaca dan notis dalam Harian Harmoni", "🚲 Anak-anak naik basikal di jalan raya bila keluar dan bila pulang", "🎨 Semua dilukis di Hugging Face dalam gaya sama seperti Roti Man"]],
@@ -61684,5 +61684,63 @@ try {
  try { Object.assign(CHEATS, { vansayur: ["🥬 Van sayur lalu sekarang", () => { V.go && V.go("sayur", true) }], lembu: ["🐄 Lembu melintas jalan", () => cross("lembu")], kambing: ["🐐 Kambing melintas jalan", () => cross("kambing")], ayam: ["🐔 Ibu ayam dan anak melintas", () => cross("ayam")], itik: ["🦆 Itik berbaris melintas", () => cross("itik")] }) } catch (e) { }
  try { GUIDE.push(["jalan209", "🥬", "Van sayur dan haiwan melintas", "rumah", ["Van sayur Pak Cik Yusof datang tiga pagi seminggu (9 hingga 11 pagi). Ketik van untuk beli sayur, telur, cili, pisang atau kelapa, atau borong seminggu dengan harga jimat.", "Sayur masuk dapur sebagai hidangan; telur dan rempah masuk stok rumah.", "Sekali-sekala lembu, kambing, ibu ayam dengan anak-anaknya atau itik berbaris melintas jalan. Kereta dan motosikal berhenti menunggu.", "Ketik haiwan itu untuk melihat telatahnya. Anak-anak di rumah gembira melihatnya."]]) } catch (e) { }
 } catch (e) { try { console.warn("RKHF §1120", e) } catch (e2) { } }
+
+/* ---------- §1130. Satu popup sahaja (hf209, owner 19 Dec, with a picture of Detik lucu over the Kemas Halaman mini-game:
+   "Jangan bertindan 2 popup mcm ni serabut .. tgk lain2 juga drama ke petua dn lain2"). Only one popup at a time:
+   - the popups that come by themselves (Detik lucu, Petua Mak, the Drama Kampung episode, a pilihan/event card, the morning card)
+     never show over a mini-game, a card or a screen the player opened; they wait, hidden, and come out when it is closed;
+   - two of those at once: the first one stays, the next waits for it;
+   - one the player opens with a tap (a menu, a card, the drama list) is shown, and a waiting one stays hidden behind it;
+   - a waiting Detik lucu starts again from the beginning when it comes out (its 12 s and its bar), and the Drama Kampung episode
+     of 10:00 / 20:00 that falls during a mini-game is opened after it instead.
+   RKHF.satu209; off: localStorage rkhf_satu = "0". ---------- */
+try {
+ const HF = window.RKHF, fail = e => { HF.err++; try { console.warn("RKHF §1130", e) } catch (e2) { } };
+ const G = HF.satu209 = { on: true, held: 0, freed: 0, lucuAgain: 0, dramaLater: 0 };
+ try { G.on = localStorage.getItem("rkhf_satu") !== "0" } catch (e) { }
+ try { document.head.insertAdjacentHTML("beforeend", `<style id="hfsatu-css">.hfwait9{visibility:hidden!important;pointer-events:none!important}</style>`) } catch (e) { }
+ const AUTO = ["hflucu", "hfpetua", "drama", "choice", "hfpagi"];
+ const seen = new Map();   /* element → {t: first seen, user: opened by a tap} */
+ let lastTap = -1e9; document.addEventListener("pointerdown", () => { lastTap = performance.now() }, { capture: true, passive: true });
+ const vis = e => { try { if (!e || e.hidden || !e.isConnected) return false; if (e.id === "hflucu" && !e.classList.contains("on")) return false; const cs = getComputedStyle(e); if (cs.display === "none" || +cs.opacity < .05) return false; const r = e.getBoundingClientRect(); return r.width > 40 && r.height > 20 } catch (e2) { return false } };
+ const big = e => { try { if (e.hidden || AUTO.includes(e.id) || e.id === "toasts" || e.id === "toasttop") return false; const cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < .05 || (cs.position !== "fixed" && cs.position !== "absolute")) return false; if (cs.pointerEvents === "none") return false; const r = e.getBoundingClientRect(); return r.width > 150 && r.height > 100 && (+cs.zIndex || 0) >= 20 } catch (e2) { return false } };
+ const lucuId = () => { try { const L = HF.lucu195; return L && L.shown && L.shown[L.shown.length - 1] } catch (e) { return null } };
+ let busyCheck = false;
+ const check = () => {
+  if (busyCheck) return; busyCheck = true;
+  try {
+   if (!G.on) { for (const e of document.querySelectorAll(".hfwait9")) e.classList.remove("hfwait9"); return }
+   const now = performance.now();
+   /* what the player opened (mini-games, cards, sheets, the map …): big fixed layers straight under <body> */
+   const owners = [...document.body.children].filter(big);
+   const autos = AUTO.map(id => document.getElementById(id)).filter(e => e && (vis(e) || e.classList.contains("hfwait9") && !e.hidden && (e.id !== "hflucu" || e.classList.contains("on"))));
+   for (const e of autos) if (!seen.has(e)) seen.set(e, { t: now, user: now - lastTap < 1200, lu: e.id === "hflucu" ? lucuId() : null });
+   for (const [e] of seen) if (!autos.includes(e)) { seen.delete(e); e.classList.remove("hfwait9") }
+   for (const e of autos) { const s = seen.get(e); if (s.user) owners.push(e) }
+   const queue = autos.filter(e => !seen.get(e).user).sort((a, b) => seen.get(a).t - seen.get(b).t);
+   let front = owners.length ? null : queue[0] || null;
+   for (const e of queue) {
+    const wait = e !== front;
+    if (wait && !e.classList.contains("hfwait9")) { e.classList.add("hfwait9"); G.held++; seen.get(e).held = 1 }
+    if (!wait && e.classList.contains("hfwait9")) {
+     e.classList.remove("hfwait9"); G.freed++;
+     const s = seen.get(e);
+     if (e.id === "hflucu" && s.held && s.lu && HF.lucu195 && HF.lucu195.show) { s.held = 0; G.lucuAgain++; try { HF.lucu195.show(s.lu) } catch (er) { fail(er) } }
+    }
+   }
+  } catch (e) { fail(e) } finally { busyCheck = false }
+ };
+ G.check = check;
+ try { new MutationObserver(() => check()).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden", "class"] }) } catch (e) { fail(e) }
+ setInterval(check, 300);
+ /* the Drama Kampung episode of 10:00 and 20:00 waits for the end of a mini-game or card instead of opening behind it */
+ try {
+  if (typeof dramaHour === "function") {
+   const dh1 = dramaHour; let later = false;
+   dramaHour = function (h) { try { if (G.on && (h === 10 || h === 20) && [...document.body.children].some(big)) { later = true; G.dramaLater++; return } } catch (e) { } return dh1.apply(this, arguments) };
+   setInterval(() => { try { if (!later || typeof S === "undefined" || !S) return; const hh = hourF(); if (!(hh >= 10 && hh < 23)) { later = false; return } if ([...document.body.children].some(big)) return; later = false; dramaHour(hh >= 20 ? 20 : 10) } catch (e) { fail(e) } }, 1500);
+  }
+ } catch (e) { fail(e) }
+} catch (e) { try { console.warn("RKHF §1130", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
