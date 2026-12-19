@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf209", "19 Dis 2026", ["🥬 Van sayur Pak Cik Yusof datang tiga pagi seminggu: beli sayur, telur, cili, pisang atau borong seminggu", "🐄 Lembu, kambing, ibu ayam dan anak-anak, atau itik berbaris melintas jalan; kereta berhenti beri laluan", "👆 Ketik haiwan yang melintas untuk melihat telatahnya", "🪟 Satu popup sahaja: detik lucu, petua, drama dan kad pilihan tunggu sehingga permainan kecil atau kad yang dibuka ditutup dulu", "🎨 Van dan haiwan dilukis di Hugging Face dalam gaya yang sama"]],
    ["hf208", "19 Dis 2026", ["🎪 Kenduri seberang jalan: khemah, kereta tetamu dan kompang pada hari kenduri jiran; ketik khemah untuk pergi", "🚒 Jentera bomba dan 🚑 ambulans sekali-sekala lalu dengan siren, kenderaan lain beri laluan", "🚑 Ambulans bertolak dari pintu pagar bila ahli keluarga dibawa ke hospital", "🎨 Semua dilukis di Hugging Face dalam gaya sama seperti Roti Man"]],
    ["hf207", "19 Dis 2026", ["😂 Detik lucu kini keluar sekali sehari sahaja", "📺 Drama Kampung muncul sendiri sekali sehari; episod lain masih boleh dimainkan dari senarai drama", "✕ Semua popup ada butang pangkah yang besar dan senang ditekan untuk tutup"]],
    ["hf206", "19 Dis 2026", ["🚌 Bas sekolah berhenti di pintu pagar pagi dan petang, dan tunggu anak-anak yang masih bersiap", "🚛 Lori sampah datang Selasa dan Jumaat: keluarkan tong sampah, kalau terlepas sampah bertimbun", "📰 Budak surat khabar datang setiap pagi: baca berita kampung, cuaca dan notis dalam Harian Harmoni", "🚲 Anak-anak naik basikal di jalan raya bila keluar dan bila pulang", "🎨 Semua dilukis di Hugging Face dalam gaya sama seperti Roti Man"]],
@@ -61524,8 +61525,9 @@ try {
 .hfk8.tent{pointer-events:auto;cursor:pointer}
 .hfk8 .bb{position:absolute;left:50%;transform:translateX(-50%);top:-28px;white-space:nowrap;background:#fffaf0;border:1.5px solid #3b2a20;border-radius:12px;padding:3px 9px;font:800 11.5px system-ui;color:#2e2418;box-shadow:2px 2px 0 rgba(59,42,32,.25);pointer-events:auto;cursor:pointer}
 .hfem{position:absolute;left:-600px;top:0;pointer-events:none;will-change:left,top}.hfem img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.22))}
-.hfem::before{content:"";position:absolute;left:30%;top:-6%;width:40%;height:30%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,40,40,.85),rgba(255,40,40,0));mix-blend-mode:screen;animation:hfemf .5s steps(2) infinite}
-@keyframes hfemf{0%{background:radial-gradient(closest-side,rgba(255,40,40,.85),rgba(255,40,40,0))}100%{background:radial-gradient(closest-side,rgba(60,110,255,.85),rgba(60,110,255,0))}}
+.hfem::before,.hfem::after{content:"";position:absolute;top:-4%;width:22%;height:22%;border-radius:50%;opacity:0;animation:hfemf 1s linear infinite}
+.hfem::before{left:30%;background:radial-gradient(closest-side,rgba(255,40,40,.8),rgba(255,40,40,0))}.hfem::after{left:52%;background:radial-gradient(closest-side,rgba(60,110,255,.8),rgba(60,110,255,0));animation-delay:-.5s}
+@keyframes hfemf{0%,45%{opacity:.9}50%,100%{opacity:0}}
 #hfkendw{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:translateX(-50%);z-index:80;width:min(360px,94vw);background:#fffaf0;border:2px solid #3b2a20;border-radius:18px;box-shadow:4px 5px 0 rgba(59,42,32,.3);padding:10px 12px;font:600 13px/1.35 system-ui;color:#2e2418}
 #hfkendw[hidden]{display:none}#hfkendw .pic{display:block;width:100%;height:86px;object-fit:cover;border-radius:12px;background:#efe4cf}
 #hfkendw .hd{display:flex;align-items:center;gap:8px;margin:8px 0 4px}#hfkendw .hd b{flex:1;font:800 15px system-ui;color:#7a3a14}
@@ -61558,6 +61560,7 @@ try {
    if (!on) { if (K8.tent) { K8.tent.remove(); K8.tent = null } K8.cars.forEach(c => c.remove()); K8.cars = []; const w = document.getElementById("hfkendw"); if (w && !w.hidden && !kendNow()) w.hidden = true; return }
    if (!K8.tent) { const el = document.createElement("div"); el.className = "hfk8 tent"; el.style.zIndex = 3; el.innerHTML = `<div class="bb">🎪 ${esc(S.nbKenduri.type || "Kenduri")}! Ketik</div><img src="img/jalan4/khemah.webp${IMV}" alt="">`; el.onclick = ev => { ev.stopPropagation(); card() }; box.appendChild(el); K8.tent = el; J8.kend++;
     for (const [id, x] of [["kereta-c", 0.1], ["kereta-b", 9.2]]) { const c = document.createElement("div"); c.className = "hfk8"; c.style.zIndex = 4; c._x = x; c._ar = id === "kereta-c" ? 340 / 263 : 340 / 266; c.innerHTML = `<img src="img/jalan/${id}.webp?v=hf202b" alt="">`; box.appendChild(c); K8.cars.push(c) } }
+   if (!K8.raf) { const fr = () => { K8.raf = 0; if (!K8.tent) return; try { put(K8.tent, posAt(5.3, N + 7.95, KG, 2.8, 520 / 362, .9)); for (const c of K8.cars) put(c, posAt(c._x, N + 7.75, KG, 1.3, c._ar, .7)) } catch (e) { } K8.raf = requestAnimationFrame(fr) }; K8.raf = requestAnimationFrame(fr) }
    const o = posAt(5.3, N + 7.95, KG, 2.8, 520 / 362, .9); put(K8.tent, o);
    if (o) { const bb = K8.tent.querySelector(".bb"), bw = bb.offsetWidth || 150, cx = o.l + o.w / 2; const off = Math.max(0, 6 - (cx - bw / 2)); bb.style.transform = `translateX(calc(-50% + ${off}px))` }
    for (const c of K8.cars) put(c, posAt(c._x, N + 7.75, KG, 1.3, c._ar, .7));
@@ -61595,5 +61598,149 @@ try {
  try { Object.assign(CHEATS, { kenduriseberang: ["🎪 Kenduri di seberang jalan hari ini", () => { try { const d = dayIdx(); const n = (S.nb || []).find(z => z && z.status === "neighbour" && nbDef(z.id)); if (!n) { toast("Tiada jiran untuk buat kenduri."); return } S.nbKenduri = { host: n.id, type: "Kenduri kahwin", rewangDay: d - 1, day: d, helped: {}, went: {} }; const h = hr(); if (h < 10 || h >= 17) S.t = d * 1440 + 11 * 60 + 25; toast("🎪 Kenduri kahwin di seberang jalan hari ini.") } catch (e) { fail(e) } }], bomba: ["🚒 Jentera bomba lalu sekarang", () => pass("bomba")], ambulans: ["🚑 Ambulans lalu sekarang", () => pass("ambulans")] }) } catch (e) { }
  try { GUIDE.push(["jalan208", "🎪", "Kenduri seberang jalan, bomba dan ambulans", "rumah", ["Bila jiran buat kenduri, khemah kenduri berdiri di seberang jalan dari pukul 10 pagi hingga 5 petang, kereta tetamu parkir di tepi jalan dan kompang berbunyi bila majlis bermula.", "Ketik khemah untuk menghantar semua yang ada di rumah ke kenduri (11:30 pagi hingga 4 petang).", "Sekali-sekala jentera bomba atau ambulans lalu dengan siren. Kenderaan lain memperlahankan kereta untuk beri laluan.", "Bila ahli keluarga dibawa ke hospital, ambulans bertolak dari pintu pagar."]]) } catch (e) { }
 } catch (e) { try { console.warn("RKHF §1110", e) } catch (e2) { } }
+
+/* ---------- §1120. Van sayur dan haiwan melintas (hf209, owner 19 Dec: "Kedua-duanya" for the two road ideas left).
+   (1) Van sayur: Pak Cik Yusof's small vegetable lorry comes three mornings a week (9:00–11:00), stops by the gate with his
+       horn, and the card sells sayur campur, tomato & timun, cili & bawang, telur sepapan, pisang and kelapa parut, or the
+       week's lot at a small discount. Vegetables go to the kitchen as hidangan (S.pantry), eggs and rempah to the home stock
+       (§46). Uses the sellers' road of §1070 (one at a time, never with the Roti Man).
+   (2) Haiwan melintas: now and then in the day a cow, a goat with her kids, a hen with chicks or a line of ducks walks across
+       the road; the cars and motorbikes coming up stop and wait, the cow sometimes stands a moment in the middle, and the
+       children at home are pleased. Tap the animal for a line.
+   Pictures img/jalan5 (Hugging Face, text prompts only). Only in the Kampung 3D house view. RKHF.jalan209; off:
+   localStorage rkhf_jalan209 = "0". ---------- */
+try {
+ const HF = window.RKHF, fail = e => { HF.err++; try { console.warn("RKHF §1120", e) } catch (e2) { } };
+ const RM = HF.roti201 || {}, JL = HF.jalan202 || {}, V = HF.vend204 || {}, J8 = HF.jalan208 || {};
+ const J9 = HF.jalan209 = { on: true, buy: 0, lot: 0, an: 0, stops: 0, taps: 0 };
+ try { J9.on = localStorage.getItem("rkhf_jalan209") !== "0" } catch (e) { }
+ const IMV = "?v=hf209";
+ const hr = () => { try { return hourF() } catch (e) { return 12 } };
+ const live = () => { try { return J9.on && S && S.view === 0 && !S.visiting && !S.over && HF.k3d && HF.k3d.use && HF.k3d.use() && RM.road && RM.box && !(RM.dio && RM.dio()) } catch (e) { return false } };
+ const home = () => (S.sims || []).filter(x => x && !x.away && !x.visitFrom && !isBaby(x));
+ const nm = s => String(s || "").split(" ")[0];
+ const rm = n => "RM " + n.toFixed(2);
+ const fun = (x, n, h) => { try { x.needs.fun = clamp(x.needs.fun + n, 0, 100); if (h) x.needs.hunger = clamp(x.needs.hunger + h, 0, 100) } catch (e) { } };
+ const tone = (f0, f1, t, du, ty, v) => { try { if (typeof SND === "undefined" || !SND.ctx || S.sfx === false || SND.ctx.state !== "running") return; const c = SND.ctx, d = SND.master || c.destination, t0 = c.currentTime + t; const o = c.createOscillator(), g = c.createGain(); o.type = ty; o.frequency.setValueAtTime(f0, t0); if (f1 !== f0) o.frequency.linearRampToValueAtTime(f1, t0 + du); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .02); g.gain.setValueAtTime(v, t0 + du - .04); g.gain.linearRampToValueAtTime(0, t0 + du); o.connect(g); g.connect(d); o.start(t0); o.stop(t0 + du + .05) } catch (e) { } };
+
+ /* ---- (1) van sayur ---- */
+ const ITEMS = [
+  ["🥬", "Sayur campur (kangkung, sawi, kobis)", 8, () => { S.pantry = (S.pantry || 0) + 3; return "+3 hidangan di dapur" }],
+  ["🍅", "Tomato & timun", 5, () => { S.pantry = (S.pantry || 0) + 2; return "+2 hidangan di dapur" }],
+  ["🌶️", "Cili, bawang & serai", 6, () => { try { HF.stk && HF.stk.add("rempah", 8) } catch (e) { } return "+8 kali masak rempah" }],
+  ["🥚", "Telur sepapan (30 biji)", 13, () => { try { HF.stk && HF.stk.add("telur", 30) } catch (e) { } return "+30 biji telur" }],
+  ["🍌", "Pisang emas sesikat", 5, x => { for (const y of home()) fun(y, 4, 8); return "semua makan pisang" }],
+  ["🥥", "Kelapa parut sebiji", 4, () => { S.pantry = (S.pantry || 0) + 1; return "+1 hidangan (santan untuk gulai)" }]
+ ];
+ const LOT = [0, 1, 2, 3], LOTP = 28;
+ J9.items = ITEMS;
+ const after = (x, txt) => { try { sfx("buy") } catch (e) { } try { if (!J9.dia) { J9.dia = 1; diary(`🥬 Van sayur Pak Cik Yusof lalu. ${x.name} ${txt}.`) } } catch (e) { } try { renderAll() } catch (e) { } };
+ if (V.kindDef && V.go) {
+  V.kindDef.sayur = { dir: "jalan5", v: "hf209", img: "van.webp", ar: 420 / 364, hh: 1.75, nm: "🥬 Van Sayur Pak Cik Yusof", bb: "🥬 Sayur segar! Ketik untuk beli", card: "kad-sayur.webp", wait: 14000,
+   tune: () => { tone(392, 392, 0, .22, "square", .035); tone(330, 330, .3, .35, "square", .035) },
+   body: who => `<div class="who">Untuk ${esc(who)} · duit ${rm(S.money)} · dapur ${S.pantry || 0} hidangan</div><div class="ls">${ITEMS.map((it, i) => `<button type="button" data-v9i="${i}"${S.money < it[2] ? " disabled" : ""}><span>${it[0]} ${esc(it[1])}</span><i>${rm(it[2])}</i></button>`).join("")}</div><button type="button" class="all" data-v9lot="1"${S.money < LOTP ? " disabled" : ""}>🧺 Borong seminggu: sayur, tomato, cili & telur (${rm(LOTP)}, jimat RM 4)</button>`,
+   wire: (w, close, again) => {
+    w.querySelectorAll("[data-v9i]").forEach(b => b.onclick = () => { const it = ITEMS[+b.dataset.v9i], x = act(); if (!x || isBaby(x)) return; if (S.money < it[2]) { toast("Duit tak cukup untuk " + it[1].toLowerCase() + "."); return } S.money -= it[2]; J9.buy++; V.bought = (V.bought || 0) + 1; const r = it[3](x); toast(`${it[0]} ${x.name} beli ${it[1].toLowerCase()} (${rm(it[2])}): ${r}.`); after(x, "beli " + it[1].split(" (")[0].toLowerCase()); again() });
+    const l = w.querySelector("[data-v9lot]"); if (l) l.onclick = () => { const x = act(); if (!x || isBaby(x)) return; if (S.money < LOTP) { toast("Duit tak cukup untuk borong seminggu."); return } S.money -= LOTP; J9.lot++; for (const i of LOT) ITEMS[i][3](x); toast(`🧺 ${x.name} borong sayur seminggu (${rm(LOTP)}): +5 hidangan, rempah dan sepapan telur.`); after(x, "borong sayur seminggu"); close() };
+   }
+  };
+  const st = () => S.hfJ9 || (S.hfJ9 = {});
+  setInterval(() => { try { if (!J9.on || typeof S === "undefined" || !S || V.el || RM.el || (J8 && J8.cur)) return; const q = st(), d = dayIdx(), m = S.t % 1440; if (q.d === d || ![1, 3, 5].includes(d % 7)) return; if (q.pd !== d) { q.pd = d; q.at = 9 * 60 + Math.floor(Math.random() * 90); q.skip = false; try { q.skip = !!(V.skipDay && V.skipDay("sayur")) } catch (e) { } } if (q.skip || m < q.at || m > 11 * 60) return; if (V.go("sayur")) { q.d = d; J9.dia = 0 } } catch (e) { fail(e) } }, 1000);
+ }
+
+ /* ---- (2) animals crossing ---- */
+ const AN = {
+  lembu: { img: "lembu.webp", ar: 300 / 185, hh: 1.3, sp: .32, nm: "🐄 Lembu Pak Mat", line: ["Eh, lembu Pak Mat terlepas lagi!", "Sabar, bagi lembu lalu dulu.", "Lembu tu tak kisah langsung kereta menunggu."], tap: ["🐄 Mooo! Lembu Pak Mat pandang anda sekejap, kemudian sambung jalan.", "🐄 Lembu itu berhenti, kibas ekor, lalu jalan perlahan."] },
+  kambing: { img: "kambing.webp", ar: 300 / 185, hh: 1.2, sp: .45, nm: "🐐 Kambing Mak Som", line: ["Comelnya anak kambing tu!", "Kambing Mak Som nak pergi makan rumput seberang."], tap: ["🐐 Mbeek! Anak kambing melompat kecil.", "🐐 Ibu kambing panggil anaknya supaya cepat."] },
+  ayam: { img: "ayam.webp", ar: 280 / 197, hh: 1, sp: .38, nm: "🐔 Ibu ayam dan anak-anaknya", line: ["Tengok, ibu ayam bawa anak melintas!", "Kereta pun berhenti tunggu anak ayam."], tap: ["🐔 Kok kok! Anak ayam berlari mengejar ibunya.", "🐥 Ciap ciap! Seekor anak ayam ketinggalan, lalu berlari."] },
+  itik: { img: "itik.webp", ar: 300 / 114, hh: .72, sp: .42, nm: "🦆 Itik Wak Darus", line: ["Itik berbaris melintas jalan, macam kawad!", "Wah, itik pun tahu beratur."], tap: ["🦆 Kuek kuek! Itik-itik terus berbaris.", "🦆 Itik paling depan menoleh, yang lain ikut."] }
+ };
+ J9.kinds = Object.keys(AN);
+ const posAt = (x, y, z, hT, ar, ay) => { try { const box = RM.box(), cvE = document.getElementById("cv"); if (!box || !cvE || !W) return null; const cr = cvE.getBoundingClientRect(), sr = box.getBoundingClientRect(), k = cr.width / W; const h = Math.max(12, TW * hT * k), w = h * ar; const q = P(x, y, z); return { l: cr.left - sr.left + q[0] * k - w * .5, t: cr.top - sr.top + q[1] * k - h * ay, w } } catch (e) { return null } };
+ try { document.head.insertAdjacentHTML("beforeend", `<style id="hfj9-css">.hfan9{position:absolute;left:-600px;top:0;z-index:6;cursor:pointer;pointer-events:auto;will-change:left,top}.hfan9 img{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));animation:hfan9b .5s ease-in-out infinite alternate}.hfan9.l img{transform:scaleX(-1)}.hfan9.st img{animation:none}@keyframes hfan9b{from{translate:0 0}to{translate:0 -2px}}</style>`) } catch (e) { }
+ const stopCars = cx => { for (const u of (JL.list || [])) { const near = Math.abs(u.x - cx) < 1, coming = (cx - u.x) * u.k.d > 0 && Math.abs(u.x - cx) < 7; if (!near && coming) { if (u._sp9 == null) { u._sp9 = u._sp0 != null ? u._sp0 : u.sp; J9.stops++ } u.sp = 0 } } };
+ const freeCars = () => { for (const u of (JL.list || [])) if (u._sp9 != null) { if (u._sp0 != null) { u._sp0 = u._sp9; u.sp = u._sp9 * .25 } else u.sp = u._sp9; u._sp9 = null } };
+ J9.cur = null;
+ const cross = k => {
+  try {
+   if (J9.cur || !live() || (J8 && J8.cur)) return false; const A = AN[k]; if (!A) return false; const box = RM.box(); if (!box) return false;
+   const down = Math.random() < .5; let cx = 5.4 + Math.random() * 1.8; for (let i = 0; i < 6 && (JL.list || []).some(u => Math.abs(u.x - cx) < 2.6); i++) cx = 5.4 + Math.random() * 1.8; const y0 = down ? N + 4.4 : N + 8.1, y1 = down ? N + 8.1 : N + 4.4;
+   const el = document.createElement("div"); el.className = "hfan9" + (down ? " l" : ""); el.innerHTML = `<img src="img/jalan5/${A.img}${IMV}" alt="${A.nm.replace(/^\S+\s/, "")}">`; box.appendChild(el);
+   const a = { el, k, y: y0, cx, pause: k === "lembu" && Math.random() < .6 ? 1 : 0 }; J9.cur = a; J9.an++;
+   el.onclick = ev => { ev.stopPropagation(); J9.taps++; toast(A.tap[Math.floor(Math.random() * A.tap.length)]); for (const x of home()) if (CT.includes(x.stage)) fun(x, 2) };
+   toast(`${A.nm.split(" ")[0]} ${A.nm.replace(/^\S+\s/, "")} melintas jalan. Kenderaan berhenti beri laluan.`);
+   setTimeout(() => { try { const L = home().filter(x => TA.includes(x.stage) || CT.includes(x.stage)); if (L.length && J9.cur === a) { const x = L[Math.floor(Math.random() * L.length)]; HF.phone && HF.phone.say && HF.phone.say(x, A.line[Math.floor(Math.random() * A.line.length)], { kind: "jawab", ms: 3400 }) } for (const x of home()) if (CT.includes(x.stage)) fun(x, 4) } catch (e) { } }, 1200);
+   if (k === "lembu") { tone(150, 120, .2, .9, "sawtooth", .03) } else if (k === "kambing") { tone(520, 480, .2, .18, "sawtooth", .02); tone(520, 470, .45, .25, "sawtooth", .02) } else if (k === "itik") { for (let i = 0; i < 3; i++) tone(480, 420, i * .25, .12, "square", .02) } else { for (let i = 0; i < 4; i++) tone(2200, 2600, i * .18, .07, "sine", .02) }
+   let last = 0, held = 0;
+   const step = now => { try { if (!el.isConnected || !live()) return finish(); const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now; const run = S.speed > 0; const mid = Math.abs(a.y - (N + 6.2)) < .25; if (run) { if (a.pause && mid && held < 2.2) { held += dt; el.classList.add("st") } else { el.classList.remove("st"); a.y += (down ? 1 : -1) * A.sp * dt * Math.min(2, Math.max(.6, S.speed)) } } const R = RM.road(); const on = R && a.y > N + 4.6 && a.y < N + 7.8; if (on) stopCars(cx); else freeCars(); const o = posAt(cx, a.y, KG, A.hh, A.ar, .85); if (o) { el.style.width = o.w + "px"; el.style.left = o.l + "px"; el.style.top = o.t + "px" } if (down ? a.y >= y1 : a.y <= y1) return finish(); requestAnimationFrame(step) } catch (e) { fail(e); finish() } };
+   const finish = () => { try { el.remove() } catch (e) { } freeCars(); if (J9.cur === a) J9.cur = null };
+   requestAnimationFrame(step); return true
+  } catch (e) { fail(e); return false }
+ };
+ J9.cross = cross;
+ const sa = () => S.hfAn9 || (S.hfAn9 = { d: -1, at: [] });
+ setInterval(() => { try { if (!J9.on || typeof S === "undefined" || !S || S.over || S.speed === 0) return; const s = sa(), d = dayIdx(), m = S.t % 1440; if (s.d !== d) { s.d = d; s.at = []; const n = Math.random() < .3 ? 0 : Math.random() < .6 ? 1 : 2; for (let i = 0; i < n; i++) s.at.push(7 * 60 + Math.floor(Math.random() * 11 * 60)); s.at.sort((p, q) => p - q) } if (s.at.length && m >= s.at[0] && m < 19 * 60 && live() && !J9.cur && !V.el && !RM.el) { const ks = Object.keys(AN); if (cross(ks[Math.floor(Math.random() * ks.length)])) s.at.shift() } if (s.at.length && m >= 19 * 60) s.at = [] } catch (e) { fail(e) } }, 1000);
+
+ try { Object.assign(CHEATS, { vansayur: ["🥬 Van sayur lalu sekarang", () => { V.go && V.go("sayur", true) }], lembu: ["🐄 Lembu melintas jalan", () => cross("lembu")], kambing: ["🐐 Kambing melintas jalan", () => cross("kambing")], ayam: ["🐔 Ibu ayam dan anak melintas", () => cross("ayam")], itik: ["🦆 Itik berbaris melintas", () => cross("itik")] }) } catch (e) { }
+ try { GUIDE.push(["jalan209", "🥬", "Van sayur dan haiwan melintas", "rumah", ["Van sayur Pak Cik Yusof datang tiga pagi seminggu (9 hingga 11 pagi). Ketik van untuk beli sayur, telur, cili, pisang atau kelapa, atau borong seminggu dengan harga jimat.", "Sayur masuk dapur sebagai hidangan; telur dan rempah masuk stok rumah.", "Sekali-sekala lembu, kambing, ibu ayam dengan anak-anaknya atau itik berbaris melintas jalan. Kereta dan motosikal berhenti menunggu.", "Ketik haiwan itu untuk melihat telatahnya. Anak-anak di rumah gembira melihatnya."]]) } catch (e) { }
+} catch (e) { try { console.warn("RKHF §1120", e) } catch (e2) { } }
+
+/* ---------- §1130. Satu popup sahaja (hf209, owner 19 Dec, with a picture of Detik lucu over the Kemas Halaman mini-game:
+   "Jangan bertindan 2 popup mcm ni serabut .. tgk lain2 juga drama ke petua dn lain2"). Only one popup at a time:
+   - the popups that come by themselves (Detik lucu, Petua Mak, the Drama Kampung episode, a pilihan/event card, the morning card)
+     never show over a mini-game, a card or a screen the player opened; they wait, hidden, and come out when it is closed;
+   - two of those at once: the first one stays, the next waits for it;
+   - one the player opens with a tap (a menu, a card, the drama list) is shown, and a waiting one stays hidden behind it;
+   - a waiting Detik lucu starts again from the beginning when it comes out (its 12 s and its bar), and the Drama Kampung episode
+     of 10:00 / 20:00 that falls during a mini-game is opened after it instead.
+   RKHF.satu209; off: localStorage rkhf_satu = "0". ---------- */
+try {
+ const HF = window.RKHF, fail = e => { HF.err++; try { console.warn("RKHF §1130", e) } catch (e2) { } };
+ const G = HF.satu209 = { on: true, held: 0, freed: 0, lucuAgain: 0, dramaLater: 0 };
+ try { G.on = localStorage.getItem("rkhf_satu") !== "0" } catch (e) { }
+ try { document.head.insertAdjacentHTML("beforeend", `<style id="hfsatu-css">.hfwait9{visibility:hidden!important;pointer-events:none!important}</style>`) } catch (e) { }
+ const AUTO = ["hflucu", "hfpetua", "drama", "choice", "hfpagi"];
+ const seen = new Map();   /* element → {t: first seen, user: opened by a tap} */
+ let lastTap = -1e9; document.addEventListener("pointerdown", () => { lastTap = performance.now() }, { capture: true, passive: true });
+ const vis = e => { try { if (!e || e.hidden || !e.isConnected) return false; if (e.id === "hflucu" && !e.classList.contains("on")) return false; const cs = getComputedStyle(e); if (cs.display === "none" || +cs.opacity < .05) return false; const r = e.getBoundingClientRect(); return r.width > 40 && r.height > 20 } catch (e2) { return false } };
+ const big = e => { try { if (e.hidden || AUTO.includes(e.id) || e.id === "toasts" || e.id === "toasttop") return false; const cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < .05 || (cs.position !== "fixed" && cs.position !== "absolute")) return false; if (cs.pointerEvents === "none") return false; const r = e.getBoundingClientRect(); return r.width > 150 && r.height > 100 && (+cs.zIndex || 0) >= 20 } catch (e2) { return false } };
+ const lucuId = () => { try { const L = HF.lucu195; return L && L.shown && L.shown[L.shown.length - 1] } catch (e) { return null } };
+ let busyCheck = false;
+ const check = () => {
+  if (busyCheck) return; busyCheck = true;
+  try {
+   if (!G.on) { for (const e of document.querySelectorAll(".hfwait9")) e.classList.remove("hfwait9"); return }
+   const now = performance.now();
+   /* what the player opened (mini-games, cards, sheets, the map …): big fixed layers straight under <body> */
+   const owners = [...document.body.children].filter(big);
+   const autos = AUTO.map(id => document.getElementById(id)).filter(e => e && (vis(e) || e.classList.contains("hfwait9") && !e.hidden && (e.id !== "hflucu" || e.classList.contains("on"))));
+   for (const e of autos) if (!seen.has(e)) seen.set(e, { t: now, user: now - lastTap < 1200, lu: e.id === "hflucu" ? lucuId() : null });
+   for (const [e] of seen) if (!autos.includes(e)) { seen.delete(e); e.classList.remove("hfwait9") }
+   for (const e of autos) { const s = seen.get(e); if (s.user) owners.push(e) }
+   const queue = autos.filter(e => !seen.get(e).user).sort((a, b) => seen.get(a).t - seen.get(b).t);
+   let front = owners.length ? null : queue[0] || null;
+   for (const e of queue) {
+    const wait = e !== front;
+    if (wait && !e.classList.contains("hfwait9")) { e.classList.add("hfwait9"); G.held++; seen.get(e).held = 1 }
+    if (!wait && e.classList.contains("hfwait9")) {
+     e.classList.remove("hfwait9"); G.freed++;
+     const s = seen.get(e);
+     if (e.id === "hflucu" && s.held && s.lu && HF.lucu195 && HF.lucu195.show) { s.held = 0; G.lucuAgain++; try { HF.lucu195.show(s.lu) } catch (er) { fail(er) } }
+    }
+   }
+  } catch (e) { fail(e) } finally { busyCheck = false }
+ };
+ G.check = check;
+ try { new MutationObserver(() => check()).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden", "class"] }) } catch (e) { fail(e) }
+ setInterval(check, 300);
+ /* the Drama Kampung episode of 10:00 and 20:00 waits for the end of a mini-game or card instead of opening behind it */
+ try {
+  if (typeof dramaHour === "function") {
+   const dh1 = dramaHour; let later = false;
+   dramaHour = function (h) { try { if (G.on && (h === 10 || h === 20) && [...document.body.children].some(big)) { later = true; G.dramaLater++; return } } catch (e) { } return dh1.apply(this, arguments) };
+   setInterval(() => { try { if (!later || typeof S === "undefined" || !S) return; const hh = hourF(); if (!(hh >= 10 && hh < 23)) { later = false; return } if ([...document.body.children].some(big)) return; later = false; dramaHour(hh >= 20 ? 20 : 10) } catch (e) { fail(e) } }, 1500);
+  }
+ } catch (e) { fail(e) }
+} catch (e) { try { console.warn("RKHF §1130", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
