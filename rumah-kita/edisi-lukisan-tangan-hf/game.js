@@ -22947,7 +22947,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
-   ["hf212", "19 Dis 2026", ["⚙️ Bar kawalan lebih kemas: di komputer, semua suis bunyi, grafik dan mod kini dalam satu senarai Tetapan ⚙️", "🧭 Bar menu satu baris: tingkat, Kampung, Salasilah dan Khabar dalam satu bar", "💼 Tab Kerjaya lebih kemas: kerja semasa di atas, bisnes yang belum dimulakan dilipat", "🧹 Keperluan: butang jarang guna dalam ⋯ Lagi; kad jiran di Keluarga tidak melimpah lagi"]],
+   ["hf212", "19 Dis 2026", ["⚙️ Bar kawalan lebih kemas: di komputer, semua suis bunyi, grafik dan mod kini dalam satu senarai Tetapan ⚙️", "🧭 Bar menu satu baris: tingkat, Kampung, Salasilah dan Khabar dalam satu bar", "💼 Tab Kerjaya kini ada 4 bahagian: Kerja, Kerja sendiri (termasuk Buka Kedai), Belajar dan Kemahiran; bisnes yang belum dimulakan dilipat", "💪 Kemahiran dikaitkan dengan kerja dan kerja sendiri: setiap kerja dan bisnes tunjuk kemahiran berkaitan (ketik untuk lihat), setiap kemahiran tunjuk di mana ia digunakan", "🧹 Keperluan: butang jarang guna dalam ⋯ Lagi; kad jiran di Keluarga tidak melimpah lagi"]],
    ["hf211", "19 Dis 2026", ["😊 Potret hidup: potret keluarga dan jiran bernafas perlahan, bergoyang sedikit dan berkelip mata sekali-sekala", "🪶 Ringan, tanpa fail tambahan; telefon dengan tetapan kurangkan gerakan kekal diam"]],
    ["hf210", "19 Dis 2026", ["🏠 Penjual, posmen, kurier, bas sekolah, lori sampah dan tong sampah hanya muncul di jalan depan rumah, bukan di lot awam seperti rumah ibadah atau zoo", "✕ Kad mereka tertutup sendiri bila anda pergi ke lot lain"]],
    ["hf209", "19 Dis 2026", ["🥬 Van sayur Pak Cik Yusof datang tiga pagi seminggu: beli sayur, telur, cili, pisang atau borong seminggu", "🐄 Lembu, kambing, ibu ayam dan anak-anak, atau itik berbaris melintas jalan; kereta berhenti beri laluan", "👆 Ketik haiwan yang melintas untuk melihat telatahnya", "🪟 Satu popup sahaja: detik lucu, petua, drama dan kad pilihan tunggu sehingga permainan kecil atau kad yang dibuka ditutup dulu", "🎨 Van dan haiwan dilukis di Hugging Face dalam gaya yang sama"]],
@@ -61898,6 +61898,20 @@ ${P} #setpop #ujibtn,${P} #setpop #senybtn,${P} #setpop #ujistat{display:none!im
 #p-career .hfks:not(.hf212-open) .nmc.hf212-idle{display:none!important}
 .hf212-more{display:block;width:100%;margin-top:6px;padding:9px 12px;border:1px dashed var(--line);border-radius:12px;background:rgba(255,255,255,.4);font:inherit;font-weight:800;font-size:13px;color:var(--ink);cursor:pointer;text-align:center}
 .hf212-more:hover{background:rgba(255,255,255,.7)}
+/* Kerjaya sub-tabs */
+#p-career>.hf212-sub{order:-9;position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:3px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--panel);background-image:var(--lt-paper);box-shadow:0 3px 8px -6px rgba(60,35,15,.5)}
+#p-career>.hf212-sub button{border:0;border-radius:9px;padding:8px 2px;font:inherit;font-weight:800;font-size:12px;line-height:1.15;color:var(--ink);background:none;cursor:pointer;touch-action:manipulation}
+#p-career>.hf212-sub button[aria-selected="true"]{background:var(--lth-wood,#6e4627);color:#f8edd2}
+#p-career[data-sub=kerja]>[data-g]:not([data-g=kerja]),#p-career[data-sub=sendiri]>[data-g]:not([data-g=sendiri]),#p-career[data-sub=belajar]>[data-g]:not([data-g=belajar]),#p-career[data-sub=skill]>[data-g]:not([data-g=skill]){display:none!important}
+#p-career.hf212s>.hfsk-go{display:none!important}
+#p-career .hf212-jsk{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 0 6px}
+#p-career .hf212-lab{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-right:2px;width:100%}
+#p-career .hf212-dup{display:none!important}
+#p-career .hf212-sks{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+#p-career .hf212-sk{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border:1px solid #b9d7c3;border-radius:999px;background:#eef7f0;color:#2f5f45;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;line-height:1.5}
+#p-career .hf212-sk b{font-weight:800}
+#p-career .hf212-sk.no{border-color:#ecc3b6;background:#fbefe9;color:#9a4a30}
+#p-career .hf212-use{margin:-2px 0 8px 26px;font-size:11.5px;line-height:1.35;color:#3f6a52;font-weight:600}
 /* Keperluan */
 #p-needs .row .acts:not(.hf212-open)>.hf212-x{display:none!important}
 #p-needs .row .acts>.hf212-lagi{order:98}
@@ -61907,6 +61921,91 @@ ${P} #setpop #ujibtn,${P} #setpop #senybtn,${P} #setpop #ujistat{display:none!im
 #p-family .relgrid .nb .acts .btn{flex:0 1 36px;min-width:0!important;max-width:40px;height:30px!important;min-height:30px!important;line-height:30px!important;padding:0!important;text-align:center;justify-content:center}
 </style>`);
   let kOpen = false, nOpen = false, busy = false;
+  /* --- Kerjaya: 💼 Kerja · 🧁 Kerja sendiri · 🎓 Belajar · 💪 Kemahiran, and the skills each one uses --- */
+  const SUBS = [["kerja", "💼 Kerja"], ["sendiri", "🧁 Kerja sendiri"], ["belajar", "🎓 Belajar"], ["skill", "💪 Kemahiran"]];
+  const SKB = { studio: ["charisma", "creativity"], beli: ["cooking", "charisma"], kuih: ["cooking"], roti: ["cooking"], warung: ["cooking", "charisma"], gubah: ["craft", "creativity"], kebun: ["gardening"], jahit: ["craft"], sambal: ["cooking"], aisk: ["cooking"], tudung: ["charisma"], kosmetik: ["charisma"], ikan: ["charisma"], bundle: ["charisma"], kedaimakan: ["cooking"] };
+  let sub = null;
+  const E = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const groupOf = c => {
+   if (c.classList.contains("hf212-sub")) return null;
+   if (c.querySelector(".skill[data-sk]")) return "skill";
+   if (c.classList.contains("hfsk-go")) return "skill";
+   if (c.classList.contains("hfks") || c.classList.contains("hfkmc") || c.classList.contains("hfnm") || c.querySelector("[data-nmcard],.hfkdc")) return "sendiri";
+   if (c.classList.contains("hfklsc")) return "belajar";
+   const cap = c.querySelector(".cap"), t = (cap ? cap.textContent : c.textContent.slice(0, 80)) || "";
+   if (/belajar|kelas|kursus|universiti|kolej|sekolah|pendidikan|tadika|tuisyen/i.test(t)) return "belajar";
+   return "kerja";
+  };
+  const setSub = (k, pc) => { sub = k; pc = pc || document.getElementById("p-career"); if (pc) { pc.dataset.sub = k; for (const b of pc.querySelectorAll(".hf212-sub button")) b.setAttribute("aria-selected", String(b.dataset.sub === k)) } };
+  const goSkill = (k) => {
+   const pc = document.getElementById("p-career"); if (!pc) return;
+   setSub("skill", pc);
+   const row = pc.querySelector(`.skill[data-sk="${k}"]`);
+   if (row) { if (!row.classList.contains("open")) row.click(); requestAnimationFrame(() => { try { row.scrollIntoView({ block: "center", behavior: "smooth" }) } catch (e) { } }) }
+  };
+  const subCareer = pc => {
+   const kids = [...pc.children], have = new Set();
+   for (const c of kids) { const g = groupOf(c); if (!g) continue; if (c.dataset.g !== g) c.dataset.g = g; have.add(g) }
+   const shown = SUBS.filter(([k]) => have.has(k));
+   let bar = pc.querySelector(":scope>.hf212-sub");
+   if (shown.length < 2) { if (bar) bar.remove(); pc.classList.remove("hf212s"); delete pc.dataset.sub; return }
+   pc.classList.add("hf212s");
+   if (!sub || !have.has(sub)) sub = shown[0][0];
+   const sig = shown.map(s => s[0]).join();
+   if (!bar || bar.dataset.sig !== sig) {
+    if (bar) bar.remove();
+    bar = document.createElement("div"); bar.className = "hf212-sub"; bar.setAttribute("role", "tablist"); bar.dataset.sig = sig;
+    bar.innerHTML = shown.map(([k, n]) => `<button type="button" role="tab" data-sub="${k}">${n}</button>`).join("");
+    bar.addEventListener("click", e => { const b = e.target.closest("button[data-sub]"); if (b) { setSub(b.dataset.sub); pc.scrollIntoView && bar.scrollIntoView({ block: "nearest" }) } });
+   }
+   if (pc.firstElementChild !== bar) pc.insertBefore(bar, pc.firstElementChild);
+   if (pc.dataset.sub !== sub) setSub(sub, pc); else for (const b of bar.querySelectorAll("button")) { const v = String(b.dataset.sub === sub); if (b.getAttribute("aria-selected") !== v) b.setAttribute("aria-selected", v) }
+   /* the skill block, when something else scrolls to it (📊 Lihat kemahiran in the person menu), opens its sub-tab */
+   const blk = pc.querySelector(":scope>[data-g=skill]:not(.hfsk-go)");
+   if (blk && !blk._hf212) { blk._hf212 = 1; blk.scrollIntoView = function (...a) { setSub("skill"); return Element.prototype.scrollIntoView.apply(this, a) } }
+   /* skills: icon, name and level, as the Kemahiran rows show them */
+   const SK = {};
+   for (const r of pc.querySelectorAll(".skill[data-sk]")) {
+    const sp = r.querySelector("span"), ic = sp && sp.querySelector(".ic"), n = r.querySelector(".n");
+    SK[r.dataset.sk] = { ic: ic ? ic.textContent : "", nm: sp ? sp.textContent.replace(ic ? ic.textContent : "", "").trim() : r.dataset.sk, lv: n ? +((/\d+/.exec(n.firstChild ? n.firstChild.textContent : n.textContent) || [0])[0]) : 0 };
+   }
+   const chip = (k, need) => SK[k] ? `<button type="button" class="hf212-sk${need && SK[k].lv < need ? " no" : ""}" data-gosk="${k}" title="Lihat kemahiran ${E(SK[k].nm)}">${SK[k].ic} ${E(SK[k].nm)} <b>Lv ${SK[k].lv}${need ? "/" + need : ""}</b></button>` : "";
+   /* the job: every skill its ladder asks for, with the next rank's need */
+   let s2 = null; try { s2 = typeof act === "function" ? act() : null } catch (e) { }
+   const C = s2 && s2.job && typeof CAREERS === "object" ? CAREERS[s2.job.career] : null;
+   const jobSk = {};
+   if (C) { const nx = C.levels[s2.job.level + 1]; for (const L of C.levels) for (const k in (L.req || {})) jobSk[k] = 0; if (nx) for (const k in (nx.req || {})) jobSk[k] = nx.req[k] }
+   const jc = pc.querySelector(":scope>.hf212-job");
+   if (jc) { const h = Object.keys(jobSk).map(k => chip(k, jobSk[k])).join(""); let p = jc.querySelector(".hf212-jsk"); const html = h ? `<span class="hf212-lab">💪 Kemahiran kerja ini</span>${h}` : ""; if (html) { if (!p) { p = document.createElement("div"); p.className = "hf212-jsk"; const a = jc.querySelector(":scope>.acts"); a ? jc.insertBefore(p, a) : jc.appendChild(p) } if (p.innerHTML !== html) p.innerHTML = html } else if (p) p.remove() }
+   if (jc && jc.querySelector(".hf212-jsk")) { const nms = Object.keys(jobSk).map(k => SK[k] && SK[k].nm).filter(Boolean); for (const pl of jc.querySelectorAll(".req .pill")) pl.classList.toggle("hf212-dup", nms.some(n => pl.textContent.trim().startsWith(n + " "))); for (const rq of jc.querySelectorAll(".req")) rq.classList.toggle("hf212-dup", ![...rq.children].some(c => !c.classList.contains("hf212-dup"))) }
+   /* each business: the skills that go with it */
+   const bizOf = {};
+   for (const r of pc.querySelectorAll(".nmc[data-nmcard]")) {
+    const ks = (SKB[r.dataset.nmcard] || []).filter(k => SK[k]), nm = r.querySelector(".nm"), b = r.querySelector(".nm b");
+    for (const k of ks) (bizOf[k] = bizOf[k] || []).push(b ? b.textContent : r.dataset.nmcard);
+    if (!nm || !ks.length) continue;
+    let x = nm.querySelector(".hf212-sks"); const html = ks.map(k => chip(k)).join("");
+    if (!x) { x = document.createElement("span"); x.className = "hf212-sks"; nm.appendChild(x) }
+    if (x.innerHTML !== html) x.innerHTML = html;
+   }
+   const km = pc.querySelector(":scope>.hfkmc");
+   if (km && SK.cooking) { (bizOf.cooking = bizOf.cooking || []).push("Kedai makanan"); let x = km.querySelector(".hf212-jsk"); const html = `<span class="hf212-lab">💪 Kemahiran berkaitan</span>${chip("cooking")}${chip("charisma")}`; if (!x) { x = document.createElement("div"); x.className = "hf212-jsk"; const a = km.querySelector(":scope>.acts"); a ? km.insertBefore(x, a) : km.appendChild(x) } if (x.innerHTML !== html) x.innerHTML = html }
+   /* each skill: where it is used */
+   for (const r of pc.querySelectorAll(".skill[data-sk]")) {
+    const k = r.dataset.sk, parts = [];
+    if (C && k in jobSk) parts.push(`💼 ${E(C.levels[s2.job.level] ? C.levels[s2.job.level].t : C.name)}${jobSk[k] ? ` · naik pangkat perlu Lv ${jobSk[k]}` : ""}`);
+    const bz = bizOf[k] || []; if (bz.length) parts.push(`🧁 ${E(bz.slice(0, 3).join(", "))}${bz.length > 3 ? ` +${bz.length - 3} lagi` : ""}`);
+    let after = r.nextElementSibling; while (after && (after.classList.contains("hfsk-nx") || after.classList.contains("hfsk-how"))) after = after.nextElementSibling;
+    let u = r.parentElement.querySelector(`.hf212-use[data-k="${k}"]`);
+    if (!parts.length) { if (u) u.remove(); continue }
+    const html = `Digunakan: ${parts.join(" · ")}`;
+    if (!u) { u = document.createElement("div"); u.className = "hf212-use"; u.dataset.k = k }
+    if (u.innerHTML !== html) u.innerHTML = html;
+    if (u.nextElementSibling !== after || u.parentElement !== r.parentElement) r.parentElement.insertBefore(u, after);
+   }
+  };
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#p-career .hf212-sk[data-gosk]"); if (b) { e.stopPropagation(); goSkill(b.dataset.gosk) } }, true);
+
   const tidy = () => {
    busy = false;
    try {
@@ -61936,6 +62035,9 @@ ${P} #setpop #ujibtn,${P} #setpop #senybtn,${P} #setpop #ujistat{display:none!im
       }
      }
     }
+    /* Kerjaya sub-tabs (owner 19 Dis: "too long, asingkan bisnes sendiri, belajar dan kemahiran; relate kemahiran
+       dengan kerja dan kerja sendiri") */
+    if (pc) try { subCareer(pc) } catch (e) { try { console.warn("RKHF §1160 sub", e) } catch (e2) { } }
     /* Keperluan */
     const na = document.querySelector("#p-needs .row .acts");
     if (na) {
