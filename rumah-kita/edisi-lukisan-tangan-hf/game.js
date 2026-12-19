@@ -22947,6 +22947,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf221", "19 Dis 2026", ["⚡ Elektrik terputus pada malam ribut: rumah gelap, cahaya lilin dan pelita, main bayang tangan; lori Tenaga Harmoni datang membaiki", "🍲 Jiran hantar lauk dalam mangkuk tingkat; pulangkan berisi masakan anda dalam 2 hari", "🚰 Catuan air: lori tangki air berhenti di depan rumah, isi baldi untuk mandi dan memasak", "🌙 Lepak malam di tangga: teh, jagung rebus dan cerita zaman dulu"]],
    ["hf220", "19 Dis 2026", ["🗺️ Tekan lot di peta: butiran keluar lebih cepat — kerja di belakang peta (lukis rumah, susun semula rumah lain, lalu lintas, panel) berehat semasa peta terbuka"]],
    ["hf219", "19 Dis 2026", ["🗺️ Peta kurang lag: rumah di belakang peta tak dilukis setiap saat lagi", "⏳ Tekan Main rumah ini atau Ziarah: bar memuatkan terus muncul"]],
    ["hf218", "19 Dis 2026", ["🛏️ Rumah sendiri pun dibersihkan: perabot berganda (katil, almari, TV, kerusi, rak buku) dibuang sekali, pada Hari 1 dan selepas pindah rumah — barang yang anda beli satu-satu tak disentuh"]],
@@ -61314,7 +61315,7 @@ try {
  const FF = []; for (let i = 0; i < 16; i++) { const r = (hs("ff" + i) % 1000) / 1000, r2 = (hs("fy" + i) % 1000) / 1000; FF.push({ x: -3.5 + r * 20, y: i % 2 ? N + 7.75 + r2 * .8 : N + 4.05 + r2 * .4, p: r * 6.28, z: .2 + r2 * .45 }) }
  KP.ff = 0;
  const night = ts => { const h = hr(), dk = darkness(h); if (dk <= 0) return; ctx.save(); ctx.globalCompositeOperation = "lighter";
-  for (const x of KP.lamps) { const hd = P(...lampHead(x)), gr = P(x, N + 5.4, KG), R1 = TW * 2.1;
+  for (const x of (HF.gelap221 && HF.gelap221.on() ? [] : KP.lamps)) { const hd = P(...lampHead(x)), gr = P(x, N + 5.4, KG), R1 = TW * 2.1;
    let g = ctx.createRadialGradient(hd[0], hd[1], 0, hd[0], hd[1], TW * .55); g.addColorStop(0, `rgba(255,226,150,${(.9 * dk / .42).toFixed(3)})`); g.addColorStop(1, "rgba(255,226,150,0)"); ctx.fillStyle = g; ctx.fillRect(hd[0] - TW, hd[1] - TW, TW * 2, TW * 2);
    ctx.save(); ctx.translate(gr[0], gr[1]); ctx.scale(1, TH / TW); g = ctx.createRadialGradient(0, 0, 0, 0, 0, R1); g.addColorStop(0, `rgba(255,205,120,${(.55 * dk / .42).toFixed(3)})`); g.addColorStop(1, "rgba(255,205,120,0)"); ctx.fillStyle = g; ctx.fillRect(-R1, -R1, R1 * 2, R1 * 2); ctx.restore() }
   if (!S.weather && (h >= 19.4 || h < 5.6)) {
@@ -61714,7 +61715,7 @@ try {
  const G = HF.satu209 = { on: true, held: 0, freed: 0, lucuAgain: 0, dramaLater: 0 };
  try { G.on = localStorage.getItem("rkhf_satu") !== "0" } catch (e) { }
  try { document.head.insertAdjacentHTML("beforeend", `<style id="hfsatu-css">.hfwait9{visibility:hidden!important;pointer-events:none!important}</style>`) } catch (e) { }
- const AUTO = ["hflucu", "hfpetua", "drama", "choice", "hfpagi"];
+ const AUTO = ["hflucu", "hfpetua", "drama", "choice", "hfpagi", "hfkad221"];   /* hf221: the cards of §1160 */
  const seen = new Map();   /* element → {t: first seen, user: opened by a tap} */
  let lastTap = -1e9; document.addEventListener("pointerdown", () => { lastTap = performance.now() }, { capture: true, passive: true });
  const vis = e => { try { if (!e || e.hidden || !e.isConnected) return false; if (e.id === "hflucu" && !e.classList.contains("on")) return false; const cs = getComputedStyle(e); if (cs.display === "none" || +cs.opacity < .05) return false; const r = e.getBoundingClientRect(); return r.width > 40 && r.height > 20 } catch (e2) { return false } };
@@ -62419,4 +62420,168 @@ try {
   }, true);
  })();
 } catch (e) { try { console.warn("RKHF §1190", e) } catch (e2) { } }
+/* ---------- §1160. Empat detik kampung (hf221, owner 19 Dec: "Semua" for the four ideas offered):
+   (1) Elektrik terputus: now and then on a rainy or stormy night (19:00–23:00, not within 3 days of the last) the power goes
+       for one to two hours: the house goes dark but for candle and pelita glows round each person, the street lamps go out,
+       a card shows the family round the lamp ("Main bayang tangan" lifts everyone a little), everyone gets a little bored each
+       hour (no TV, no fan), and the Tenaga Harmoni utility truck comes to the gate to mend the line before it comes back.
+   (2) Berbalas juadah: every three to five days, between 11:00 and 17:00, a neighbour sends lauk in a mangkuk tingkat: +3
+       hidangan. For two days a card (once a day) offers to send the tiffin back full of the family's own cooking (−2 hidangan,
+       friendship +8), empty (+1) or later; forgotten, the neighbour asks after it with a smile (friendship −3).
+   (3) Catuan air: now and then on a dry morning (no rain, not within 5 days of the last) the taps run dry for 8 to 12 hours; the
+       blue water tanker stops at the gate and the family fills six buckets; each hour a bucket is used, and with none left
+       everyone gets a little less fresh. Water comes back with a notice.
+   (4) Lepak malam di tangga: every two or three nights, 20:30–22:00, with two or more at home and a dry night, a card asks the
+       family to sit on the front steps with tea and boiled corn while the eldest at home tells a story of the old days.
+   Cards wait their turn (§1130), lorries come only to the house (§1140). Pictures img/jalan6 (Hugging Face, text prompts
+   only). RKHF.detik221; off: localStorage rkhf_detik221 = "0". Cheats: gelap, juadah, catuanair, lepak. ---------- */
+try {
+ const HF = window.RKHF, fail = e => { HF.err++; try { console.warn("RKHF §1160", e) } catch (e2) { } };
+ const RM = HF.roti201 || {}, V = HF.vend204 || {};
+ const D = HF.detik221 = { on: true, gelap: 0, juadah: 0, balas: 0, air: 0, baldi: 0, lepak: 0, cards: 0 };
+ try { D.on = localStorage.getItem("rkhf_detik221") !== "0" } catch (e) { }
+ const IMV = "?v=hf221", PIC = n => `img/jalan6/${n}.webp${IMV}`;
+ const hr = () => { try { return hourF() } catch (e) { return 12 } };
+ const home = () => (S.sims || []).filter(x => x && !x.away && !x.visitFrom && !isBaby(x));
+ const nm = s => String(s || "").split(" ")[0];
+ const N2 = (x, k, v) => { try { if (x && x.needs && x.needs[k] != null) x.needs[k] = clamp(x.needs[k] + v, 0, 100) } catch (e) { } };
+ const atHome = () => { try { return S && !S.visiting && S.view !== 4 && !S.over } catch (e) { return false } };
+ const st = () => S.hfDetik || (S.hfDetik = { gelap: null, gLast: -9, jd: null, jNext: -1, air: null, aLast: -9, tNext: -1 });
+ const nbName = id => { try { const d = nbDef(id); return (d && d.name) || "Jiran" } catch (e) { return "Jiran" } };
+ const rel = (id, v) => { try { const n = (S.nb || []).find(z => z.id === id); if (n) n.rel = clamp((n.rel || 0) + v, 0, 100) } catch (e) { } };
+ try { document.head.insertAdjacentHTML("beforeend", `<style id="hfdetik-css">
+#hfkad221{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:translateX(-50%);z-index:80;width:min(370px,94vw);background:#fffaf0;border:2px solid #3b2a20;border-radius:18px;box-shadow:4px 5px 0 rgba(59,42,32,.3);padding:10px 12px;font:600 13px/1.4 system-ui;color:#2e2418}
+#hfkad221[hidden]{display:none}#hfkad221 .pic{display:block;width:100%;height:118px;object-fit:cover;border-radius:12px;background:#efe4cf}
+#hfkad221 .hd{display:flex;align-items:center;gap:8px;margin:8px 0 4px}#hfkad221 .hd b{flex:1;font:800 15px system-ui;color:#7a3a14}
+#hfkad221 .tx{margin:0 0 6px}#hfkad221 .tx i{color:#5a4a38}
+#hfkad221 .bt{display:flex;flex-direction:column;gap:6px}#hfkad221 .bt button{min-height:42px;border-radius:12px;border:0;background:#2f7d4a;color:#fff;font:800 13.5px system-ui;cursor:pointer}#hfkad221 .bt button.sec{background:#efe4cf;color:#3a2a1f}#hfkad221 .bt button[disabled]{opacity:.5}
+</style>`) } catch (e) { }
+ /* one card for all four: picture, title, text, buttons [label, fn, secondary?, disabled?] */
+ const card = (pic, title, html, btns) => {
+  try {
+   let w = document.getElementById("hfkad221"); if (!w) { document.body.insertAdjacentHTML("beforeend", `<div id="hfkad221" role="dialog" aria-label="Detik kampung" hidden></div>`); w = document.getElementById("hfkad221") }
+   w.innerHTML = `<img class="pic" src="${PIC(pic)}" alt="" onerror="this.remove()"><div class="hd"><b>${esc(title)}</b><button type="button" data-k21x="1" aria-label="Tutup">✕</button></div><div class="tx">${html}</div><div class="bt">${btns.map((b, i) => `<button type="button" data-k21="${i}"${b[2] ? ' class="sec"' : ""}${b[3] ? " disabled" : ""}>${esc(b[0])}</button>`).join("")}</div>`;
+   w.hidden = false; D.cards++;
+   w.querySelector("[data-k21x]").onclick = () => { w.hidden = true };
+   w.querySelectorAll("[data-k21]").forEach(b => b.onclick = () => { w.hidden = true; try { btns[+b.dataset.k21][1]() } catch (e) { fail(e) } try { renderAll() } catch (e) { } });
+  } catch (e) { fail(e) }
+ };
+ D.card = card;
+
+ /* ---- (1) power cut ---- */
+ const gOn = () => { try { const g = st().gelap; return !!(g && S.t < g.until) } catch (e) { return false } };
+ HF.gelap221 = { on: gOn };
+ const gStart = (mins) => {
+  const s = st(); if (s.gelap && S.t < s.gelap.until) return false;
+  s.gelap = { until: S.t + (mins || 60 + Math.floor(Math.random() * 60)), lori: false }; s.gLast = dayIdx(); D.gelap++;
+  const H = home(), kids = H.filter(x => CT.includes(x.stage));
+  try { diary("⚡ Elektrik terputus malam ini. Keluarga berkumpul bawah cahaya pelita.") } catch (e) { }
+  card("kad-gelap", "⚡ Elektrik terputus!", `Hujan ribut, bekalan elektrik terputus. Lampu, TV dan kipas semuanya mati. ${H.length ? esc(nm(H[0].name)) + " pasang lilin dan pelita." : ""} ${kids.length ? "Anak-anak mula main bayang tangan di dinding." : ""}`,
+   [["🕯️ Main bayang tangan bersama", () => { for (const x of home()) { N2(x, "fun", 8); N2(x, "social", 6) } toast("🕊️ Bayang burung terbang di dinding. Semua ketawa di bawah cahaya pelita.") }], ["Tutup", () => { }, 1]]);
+  return true
+ };
+ const gEnd = () => { const s = st(); if (!s.gelap) return; s.gelap = null; toast("💡 Elektrik dah pulih! Kipas berpusing semula."); try { diary("💡 Elektrik pulih selepas Tenaga Harmoni membaiki kabel.") } catch (e) { } };
+ try {
+  const dw = drawWeather;
+  drawWeather = function (ts, est) {
+   const r = dw.apply(this, arguments);
+   try {
+    if (est === false && gOn() && atHome() && S.view !== 4) {
+     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "rgba(10,10,26,.52)"; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore();
+     ctx.save(); ctx.globalCompositeOperation = "lighter";
+     const t = ts / 1000;
+     for (const x of home()) { if (x.f !== S.view && !(S.view === 0 && !x.f)) continue; const q = P(x.x, x.y, KG + 1.1), fl = .85 + Math.sin(t * 7 + x.id) * .08 + Math.sin(t * 13 + x.id * 2) * .05, R1 = TW * 1.25 * fl;
+      const g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], R1); g.addColorStop(0, "rgba(255,190,100,.42)"); g.addColorStop(.5, "rgba(255,160,70,.16)"); g.addColorStop(1, "rgba(255,160,70,0)"); ctx.fillStyle = g; ctx.fillRect(q[0] - R1, q[1] - R1, R1 * 2, R1 * 2) }
+     ctx.restore();
+    }
+   } catch (e) { fail(e) }
+   return r
+  }
+ } catch (e) { fail(e) }
+
+ /* ---- (2) tiffin from a neighbour ---- */
+ const jdSend = (force) => {
+  const s = st(); if (s.jd && !s.jd.done) return false;
+  const L = (S.nb || []).filter(z => z && z.status === "neighbour" && nbDef(z.id)); if (!L.length) return false;
+  const n = L[Math.floor(Math.random() * L.length)], d = dayIdx();
+  const LAUK = ["gulai ayam", "rendang daging", "asam pedas ikan", "kari ayam", "masak lemak labu", "sambal udang"];
+  const lk = LAUK[Math.floor(Math.random() * LAUK.length)];
+  s.jd = { nb: n.id, day: d, due: d + 2, lk, asked: -1, done: false }; S.pantry = (S.pantry || 0) + 3; D.juadah++;
+  try { diary(`🍲 ${nbName(n.id)} hantar ${lk} dalam mangkuk tingkat.`) } catch (e) { }
+  card("kad-juadah", "🍲 Mangkuk tingkat dari jiran", `${esc(nbName(n.id))} hantar ${esc(lk)}, nasi dan sayur dalam mangkuk tingkat. <b>+3 hidangan</b> di dapur.<br><i>Adat kampung: pulangkan mangkuk itu berisi dalam 2 hari.</i>`, [["Terima kasih!", () => { rel(n.id, 2) }]]);
+  return true
+ };
+ const jdAsk = () => {
+  const s = st(), j = s.jd; if (!j || j.done) return false; const d = dayIdx(); if (j.asked === d) return false; j.asked = d;
+  const nmj = nbName(j.nb), ok = (S.pantry || 0) >= 2;
+  card("kad-juadah", "🍲 Pulangkan mangkuk tingkat?", `Mangkuk tingkat ${esc(nmj)} masih di dapur. ${d >= j.due ? "Hari ini hari terakhir." : "Ada masa sampai esok."}`,
+   [[ok ? "Pulangkan berisi masakan kita (−2 hidangan)" : "Pulangkan berisi (perlu 2 hidangan di dapur)", () => { if ((S.pantry || 0) < 2) return; S.pantry -= 2; j.done = true; D.balas++; rel(j.nb, 8); for (const x of home()) N2(x, "fun", 4); toast(`🍲 Mangkuk tingkat dipulangkan berisi masakan keluarga. ${nmj} gembira sangat!`); try { diary(`🍲 Pulangkan mangkuk tingkat ${nmj} berisi masakan kita.`) } catch (e) { } }, 0, !ok],
+    ["Pulangkan kosong", () => { j.done = true; rel(j.nb, 1); toast(`🥣 Mangkuk tingkat ${nmj} dipulangkan, dicuci bersih.`) }, 1],
+    ["Nanti", () => { }, 1]]);
+  return true
+ };
+ const jdDue = () => { const s = st(), j = s.jd; if (!j || j.done || dayIdx() <= j.due) return; j.done = true; rel(j.nb, -3); toast(`😅 ${nbName(j.nb)} tanya: "Mangkuk tingkat saya ada lagi ke?" Cepat-cepat dipulangkan.`) };
+
+ /* ---- (3) water rationing ---- */
+ const aOn = () => { try { const a = st().air; return !!(a && S.t < a.until) } catch (e) { return false } };
+ const aStart = (hrs) => {
+  const s = st(); if (aOn()) return false;
+  s.air = { until: S.t + 60 * (hrs || 8 + Math.floor(Math.random() * 5)), baldi: 0, lori: false, kosong: false }; s.aLast = dayIdx(); D.air++;
+  try { diary("🚰 Catuan air di kampung. Paip kering, lori tangki air akan datang.") } catch (e) { }
+  const sampai = Math.floor(s.air.until / 60) % 24;
+  card("kad-air", "🚰 Catuan air", `Musim kemarau: paip kering sampai lebih kurang pukul ${sampai}:00. Lori tangki air akan berhenti di depan rumah. Isi baldi untuk mandi dan memasak.`, [["Faham", () => { }]]);
+  return true
+ };
+ const aEnd = () => { const s = st(); if (!s.air) return; s.air = null; toast("🚰 Air paip dah pulih. Lega!") };
+
+ /* ---- the two lorries on the road (only at the house, §1140) ---- */
+ if (V.kindDef && V.go) {
+  V.kindDef.tenaga = { dir: "jalan6", v: "hf221", img: "lori-tenaga.webp", ar: 420 / 305, hh: 2.1, nm: "⚡ Lori Tenaga Harmoni", bb: "⚡ Tenaga Harmoni", card: "kad-gelap.webp", wait: 11000,
+   tune: () => { }, body: () => `<div class="who">Juruteknik Tenaga Harmoni sedang membaiki kabel yang putus kerana ribut. Elektrik akan pulih sekejap lagi.</div><button type="button" class="all" data-v21t="1">🙏 Terima kasih, abang juruteknik</button>`,
+   wire: (w, close) => { const b = w.querySelector("[data-v21t]"); if (b) b.onclick = () => { for (const x of home()) N2(x, "social", 2); close() } } };
+  V.kindDef.airtangki = { dir: "jalan6", v: "hf221", img: "lori-air.webp", ar: 420 / 277, hh: 2.3, nm: "🚰 Lori Tangki Air", bb: "🚰 Air! Ketik isi baldi", card: "kad-air.webp", wait: 16000,
+   tune: () => { },
+   body: () => { const a = st().air; return `<div class="who">${a && a.baldi > 0 ? `Baldi di rumah: ${a.baldi}.` : "Bawa baldi, isi air untuk mandi dan memasak."}</div><button type="button" class="all" data-v21a="1"${a && a.baldi >= 6 ? " disabled" : ""}>🪣 Isi 6 baldi</button>` },
+   wire: (w, close) => { const b = w.querySelector("[data-v21a]"); if (b) b.onclick = () => { const a = st().air; if (!a) { close(); return } a.baldi = 6; a.kosong = false; D.baldi++; const H = home(); toast(`🪣 ${H.length ? nm(H[0].name) + (H[1] ? " dan " + nm(H[1].name) : "") : "Keluarga"} isi 6 baldi air dari lori tangki.`); try { diary("🪣 Isi baldi air dari lori tangki.") } catch (e) { } close() } } };
+ }
+
+ /* ---- (4) evening on the front steps ---- */
+ const STORY = ["Dulu-dulu, kampung ni belum ada elektrik. Malam-malam kami belajar bawah pelita minyak tanah.", "Masa kecil dulu, kami mandi sungai belakang surau. Balik lambat, kena leter sebab hampir terlepas Maghrib!", "Dulu kalau nak telefon, kena beratur di pondok telefon awam depan kedai Pak Ali, bawa syiling sepuluh sen.", "Zaman dulu, kenduri kahwin masak guna kawah besar. Satu kampung datang rewang tiga hari tiga malam.", "Musim durian dulu, kami tidur di dangau dalam dusun, tunggu durian gugur tengah malam.", "Dulu TV hitam putih cuma ada satu dalam kampung. Semua budak berkumpul di rumah Tok Ketua tengok cerita Melayu.", "Masa sekolah dulu, kami jalan kaki tiga batu ke sekolah, bawa bekal nasi lemak bungkus daun pisang."];
+ const tStart = (force) => {
+  const H = home(); if (H.length < 2 && !force) return false;
+  const tua = H.find(x => x.stage === "elder") || H.find(x => AD.includes(x.stage)) || H[0]; if (!tua) return false;
+  const sty = STORY[Math.floor(Math.random() * STORY.length)]; D.lepak++;
+  card("kad-tangga", "🌙 Lepak malam di tangga", `Lepas Isyak, angin malam sejuk. ${esc(nm(tua.name))} ajak semua duduk di tangga rumah.<br><i>"${esc(sty)}"</i>`,
+   [["☕ Jom lepak (teh dan jagung rebus)", () => { const L = home(); for (const x of L) { N2(x, "fun", 10); N2(x, "social", 12); N2(x, "hunger", 5) } toast(`🌽 ${L.map(x => nm(x.name)).join(", ")} lepak di tangga, minum teh dan makan jagung rebus sambil dengar cerita.`); try { diary(`🌙 Lepak malam di tangga. ${nm(tua.name)} bercerita zaman dulu.`) } catch (e) { } }], ["Lain kali", () => { }, 1]]);
+  return true
+ };
+
+ /* ---- the clock: once a game minute ---- */
+ let lastM = -1, lastH = -1;
+ setInterval(() => {
+  try {
+   if (!D.on || typeof S === "undefined" || !S || S.over) return;
+   const m = Math.floor(S.t); if (m === lastM) return; lastM = m;
+   const h = Math.floor(hr()), d = dayIdx(), s = st(), newH = h !== lastH; lastH = h;
+   /* the power cut */
+   if (s.gelap) { if (S.t >= s.gelap.until) gEnd(); else { if (!s.gelap.lori && s.gelap.until - S.t <= 40 && V.go && V.go("tenaga")) s.gelap.lori = true; if (newH) for (const x of home()) N2(x, "fun", -2) } }
+   else if (newH && atHome() && h >= 19 && h <= 22 && S.weather && d - s.gLast >= 3 && Math.random() < .25) gStart();
+   /* the tiffin */
+   if (newH) { jdDue(); if (s.jNext < 0) s.jNext = d + 1 + Math.floor(Math.random() * 3) }
+   if (atHome() && s.jd && !s.jd.done && d > s.jd.day && h >= 10 && h < 20) jdAsk();
+   else if (newH && atHome() && (!s.jd || s.jd.done) && d >= s.jNext && h >= 11 && h < 17 && Math.random() < .3) { if (jdSend()) s.jNext = d + 3 + Math.floor(Math.random() * 3) }
+   /* water rationing */
+   if (s.air) { if (S.t >= s.air.until) aEnd(); else { if (!s.air.lori && V.go && V.go("airtangki")) s.air.lori = true; if (newH) { if (s.air.baldi > 0) s.air.baldi--; else { for (const x of home()) { N2(x, "hygiene", -4); N2(x, "fun", -1) } if (!s.air.kosong) { s.air.kosong = true; toast("🪣 Baldi air dah kosong. Tunggu air paip pulih.") } } } } }
+   else if (newH && atHome() && h >= 8 && h <= 10 && !S.weather && d - s.aLast >= 5 && Math.random() < .06) aStart();
+   /* the front steps */
+   if (s.tNext < 0) s.tNext = d + 1;
+   if (atHome() && d >= s.tNext && hr() >= 20.5 && hr() < 22 && !S.weather && !gOn()) { if (tStart()) s.tNext = d + 2 + Math.floor(Math.random() * 2); else s.tNext = d + 1 }
+  } catch (e) { fail(e) }
+ }, 500);
+
+ D.gStart = gStart; D.gEnd = gEnd; D.jdSend = jdSend; D.jdAsk = jdAsk; D.aStart = aStart; D.aEnd = aEnd; D.tStart = tStart; D.st = st;
+ try { Object.assign(CHEATS, { gelap: ["⚡ Elektrik terputus sekarang", () => { gStart() }], juadah: ["🍲 Jiran hantar mangkuk tingkat sekarang", () => { jdSend(true) }], catuanair: ["🚰 Catuan air bermula sekarang", () => { aStart() }], lepak: ["🌙 Lepak malam di tangga sekarang", () => { tStart(true) }] }) } catch (e) { }
+ try { GUIDE.push(["detik221", "🌙", "Detik kampung: elektrik terputus, mangkuk tingkat, catuan air, lepak di tangga", "rumah", ["Malam hujan ribut, elektrik kadang-kadang terputus sejam dua. Rumah gelap, cuma cahaya lilin dan pelita. Lori Tenaga Harmoni datang membaiki.", "Jiran kadang-kadang hantar lauk dalam mangkuk tingkat. Pulangkan berisi masakan anda dalam 2 hari untuk eratkan persahabatan.", "Musim kemarau ada catuan air. Bila lori tangki air berhenti di depan rumah, ketik untuk isi baldi.", "Lepas Isyak, keluarga kadang-kadang lepak di tangga rumah, minum teh, makan jagung rebus dan dengar cerita zaman dulu."]]) } catch (e) { }
+} catch (e) { try { console.warn("RKHF §1160", e) } catch (e2) { } }
+
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
