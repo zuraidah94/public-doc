@@ -10881,7 +10881,7 @@ window.__rk={_ev:s=>eval(s),openGuide,GUIDE,bsStep,bsCand,movedKinFix,storyParen
  function followTick() {
   try {
    const wr = wrapEl();
-   if (HF.follow && wr && inHouse() && zNow() > 1 && !HF.pan) {
+   if (HF.follow && wr && inHouse() && zNow() > 1 && !HF.pan && !(HF.mapCovers219 && !HF.noMapPause220 && HF.mapCovers219())) {   /* hf220: not under the Peta */
     const s2 = act();
     if (s2 && s2.f === S.view && !s2.away) {
      const p = P(s2.x + .5, s2.y + .5, 0);
@@ -22947,6 +22947,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf220", "19 Dis 2026", ["🗺️ Tekan lot di peta: butiran keluar lebih cepat — kerja di belakang peta (lukis rumah, susun semula rumah lain, lalu lintas, panel) berehat semasa peta terbuka"]],
    ["hf219", "19 Dis 2026", ["🗺️ Peta kurang lag: rumah di belakang peta tak dilukis setiap saat lagi", "⏳ Tekan Main rumah ini atau Ziarah: bar memuatkan terus muncul"]],
    ["hf218", "19 Dis 2026", ["🛏️ Rumah sendiri pun dibersihkan: perabot berganda (katil, almari, TV, kerusi, rak buku) dibuang sekali, pada Hari 1 dan selepas pindah rumah — barang yang anda beli satu-satu tak disentuh"]],
    ["hf217", "19 Dis 2026", ["🛏️ Rumah lain tak lagi penuh perabot berganda (katil, almari, sofa, meja makan, TV…): lebihan dibuang automatik di semua rumah lain"]],
@@ -51392,6 +51393,7 @@ try {
    const sv = k.querySelector("svg.wmsvg"); if (!sv || !sv.pauseAnimations) return;
    if (HF.noMapAnim || innerWidth > 700) { if (sv._rkAn) { sv.unpauseAnimations(); sv._rkAn = 0 } return }
    if (!sv._rkAn) { sv._rkAn = sv.getCurrentTime() + 1e-6; sv.pauseAnimations() }
+   if (!HF.noMapPause220 && HF.sinceInput && HF.sinceInput() < 1500) return;   /* hf220: a tap or a drag on the Peta first, the clouds after */
    sv._rkAn += dt; sv.setCurrentTime(sv._rkAn); HF.mapAnimN = (HF.mapAnimN | 0) + 1
   } catch (e) { fail(e) }
  }, 83)
@@ -61482,6 +61484,7 @@ try {
  const scan = () => {
   try {
    if (!TT.on) return;
+   { const k = document.getElementById("kmap"); if (k && !k.hidden && !HF.noMapPause220) { const t = performance.now(); if (t - (TT.mapT || 0) < 3000) return; TT.mapT = t } }   /* hf220: the Peta open (its buttons: hundreds), every 3 s */
    const hosts = new Set();
    for (const b of document.querySelectorAll("button")) {
     if (b.classList.contains("hfx207")) { const h = host(b); if (h) hosts.add(h); continue }
@@ -62325,8 +62328,8 @@ try {
   /* A */
   let cov = false, covT = 0;
   const covered = () => {
+   const k = document.getElementById("kmap"); if (!k || k.hidden) return (cov = false);   /* hf220: the close is seen at once */
    const now = performance.now(); if (now - covT < 500) return cov; covT = now;
-   const k = document.getElementById("kmap"); if (!k || k.hidden) return (cov = false);
    const c = document.getElementById("cv");
    if (!c) return (cov = false);
    const a = k.getBoundingClientRect(), b = c.getBoundingClientRect();
@@ -62341,17 +62344,48 @@ try {
   if (typeof draw === "function") {
    const d0 = draw;
    draw = function () {
-    if (!R.noMapDraw219 && covered()) { const t = performance.now(); if (t - lastD < 1000) return; lastD = t }
+    if (!R.noMapDraw219 && covered()) { if (!R.mapDrawSec219) return; const t = performance.now(); if (t - lastD < 1000) return; lastD = t }   /* hf220: not at all while covered (one draw at 4x was ~600 ms; the Peta's close draws it again) */
     return d0.apply(this, arguments);
    };
   }
   if (typeof drawPeopleOverlay === "function") {
    const o0 = drawPeopleOverlay;
    drawPeopleOverlay = function () {
-    if (!R.noMapDraw219 && covered()) { const t = performance.now(); if (t - lastO < 1000) return; lastO = t }
+    if (!R.noMapDraw219 && covered()) { if (!R.mapDrawSec219) return; const t = performance.now(); if (t - lastO < 1000) return; lastO = t }
     return o0.apply(this, arguments);
    };
   }
+  /* hf220 (owner 19 Dis: "Still lagging when tapping lot and showing the detail"): a CDP profile of real taps (390 px, touch, CPU 4x) showed
+     the card waiting 220 ms to 1.1 s behind (1) the scene draw above, (2) HF.lama re-laying another house in the background (one task 1.2 s)
+     and (3) the road traffic (HF.jalan202) placing its riders with getBoundingClientRect every frame, all under the Peta. While the Peta is
+     open the re-laying and the traffic wait; they go on when it closes. RKHF.noMapPause220 = true: as before. */
+  let held = null;
+  setInterval(() => {
+   try {
+    const k = document.getElementById("kmap"), open = !!(k && !k.hidden) && !R.noMapPause220;
+    const LMx = R.lama, JL = R.jalan202;
+    if (open && !held) {
+     held = { lm: !!(LMx && !LMx.off), jl: !!(JL && JL.on) };
+     if (held.lm) LMx.off = 1;
+     if (held.jl) { JL.on = false; try { for (const v of (JL.list || []).slice()) v.el && v.el.remove(); JL.list = [] } catch (e) { } }
+    } else if (!open && held) {
+     if (held.lm && LMx) LMx.off = 0;
+     if (held.jl && JL) JL.on = true;
+     held = null;
+    }
+   } catch (e) { }
+  }, 250);
+  /* hf220: the panels under the Peta (top bar, "now" card, family strip, needs) refreshed 4x a second behind it:
+     while the Peta covers the scene they refresh every 2 s (a tap or a direct call when the Peta is closed: at once, as before). */
+  const slow = {};
+  const thr = (nm, f0) => function () {
+   if (!R.noMapPause220 && covered()) { const t = performance.now(); if (t - (slow[nm] || 0) < 2000) return; slow[nm] = t }
+   return f0.apply(this, arguments);
+  };
+  try { if (typeof renderTop === "function") renderTop = thr("top", renderTop) } catch (e) { }
+  try { if (typeof renderNow === "function") renderNow = thr("now", renderNow) } catch (e) { }
+  try { if (typeof renderFamStrip === "function") renderFamStrip = thr("fam", renderFamStrip) } catch (e) { }
+  try { if (typeof renderNeeds === "function") renderNeeds = thr("needs", renderNeeds) } catch (e) { }
   /* B */
   document.head.insertAdjacentHTML("beforeend", `<style id="hf219">
 #hfload219{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(40,28,14,.28);pointer-events:all}
