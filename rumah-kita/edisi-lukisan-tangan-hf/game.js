@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf210", "19 Dis 2026", ["🏠 Penjual, posmen, kurier, bas sekolah, lori sampah dan tong sampah hanya muncul di jalan depan rumah, bukan di lot awam seperti rumah ibadah atau zoo", "✕ Kad mereka tertutup sendiri bila anda pergi ke lot lain"]],
    ["hf209", "19 Dis 2026", ["🥬 Van sayur Pak Cik Yusof datang tiga pagi seminggu: beli sayur, telur, cili, pisang atau borong seminggu", "🐄 Lembu, kambing, ibu ayam dan anak-anak, atau itik berbaris melintas jalan; kereta berhenti beri laluan", "👆 Ketik haiwan yang melintas untuk melihat telatahnya", "🪟 Satu popup sahaja: detik lucu, petua, drama dan kad pilihan tunggu sehingga permainan kecil atau kad yang dibuka ditutup dulu", "🎨 Van dan haiwan dilukis di Hugging Face dalam gaya yang sama"]],
    ["hf208", "19 Dis 2026", ["🎪 Kenduri seberang jalan: khemah, kereta tetamu dan kompang pada hari kenduri jiran; ketik khemah untuk pergi", "🚒 Jentera bomba dan 🚑 ambulans sekali-sekala lalu dengan siren, kenderaan lain beri laluan", "🚑 Ambulans bertolak dari pintu pagar bila ahli keluarga dibawa ke hospital", "🎨 Semua dilukis di Hugging Face dalam gaya sama seperti Roti Man"]],
    ["hf207", "19 Dis 2026", ["😂 Detik lucu kini keluar sekali sehari sahaja", "📺 Drama Kampung muncul sendiri sekali sehari; episod lain masih boleh dimainkan dari senarai drama", "✕ Semua popup ada butang pangkah yang besar dan senang ditekan untuk tutup"]],
@@ -60698,7 +60699,7 @@ try {
  const st = () => S.hfRoti || (S.hfRoti = {});
  const vis = id => { const e = document.getElementById(id); if (!e || e.hidden) return false; const cs = getComputedStyle(e); return cs.display !== "none" && cs.visibility !== "hidden" && e.getClientRects().length > 0 };
  const home = () => (S.sims || []).filter(x => x && !x.visitFrom && !isBaby(x) && !x.away);
- const busy = () => { try { return !S || S.speed === 0 || S.visiting || S.over || (typeof mode !== "undefined" && mode === "buy") || vis("hfpagi") || vis("choice") || vis("hfcabwin") || vis("hfcerwin") || (vis("hflucu") && document.getElementById("hflucu").classList.contains("on")) || !!(RM.dio && RM.dio()) } catch (e) { return true } };
+ const busy = () => { try { return !S || S.speed === 0 || S.visiting || S.over || S.view === 4 ||   /* hf210: never on a public lot or a place outside (owner 19 Dec) */ (typeof mode !== "undefined" && mode === "buy") || vis("hfpagi") || vis("choice") || vis("hfcabwin") || vis("hfcerwin") || (vis("hflucu") && document.getElementById("hflucu").classList.contains("on")) || !!(RM.dio && RM.dio()) } catch (e) { return true } };
  const rm = n => "RM " + n.toFixed(2);
  /* the tune: a horn "pon-pon" and a little skipping melody */
  const tune = () => {
@@ -61742,5 +61743,32 @@ try {
   }
  } catch (e) { fail(e) }
 } catch (e) { try { console.warn("RKHF §1130", e) } catch (e2) { } }
+
+/* ---------- §1140. Penjual hanya di rumah (hf210, owner 19 Dec, with a picture of the rubbish lorry and its card over the Rumah
+   Ibadah Harmoni lot: "Tong sampah roti man ke postman dan lain2 hanya dekat rumah bukan lot public macam tempat ibadah ke zoo ke
+   lain2"). The road in front of the house (§1040–§1120: the Roti Man, the sellers, the postman and courier, the school bus, the
+   rubbish lorry and its bin, the paperboy, the van sayur, the traffic, the kenduri tent, the fire engine and ambulance, the
+   animals) belongs to the house only: on a public lot, the village map or any place outside (S.view 4) and while visiting,
+   nobody comes, the road layer is hidden, any card of theirs closes and whoever was at the gate rides on. They come again on
+   their usual days once you are home. RKHF.rumah210. ---------- */
+try {
+ const HF = window.RKHF, fail = e => { HF.err++; try { console.warn("RKHF §1140", e) } catch (e2) { } };
+ const RM = HF.roti201 || {}, V = HF.vend204 || {};
+ const H = HF.rumah210 = { off: 0, sent: 0, blocked: 0 };
+ const away = () => { try { return typeof S !== "undefined" && S && (S.view === 4 || !!S.visiting) } catch (e) { return false } };
+ H.away = away;
+ try { document.head.insertAdjacentHTML("beforeend", `<style id="hfrumah-css">#hfroad.hfaway,#hfvchip.hfaway{display:none!important}</style>`) } catch (e) { }
+ if (V.go) { const g0 = V.go; V.go = function (k, f) { if (away()) { H.blocked++; return false } return g0.apply(this, arguments) } }
+ setInterval(() => {
+  try {
+   const a = away(), box = document.getElementById("hfroad"), chip = document.getElementById("hfvchip");
+   if (box) box.classList.toggle("hfaway", a); if (chip) chip.classList.toggle("hfaway", a);
+   if (!a) return;
+   for (const id of ["hfvendw", "hfrotiw", "hfkendw"]) { const w = document.getElementById(id); if (w && !w.hidden) { w.hidden = true; H.off++ } }
+   if (V.el && !V.el.classList.contains("go") && V.leave) { V.leave(); H.sent++ }
+   if (RM.el && !RM.el.classList.contains("go") && RM.leave) { RM.leave(); H.sent++ }
+  } catch (e) { fail(e) }
+ }, 250);
+} catch (e) { try { console.warn("RKHF §1140", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
