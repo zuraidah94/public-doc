@@ -14028,7 +14028,9 @@ button.item[data-buy] canvas.hfth{position:absolute;right:6px;top:50%;transform:
     else g.drawImage(B, ax + x, ay + y, sw, sh, 0, 0, N * sw / side, N * sh / side);
     if (big || chip) sharpen(c, big ? .7 : .4, big ? 1.6 * N / 640 : 0)   /* (hf122) the reach follows the canvas size */
    }
-   const da = dkF ? ` data-k="${e._k || ""}" data-fill="${dkF.fill.toFixed(3)}" data-cx="${((cx - dkF.x) / side).toFixed(3)}"` : "";
+   let da = dkF ? ` data-k="${e._k || ""}" data-fill="${dkF.fill.toFixed(3)}" data-cx="${((cx - dkF.x) / side).toFixed(3)}"` : "";
+   /* hf211 (§1150): where the two eyes sit in this portrait (0–1 of its width), so the portrait can blink */
+   try { if (fp2 && fp2.el && fp2.er && fp2.el.length > 2 && fp2.er.length > 2) { const k1 = N / side, o1 = dkF ? (x - dkF.x) * k1 : 0, o2 = dkF ? (y - dkF.y) * k1 : 0; const bx = L => { const xs = L.map(q => q[0] * k1 + o1), ys = L.map(q => q[1] * k1 + o2), a = Math.min(...xs), b = Math.max(...xs), c2 = Math.min(...ys), d2 = Math.max(...ys); return [(a + b) / 2 / N, (c2 + d2) / 2 / N, (b - a) / N, (d2 - c2) / N].map(v => v.toFixed(4)).join(",") }; da += ` data-ey="${bx(fp2.el)};${bx(fp2.er)}"` } } catch (e3) { }
    const html = `<img class="pnth${big ? " big" : ""}${dk ? " dekat" : ""}${chip ? " chip" : ""}"${da} src="${c.toDataURL("image/webp", .92)}" alt="" draggable="false">`;
    PH.set(key, html); if (!hi) LASTP.set(wk, html); HF.pntHeadN++;
    if (PH.size > 220) PH.delete(PH.keys().next().value)
@@ -22945,6 +22947,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf211", "19 Dis 2026", ["😊 Potret hidup: potret keluarga dan jiran bernafas perlahan, bergoyang sedikit dan berkelip mata sekali-sekala", "🪶 Ringan, tanpa fail tambahan; telefon dengan tetapan kurangkan gerakan kekal diam"]],
    ["hf210", "19 Dis 2026", ["🏠 Penjual, posmen, kurier, bas sekolah, lori sampah dan tong sampah hanya muncul di jalan depan rumah, bukan di lot awam seperti rumah ibadah atau zoo", "✕ Kad mereka tertutup sendiri bila anda pergi ke lot lain"]],
    ["hf209", "19 Dis 2026", ["🥬 Van sayur Pak Cik Yusof datang tiga pagi seminggu: beli sayur, telur, cili, pisang atau borong seminggu", "🐄 Lembu, kambing, ibu ayam dan anak-anak, atau itik berbaris melintas jalan; kereta berhenti beri laluan", "👆 Ketik haiwan yang melintas untuk melihat telatahnya", "🪟 Satu popup sahaja: detik lucu, petua, drama dan kad pilihan tunggu sehingga permainan kecil atau kad yang dibuka ditutup dulu", "🎨 Van dan haiwan dilukis di Hugging Face dalam gaya yang sama"]],
    ["hf208", "19 Dis 2026", ["🎪 Kenduri seberang jalan: khemah, kereta tetamu dan kompang pada hari kenduri jiran; ketik khemah untuk pergi", "🚒 Jentera bomba dan 🚑 ambulans sekali-sekala lalu dengan siren, kenderaan lain beri laluan", "🚑 Ambulans bertolak dari pintu pagar bila ahli keluarga dibawa ke hospital", "🎨 Semua dilukis di Hugging Face dalam gaya sama seperti Roti Man"]],
@@ -61770,5 +61773,70 @@ try {
   } catch (e) { fail(e) }
  }, 250);
 } catch (e) { try { console.warn("RKHF §1140", e) } catch (e2) { } }
+
+/* ---------- §1150. Potret hidup (hf211, owner 19 Dec: "Buat versi ringan" — in place of live2d-forge, which needs a paid Google
+   Gemini key). The painted portraits (the family strip, the card at the top right, the phone and the drama cards) breathe
+   slowly, sway a little and blink now and then, each on its own rhythm; no AI and nothing to download. The blink is drawn on
+   the portrait itself: the two eyes (from the face points kept with each portrait, data-ey) are covered with the skin tone
+   from just below them, with a soft lash line along the lower lid; the closed picture is made once per portrait and shown for
+   about 0.13 s. Not on the creator's close-up, not with "reduce motion" set on the phone. RKHF.hidup211; off: localStorage
+   rkhf_hidup = "0". ---------- */
+try {
+ const HF = window.RKHF, fail = e => { HF.err++; try { console.warn("RKHF §1150", e) } catch (e2) { } };
+ const LV = HF.hidup211 = { on: true, blinks: 0, made: 0 };
+ try { LV.on = localStorage.getItem("rkhf_hidup") !== "0" } catch (e) { }
+ let calm = false; try { calm = matchMedia("(prefers-reduced-motion: reduce)").matches } catch (e) { }
+ if (LV.on && !calm) try { document.head.insertAdjacentHTML("beforeend", `<style id="hfhidup-css">
+img.pnth:not(.dekat){transform-origin:50% 100%;animation:hfnafas var(--nf,4.2s) ease-in-out var(--nd,0s) infinite;will-change:transform}
+@keyframes hfnafas{0%,100%{transform:scale(1) rotate(0deg)}30%{transform:scale(1.012,1.018) rotate(.5deg)}70%{transform:scale(1.006,1.009) rotate(-.45deg)}}
+</style>`) } catch (e) { }
+ const CL = new Map();   /* open src → closed src */
+ const closedOf = im => {
+  const k = im.src; if (CL.has(k)) return CL.get(k);
+  CL.set(k, null);
+  try {
+   const ey = (im.dataset.ey || "").split(";").map(t => t.split(",").map(Number)).filter(a => a.length === 4 && a.every(isFinite));
+   if (ey.length !== 2) return null;
+   const N = im.naturalWidth, H = im.naturalHeight; if (!N || !H) { CL.delete(k); return null }
+   const c = document.createElement("canvas"); c.width = N; c.height = H; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0);
+   for (const [cx0, cy0, w0, h0] of ey) {
+    /* the lid covers the eye and its upper lashes; the skin is the median just under the eye, a shade darker */
+    const cx = cx0 * N, cy = cy0 * N, w = Math.max(3, w0 * N * 1.3), h = Math.max(3, h0 * N * 2.2), yc = cy - h0 * N * .36;
+    const sy = Math.min(H - 2, Math.round(cy + h0 * N * 1.6)), sx = Math.max(0, Math.round(cx - w * .25)), sw = Math.max(2, Math.min(Math.round(w * .5), N - sx));
+    const d = g.getImageData(sx, sy, sw, 2).data, R = [], G2 = [], B = [];
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { R.push(d[i]); G2.push(d[i + 1]); B.push(d[i + 2]) }
+    if (!R.length) continue;
+    const md = a => a.sort((p, q) => p - q)[a.length >> 1], r = md(R) * .92 | 0, gg = md(G2) * .92 | 0, b = md(B) * .92 | 0;
+    const grd = g.createRadialGradient(cx, yc, 0, cx, yc, w / 2); grd.addColorStop(0, `rgb(${r},${gg},${b})`); grd.addColorStop(.8, `rgb(${r},${gg},${b})`); grd.addColorStop(1, `rgba(${r},${gg},${b},0)`);
+    g.save(); g.fillStyle = grd; g.beginPath(); g.ellipse(cx, yc, w / 2, h / 2, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "rgba(48,28,20,.95)"; g.lineWidth = Math.max(1.2, N * .024); g.lineCap = "round";
+    g.beginPath(); g.moveTo(cx - w * .42, cy - h0 * N * .1); g.quadraticCurveTo(cx, cy + h0 * N * 1.1, cx + w * .42, cy - h0 * N * .1); g.stroke();
+    g.restore();
+   }
+   const u = c.toDataURL("image/webp", .9); CL.set(k, u); LV.made++; if (CL.size > 160) CL.delete(CL.keys().next().value); return u
+  } catch (e) { fail(e); return null }
+ };
+ LV.closedOf = closedOf;
+ const blink = (im, twice) => {
+  try {
+   if (im._bl || !im.isConnected || !im.complete) return;
+   const u = closedOf(im); if (!u) return;
+   const open = im.src; im._bl = 1; im.src = u; LV.blinks++;
+   setTimeout(() => { try { if (im.src === u) im.src = open } catch (e) { } im._bl = 0; if (twice) setTimeout(() => blink(im, false), 180) }, 130);
+  } catch (e) { fail(e) }
+ };
+ LV.blink = blink;
+ if (LV.on && !calm) setInterval(() => {
+  try {
+   if (document.hidden) return;
+   const now = performance.now();
+   for (const im of document.querySelectorAll("img.pnth[data-ey]:not(.dekat)")) {
+    if (!im._nf) { im._nf = 1; im.style.setProperty("--nf", (3.6 + Math.random() * 1.6).toFixed(2) + "s"); im.style.setProperty("--nd", (-Math.random() * 4).toFixed(2) + "s") }
+    if (!im._nx) im._nx = now + 1500 + Math.random() * 4000;
+    if (now >= im._nx) { im._nx = now + 2800 + Math.random() * 4200; const r = im.getBoundingClientRect(); if (r.width > 18 && r.bottom > 0 && r.top < innerHeight) blink(im, Math.random() < .18) }
+   }
+  } catch (e) { fail(e) }
+ }, 200);
+} catch (e) { try { console.warn("RKHF §1150", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
