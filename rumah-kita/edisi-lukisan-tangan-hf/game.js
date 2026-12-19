@@ -22947,6 +22947,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf216", "19 Dis 2026", ["🆕 Bila versi baharu diterbitkan, bar kecil muncul di atas: ketik untuk terus muat versi terkini (tiada lagi versi lama tersimpan)"]],
    ["hf215", "19 Dis 2026", ["😊 Tab Keperluan kini ada tab kecil: Keadaan, Diari dan Alat", "🪑 Tab Bina kini ada tab kecil: Perabot, Binaan, Gaya dan Urus (Batal / Semula dan mod bina kekal di atas)"]],
    ["hf214", "19 Dis 2026", ["👨‍👩‍👧 Tab Keluarga kini ada tab kecil: Isi rumah, Jiran, Rumah lain dan Tetapan"]],
    ["hf213", "19 Dis 2026", ["🎯 Tab Matlamat kini ada tab kecil seperti Kerjaya: 📋 Hari ini, 🏘️ Jiran, 📖 Cerita, 🎯 Aspirasi dan 📚 Koleksi"]],
@@ -62203,5 +62204,34 @@ ${P} #setpop #ujibtn,${P} #setpop #senybtn,${P} #setpop #ujistat{display:none!im
   hook();
  }
 } catch (e) { try { console.warn("RKHF §1160", e) } catch (e2) { } }
+
+/* ---------- §1170 (hf216): versi baharu (owner 19 Dis: "Dekat bina dan keperluan masih tak berubah" — the phone still
+   ran an older copy: GitHub Pages lets a browser keep the page up to 10 minutes). Now the game asks the server, past
+   any cache, which version is live (the ?v= on game.js in index.html): on load, every 5 minutes and when the tab comes
+   back. When it is newer than the one running, a small bar says so; a tap opens the page at a fresh address
+   (…/?v=hf216) so the new copy loads at once. Nothing else is touched; save data stays. ---------- */
+try {
+ const cur = (() => { try { const s = document.querySelector('script[src*="game.js?v="]'); return (/[?&]v=([\w.-]+)/.exec(s && s.getAttribute("src")) || [])[1] || "" } catch (e) { return "" } })();
+ const num = v => +((/(\d+)/.exec(v || "") || [])[1] || 0);
+ let shown = false, last = 0;
+ const bar = v => {
+  if (shown || !document.body) return; shown = true;
+  const b = document.createElement("button"); b.type = "button"; b.id = "hfbaru216";
+  b.textContent = `🆕 Versi baharu ${v} sedia · Ketik untuk muat semula`;
+  b.style.cssText = "position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99999;max-width:calc(100vw - 24px);padding:10px 16px;border:2px solid #2f5f45;border-radius:14px;background:#eef7f0;color:#1f3f2e;font:700 14px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 8px 22px -8px rgba(0,0,0,.45);cursor:pointer";
+  b.addEventListener("click", () => { try { location.replace(location.pathname + "?v=" + encodeURIComponent(v) + location.hash) } catch (e) { location.reload() } });
+  document.body.appendChild(b);
+ };
+ const check = () => {
+  const now = Date.now(); if (shown || !cur || now - last < 60000 || !/^https?:$/.test(location.protocol)) return; last = now;
+  fetch(location.pathname + "?nc=" + now, { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
+   const v = (/game\.js\?v=([\w.-]+)/.exec(t) || [])[1];
+   if (v && v !== cur && num(v) > num(cur)) bar(v);
+  }).catch(() => { });
+ };
+ setTimeout(check, 8000);
+ setInterval(check, 300000);
+ document.addEventListener("visibilitychange", () => { if (!document.hidden) check() });
+} catch (e) { try { console.warn("RKHF §1170", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
