@@ -1,6 +1,6 @@
 # public-doc
 
-Versi semasa: hf205.
+Versi semasa: hf206.
 
 ## Play Rumah Kita
 
