@@ -22945,6 +22945,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf207", "19 Dis 2026", ["😂 Detik lucu kini keluar sekali sehari sahaja", "📺 Drama Kampung muncul sendiri sekali sehari; episod lain masih boleh dimainkan dari senarai drama", "✕ Semua popup ada butang pangkah yang besar dan senang ditekan untuk tutup"]],
    ["hf206", "19 Dis 2026", ["🚌 Bas sekolah berhenti di pintu pagar pagi dan petang, dan tunggu anak-anak yang masih bersiap", "🚛 Lori sampah datang Selasa dan Jumaat: keluarkan tong sampah, kalau terlepas sampah bertimbun", "📰 Budak surat khabar datang setiap pagi: baca berita kampung, cuaca dan notis dalam Harian Harmoni", "🚲 Anak-anak naik basikal di jalan raya bila keluar dan bila pulang", "🎨 Semua dilukis di Hugging Face dalam gaya sama seperti Roti Man"]],
    ["hf205", "18 Dis 2026", ["💬 Sembang di pagar: jiran yang lalu kadang-kadang berhenti di pagar dan bersembang dengan ahli keluarga yang lapang", "🌧️ Musim tengkujuh beberapa hari: hujan lebih kerap, lopak air di jalan, jiran berjalan berpayung dan penjual jarang lalu", "🌙 Malam kampung: lampu jalan menyala, bulan di langit, kelip-kelip di rumput tepi jalan dan lampu kereta serta motosikal", "🏍️ Waktu petang lebih ramai orang naik motor pulang kerja", "🛣️ Roti Man, Abang Ikan dan Pak Cik Aiskrim kini sentiasa lalu dan berhenti di jalan raya, tak lagi melintas atas rumah bila gambar dizum dekat"]],
    ["hf204", "18 Dis 2026", ["✉️ Posmen Pos Harmoni datang lewat pagi, Isnin hingga Sabtu, membawa sepucuk surat untuk keluarga", "📦 Rider kurier menghantar bungkusan Belanja Kita ke depan rumah, dan boleh diberi tip", "🐟 Abang Ikan lalu waktu pagi: beli ikan, udang dan sotong untuk dapur", "🍦 Pak Cik Aiskrim lalu waktu petang dengan locengnya: beli seorang atau belanja semua", "🐓 Bunyi kampung: ayam berkokok waktu subuh dan titis hujan atas bumbung zink, selain burung dan cengkerik", "🎨 Semua dilukis di Hugging Face dalam gaya sama seperti Roti Man"]],
@@ -60139,7 +60140,7 @@ try {
    const res = i == null ? (home().forEach(x => N(x, "fun", 3)), "Semua tersenyum dan teruskan hari.") : (c.a[i] ? c.a[i][1]() : "");
    try { diary(`${c.e} ${c.t}${res ? " " + res : ""}`) } catch (e) { }
    if (el) { el.querySelector(".ac").innerHTML = ""; const r = el.querySelector(".rs"); r.textContent = res; r.hidden = !res; const b = el.querySelector(".bar"); if (b) b.hidden = true }
-   T = setTimeout(close, i == null ? 600 : 3800);
+   if (i == null) close(); else T = setTimeout(close, 3800);
    try { renderAll() } catch (e) { }
   } catch (e) { fail(e); close() }
  };
@@ -60148,7 +60149,7 @@ try {
    const m = M.find(x => x[0] === id); if (!m) return false;
    let c = null; try { c = m[2]() } catch (e) { c = null } if (!c || /undefined/.test(c.t)) return false;
    if (!el) { el = document.createElement("div"); el.id = "hflucu"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); el.hidden = true; document.body.appendChild(el);
-    el.addEventListener("click", ev => { const t = ev.target; if (!t || !t.closest) return; const b = t.closest("[data-lu]"); if (b) { ev.stopPropagation(); answer(+b.dataset.lu) } else if (t.closest("[data-lux]")) { ev.stopPropagation(); answer(null) } }) }
+    el.addEventListener("click", ev => { const t = ev.target; if (!t || !t.closest) return; const b = t.closest("[data-lu]"); if (b) { ev.stopPropagation(); answer(+b.dataset.lu) } else if (t.closest("[data-lux]")) { ev.stopPropagation(); if (cur) answer(null); else { clearTimeout(T); close() } } }) }   /* hf207: the ✕ always closes at once, also while the result line shows */
    cur = c; LU.n++; LU.shown.push(id); if (LU.shown.length > 20) LU.shown.shift();
    el.innerHTML = `<div class="hd"><i>${c.e}</i><b>😂 Detik lucu</b><button type="button" data-lux="1" aria-label="Tutup">✕</button></div>${LU.pic ? `<img class="pic" src="img/lucu/${id}.webp?v=hf196" alt="" onerror="this.remove()">` : ""}<div>${esc(c.t)}</div><div class="ac">${c.a.map((a, i) => `<button type="button" data-lu="${i}">${esc(a[0])}</button>`).join("")}</div><p class="rs" hidden></p><div class="bar"><u></u></div>`;
    el.hidden = false; void el.offsetWidth; el.classList.add("on");
@@ -60162,11 +60163,11 @@ try {
   try {
    if (!LU.on || cur || busy()) return;
    const d = dayIdx(); if (LU.day !== d) { LU.day = d; LU.dayN = 0 }
-   if (LU.dayN >= 4 || S.t - LU.last < 180) return;
+   if (LU.dayN >= 1 || S.hfLucuD === d || S.t - LU.last < 180) return;   /* hf207 (owner 19 Dec: "detik lucu boleh sekali sehari"): once a day, kept in the save */
    if (Math.random() > .3) return;
    const C = M.filter(m => { try { return m[1](h) && !LU.shown.slice(-6).includes(m[0]) } catch (e) { return false } });
    if (!C.length) return;
-   if (show(rp(C)[0])) { LU.dayN++; LU.last = S.t }
+   if (show(rp(C)[0])) { LU.dayN++; LU.last = S.t; S.hfLucuD = d }
   } catch (e) { fail(e) }
  };
  HOURX.push(h => roll(h));
@@ -61439,5 +61440,57 @@ try {
   try { GUIDE.push(["jalan206", "🚌", "Bas sekolah, lori sampah, surat khabar dan basikal", "rumah", ["Hari persekolahan, bas sekolah berhenti di pintu pagar kira-kira 7.15 pagi dan tunggu anak-anak yang masih bersiap, kemudian hantar balik kira-kira 2.50 petang.", "Lori sampah datang Selasa dan Jumaat pagi. Ketik dan keluarkan tong sampah supaya rumah lebih kemas. Kalau terlepas, sampah bertimbun.", "Budak surat khabar datang setiap pagi 6.30 hingga 7. Ketik untuk baca Harian Harmoni: berita kampung, cuaca dan notis.", "Bila anak-anak keluar ke mana-mana, mereka naik basikal di jalan raya dan kayuh balik ke pintu pagar bila pulang."]]) } catch (e) { }
  }
 } catch (e) { try { console.warn("RKHF §1090", e) } catch (e2) { } }
+
+/* ---------- §1100. Tutup senang (hf207, owner 19 Dec: "Boleh tak detik lucu boleh sekali sehari dan button pangkah senang tutup.
+   Drama dan popup lain pon semua sama sebb serabut gila"). Detik lucu now shows once a day (§990, kept in the save), and the
+   Drama Kampung episode that pops up by itself at 10:00 and 20:00 now pops up once a day (the rest stay in the drama list, where
+   they can still be played any time). Every popup gets a big, easy ✕: the small ✕ buttons already in popups grow to a 44 px
+   round button, and a popup that has only a "Tutup / Nanti / OK"-type button and no ✕ gets a ✕ in its top right corner that
+   presses that button. Choices that must be answered (#choice, a work event) get no ✕. RKHF.tutup207; off: localStorage
+   rkhf_tutup = "0". ---------- */
+try {
+ const HF = window.RKHF, fail = e => { HF.err++; try { console.warn("RKHF §1100", e) } catch (e2) { } };
+ const TT = HF.tutup207 = { on: true, grown: 0, added: 0, dramaSkip: 0 };
+ try { TT.on = localStorage.getItem("rkhf_tutup") !== "0" } catch (e) { }
+ /* Drama Kampung pops up by itself once a day */
+ try { if (typeof dramaHour === "function") { const dh0 = dramaHour; dramaHour = function (h) { try { if (TT.on && S.hfDramaD === dayIdx()) { TT.dramaSkip++; return } } catch (e) { } const was = typeof dramaCur !== "undefined" ? dramaCur : null; const r = dh0.apply(this, arguments); try { if (typeof dramaCur !== "undefined" && dramaCur && dramaCur !== was) S.hfDramaD = dayIdx() } catch (e) { } return r } } } catch (e) { fail(e) }
+ try { document.head.insertAdjacentHTML("beforeend", `<style id="hftutup-css">
+.hfx207{min-width:44px!important;min-height:44px!important;width:44px!important;height:44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;font:700 20px/1 system-ui!important;border-radius:50%!important;background:#f6ecdc!important;border:1.5px solid #6b5640!important;color:#3b2a20!important;cursor:pointer!important;padding:0!important;flex:0 0 44px!important;box-shadow:1px 2px 0 rgba(59,42,32,.18)!important;opacity:1!important;visibility:visible!important}
+.hfx207:active{transform:scale(.94)}
+.hfx207i{position:absolute!important;top:8px!important;right:8px!important;z-index:5!important}
+</style>`) } catch (e) { }
+ const X = /^[✕✖×xX❌]$/;
+ const CLOSE = /^(tutup|close|decide later|nanti|kemudian)$/i;
+ const DISMISS = /^(✓\s*)?(tutup|nanti|ok|okey|baik|teruskan|abaikan|kemudian|faham|selesai|terima kasih|tak apa|lain kali)\b/i;
+ const NOX = new Set(["choice", "hfpagi"]);
+ const host = b => b.closest("[role=dialog], [aria-modal], .sheet, #hflucu, #hfvendw, #hfrotiw, #hfpetua, .modal");
+ const shown = e => { if (!e || e.hidden) return false; const cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < .05) return false; const r = e.getBoundingClientRect(); return r.width > 120 && r.height > 60 };
+ const scan = () => {
+  try {
+   if (!TT.on) return;
+   const hosts = new Set();
+   for (const b of document.querySelectorAll("button")) {
+    if (b.classList.contains("hfx207")) { const h = host(b); if (h) hosts.add(h); continue }
+    const t = (b.textContent || "").trim(), al = (b.getAttribute("aria-label") || "").trim();
+    if (!(X.test(t) || (t.length <= 2 && CLOSE.test(al)))) continue;
+    const h = host(b); if (!h || !shown(h)) continue;
+    const hr = h.getBoundingClientRect(), br = b.getBoundingClientRect(); if (br.width === 0 || br.top - hr.top > 110) continue;   /* the corner ✕ of the popup, not a ✕ inside a list */
+    b.classList.add("hfx207"); TT.grown++; hosts.add(h);
+   }
+   for (const h of document.querySelectorAll("[role=dialog], [aria-modal], #hflucu.on, #hfvendw, #hfrotiw, .sheet")) {
+    if (hosts.has(h) || NOX.has(h.id) || !shown(h) || h.querySelector(":scope .hfx207")) continue;
+    if (h.closest("#choice")) continue;
+    let dis = null; for (const b of h.querySelectorAll("button")) { if (b.disabled || !b.offsetParent) continue; const t = (b.textContent || "").trim(); if (t.length < 40 && DISMISS.test(t)) { dis = b; break } }
+    if (!dis) continue;
+    if (getComputedStyle(h).position === "static") h.style.position = "relative";
+    const x = document.createElement("button"); x.type = "button"; x.className = "hfx207 hfx207i"; x.setAttribute("aria-label", "Tutup"); x.textContent = "✕";
+    x.onclick = ev => { ev.stopPropagation(); try { dis.click() } catch (e) { fail(e) } };
+    h.appendChild(x); TT.added++;
+   }
+  } catch (e) { fail(e) }
+ };
+ setInterval(scan, 500);
+ TT.scan = scan;
+} catch (e) { try { console.warn("RKHF §1100", e) } catch (e2) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
