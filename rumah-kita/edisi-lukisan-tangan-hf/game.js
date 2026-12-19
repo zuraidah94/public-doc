@@ -22947,6 +22947,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf219", "19 Dis 2026", ["🗺️ Peta kurang lag: rumah di belakang peta tak dilukis setiap saat lagi", "⏳ Tekan Main rumah ini atau Ziarah: bar memuatkan terus muncul"]],
    ["hf218", "19 Dis 2026", ["🛏️ Rumah sendiri pun dibersihkan: perabot berganda (katil, almari, TV, kerusi, rak buku) dibuang sekali, pada Hari 1 dan selepas pindah rumah — barang yang anda beli satu-satu tak disentuh"]],
    ["hf217", "19 Dis 2026", ["🛏️ Rumah lain tak lagi penuh perabot berganda (katil, almari, sofa, meja makan, TV…): lebihan dibuang automatik di semua rumah lain"]],
    ["hf216", "19 Dis 2026", ["🆕 Bila versi baharu diterbitkan, bar kecil muncul di atas: ketik untuk terus muat versi terkini (tiada lagi versi lama tersimpan)"]],
@@ -62313,4 +62314,75 @@ try {
   }
  })();
 } catch (e) { try { console.warn("RKHF §1180", e) } catch (e2) { } }
+/* ---------- §1190 (hf219): Peta kurang lag + bar memuatkan (owner 19 Dis: "Ok bagi kurang lag bila tekan lot di peta atau bila tekan lot
+   buat loading bar"). A CDP profile (390 px, touch, CPU 4x, Peta open, tap a house, then Ziarah) showed the house scene under the Peta being
+   drawn every frame (draw + drawPeopleOverlay, ~1.4 s of 3 s) though the Peta sheet covers it. A. While the Peta covers the scene it is drawn
+   about once a second (RKHF.noMapDraw219 = true: as before). B. "Main rumah ini" / "Ziarah" (and other buttons on the Peta that load another
+   house) show a loading bar at once; the work runs two frames later, so the bar is painted before the phone is busy. RKHF.noLoad219 = true: off. */
+try {
+ (function () {
+  const R = (typeof RKHF === "object" && RKHF) || (window.RKHF = window.RKHF || {});
+  /* A */
+  let cov = false, covT = 0;
+  const covered = () => {
+   const now = performance.now(); if (now - covT < 500) return cov; covT = now;
+   const k = document.getElementById("kmap"); if (!k || k.hidden) return (cov = false);
+   const c = document.getElementById("cv");
+   if (!c) return (cov = false);
+   const a = k.getBoundingClientRect(), b = c.getBoundingClientRect();
+   const vw = innerWidth, vh = innerHeight;
+   const bx0 = Math.max(0, b.left), by0 = Math.max(0, b.top), bx1 = Math.min(vw, b.right), by1 = Math.min(vh, b.bottom);
+   if (bx1 <= bx0 || by1 <= by0) return (cov = true);   /* the scene is off screen */
+   const ix = Math.max(0, Math.min(a.right, bx1) - Math.max(a.left, bx0)), iy = Math.max(0, Math.min(a.bottom, by1) - Math.max(a.top, by0));
+   return (cov = ix * iy >= .85 * (bx1 - bx0) * (by1 - by0));   /* the sheet covers (nearly) all the scene that is on screen */
+  };
+  R.mapCovers219 = () => covered();
+  let lastD = 0, lastO = 0;
+  if (typeof draw === "function") {
+   const d0 = draw;
+   draw = function () {
+    if (!R.noMapDraw219 && covered()) { const t = performance.now(); if (t - lastD < 1000) return; lastD = t }
+    return d0.apply(this, arguments);
+   };
+  }
+  if (typeof drawPeopleOverlay === "function") {
+   const o0 = drawPeopleOverlay;
+   drawPeopleOverlay = function () {
+    if (!R.noMapDraw219 && covered()) { const t = performance.now(); if (t - lastO < 1000) return; lastO = t }
+    return o0.apply(this, arguments);
+   };
+  }
+  /* B */
+  document.head.insertAdjacentHTML("beforeend", `<style id="hf219">
+#hfload219{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(40,28,14,.28);pointer-events:all}
+#hfload219 .bx{min-width:220px;max-width:80vw;padding:14px 18px;border-radius:16px;background:#fbf4e6;box-shadow:0 8px 28px rgba(0,0,0,.25);font:600 15px/1.3 system-ui,sans-serif;color:#4a3420;text-align:center}
+#hfload219 .tr{margin-top:10px;height:8px;border-radius:6px;background:#e8dcc4;overflow:hidden}
+#hfload219 .tr i{display:block;height:100%;width:40%;border-radius:6px;background:#2f6b4a;animation:hf219 1s ease-in-out infinite;will-change:transform}
+@keyframes hf219{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+</style>`);
+  let box = null, hideT = 0;
+  const show = txt => {
+   if (!box) { box = document.createElement("div"); box.id = "hfload219"; box.setAttribute("role", "status"); box.innerHTML = '<div class="bx"><div class="tx"></div><div class="tr"><i></i></div></div>' }
+   box.querySelector(".tx").textContent = txt; if (!box.isConnected) document.body.appendChild(box);
+   clearTimeout(hideT); hideT = setTimeout(hide, 10000);
+  };
+  const hide = () => { clearTimeout(hideT); if (box && box.isConnected) box.remove() };
+  R.load219 = { show, hide };
+  const SEL = "#kmap [data-play], #kmap [data-visit], #kmap [data-wmplay], #kmap [data-wmvisit]";
+  let pass = false;
+  document.addEventListener("click", e => {
+   if (pass || R.noLoad219 || !e.isTrusted) return;
+   const b = e.target && e.target.closest && e.target.closest(SEL); if (!b || b.disabled) return;
+   e.stopImmediatePropagation(); e.preventDefault();
+   const txt = b.matches("[data-visit],[data-wmvisit]") ? "🚶 Sedang ke rumah jiran…" : b.matches("[data-play],[data-wmplay]") ? "🏠 Memuatkan rumah…" : "⏳ Memuatkan…";
+   show(txt);
+   requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
+    pass = true;
+    try { b.isConnected ? b.click() : 0 } catch (er) { try { console.warn("RKHF §1190", er) } catch (e2) { } }
+    finally { pass = false }
+    requestAnimationFrame(() => requestAnimationFrame(hide));
+   }, 0)));
+  }, true);
+ })();
+} catch (e) { try { console.warn("RKHF §1190", e) } catch (e2) { } }
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
