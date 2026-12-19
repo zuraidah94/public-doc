@@ -22947,6 +22947,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf218", "19 Dis 2026", ["🛏️ Rumah sendiri pun dibersihkan: perabot berganda (katil, almari, TV, kerusi, rak buku) dibuang sekali, pada Hari 1 dan selepas pindah rumah — barang yang anda beli satu-satu tak disentuh"]],
    ["hf217", "19 Dis 2026", ["🛏️ Rumah lain tak lagi penuh perabot berganda (katil, almari, sofa, meja makan, TV…): lebihan dibuang automatik di semua rumah lain"]],
    ["hf216", "19 Dis 2026", ["🆕 Bila versi baharu diterbitkan, bar kecil muncul di atas: ketik untuk terus muat versi terkini (tiada lagi versi lama tersimpan)"]],
    ["hf215", "19 Dis 2026", ["😊 Tab Keperluan kini ada tab kecil: Keadaan, Diari dan Alat", "🪑 Tab Bina kini ada tab kecil: Perabot, Binaan, Gaya dan Urus (Batal / Semula dan mod bina kekal di atas)"]],
@@ -62253,24 +62254,35 @@ try {
   ];
   const FLOOR = [ /* per floor */
    [["sofa", "luxsofa"], 2], [["tv", "tvwall"], 1], [["mejakopi"], 1], [["dining", "dining8"], 1],
-   [["bookshelf"], 2], [["stove"], 1], [["fridge", "luxfridge"], 1], [["island"], 1], [["kerusirotan"], 4],
+   [["bookshelf", "rehal"], 2], [["stove"], 1], [["fridge", "luxfridge"], 1], [["island"], 1], [["kerusirotan"], 4],
    [["bncermin"], 1], [["bnpelita"], 2], [["bnkecapi"], 1], [["periuknasi"], 1], [["rakpinggan"], 1]
   ];
-  function trim(objs, n) {
+  function trim(objs, n, isMain) {
    if (!Array.isArray(objs) || !objs.length) return [];
    const drop = new Set();
    const cut = (list, cap) => { let keep = 0; for (const o of list) { if (keep < cap) keep++; else drop.add(o) } };
-   for (const [ts, capf] of HOUSE) cut(objs.filter(o => o && ts.includes(o.type)), capf(n));
+   for (const [ts, capf] of HOUSE) cut(objs.filter(o => o && ts.includes(o.type)), isMain && ts[0] === "bed" ? Math.max(2, n) : capf(n));
    const floors = [...new Set(objs.map(o => o && o.f))];
    for (const f of floors) for (const [ts, cap] of FLOOR) cut(objs.filter(o => o && o.f === f && ts.includes(o.type)), cap);
    return [...drop];
   }
+  /* hf218 (owner 19 Dis: "Masih ada perabot duplicate dekat rumah Insyirah" — her OWN house, Hari 1, which hf217 skipped):
+     the player's main house is trimmed too, but only when the furnishing is clearly automatic: once per save (old saves that
+     already have the doubles), throughout Hari 1 of a new game, and when 6+ objects appear at once (moving house) — never
+     after the player buys one thing. Main keeps a spare bed (max(2, n)). */
+  function mainDue() {
+   if (S.home !== "main") return false;
+   const n = (S.objs || []).length, jump = R._m218 != null && n - R._m218 >= 6; R._m218 = n;
+   return S.dd218m !== 1 || Math.floor((S.t || 0) / 1440) < 1 || jump;
+  }
   function cleanCur() {
-   if (R.dedup217 === false || !S || S.home === "main" || !Array.isArray(S.objs)) return 0;
-   const d = trim(S.objs, (S.sims || []).length); if (!d.length) return 0;
+   if (R.dedup217 === false || !S || !Array.isArray(S.objs)) return 0;
+   if (S.home === "main") { if (!mainDue()) return 0; S.dd218m = 1 }
+   const d = trim(S.objs, (S.sims || []).length, S.home === "main"); if (!d.length) { R._m218 = S.objs.length; return 0 }
    const ids = new Set(d.map(o => o.id));
    S.objs = S.objs.filter(o => !ids.has(o.id));
    for (const s2 of S.sims || []) { try { s2.queue = (s2.queue || []).filter(q => !ids.has(q.obj)); if (s2.cur && ids.has(s2.cur.obj)) cancelCur(s2) } catch (e) { } }
+   R._m218 = S.objs.length;
    try { renderAll() } catch (e) { }
    return d.length;
   }
@@ -62297,7 +62309,7 @@ try {
   }
   if (typeof start === "function") {
    const st0 = start;
-   start = function () { const r = st0.apply(this, arguments); setTimeout(() => { try { cleanAll() } catch (e) { } }, 6000); setInterval(() => { try { cleanAll() } catch (e) { } }, 20000); return r };   /* LM re-lays other homes in the background */
+   start = function () { const r = st0.apply(this, arguments); setTimeout(() => { try { cleanAll() } catch (e) { } }, 6000); setInterval(() => { try { cleanAll() } catch (e) { } }, 20000); setInterval(() => { try { if (S && S.home === "main") cleanCur() } catch (e) { } }, 5000); return r };   /* LM re-lays other homes in the background */
   }
  })();
 } catch (e) { try { console.warn("RKHF §1180", e) } catch (e2) { } }
