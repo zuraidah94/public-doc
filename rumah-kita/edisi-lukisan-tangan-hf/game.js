@@ -22947,6 +22947,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf214", "19 Dis 2026", ["👨‍👩‍👧 Tab Keluarga kini ada tab kecil: Isi rumah, Jiran, Rumah lain dan Tetapan"]],
    ["hf213", "19 Dis 2026", ["🎯 Tab Matlamat kini ada tab kecil seperti Kerjaya: 📋 Hari ini, 🏘️ Jiran, 📖 Cerita, 🎯 Aspirasi dan 📚 Koleksi"]],
    ["hf212", "19 Dis 2026", ["⚙️ Bar kawalan lebih kemas: di komputer, semua suis bunyi, grafik dan mod kini dalam satu senarai Tetapan ⚙️", "🧭 Bar menu satu baris: tingkat, Kampung, Salasilah dan Khabar dalam satu bar", "💼 Tab Kerjaya kini ada 4 bahagian: Kerja, Kerja sendiri (termasuk Buka Kedai), Belajar dan Kemahiran; bisnes yang belum dimulakan dilipat", "💪 Kemahiran dikaitkan dengan kerja dan kerja sendiri: setiap kerja dan bisnes tunjuk kemahiran berkaitan (ketik untuk lihat), setiap kemahiran tunjuk di mana ia digunakan", "🧹 Keperluan: butang jarang guna dalam ⋯ Lagi; kad jiran di Keluarga tidak melimpah lagi"]],
    ["hf211", "19 Dis 2026", ["😊 Potret hidup: potret keluarga dan jiran bernafas perlahan, bergoyang sedikit dan berkelip mata sekali-sekala", "🪶 Ringan, tanpa fail tambahan; telefon dengan tetapan kurangkan gerakan kekal diam"]],
@@ -61900,13 +61901,15 @@ ${P} #setpop #ujibtn,${P} #setpop #senybtn,${P} #setpop #ujistat{display:none!im
 .hf212-more{display:block;width:100%;margin-top:6px;padding:9px 12px;border:1px dashed var(--line);border-radius:12px;background:rgba(255,255,255,.4);font:inherit;font-weight:800;font-size:13px;color:var(--ink);cursor:pointer;text-align:center}
 .hf212-more:hover{background:rgba(255,255,255,.7)}
 /* Kerjaya sub-tabs */
-#p-goals.hf212s:not([hidden]){display:flex;flex-direction:column;gap:10px}
+#p-goals.hf212s:not([hidden]),#p-family.hf212s:not([hidden]){display:flex;flex-direction:column;gap:10px}
 #p-goals.hf212s>*{margin-top:0!important;margin-bottom:0!important}
-#p-goals>.hf212-sub,#p-career>.hf212-sub{order:-9;position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:3px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--panel);background-image:var(--lt-paper);box-shadow:0 3px 8px -6px rgba(60,35,15,.5)}
-#p-goals>.hf212-sub button,#p-career>.hf212-sub button{border:0;border-radius:9px;padding:8px 2px;font:inherit;font-weight:800;font-size:12px;line-height:1.15;color:var(--ink);background:none;cursor:pointer;touch-action:manipulation}
-#p-goals>.hf212-sub button[aria-selected="true"],#p-career>.hf212-sub button[aria-selected="true"]{background:var(--lth-wood,#6e4627);color:#f8edd2}
+#p-family.hf212s>.card,#p-family.hf212s>.field{margin-top:0!important;margin-bottom:0!important}
+#p-family>.hf212-sub,#p-goals>.hf212-sub,#p-career>.hf212-sub{order:-9;position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:3px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--panel);background-image:var(--lt-paper);box-shadow:0 3px 8px -6px rgba(60,35,15,.5)}
+#p-family>.hf212-sub button,#p-goals>.hf212-sub button,#p-career>.hf212-sub button{border:0;border-radius:9px;padding:8px 2px;font:inherit;font-weight:800;font-size:12px;line-height:1.15;color:var(--ink);background:none;cursor:pointer;touch-action:manipulation}
+#p-family>.hf212-sub button[aria-selected="true"],#p-goals>.hf212-sub button[aria-selected="true"],#p-career>.hf212-sub button[aria-selected="true"]{background:var(--lth-wood,#6e4627);color:#f8edd2}
 #p-career[data-sub=kerja]>[data-g]:not([data-g=kerja]),#p-career[data-sub=sendiri]>[data-g]:not([data-g=sendiri]),#p-career[data-sub=belajar]>[data-g]:not([data-g=belajar]),#p-career[data-sub=skill]>[data-g]:not([data-g=skill]){display:none!important}
 #p-career.hf212s>.hfsk-go{display:none!important}
+#p-family[data-sub=rumah]>[data-g]:not([data-g=rumah]),#p-family[data-sub=jiran]>[data-g]:not([data-g=jiran]),#p-family[data-sub=lain]>[data-g]:not([data-g=lain]),#p-family[data-sub=tetapan]>[data-g]:not([data-g=tetapan]){display:none!important}
 #p-goals[data-sub=hari] [data-g]:not([data-g=hari]),#p-goals[data-sub=jiran] [data-g]:not([data-g=jiran]),#p-goals[data-sub=cerita] [data-g]:not([data-g=cerita]),#p-goals[data-sub=aspirasi] [data-g]:not([data-g=aspirasi]),#p-goals[data-sub=koleksi] [data-g]:not([data-g=koleksi]){display:none!important}
 #p-goals>.hf212-sub{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
 #p-goals>.hf212-sub button{font-size:11.5px;padding:8px 1px}
@@ -62054,6 +62057,39 @@ ${P} #setpop #ujibtn,${P} #setpop #senybtn,${P} #setpop #ujistat{display:none!im
    if (pg.firstElementChild !== bar) pg.insertBefore(bar, pg.firstElementChild);
    if (pg.dataset.sub !== gsub) gSet(gsub, pg); else for (const b of bar.querySelectorAll("button")) { const v = String(b.dataset.sub === gsub); if (b.getAttribute("aria-selected") !== v) b.setAttribute("aria-selected", v) }
   };
+  /* --- Keluarga sub-tabs (owner 19 Dis: "Keluarga pon sama"): 👨‍👩‍👧 Isi rumah (hubungan, ahli, cipta Teman) ·
+     🏘️ Jiran (jiran, carian) · 🏡 Rumah lain (pindah, keluarga di rumah lain, latar belakang, Istana) · ⚙️ Tetapan --- */
+  const FSUBS = [["rumah", "👨‍👩‍👧 Isi rumah"], ["jiran", "🏘️ Jiran"], ["lain", "🏡 Rumah lain"], ["tetapan", "⚙️ Tetapan"]];
+  let fsub = null;
+  const fTop = c => {
+   if (c.classList.contains("hf212-sub")) return null;
+   if (c.id === "pindahcard") return "lain";
+   if (c.classList.contains("relq") || c.classList.contains("relgrid") || c.classList.contains("relnone")) return "jiran";
+   const t = c.textContent.trim().slice(0, 60);
+   if (/^⚙️?\s*Tetapan Teman/.test(t)) return "tetapan";
+   if (/^Jiran di/i.test(t)) return "jiran";
+   if (/^(Keluarga di rumah lain|🏡 Latar belakang|👑 Istana)/.test(t)) return "lain";
+   return "rumah";
+  };
+  const fSet = (k, pf) => { fsub = k; pf = pf || document.getElementById("p-family"); if (pf) { pf.dataset.sub = k; for (const b of pf.querySelectorAll(":scope>.hf212-sub button")) b.setAttribute("aria-selected", String(b.dataset.sub === k)) } };
+  const subFamily = pf => {
+   const have = new Set();
+   for (const c of [...pf.children]) { const g = fTop(c); if (!g) continue; if (c.dataset.g !== g) c.dataset.g = g; have.add(g) }
+   const shown = FSUBS.filter(([k]) => have.has(k));
+   let bar = pf.querySelector(":scope>.hf212-sub");
+   if (shown.length < 2) { if (bar) bar.remove(); pf.classList.remove("hf212s"); delete pf.dataset.sub; return }
+   pf.classList.add("hf212s");
+   if (!fsub || !have.has(fsub)) fsub = shown[0][0];
+   const sig = shown.map(s => s[0]).join();
+   if (!bar || bar.dataset.sig !== sig) {
+    if (bar) bar.remove();
+    bar = document.createElement("div"); bar.className = "hf212-sub"; bar.setAttribute("role", "tablist"); bar.dataset.sig = sig;
+    bar.innerHTML = shown.map(([k, n]) => `<button type="button" role="tab" data-sub="${k}">${n}</button>`).join("");
+    bar.addEventListener("click", e => { const b = e.target.closest("button[data-sub]"); if (b) { fSet(b.dataset.sub); bar.scrollIntoView({ block: "nearest" }); if (b.dataset.sub === "tetapan") { const c = pf.querySelector(":scope>[data-g=tetapan].clp"), bd = c && c.querySelector(".clpb"), h = c && c.querySelector(".clph"); if (bd && h && getComputedStyle(bd).display === "none") h.click() } } });
+   }
+   if (pf.firstElementChild !== bar) pf.insertBefore(bar, pf.firstElementChild);
+   if (pf.dataset.sub !== fsub) fSet(fsub, pf); else for (const b of bar.querySelectorAll("button")) { const v = String(b.dataset.sub === fsub); if (b.getAttribute("aria-selected") !== v) b.setAttribute("aria-selected", v) }
+  };
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#p-career .hf212-sk[data-gosk]"); if (b) { e.stopPropagation(); goSkill(b.dataset.gosk) } }, true);
 
   const tidy = () => {
@@ -62089,6 +62125,7 @@ ${P} #setpop #ujibtn,${P} #setpop #senybtn,${P} #setpop #ujistat{display:none!im
        dengan kerja dan kerja sendiri") */
     if (pc) try { subCareer(pc) } catch (e) { try { console.warn("RKHF §1160 sub", e) } catch (e2) { } }
     { const pg = document.getElementById("p-goals"); if (pg) try { subGoals(pg) } catch (e) { try { console.warn("RKHF §1160 goals", e) } catch (e2) { } } }
+    { const pf = document.getElementById("p-family"); if (pf) try { subFamily(pf) } catch (e) { try { console.warn("RKHF §1160 family", e) } catch (e2) { } } }
     /* Keperluan */
     const na = document.querySelector("#p-needs .row .acts");
     if (na) {
