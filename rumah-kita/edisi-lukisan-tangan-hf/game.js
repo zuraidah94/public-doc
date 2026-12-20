@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf223", "20 Dis 2026", ["👘 Nadia kini memakai kebaya lukisan tangan sendiri: Kebaya biru laut, Kebaya renda merah jambu bereben dan Kebaya kuning emas berselendang (Koleksi Raya & Tradisional) — setiap pose dilukis, dari depan, sisi dan belakang, berjalan, bercakap dan duduk"]],
    ["hf222", "20 Dis 2026", ["🗺️ Tekan lot di peta: tiada lagi tersekat beberapa saat selepas butiran keluar — peta tidak dilukis semula ketika terbuka, dan gambar kecil orang yang bukan di skrin menunggu peta ditutup", "🖼️ Gambar kecil keluarga dan jiran disimpan dalam telefon: kali kedua buka permainan, terus keluar tanpa perlu dipotong semula", "🗺️ Kad pagi, drama, petua, elektrik terputus, catuan air dan lain-lain tidak lagi keluar di atas peta — ia tunggu peta ditutup"]],
    ["hf221", "19 Dis 2026", ["⚡ Elektrik terputus pada malam ribut: rumah gelap, cahaya lilin dan pelita, main bayang tangan; lori Tenaga Harmoni datang membaiki", "🍲 Jiran hantar lauk dalam mangkuk tingkat; pulangkan berisi masakan anda dalam 2 hari", "🚰 Catuan air: lori tangki air berhenti di depan rumah, isi baldi untuk mandi dan memasak", "🌙 Lepak malam di tangga: teh, jagung rebus dan cerita zaman dulu"]],
    ["hf220", "19 Dis 2026", ["🗺️ Tekan lot di peta: butiran keluar lebih cepat — kerja di belakang peta (lukis rumah, susun semula rumah lain, lalu lintas, panel) berehat semasa peta terbuka"]],
@@ -62626,7 +62627,7 @@ try {
    decoration as before. A tudung she wears is laid on as for her other sheets. Bendera RKHF.kol222 = { on }; on = false: as before. ---------- */
 try {
  const HF = window.RKHF || (window.RKHF = { err: 0 });
- const K2LIVE = false;   /* the paintings are still being made (Hugging Face's daily quota): off until all frames are in; localStorage rkhf_kol222 = "1" turns it on to try */
+ const K2LIVE = true;   /* hf223: all 3 x 44 frames are in (laut, pink: Canva; kuning: Canva for directions 0-1, ChatGPT for 2-3); localStorage rkhf_kol222 = "0" turns it off */
  const K2 = HF.kol222 = { on: (() => { try { const v = localStorage.getItem("rkhf_kol222"); return K2LIVE ? v !== "0" : v === "1" } catch (e) { return false } })(), list: null, n: 0 };
  const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §1170", e) } catch (x) { } };
  K2.map = { t_laut: "laut", t_pink222: "pink", t_kuning222: "kuning" };
