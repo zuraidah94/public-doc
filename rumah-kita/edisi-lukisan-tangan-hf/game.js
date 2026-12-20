@@ -11770,7 +11770,8 @@ HF.PNT = PNT;   /* (hf160) the painted index, for the studio clients */
   return { e: b, k: [baju ? "baju" : !hjOn(ap.hijab) && b.hair0 && b.hair0 !== ap.hair ? "rambut" : "", tud ? "tud" : ""].filter(Boolean).join(" ") }
  };
  /* §830 (hf235): a man in a Koleksi baju Melayu is drawn on the painted baju Melayu sheet (hafiz-trad: long sleeves, cekak musang, matching trousers, sampin, songkok) instead of the casual sheet his look is nearest to */
- const pntPick = (a, stage, wear, apx) => { const r = pntPick0(a, stage, wear, apx); const k = HF.kolSheet ? HF.kolSheet(apx || (a && a.ap), stage, wear) : null; return k && !(r && r.e && r.e.wear === "trad") ? { e: k, k: "" } : r };
+ const pntPick = (a, stage, wear, apx) => { const r = pntPick0(a, stage, wear, apx); const kn = HF.kolNadia ? HF.kolNadia(r, apx || (a && a.ap), stage, wear) : null; if (kn) return kn;   /* §1170 hf222: Nadia's own painted Koleksi kebaya */
+  const k = HF.kolSheet ? HF.kolSheet(apx || (a && a.ap), stage, wear) : null; return k && !(r && r.e && r.e.wear === "trad") ? { e: k, k: "" } : r };
  const pntFor = (a, stage, wear, apx) => { const r = pntPick(a, stage, wear, apx); return r ? r.e : null };
  HF.pntFor = pntFor;   /* for tests: whose painting someone gets */
  HF.pntPick = pntPick;
@@ -13804,6 +13805,30 @@ button.item[data-buy] canvas.hfth{position:absolute;right:6px;top:50%;transform:
  if (typeof avatar === "function") { const av0 = avatar; avatar = function (s2) { const o = PCUR; PCUR = s2 ? { name: s2.name, id: s2.id } : null; try { return av0.apply(this, arguments) } finally { PCUR = o } } }
  if (typeof nbAvatar === "function") { const nv0 = nbAvatar; nbAvatar = function (id) { const o = PCUR; const n = S.npcs && S.npcs[id]; PCUR = { name: n && n.name, id: "n" + id }; try { return nv0.apply(this, arguments) } finally { PCUR = o } } }
  const PH = new Map(), PHC = new Map();   /* finished portraits; portraits being cut */
+ /* hf222 (owner 20 Dis: lag when a lot on the Peta is tapped): each small portrait is cut from the painted sheet (60-400 ms on a phone, most of it
+    reading the pixels back) the first time it is shown in a session, so a lot's card full of neighbours kept the phone busy for a second or two after
+    every tap. The small portraits are now kept on the phone (IndexedDB "rkhf-potret", at most 300, keyed by the release and the person's look): from the
+    second visit on they appear at once. Close-ups are not kept. localStorage rkhf_potret222 = "0": as before. */
+ const PHP = HF.potretDB222 = { on: (() => { try { return localStorage.getItem("rkhf_potret222") !== "0" } catch (e) { return true } })(), m: new Map(), hit: 0, put: 0, db: null };
+ try {
+  if (PHP.on && window.indexedDB) {
+   const rq = indexedDB.open("rkhf-potret", 1);
+   rq.onupgradeneeded = () => { try { rq.result.createObjectStore("p") } catch (e) { } };
+   rq.onsuccess = () => {
+    PHP.db = rq.result;
+    try { const cur = PHP.db.transaction("p", "readonly").objectStore("p").openCursor(); const old = [];
+     cur.onsuccess = ev => { const c = ev.target.result; if (c) { if (String(c.key).startsWith((HF.pntV || "") + "|")) PHP.m.set(c.key, c.value); else old.push(c.key); c.continue() }
+      else { PHP.ready = 1; if (old.length) try { const st = PHP.db.transaction("p", "readwrite").objectStore("p"); for (const k of old) st.delete(k) } catch (e) { } } } } catch (e) { }
+   };
+  }
+ } catch (e) { }
+ PHP.save = (k, v) => {
+  try {
+   if (!PHP.on || !PHP.db || typeof v !== "string" || v.length > 60000) return; const k2 = (HF.pntV || "") + "|" + k; if (PHP.m.has(k2)) return;
+   PHP.m.set(k2, v); PHP.put++; const st = PHP.db.transaction("p", "readwrite").objectStore("p"); st.put(v, k2);
+   if (PHP.m.size > 300) { const k0 = PHP.m.keys().next().value; PHP.m.delete(k0); st.delete(k0) }
+  } catch (e) { }
+ };
  const BMP = new Map();   /* painted sheets decoded for portraits (the last few) */
  PNT.onDrop.push(f => BMP.delete(f));   /* (hf144) a sheet let go of by the budget is not held by its portrait cuts either */
  const bmpOf = file => {
@@ -13959,6 +13984,7 @@ button.item[data-buy] canvas.hfth{position:absolute;right:6px;top:50%;transform:
     setTimeout(slRun, 500);
     return
    }
+   if (mb && !HF.slMapGo222) { setTimeout(slRun, 600); return }   /* hf222: with the Peta open, portraits not on screen wait until it closes (each cut froze the next tap) */
    if (q < (mb ? 8000 : 900) || document.hidden) { setTimeout(slRun, mb ? 400 : 250); return }
    i = 0
   }
@@ -13984,6 +14010,7 @@ button.item[data-buy] canvas.hfth{position:absolute;right:6px;top:50%;transform:
   const fp = pntFP(e, 0, "idle", 0, f), cl = pntCloth(e, ap, w);
   const wk = (who.id || who.name || "?") + "|" + (big ? (dk ? "bd" : "b") : hi || "t");
   const key = [e.file, big ? (dk ? 2 : 1) : 0, hi || "", ap.skin, ap.hairColor, ap.hijabColor, hjKey(ap), ap.lipstick && ap.lipColor, ap.liner, ap.shadow, ap.blush, ap.glasses, ap.facial, ap.freckles, ap.mark, cl.join(","), fp ? 1 : 0, HF.muKey(ap)].join("|");
+  if (!big && !PH.has(key) && PHP.m.size) { const v = PHP.m.get((HF.pntV || "") + "|" + key); if (v) { PH.set(key, v); PHP.hit++ } }   /* hf222: kept on the phone */
   const h = PH.get(key); if (h) { if (!hi) LASTP.set(wk, h); return h }
   if (PHC.has(key)) { if (HF.slW) HF.slW.add(key); return false }
   if (!fp && !e._phf) { e._phf = 1; setTimeout(phRefresh, 2500) }   /* face points arrive a moment later: makeup and glasses then */
@@ -14032,7 +14059,7 @@ button.item[data-buy] canvas.hfth{position:absolute;right:6px;top:50%;transform:
    /* hf211 (§1150): where the two eyes sit in this portrait (0–1 of its width), so the portrait can blink */
    try { if (fp2 && fp2.el && fp2.er && fp2.el.length > 2 && fp2.er.length > 2) { const k1 = N / side, o1 = dkF ? (x - dkF.x) * k1 : 0, o2 = dkF ? (y - dkF.y) * k1 : 0; const bx = L => { const xs = L.map(q => q[0] * k1 + o1), ys = L.map(q => q[1] * k1 + o2), a = Math.min(...xs), b = Math.max(...xs), c2 = Math.min(...ys), d2 = Math.max(...ys); return [(a + b) / 2 / N, (c2 + d2) / 2 / N, (b - a) / N, (d2 - c2) / N].map(v => v.toFixed(4)).join(",") }; da += ` data-ey="${bx(fp2.el)};${bx(fp2.er)}"` } } catch (e3) { }
    const html = `<img class="pnth${big ? " big" : ""}${dk ? " dekat" : ""}${chip ? " chip" : ""}"${da} src="${c.toDataURL("image/webp", .92)}" alt="" draggable="false">`;
-   PH.set(key, html); if (!hi) LASTP.set(wk, html); HF.pntHeadN++;
+   PH.set(key, html); if (!hi) LASTP.set(wk, html); HF.pntHeadN++; if (!big && fp) PHP.save(key, html);   /* hf222 (with face points: the finished look) */
    if (PH.size > 220) PH.delete(PH.keys().next().value)
   }, key)).catch(fail).finally(() => { PHC.delete(key); phRefresh() });
   PHC.set(key, job);
@@ -22947,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf222", "20 Dis 2026", ["🗺️ Tekan lot di peta: tiada lagi tersekat beberapa saat selepas butiran keluar — peta tidak dilukis semula ketika terbuka, dan gambar kecil orang yang bukan di skrin menunggu peta ditutup", "🖼️ Gambar kecil keluarga dan jiran disimpan dalam telefon: kali kedua buka permainan, terus keluar tanpa perlu dipotong semula", "🗺️ Kad pagi, drama, petua, elektrik terputus, catuan air dan lain-lain tidak lagi keluar di atas peta — ia tunggu peta ditutup"]],
    ["hf221", "19 Dis 2026", ["⚡ Elektrik terputus pada malam ribut: rumah gelap, cahaya lilin dan pelita, main bayang tangan; lori Tenaga Harmoni datang membaiki", "🍲 Jiran hantar lauk dalam mangkuk tingkat; pulangkan berisi masakan anda dalam 2 hari", "🚰 Catuan air: lori tangki air berhenti di depan rumah, isi baldi untuk mandi dan memasak", "🌙 Lepak malam di tangga: teh, jagung rebus dan cerita zaman dulu"]],
    ["hf220", "19 Dis 2026", ["🗺️ Tekan lot di peta: butiran keluar lebih cepat — kerja di belakang peta (lukis rumah, susun semula rumah lain, lalu lintas, panel) berehat semasa peta terbuka"]],
    ["hf219", "19 Dis 2026", ["🗺️ Peta kurang lag: rumah di belakang peta tak dilukis setiap saat lagi", "⏳ Tekan Main rumah ini atau Ziarah: bar memuatkan terus muncul"]],
@@ -43527,6 +43555,11 @@ try {
      clearTimeout(HF.mapRefT);
      const again = n => {
       HF.mapRefT = 0; const e = document.getElementById("kmap"); if (!e || e.hidden) return;
+      /* hf222 (owner 20 Dis: "Try to reduce lag for when click lot and show the detail"): with the clock running, every tap was followed ~3 s later by this
+         full redraw of the Peta (~370 ms at 4x: worldMapSVG, innerHTML, wmLabels measuring every label), often landing on the next tap or scroll. Only the
+         hour and the money had moved; the card was already right. Now the map is not redrawn while it stays open: the next opening draws it fresh.
+         RKHF.mapLateRedraw222 = true: as before. */
+      if (!HF.mapLateRedraw222) { HF.mapPickN.skip222 = (HF.mapPickN.skip222 || 0) + 1; return }
       if (n < 12 && HF.sinceInput && HF.sinceInput() < 3000) { HF.mapRefT = setTimeout(() => again(n + 1), 500); return }
       try {
        const s0 = e.querySelector(".wmscroll"), L = s0 ? s0.scrollLeft : 0, T = s0 ? s0.scrollTop : 0; renderMap();
@@ -61729,6 +61762,7 @@ try {
    const now = performance.now();
    /* what the player opened (mini-games, cards, sheets, the map …): big fixed layers straight under <body> */
    const owners = [...document.body.children].filter(big);
+   try { if (HF.mapBusy && HF.mapBusy() && !HF.noMapOwner222) { const km = document.getElementById("kmap"); if (km && !owners.includes(km)) owners.push(km) } } catch (e) { }   /* hf222: the open Peta holds the morning card, drama, petua and the rest until it closes */
    const autos = AUTO.map(id => document.getElementById(id)).filter(e => e && (vis(e) || e.classList.contains("hfwait9") && !e.hidden && (e.id !== "hflucu" || e.classList.contains("on"))));
    for (const e of autos) if (!seen.has(e)) seen.set(e, { t: now, user: now - lastTap < 1200, lu: e.id === "hflucu" ? lucuId() : null });
    for (const [e] of seen) if (!autos.includes(e)) { seen.delete(e); e.classList.remove("hfwait9") }
@@ -62459,6 +62493,8 @@ try {
  /* one card for all four: picture, title, text, buttons [label, fn, secondary?, disabled?] */
  const card = (pic, title, html, btns) => {
   try {
+   /* hf222: never over the Peta (seen on a phone: the water card over the map); it waits until the map is closed */
+   if (HF.mapBusy && HF.mapBusy()) { clearTimeout(D._mw); D._mw = setTimeout(() => card(pic, title, html, btns), 1500); return }
    let w = document.getElementById("hfkad221"); if (!w) { document.body.insertAdjacentHTML("beforeend", `<div id="hfkad221" role="dialog" aria-label="Detik kampung" hidden></div>`); w = document.getElementById("hfkad221") }
    w.innerHTML = `<img class="pic" src="${PIC(pic)}" alt="" onerror="this.remove()"><div class="hd"><b>${esc(title)}</b><button type="button" data-k21x="1" aria-label="Tutup">✕</button></div><div class="tx">${html}</div><div class="bt">${btns.map((b, i) => `<button type="button" data-k21="${i}"${b[2] ? ' class="sec"' : ""}${b[3] ? " disabled" : ""}>${esc(b[0])}</button>`).join("")}</div>`;
    w.hidden = false; D.cards++;
@@ -62583,5 +62619,48 @@ try {
  try { Object.assign(CHEATS, { gelap: ["⚡ Elektrik terputus sekarang", () => { gStart() }], juadah: ["🍲 Jiran hantar mangkuk tingkat sekarang", () => { jdSend(true) }], catuanair: ["🚰 Catuan air bermula sekarang", () => { aStart() }], lepak: ["🌙 Lepak malam di tangga sekarang", () => { tStart(true) }] }) } catch (e) { }
  try { GUIDE.push(["detik221", "🌙", "Detik kampung: elektrik terputus, mangkuk tingkat, catuan air, lepak di tangga", "rumah", ["Malam hujan ribut, elektrik kadang-kadang terputus sejam dua. Rumah gelap, cuma cahaya lilin dan pelita. Lori Tenaga Harmoni datang membaiki.", "Jiran kadang-kadang hantar lauk dalam mangkuk tingkat. Pulangkan berisi masakan anda dalam 2 hari untuk eratkan persahabatan.", "Musim kemarau ada catuan air. Bila lori tangki air berhenti di depan rumah, ketik untuk isi baldi.", "Lepas Isyak, keluarga kadang-kadang lepak di tangga rumah, minum teh, makan jagung rebus dan dengar cerita zaman dulu."]]) } catch (e) { }
 } catch (e) { try { console.warn("RKHF §1160", e) } catch (e2) { } }
+/* ---------- §1170 hf222 (HF.kol222): Nadia's own painted Koleksi kebaya. Owner 20 Dec 2026: "lukiskan pelbagai baju untuk nadia berdasarkan baju di tab ubah gaya
+   dan buat untuk semua pose guna hugging face", then two kebaya of her own choosing ("tambah baju ni juga"). Every one of nadia-casual's 44 frames was repainted on
+   Hugging Face with only the clothes changed (tools/hf/kol222.py; img/orang-hf/kol/). When Nadia (adult) wears one of these Koleksi items as her Tradisional / Raya
+   outfit, she is drawn from its own painted sheet: the cut of the garment is painted, not recoloured. Anyone else wearing the item keeps the Koleksi colours and
+   decoration as before. A tudung she wears is laid on as for her other sheets. Bendera RKHF.kol222 = { on }; on = false: as before. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const K2LIVE = false;   /* the paintings are still being made (Hugging Face's daily quota): off until all frames are in; localStorage rkhf_kol222 = "1" turns it on to try */
+ const K2 = HF.kol222 = { on: (() => { try { const v = localStorage.getItem("rkhf_kol222"); return K2LIVE ? v !== "0" : v === "1" } catch (e) { return false } })(), list: null, n: 0 };
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §1170", e) } catch (x) { } };
+ K2.map = { t_laut: "laut", t_pink222: "pink", t_kuning222: "kuning" };
+ const V = (HF.pntV || "hf222");
+ if (K2.on) fetch("img/orang-hf/kol/kol222.json?v=" + encodeURIComponent(V)).then(r => r.ok ? r.json() : null).then(j => {
+  if (!j) return; K2.list = {}; const low = !!(HF.PNT && HF.PNT.low);
+  for (const [k, e] of Object.entries(j)) { if (e && typeof e === "object") { e._k = k;
+   if (low && e.h) {   /* a phone: the half-size sheet and mask, as the game's own halve() does for index.json */
+    const s = e.h.s || .5, sc = f => f.map(v => v * s), fr = {}; for (const [di, D] of Object.entries(e.frames)) { fr[di] = {}; for (const [st, L] of Object.entries(D)) fr[di][st] = L.map(sc) }
+    e._full = { file: e.file, k: e.k || 2, frames: e.frames, faces: e.faces, mask: e.mask }; Object.assign(e, { file: e.h.file, mask: e.h.mask, k: (e.k || 2) * s, frames: fr, _fs: s })
+   }
+   K2.list[e.kol] = e } }
+ }).catch(() => { });
+ const hjOn = h => !!h && h !== "none";
+ HF.kolNadia = (r, ap, stage, wear) => {
+  try {
+   if (!K2.on || !K2.list || !r || !r.e || r.e.pid !== "nadia" || !ap) return null;
+   if ((stage || "adult") !== "adult" || (wear !== "trad" && wear !== "raya")) return null;
+   const k = ap.kol235; if (!k || k.w !== "trad") return null;
+   const e = K2.list[K2.map[k.id]]; if (!e) return null;
+   K2.n++; return { e, k: hjOn(ap.hijab) ? "tud" : "" }
+  } catch (x) { fail(x); return null }
+ };
+ /* the two kebaya of the owner's own choosing, in the Koleksi (Raya & Tradisional); for men a matching baju Melayu */
+ const KO = HF.koleksi235;
+ if (K2.on && KO && Array.isArray(KO.items) && !KO.items.some(x => x[0] === "t_pink222")) {
+  KO.items.push(
+   ["t_pink222", "Kebaya renda merah jambu bereben", "raya", { w: "trad", style: "kebaya", c: "#d9a1ab", c2: "#c98a9a", pat: "lace", d: [{ t: "renda", c: "#fff2f5", on: "top" }, { t: "tali", c: "#f4c9d3" }] },
+    { w: "trad", style: "melayu", c: "#d9a1ab", c2: "#8a5a6a", pat: "songket", l: "Baju Melayu merah jambu bersongket", d: [{ t: "sampin", c: "#8a5a6a", c2: "#e6c88a" }] }],
+   ["t_kuning222", "Kebaya kuning emas berselendang", "raya", { w: "trad", style: "kebaya", c: "#e9cf7a", c2: "#d9a1ab", pat: "lace", d: [{ t: "selendang", c: "#f3c6cf", side: 1 }, { t: "renda", c: "#f8d9e0", on: "top" }] },
+    { w: "trad", style: "melayu", c: "#e9cf7a", c2: "#b88a3a", pat: "songket", l: "Baju Melayu kuning emas", d: [{ t: "sampin", c: "#b88a3a", c2: "#f3e1a6" }] }]);
+  if (KO.aud) { KO.aud.t_pink222 = "fa ft fk fe ma mt mk me"; KO.aud.t_kuning222 = "fa ft fk fe ma mt mk me" }
+ }
+ try { CHEATS.kebayanadia = ["👘 Nadia: tukar kebaya lukisan Koleksi", () => { const n = (S.sims || []).find(x => x && x.name === "Nadia"); if (!n) return; const ids = Object.keys(K2.map); const cur = n.ap.kol235 && n.ap.kol235.id; const id = ids[(ids.indexOf(cur) + 1) % ids.length]; KO.apply(n.ap, id, "adult"); n.ap.wear = "trad"; toast("👘 " + id) }] } catch (e) { }
+} catch (e) { try { window.RKHF.err++; console.warn("RKHF §1170", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
