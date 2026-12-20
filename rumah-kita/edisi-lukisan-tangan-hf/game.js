@@ -22974,7 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
-   ["hf225", "20 Dis 2026", ["👑 Ratu Cantik (Melur) kini dilukis tangan dalam semua 10 pakaian Nadia: harian, kurung moden, kerja kilang, pejabat dan sukan, baju kurung, kebaya, baju Raya, baju tidur dan kebaya biru laut Koleksi — 44 pose setiap satu, tiaranya kekal"]],
+   ["hf225", "20 Dis 2026", ["👑 Ratu Cantik (Melur) kini dilukis tangan dalam 12 pakaian: harian, kurung moden, kerja kilang, pejabat dan sukan, baju kurung, kebaya, baju Raya, baju tidur, dan kebaya Koleksi biru laut, Mawar dan Seri Kuning — 44 pose setiap satu, tiaranya kekal"]],
    ["hf224", "20 Dis 2026", ["👗 Semua 39 pakaian Koleksi kini dilukis tangan untuk Nadia: harian, kerja, rasmi, kebaya dan baju kurung, gaun majlis, sukan dan santai, baju hujan dan pijama — 44 pose setiap satu. Pilih di Ubah rupa › Pakaian › Koleksi, Simpan rupa, dan Nadia terus memakainya dalam game"]],
    ["hf223", "20 Dis 2026", ["👘 Nadia kini memakai kebaya lukisan tangan sendiri: Kebaya biru laut, Kebaya renda merah jambu bereben dan Kebaya kuning emas berselendang (Koleksi Raya & Tradisional) — setiap pose dilukis, dari depan, sisi dan belakang, berjalan, bercakap dan duduk"]],
    ["hf222", "20 Dis 2026", ["🗺️ Tekan lot di peta: tiada lagi tersekat beberapa saat selepas butiran keluar — peta tidak dilukis semula ketika terbuka, dan gambar kecil orang yang bukan di skrin menunggu peta ditutup", "🖼️ Gambar kecil keluarga dan jiran disimpan dalam telefon: kali kedua buka permainan, terus keluar tanpa perlu dipotong semula", "🗺️ Kad pagi, drama, petua, elektrik terputus, catuan air dan lain-lain tidak lagi keluar di atas peta — ia tunggu peta ditutup"]],
@@ -62673,8 +62673,8 @@ try {
    "replicate semua lukisan untuk semua pakaian nadia kepada watak lain - buat untuk ratu cantik". ChatGPT / Codex repainted all 44
    frames of pk-melur-ratu in Nadia's 10 outfits (tools/hf/ratu225.py; img/orang-hf/kol/pk-melur-*.webp, ratu225.json). Her own
    sheets for harian (blaus & jeans), kurung moden, kerja kilang / pejabat / sukan, baju kurung, kebaya, Raya and baju tidur are put
-   in front of her older ones, so the game's usual choice (wear, style, clothes) finds them first; the Koleksi kebaya biru laut is
-   drawn from its own sheet when she wears it (as Nadia's, §1170). Her tiara stays on, as painted. localStorage rkhf_ratu225 = "0":
+   in front of her older ones, so the game's usual choice (wear, style, clothes) finds them first; the Koleksi kebaya biru laut, Mawar
+   (t_pink222) and Seri Kuning (t_kuning222) are drawn from their own sheets when she wears them (owner 20 Dec: "Update dua pakaian baru") (as Nadia's, §1170). Her tiara stays on, as painted. localStorage rkhf_ratu225 = "0":
    as before. ---------- */
 try {
  const HF = window.RKHF || (window.RKHF = { err: 0 });
