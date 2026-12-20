@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf224", "20 Dis 2026", ["👗 Semua 39 pakaian Koleksi kini dilukis tangan untuk Nadia: harian, kerja, rasmi, kebaya dan baju kurung, gaun majlis, sukan dan santai, baju hujan dan pijama — 44 pose setiap satu. Pilih di Ubah rupa › Pakaian › Koleksi, Simpan rupa, dan Nadia terus memakainya dalam game"]],
    ["hf223", "20 Dis 2026", ["👘 Nadia kini memakai kebaya lukisan tangan sendiri: Kebaya biru laut, Kebaya renda merah jambu bereben dan Kebaya kuning emas berselendang (Koleksi Raya & Tradisional) — setiap pose dilukis, dari depan, sisi dan belakang, berjalan, bercakap dan duduk"]],
    ["hf222", "20 Dis 2026", ["🗺️ Tekan lot di peta: tiada lagi tersekat beberapa saat selepas butiran keluar — peta tidak dilukis semula ketika terbuka, dan gambar kecil orang yang bukan di skrin menunggu peta ditutup", "🖼️ Gambar kecil keluarga dan jiran disimpan dalam telefon: kali kedua buka permainan, terus keluar tanpa perlu dipotong semula", "🗺️ Kad pagi, drama, petua, elektrik terputus, catuan air dan lain-lain tidak lagi keluar di atas peta — ia tunggu peta ditutup"]],
    ["hf221", "19 Dis 2026", ["⚡ Elektrik terputus pada malam ribut: rumah gelap, cahaya lilin dan pelita, main bayang tangan; lori Tenaga Harmoni datang membaiki", "🍲 Jiran hantar lauk dalam mangkuk tingkat; pulangkan berisi masakan anda dalam 2 hari", "🚰 Catuan air: lori tangki air berhenti di depan rumah, isi baldi untuk mandi dan memasak", "🌙 Lepak malam di tangga: teh, jagung rebus dan cerita zaman dulu"]],
@@ -62645,9 +62646,13 @@ try {
  HF.kolNadia = (r, ap, stage, wear) => {
   try {
    if (!K2.on || !K2.list || !r || !r.e || r.e.pid !== "nadia" || !ap) return null;
-   if ((stage || "adult") !== "adult" || (wear !== "trad" && wear !== "raya")) return null;
-   const k = ap.kol235; if (!k || k.w !== "trad") return null;
-   const e = K2.list[K2.map[k.id]]; if (!e) return null;
+   if ((stage || "adult") !== "adult") return null;
+   /* hf224: every Koleksi outfit the owner had painted (chatgpt-koleksi, 36 more), not only the three kebaya: the painting
+      is worn when the game dresses her in that outfit's kind (casual, work, trad / raya, sleep) - at work, at night or on
+      Hari Raya the game's own clothes for that time come back, as before */
+   const k = ap.kol235; if (!k) return null;
+   if (!(wear === k.w || k.w === "trad" && wear === "raya")) return null;
+   const e = K2.list[K2.map[k.id] || k.id]; if (!e) return null;
    K2.n++; return { e, k: hjOn(ap.hijab) ? "tud" : "" }
   } catch (x) { fail(x); return null }
  };
@@ -62661,7 +62666,7 @@ try {
     { w: "trad", style: "melayu", c: "#e9cf7a", c2: "#b88a3a", pat: "songket", l: "Baju Melayu kuning emas", d: [{ t: "sampin", c: "#b88a3a", c2: "#f3e1a6" }] }]);
   if (KO.aud) { KO.aud.t_pink222 = "fa ft fk fe ma mt mk me"; KO.aud.t_kuning222 = "fa ft fk fe ma mt mk me" }
  }
- try { CHEATS.kebayanadia = ["👘 Nadia: tukar kebaya lukisan Koleksi", () => { const n = (S.sims || []).find(x => x && x.name === "Nadia"); if (!n) return; const ids = Object.keys(K2.map); const cur = n.ap.kol235 && n.ap.kol235.id; const id = ids[(ids.indexOf(cur) + 1) % ids.length]; KO.apply(n.ap, id, "adult"); n.ap.wear = "trad"; toast("👘 " + id) }] } catch (e) { }
+ try { CHEATS.kebayanadia = ["👘 Nadia: tukar kebaya lukisan Koleksi", () => { const n = (S.sims || []).find(x => x && x.name === "Nadia"); if (!n) return; const ids = Object.keys(K2.map).concat(Object.keys(K2.list || {}).filter(x => !Object.values(K2.map).includes(x))); const cur = n.ap.kol235 && n.ap.kol235.id; const id = ids[(ids.indexOf(cur) + 1) % ids.length]; KO.apply(n.ap, id, "adult"); toast("👘 " + id) }] } catch (e) { }
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1170", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
