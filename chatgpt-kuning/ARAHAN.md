@@ -18,3 +18,8 @@ Edit this side-by-side picture. Leave the left picture (the golden kebaya) uncha
 - Prompt B: kuning-3-idle0, idle1, walk0, walk1, walk2, walk3, talk0, talk1, sit0, sittalk0, sittalk1
 
 Nota: kalau Canva sempat siapkan sebahagian, saya beritahu mana yang tak perlu lagi.
+
+## Cara 2 gambar (kalau ChatGPT lebih suka)
+Lampirkan DUA gambar: `baju-kuning.jpg` (baju) dan `pose/n-<arah>-<aksi>.jpg` (pose Nadia). Tambah ayat ini di awal prompt:
+"Picture 1 is the kebaya. Picture 2 is the girl. Dress the girl in picture 2 in the kebaya from picture 1, output only the girl."
+Simpan hasil sebagai `kuning-<arah>-<aksi>.png`.
