@@ -822,6 +822,9 @@ def cloth_texture(c,k,green,alpha,rgb):
                     mask[j,min(lo,q[0]):q[0]]=True
             mask=blur(mask,8)>.47
         mask=biggest(mask)
+    if c=='kavitha':
+        r,g,b=cv2.split(rgb.astype(np.int16))
+        good&=(r>129)&(r-g>10)&(g-b<18)&(b>81)&(r-b<113)
     # Exclude mask contamination near the red face and small black holes.
     good=biggest(close(good,1),8)&good
     tex=nearest(rgb,good,dil(mask,5)&~good)
@@ -880,6 +883,11 @@ def face_cut(c,k,im,cx,dy,z):
     if c in ('kavitha','nadia'):skin=(r>111)&(r-g>23)&(g-b>4)
     skin=fill(biggest(close(skin&dil(a,4),4)))
     hull=close((a&dil(skin,1))|erode(a,7),3)
+    if c=='kavitha':
+        hull=close(a&dil(skin,1),9)
+        if 28<=i<=32:
+            hull&=~((X>cx-23)&(Y<184)&(r<95)&~dil(skin,1))
+            hull=fill(biggest(close(hull,3)))
     return ramp(blur(hull,1.6),.26,.76)
 
 def scarf_matrix(c,k,cx,dy,z,sx):
@@ -998,16 +1006,99 @@ def erase_hair(c,k,im,cx,dy,z,cloth):
         if i in (17,18):outer&=Y<380
         if i in (39,40):outer&=X>cx-83
         if i==42:outer&=X<cx+108
+    if c=='kavitha':
+        zone=braid_zone(i,X-cx)
+        outer&=zone|(Y<cut+19)
+        hair=(refhair|hair_pixels(c,i,im))&outer
+        hair&=(dist(~refhair)<20)
+        if i in (17,18):hair&=Y<391
+        if i in (28,29):b=shape_curve([39,61,55,50],ys)+cx
+        if i in (26,27):a=shape_curve([-30,-89,-80,-51],ys)+cx
     hair=biggest(close(hair&outer,3),28)
     old=dil(hair,4)&outer
     # Curls tend to leave isolated highlights. Span short interruptions.
     old=fill(close(old,5))
     old|=(Y<cut+12)&(abs(X-cx)<160)
     old|=(Y<cut)&(X>cx-156)&(X<cx+165)
+    if c=='kavitha':
+        x=X-cx
+        # The gold tie and the tapered, nearly black brush at the end
+        # of the plait escape a midtone-only hair matte.
+        if i in (17,18,28,29):
+            if i in (17,18):
+                old|=(x>-54)&(x<1)&(Y>333)&(Y<374+.20*x)
+                if i==18:old|=(x>-58)&(x<-17)&(Y>421+.27*(x+42))&(Y<475)
+            else:
+                old|=(x>-68)&(x<-16)&(Y>310)&(Y<390+.4*(x+45))
+                if i==28:old|=(x>-64)&(x<-29)&(Y>456+.4*(x+47))&(Y<494)
+                old|=(x>53)&(x<116)&(Y<409)
+        elif i not in (13,14,35):
+            brush=braid_zone(i,x)&(dist(~refhair)<14)&(Y>250)
+            brushed=biggest(close(brush,5),450)
+            old|=brushed&dil(hair,12)
+        if 41<=i:
+            old|=(x>55)&(x<155)&(Y<452)
+            b=shape_curve([104,136,153,158],ys)+cx
+        if i in (24,25,26,27):
+            b=shape_curve([70,80,91,101],ys)+cx
+            if i==25:b=shape_curve([54,53,52,54],ys)+cx
+            a=shape_curve([-44,-80,-67,-58],ys)+cx
+        if i in (30,31,32):
+            b=shape_curve([82,102,106,107],ys)+cx
+            a=shape_curve([-21,-56,-53,-36],ys)+cx
+        if i in (17,18):
+            end=(396+.10*(x+50) if i==17 else 401+.046*(x+44))
+            old|=(x>-60)&(x<10)&(Y>303)&(Y<end)
+            old&=~((Y>=end)&(Y<435+.17*(x+60))&(x<24))
+            if i==18:
+                old|=(x>-56)&(x<0)&(Y>=437+.22*(x+58))&(Y<480)
+        if i in (28,29):
+            end=391+.29*(x+68)
+            old|=(x>-67)&(x<-3)&(Y>290)&(Y<end)
+            old&=~((Y>=end)&(Y<436+.41*(x+68))&(x<20))
+            if i==28:old|=(x>-62)&(x<-24)&(Y>438+.41*(x+68))&(Y<492)
+            else:old&=~((Y>=end)&(x<20))
+        if i<11:
+            old|=(x>23)&(x<79)&(Y>245)&(Y<(456 if i!=10 else 482))
+        if i in (11,12,15,16,19,20,21,22,23,24,25,26,27,30,31,32):
+            brush={11:-12,12:-19,15:-18,16:-6,19:17,20:16,21:17,22:-52,23:-59,
+                   24:-27,25:-40,26:-63,27:-67,30:-13,31:-6,32:-4}[i]
+            end=460 if i<19 else (497 if i<=21 else 468 if i<26 else 425 if i<=27 else 498)
+            old|=(abs(x-brush)<25)&(Y>320)&(Y<end)
+        if i in (26,27):old&=~((x<-44)&(Y>436+.76*(x+57)))
+        if i==24:old&=~((x<-56)&(Y>375))
+        if i in (11,12,15,16,19,20,21):
+            old&=~((x>49)&(Y>305)&(i!=16))
+            if i==16:
+                old|=(x>-50)&(x<17)&(Y<466)
+                b=shape_curve([59,72,80,94],ys)+cx
+        if i in (22,23,25):
+            a=shape_curve([-26,-83,-71,-79] if i<24 else [-34,-67,-61,-61],ys)+cx
+            old|=(x>-125)&(x<-28)&(Y>268)&(Y<466)&((Y<371)|(X>a-8))
+            if i==25:b=shape_curve([55,67,62,62],ys)+cx
+        if i==27:
+            b=shape_curve([51,58,60,58],ys)+cx
+            a=shape_curve([-35,-79,-72,-69],ys)+cx
+            old|=((x>-102)&(x<-31)&(Y<455))|((x>52)&(x<128)&(Y<430))
+        if i>40:
+            old|=(x>84)&(x<169)&(Y>=355)&(Y<502)
+            # The right contour is the outside of the far sleeve.
+            rows=np.where(fg(im)&(x>60)&(x<195),X,0).max(1)
+            b=np.maximum(blur(rows.astype(np.float32)[:,None],5),cx+123)
+        if i in (30,31,32):
+            old&=~((x<-24)&(Y>465))
+            old|=(x>-80)&(x<51)&(Y>247)&(Y<340)
+            a=np.minimum(a,cx-47)
+        if i in (28,29):
+            a=shape_curve([-22,-78,-76,-71],ys)+cx
+            old&=~((x<-57)&(Y>424))
+        if i in (17,18):
+            old|=(x>-54)&(x<-16)&(Y>431+.25*(x+49))&(Y<469)&(i==18)
+        if i in (24,26):old&=~((Y>392)&(x<-62))
     # Hands in front of the hair must remain visible.
     r,g,bch=cv2.split(im.astype(np.int16))
     skin=(r>155)&(r-g>24)&(g-bch>10)&(Y>cut+27)
-    if 'talk' in k and c!='melur':
+    if 'talk' in k and c not in ('melur','kavitha'):
         old&=~(dil(biggest(skin,100),2)&((X<a+10)|(X>b-10)))
     if c=='melur':
         if i in (19,20,21):old&=~((Y>430)&(X<cx-31))
@@ -1024,6 +1115,10 @@ def erase_hair(c,k,im,cx,dy,z,cloth):
         if i==43:
             a=np.minimum(a,cx-112)
             b=np.maximum(b,cx+119)
+    if c=='kavitha' and i in (30,31,32):
+        a=shape_curve([-21,-39,-56,-32,-37],[264,330,409,453,495])+cx
+        b=shape_curve([86,103,105,104,123],[264,330,409,458,491])+cx
+        old&=~((X<cx-36)&(Y>404))
     w=1-.67*ramp(Y,cut+52,cut-20)
     a=cx+(a-cx)*w
     b=cx+(b-cx)*w
@@ -1041,6 +1136,46 @@ def erase_hair(c,k,im,cx,dy,z,cloth):
         if c=='melur' and i>=41:
             strip=sample(im,cx+(X-cx)*.63,569+(Y-496)*.18)
             patch=mix(patch,strip,ramp(dist(hole),2,23))
+        if c=='kavitha':
+            # Diffuse missing folds from the surrounding garment inside
+            # the braid outline. Only use interior donors for this pass.
+            small=hole&(Y>292)&(Y<518)&(X>cx-101)&(X<cx+91)
+            sl=np.s_[251:539,cx-L-133:cx-L+154]
+            bg=~fg(im[sl])
+            holes=small[sl]
+            src=im[sl].copy()
+            src[bg]=patch[sl][bg]
+            fix=cv2.inpaint(src,np.uint8(holes),4,cv2.INPAINT_NS)
+            patch[sl]=mix(patch[sl],fix,ramp(dist(~bg),12,30)*ramp(dist(holes),1,8))
+            x=X-cx
+            # Restore directional detail with clean cloth on the same body.
+            if i<9:
+                mirror=sample(im,cx-x*.87,Y)
+                patch=mix(patch,mirror,ramp(dist(hole),1,9)*ramp(Y,292,327))
+            if i in (11,12,15,16,19,20,21):
+                textile=sample(im,cx+45+.20*x,Y)
+                patch=mix(patch,textile,ramp(Y,341,395)*ramp(dist(hole),0,9))
+            if i in (17,18,28,29):
+                textile=sample(im,cx+9+.31*(x+40),350+.52*(Y-350))
+                patch=mix(patch,textile,ramp(Y,308,333)*ramp(Y,418,386)*ramp(dist(hole),0,3))
+                if i in (18,28):
+                    textile=sample(im,cx-6+.4*(x+30),495+.4*(Y-464))
+                    patch=mix(patch,textile,ramp(Y,423,441)*ramp(dist(hole),0,5))
+            if i in (22,23,24,25,26,27,30,31,32):
+                textile=sample(im,cx+20+.36*(x+35),Y)
+                patch=mix(patch,textile,ramp(Y,293,343)*ramp(dist(hole),.5,7)*ramp(x,22,-21))
+            if i in (22,23,25,27):
+                textile=sample(im,cx+21+.21*(x+60),Y)
+                patch=mix(patch,textile,ramp(x,-21,-38)*ramp(Y,268,319))
+            if i in (30,31,32):
+                textile=sample(im,cx+42+.11*(x+40),Y+19)
+                patch=mix(patch,textile,ramp(Y,360,321))
+            if i>=41:
+                textile=sample(im,cx+62+.56*(x-136),Y)
+                patch=mix(patch,textile,ramp(dist(hole),0,7))
+            if i in (24,26):
+                textile=sample(im,cx+73+.53*(x-86),437+.3*(Y-389))
+                patch=mix(patch,textile,ramp(x,53,74)*ramp(dist(hole),0,6))
         edge=np.minimum(X-a,b-X)
         patch=mix(patch,patch*.25,ramp(edge,3,0))
         out=mix(im,patch,blur(hole,.7))
@@ -1056,6 +1191,7 @@ def add_scarf(c,k,o,im):
         lum=cv2.cvtColor(tex,cv2.COLOR_RGB2GRAY).astype(np.float32)
         tone=np.float32(PALETTE[o])
         tex=u8((lum/220.)[...,None]*tone)
+    if c=='kavitha':m,tex=lengthen(c,KEYS.index(k),m,tex,sx)
     if c=='melur' and KEYS.index(k) in (42,43):
         trans[:,0]*=-1
         trans[:,2]-=2*sx*trans[:,0]
@@ -1090,6 +1226,12 @@ def add_scarf(c,k,o,im):
             above=np.maximum(0,rows[0]+5-Y)
             below=np.maximum(0,Y-rows[-1]+4)
             limit=limit-np.minimum(15,above*.49)-np.minimum(24,below*.42)-np.maximum(0,below-53)*.9
+            if c=='kavitha':
+                limit=np.maximum(limit,np.interp(np.arange(H),rows,left)[:,None]-2.1-
+                                 np.minimum(9,above*.36)+np.minimum(12,below*.64)-
+                                 np.maximum(0,below-10)*.89)
+            if c=='kavitha' and 30<=KEYS.index(k)<=32:
+                limit=np.maximum(limit,cx-65+np.minimum(26,below*1.7)-np.maximum(0,below-29)*.43-(np.maximum(0,rows[-1]-Y)*2))
             limit=blur(limit.astype(np.float32),3)
             area&=X>=limit
     if c=='melur' and KEYS.index(k) in (13,14,16):
@@ -1114,6 +1256,16 @@ def add_scarf(c,k,o,im):
             hand=((X<cx+11)&(X>cx+left-4)&(Y>383)&(Y<435)) if i<19 else ((X<cx-65)&(Y>320)&(Y<420))
             hand&=fg(im)
             out=mix(out,im,blur(hand,.77))
+    if c=='kavitha' and KEYS.index(k) in (17,18,28,29):
+        i=KEYS.index(k)
+        x=X-cx
+        if i<19:
+            y=(396+.10*(x+50) if i==17 else 401+.046*(x+44))
+            wrist=(Y>=y+1)&(Y<424+.28*(x+60))&(x>-77)&(x<42)
+        else:
+            y=391+.29*(x+68)
+            wrist=(Y>=y+1)&(Y<432+.41*(x+68))&(x>-78)&(x<34)
+        out=mix(out,im,blur(wrist&fg(im),.95))
     comp=fg(out)
     keep=dil(fill(biggest(comp,240)),4)
     out[(~keep)&(Y<545)&(abs(X-cx)<265)]=BG
@@ -1129,6 +1281,156 @@ def review_scarf(c,k,o,before,out):
         if inner.sum()<1250:flags.append('small-face')
         if np.any(out[inner]!=im[inner]):flags.append('face-changed')
     return flags
+
+
+# Frame-local cutlines. Template registration refines the common landmarks
+# for changes between outfits, even where the landmark file has no entry.
+def register(c,k,im,ref,rx):
+    cx=int(centre(fg(im),130))
+    if k.startswith("3"):return cx,0,1.
+    x0=rx-L
+    u=(-48 if k.startswith('0') else -81)
+    v=45 if k.startswith('0') else 12
+    patch=cv2.cvtColor(ref[114:218,x0+u:x0+v],cv2.COLOR_RGB2GRAY)
+    left=cx-L+u-18
+    crop=cv2.cvtColor(im[96:245,left:cx-L+v+18],cv2.COLOR_RGB2GRAY)
+    best=(-1,cx,0,1.)
+    for z in (1.,.97,1.03,.94,1.06,.89,1.11):
+        test=cv2.resize(patch,None,fx=z,fy=z)
+        score=cv2.matchTemplate(crop,test,cv2.TM_CCOEFF_NORMED)
+        _,q,_,(x,y)=cv2.minMaxLoc(score)
+        if q>best[0]:
+            best=(q,int(round(left+x+L-u*z)),round(y+19-37*z),z)
+        if q>.976:break
+    if best[0]<.55:return cx,0,1.
+    return best[1:]
+
+K0=[(-47,159),(-38,140),(-20,120),(-4,114),(10,115),(25,124),(42,149),
+    (45,174),(39,199),(18,216),(0,225),(-10,225),(-29,214),(-43,197)]
+K1=[(-66,158),(-63,132),(-58,119),(-50,113),(-39,115),(-19,145),
+    (10,168),(17,188),(11,201),(-15,218),(-42,224),(-52,218),(-59,199),(-67,188)]
+K2=[(-67,142),(-61,116),(-55,103),(-45,112),(-30,142),(-7,176),
+    (-11,201),(-24,216),(-50,224),(-65,222),(-66,207),(-72,198),(-82,184),(-68,166)]
+
+def adjust(pts,x=0,y=0,z=1.):
+    return [(x+a*z,77+y+(b-77)*z) for a,b in pts]
+
+def aperture(c,i):
+    if c=='kavitha':
+        if i<9:return K0
+        if i<11:return adjust(K0,-2,0,1.06 if i==9 else 1.1)
+        if i<17:return K1
+        if i<19:return adjust(K1,-4)
+        if i<22:return adjust(K1,-3,0,1.09)
+        if i in (23,24,25,26,27):return adjust(K2,5,0,1.03)
+        if i in (28,29):
+            return [(-64,121),(-55,113),(-46,134),(-33,152),(-12,175),(-15,211),
+                    (-37,226),(-61,235),(-67,229),(-70,205),(-85,187),(-70,167)]
+        if i==22:return K2
+        return [(-75,129),(-68,116),(-55,142),(-37,162),(0,192),(-4,226),
+                (-28,247),(-59,257),(-69,253),(-77,227),(-86,217),(-90,207),(-77,189)]
+    raise ValueError(c)
+
+def scarf_fit(c,i):
+    if c=='kavitha':
+        if i<=7:return 0,74,1.065
+        if i<=10:return 0,74,1.12
+        if i<=18:return -4,74,1.07
+        if i<=21:return -4,75,1.11
+        if i<=29:return -1,74,1.075
+        if i<=32:return -6,74,1.17
+        return 4,74,1.1 if i<=40 else 1.09
+    raise ValueError(c)
+
+def own_cut(c,k,rgb,alpha,green,core):
+    i=KEYS.index(k)
+    sx=centre(alpha>.45,130)
+    if c=='kavitha':
+        # Pink sleeves touch the pink shawl in this matte. Trace the painted
+        # seam before extending its lower folds past the horizontal mask cut.
+        if i<11:
+            hem=[(-106,256),(-91,265),(-68,310),(-46,334),(-20,345),(0,344),
+                 (21,329),(43,308),(71,267),(92,249),(110,248)]
+            if i>=8:hem=[(x,y-6) for x,y in hem]
+        elif i<33:
+            hem=[(-122,306),(-84,333),(-69,338),(-53,335),(-34,318),
+                 (-11,295),(16,278),(36,271),(48,271),(62,278),(86,313),
+                 (109,336),(157,337)]
+            if i in (19,20,21,30,31,32):
+                hem=[(x+18,min(337,y+16)) for x,y in hem]
+        else:
+            hem=[(-110,276),(-87,262),(-69,256),(-47,257),(-28,266),
+                 (-7,289),(20,322),(33,336),(50,337),(70,319),(95,275),(133,251)]
+            if i>40:hem=[(x+8,min(337,y+14)) for x,y in hem]
+        edge=np.interp(X-sx,*zip(*hem))
+        field=(alpha>.45)&(Y<edge)
+        return biggest(blur(field,2.8)>.48)
+    raise ValueError(c)
+
+def classify_hair(c,i,r,g,b):
+    if c=='kavitha':
+        return (r<108)&(g<94)&(b<82)&(r>=g-2)&(g>=b-5)&(r-b<48)
+    raise ValueError(c)
+
+def base_y(c,i,dy,z):
+    y=235+(19 if i%11>=8 else 0)+dy
+    return y,[y+12,y+68,y+151,y+218]
+
+def fitted_width(c,i):
+    if c=='kavitha':
+        if i<11:return ([-67,-100,-103,-108],[70,98,102,115],473)
+        if i<22:return ([-31,-80,-71,-75],[57,85,84,85],471)
+        if i<30:return ([-15,-74,-69,-62],[50,74,79,72],478)
+        if i<33:return ([-26,-64,-58,-54],[73,100,99,101],507)
+        if i<41:return ([-54,-91,-86,-84],[74,105,110,103],477)
+        return ([-60,-96,-104,-106],[88,121,139,154],503)
+    raise ValueError(c)
+
+def braid_zone(i,x):
+    # The braid may cross the front, the back, or both. Restrict to the
+    # corresponding paths so the dark outlines on raised hands are safe.
+    if i<11:
+        return (x>4)&(x<92)&(Y<(479 if i==10 else 450))
+    if i<22:
+        zone=(x>shape_curve([-31,-50,-60,-53],[242,310,375,461]))&(x<60)
+        if i in (13,14):zone=x>35
+        if i in (13,14,15,16):zone|=x>56
+        if i in (17,18):zone&=(Y<397)&(x>-58)
+        return zone&(Y<(495 if i>=19 else 465))
+    if i<=29:
+        zone=(x>-95)&(x<35)&(Y<456)
+        if i>=24:zone|=(x>45)&(x<157)&(Y<416)
+        if i in (28,29):zone&=~((Y>382)&(x<22)&(Y<448))
+        return zone
+    if i<=32:return ((x>-47)&(x<63)&(Y<516))|((x>60)&(Y<461))
+    if i==35:return (Y<283)
+    if i<=40:return (x>-1)&(x<99)&(Y<(390 if i in (36,37,38) else 471))
+    return (x>11)&(x<184)&(Y<500)
+
+def lengthen(c,i,m,tex,sx):
+    # Map along the folds, keeping the crown and face coordinates fixed.
+    if c=='kavitha':
+        x=X-sx
+        if i<11:
+            scale=.10+.29*ramp(x,-44,37)
+            xx=X-19*ramp(Y,234,426)
+        elif i<33:
+            scale=.23+.08*ramp(x,45,-33)
+            if i in (17,18,28,29):scale=.24
+            xx=X+(6 if i<22 else -5)*ramp(Y,226,402)
+        else:
+            scale=.42
+            xx=X-7*ramp(Y,230,436)
+            if i>40:xx=sx+(X-sx)*(1-.22*ramp(Y,215,402))-16*ramp(Y,217,406)
+        if i in (11,12,15,16,19,20,21,22,23,24,25,27,30,31,32):
+            front=ramp(x,67,-14)
+            ofs=(41 if i<17 else (29 if i<=21 else (-2 if i<=27 else 12)))
+            xx=X-ofs*front*ramp(Y,225,465)
+            scale=.22+.28*front
+        yy=Y-scale*np.maximum(0,Y-217)
+        return sample(np.float32(m),xx,yy,0),sample(tex,xx,yy)
+    return m,tex
+
 
 if __name__=='__main__':
     main()
