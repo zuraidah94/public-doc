@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf228", "21 Dis 2026", ["📱 Ubah rupa di telefon lebih lapang: watak dalam pratonton lebih besar, butang zoom dan undur di atas pratonton, butang bahagian satu baris, dan ruang senarai baju hampir dua kali ganda", "🔍 Zoom kini perlahan dan berhenti pada badan atas, tak lagi terlalu dekat ke muka"]],
    ["hf227", "21 Dis 2026", ["👗 Koleksi di Ubah rupa kini ikut jantina: perempuan hanya nampak pakaian perempuan, lelaki hanya pakaian lelaki (hoodie, jersi, pijama dan seumpamanya untuk kedua-duanya)", "📌 Pakaian tetap: simpan satu pakaian Koleksi untuk Biasa, Formal & majlis, Kerja dan Tidur, dan watak memakainya sendiri ikut waktu"]],
    ["hf226", "21 Dis 2026", ["👗 Aisyah, Kavitha, Sasha dan Seri Anggerik kini dilukis tangan dalam 12 pakaian yang sama dengan Ratu Cantik: harian, kurung moden, kerja kilang, pejabat dan sukan, baju kurung, kebaya, baju Raya, baju tidur, dan kebaya Koleksi biru laut, Mawar dan Seri Kuning — 44 pose setiap satu. Aisyah kekal bertudung"]],
    ["hf225", "20 Dis 2026", ["👑 Ratu Cantik (Melur) kini dilukis tangan dalam 12 pakaian: harian, kurung moden, kerja kilang, pejabat dan sukan, baju kurung, kebaya, baju Raya, baju tidur, dan kebaya Koleksi biru laut, Mawar dan Seri Kuning — 44 pose setiap satu, tiaranya kekal"]],
@@ -57621,7 +57622,7 @@ try {
    const z = $("#cac .st-zv"); if (z) z.textContent = Math.round((cac._z || 1) * 100) + "%"
   } catch (e) { }
  };
- const zoom = d => { const z = d === 0 ? 1 : Math.max(1, Math.min(2.6, +((cac._z || 1) + d).toFixed(2))); cac._z = z; const el = $("#cac"); if (el) el.style.setProperty("--stz", z); barState() };
+ const zoom = d => { const z = d === 0 ? 1 : Math.max(1, Math.min(HF.zMax228 || 2.6, +((cac._z || 1) + d).toFixed(2))); cac._z = z; const el = $("#cac"); if (el) { el.style.setProperty("--stz", z); el.style.setProperty("--sto", z > 1 ? "46%" : "") } barState() };   /* hf228: max 1.8 and the upper body, not the face (owner: "Bila zoom muka terlampau dekat muka") */
 
  /* ---- the page ---- */
  const classify = (pane, tab) => {
@@ -57695,7 +57696,7 @@ try {
   dressPane(tab);
   /* 3. the bar over the preview (undo, redo, zoom) */
   if (!el.querySelector(".st-bar")) { const tools = el.querySelector(".cac-tools"); if (tools) tools.insertAdjacentHTML("afterend", `<div class="st-bar" role="group" aria-label="Pratonton"><button type="button" data-stact="undo" aria-label="Undur">↶<span>Undur</span></button><button type="button" data-stact="redo" aria-label="Ulang">↷<span>Ulang</span></button><span class="st-sp"></span><button type="button" data-stact="zm" aria-label="Zum keluar">−</button><button type="button" data-stact="z0" class="st-zv" aria-label="Zum asal">100%</button><button type="button" data-stact="zp" aria-label="Zum masuk">+</button></div>`) }
-  el.style.setProperty("--stz", cac._z || 1); barState()
+  el.style.setProperty("--stz", cac._z || 1); el.style.setProperty("--sto", (cac._z || 1) > 1 ? "46%" : ""); barState()
  };
  const applySub = (pane, cur, multi) => {
   for (const c of pane.querySelectorAll("[data-stsub]")) {
@@ -57733,7 +57734,7 @@ try {
    if (d.st || d.stgo) { const k = d.st || d.stgo, tab = tabOf(k); if (!tab) return; cac.st = k; cac.tab = tab.base; if (["body", "outfit"].includes(tab.base)) cac.pick = "body"; else if (["hair"].includes(tab.base)) cac.pick = "face"; renderCAC(); const p = $("#cac-pane"); if (p) p.scrollTop = 0; return }
    if (d.stsub) { const tab = curTab(); cac.sub = cac.sub || {}; cac.sub[tab.k] = d.stsub; const p = $("#cac-pane"); applySub(p, d.stsub, true); p.scrollTop = 0; return }
    if (d.stact === "undo") return go(-1); if (d.stact === "redo") return go(1);
-   if (d.stact === "zp") return zoom(.3); if (d.stact === "zm") return zoom(-.3); if (d.stact === "z0") return zoom(0);
+   if (d.stact === "zp") return zoom(HF.zStep228 || .3); if (d.stact === "zm") return zoom(-(HF.zStep228 || .3)); if (d.stact === "z0") return zoom(0);
    if (d.stact === "rs") return resetOne(t)
   } catch (e) { fail(e) }
  }, true);
@@ -62870,5 +62871,43 @@ try {
   }, true);
  }
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1177", e) } catch (x) { } }
+/* ---------- §1178 hf228 (HF.ubah228): Ubah rupa on a phone. Owner 21 Dec 2026 (iPhone screenshot): "Too crowded to see clothing
+   and other feature in ubah gaya. And for area teman muncul - banyak kawasan kosong dan terlampau kecil teman / orang. Bila zoom
+   muka terlampau dekat muka".
+   On a phone (max-width 859px): (1) the person fills the preview: the full-body picture is drawn 1.38 times larger, anchored at
+   the feet, so the head sits near the top instead of a third of the box being empty; the face close-up (Muka) is left as it is;
+   (2) the preview tools (Undur, Ulang, -, %, +) sit as small round buttons over the bottom corners of the preview instead of a row
+   of their own; (3) the ten section buttons (Gaya ... Aksesori) are one row that scrolls sideways instead of two rows; (4) in
+   Koleksi the long explanations are hidden on a phone and the categories are one row that scrolls sideways (the card list, "Untuk:", "Dipakai:" and Pakaian tetap stay). Together the
+   list of clothes and features gets about twice the room. Zoom: steps of 0.2 up to 1.8 (was 0.3 up to 2.6), centred on the upper
+   body, so the face is never filled to the edges. localStorage rkhf_ubah228 = "0": as before. ---------- */
+try {
+ const HF = window.RKHF;
+ const U8 = HF.ubah228 = { on: (() => { try { return localStorage.getItem("rkhf_ubah228") !== "0" } catch (e) { return true } })() };
+ if (U8.on) {
+  HF.zMax228 = 1.8; HF.zStep228 = .2;
+  const st = document.createElement("style"); st.id = "hf1178css";
+  st.textContent = `@media (max-width:859px){
+.cac.st233 .cac-stage{position:relative}
+.cac.st233 .cac-prev{height:min(30vh,250px)!important}
+.cac.st233 #cac-prev:not(:has(.dekat))>*{transform:scale(calc(1.38 * var(--stz,1)));transform-origin:50% var(--sto,96%)}
+.cac.st233 .st-bar{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;pointer-events:none;gap:4px}
+.cac.st233 .st-bar>*{pointer-events:auto}
+.cac.st233 .st-bar .st-sp{pointer-events:none}
+.cac.st233 .st-bar button{min-height:40px;min-width:40px;padding:0 8px;border-radius:999px;background:rgba(255,250,240,.86);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.cac.st233 .st-bar button span{display:none}
+.cac.st233 .st-bar .st-zv{min-width:48px;font-size:.72rem}
+.cac.st233 .cac-tabs{display:flex!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:4px;padding:4px 6px}
+.cac.st233 .cac-tabs::-webkit-scrollbar{display:none}
+.cac.st233 .cac-tabs button{flex:0 0 auto!important;min-width:62px!important;min-height:46px}
+.cac.st233 .st-kol>p.hint:not(.st-kol-for):not(.st-kol-now),.cac.st233 .kt227>p.hint:first-child small{display:none}
+.cac.st233 #cac-pane:has(.st-kol) p.hfrxh{display:none}
+.cac.st233 .st-kol-cat{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:none!important;mask-image:none!important}
+.cac.st233 .st-kol-cat::-webkit-scrollbar{display:none}
+.cac.st233 .st-kol-cat .chip{flex:0 0 auto}
+}`;
+  document.head.appendChild(st)
+ }
+} catch (e) { try { window.RKHF.err++; console.warn("RKHF §1178", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
