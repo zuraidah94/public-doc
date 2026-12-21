@@ -52,8 +52,20 @@ def ramp(a,start,end):
     return a*a*(3-2*a)
 
 def mix(a,b,t):
-    t=np.float32(t)[...,None]
-    return u8(a*(1-t)+b*t)
+    t=np.float32(t)
+    if a.ndim==3 and a.dtype==np.uint8 and a.shape[:2]==t.shape and t.size>120000:
+        # Work only inside the feathered matte. Unaffected RGB pixels stay
+        # byte-identical, including those of the original face.
+        x,y,w,h=cv2.boundingRect(np.uint8(t!=0))
+        if w*h<t.size*.7:
+            out=a.copy()
+            if w and h:
+                sl=np.s_[y:y+h,x:x+w]
+                p=t[sl][...,None]
+                q=b[sl] if b.shape==a.shape else b
+                out[sl]=u8(a[sl]*(1-p)+q*p)
+            return out
+    return u8(a*(1-t[...,None])+b*t[...,None])
 
 def blur(a,sigma):
     return cv2.GaussianBlur(np.float32(a),(0,0),sigma)
@@ -95,8 +107,7 @@ def background(im):
     # pixels connected to the border. Leave even small enclosed highlights.
     near=cv2.inRange(im,(220,214,199),(250,240,229))
     cv2.floodFill(near,None,(0,0),64)
-    out=im.copy()
-    out[near==64]=BG
+    out=cv2.copyTo(im,np.uint8(near!=64),np.full_like(im,BG))
     return out
 
 def fg(a):
@@ -825,11 +836,21 @@ def cloth_texture(c,k,green,alpha,rgb):
     if c=='kavitha':
         r,g,b=cv2.split(rgb.astype(np.int16))
         good&=(r>129)&(r-g>10)&(g-b<18)&(b>81)&(r-b<113)
+    if c=='sasha':
+        r,g,b=cv2.split(rgb.astype(np.int16))
+        good&=(r>120)&(r-g>11)&(g-b<23)&(b>74)
+        good&=(Y>243)|((b>100)&(g-b<20))
     # Exclude mask contamination near the red face and small black holes.
     good=biggest(close(good,1),8)&good
     tex=nearest(rgb,good,dil(mask,5)&~good)
     smooth=blur(tex,2.8)
     tex=mix(tex,smooth,blur(dil(mask,4)&~good,1.7))
+    if c=='sasha' and i in (9,15,17,18,26,28,37,39,41,43):
+        # Ease the change into the extrapolated shading where an entire
+        # horizontal strip of the original veil was labelled as garment.
+        d=dist(~good)
+        soft=blur(tex,9)
+        tex=mix(tex,soft,ramp(d,4,36))
     return tex,mask
 
 @lru_cache(6)
@@ -881,13 +902,28 @@ def face_cut(c,k,im,cx,dy,z):
     r,g,b=cv2.split(im.astype(np.int16))
     skin=(r>137)&(r-g>9)&(g-b>-1)&(b>58)
     if c in ('kavitha','nadia'):skin=(r>111)&(r-g>23)&(g-b>4)
+    if c=='sasha':skin=(r>190)&(r-g>30)&(g-b>14)
     skin=fill(biggest(close(skin&dil(a,4),4)))
     hull=close((a&dil(skin,1))|erode(a,7),3)
-    if c=='kavitha':
+    if c in ('kavitha','sasha'):
         hull=close(a&dil(skin,1),9)
         if 28<=i<=32:
             hull&=~((X>cx-23)&(Y<184)&(r<95)&~dil(skin,1))
             hull=fill(biggest(close(hull,3)))
+    if c=='sasha':
+        # Keep the fringe and the hoop earrings outside the opening.
+        if i<9:
+            hull&=X>cx-39+np.maximum(0,Y-174)*.17
+        if i>=11:
+            cap=np.interp(Y,[114,135,150,169,183,196,217],
+                          [-3,-2,7,18,21,14,2] if i<19 else
+                          [-31,-22,-12,-1,12,15,11] if i<=21 else
+                          [-43,-39,-32,-23,-8,1,-6] if i<=29 else
+                          [-33,-28,-20,-10,5,8,5])
+            hull&=X<cx+cap*z
+            if 22<=i<30:
+                hull|=a&(Y>185)&(Y<216)&(X<cx-29)&dil(skin,4)&fg(im)
+        hull=biggest(close(hull,3))
     return ramp(blur(hull,1.6),.26,.76)
 
 def scarf_matrix(c,k,cx,dy,z,sx):
@@ -1006,6 +1042,20 @@ def erase_hair(c,k,im,cx,dy,z,cloth):
         if i in (17,18):outer&=Y<380
         if i in (39,40):outer&=X>cx-83
         if i==42:outer&=X<cx+108
+    if c=='sasha':
+        x=X-cx
+        # The green harian garment separates the curls from the torso.
+        # Use it as a guide, following the hair colour on the actual body.
+        r0,g0,b0=cv2.split(im.astype(np.int16))
+        brown=(r0<149)&(g0<94)&(r0>g0+6)&(b0<75)&(g0>=b0)&(r0-b0<96)
+        hair=refhair|(brown&(dist(~refhair)<22))
+        if i in (6,7):outer&=(x>-138)|(Y<300)
+        if i in (9,10):outer&=x>-137
+        if i in (17,18,20,21):outer&=x>-94
+        if i in (28,29,31,32):outer&=(x>-74)|(Y<340)
+        if i in (39,40,42,43):outer&=x>-89
+        if i<11:outer&=(Y<(337 if i<9 else 376))
+        if i in (9,10):outer&=(Y<364)
     if c=='kavitha':
         zone=braid_zone(i,X-cx)
         outer&=zone|(Y<cut+19)
@@ -1095,10 +1145,28 @@ def erase_hair(c,k,im,cx,dy,z,cloth):
         if i in (17,18):
             old|=(x>-54)&(x<-16)&(Y>431+.25*(x+49))&(Y<469)&(i==18)
         if i in (24,26):old&=~((Y>392)&(x<-62))
+    if c=='sasha':
+        old|=(Y<cut+24)&(abs(X-cx)<112)
+        if i in (9,10):
+            old|=(Y<385)&(x>-130)&(x<-49)
+            old&=~((Y>337)&(x<(-118 if i==9 else -104)+.56*(Y-337)))
+            hand=(r0>187)&(r0-g0>45)&(g0-b0>23)&(x<-96)&(Y>273)
+            old&=~dil(biggest(hand,120),4)
+        if i in (6,7):
+            old|=(x>-136)&(x<-64)&(Y<(347 if i==7 else 337))
+            hand=(r0>178)&(r0-g0>38)&(g0-b0>14)&(x<-104)&(Y>253)
+            old&=~(dil(biggest(hand,90),4)|((x<-102+.39*(Y-321))&(Y>321)))
+        if i in (31,32):old|=(x>-117)&(x<-51)&(Y<352)
+        if i in (19,20,21):old&=~((x<-75)&(Y>336))
+        if i in (22,23,28,29):b=shape_curve([35,47,48,55],ys)+cx
+        if i in (24,25,26,27):old&=~((x<-43)&(Y>334))
+        if i in (33,34,35):
+            a=shape_curve([-36,-78,-87,-91],[255,307,352,386])+cx
+            old|=(Y<325)&(x<-38)&(x>-113)
     # Hands in front of the hair must remain visible.
     r,g,bch=cv2.split(im.astype(np.int16))
     skin=(r>155)&(r-g>24)&(g-bch>10)&(Y>cut+27)
-    if 'talk' in k and c not in ('melur','kavitha'):
+    if 'talk' in k and c not in ('melur','kavitha','sasha'):
         old&=~(dil(biggest(skin,100),2)&((X<a+10)|(X>b-10)))
     if c=='melur':
         if i in (19,20,21):old&=~((Y>430)&(X<cx-31))
@@ -1136,6 +1204,9 @@ def erase_hair(c,k,im,cx,dy,z,cloth):
         if c=='melur' and i>=41:
             strip=sample(im,cx+(X-cx)*.63,569+(Y-496)*.18)
             patch=mix(patch,strip,ramp(dist(hole),2,23))
+        if c=='sasha' and i in (6,7):
+            shoulder=sample(im,cx-80+.72*(X-cx+84),Y+55)
+            patch=mix(patch,shoulder,ramp(cx-X,56,70)*ramp(dist(hole),1,6))
         if c=='kavitha':
             # Diffuse missing folds from the surrounding garment inside
             # the braid outline. Only use interior donors for this pass.
@@ -1191,7 +1262,7 @@ def add_scarf(c,k,o,im):
         lum=cv2.cvtColor(tex,cv2.COLOR_RGB2GRAY).astype(np.float32)
         tone=np.float32(PALETTE[o])
         tex=u8((lum/220.)[...,None]*tone)
-    if c=='kavitha':m,tex=lengthen(c,KEYS.index(k),m,tex,sx)
+    if c in ('kavitha','sasha'):m,tex=lengthen(c,KEYS.index(k),m,tex,sx)
     if c=='melur' and KEYS.index(k) in (42,43):
         trans[:,0]*=-1
         trans[:,2]-=2*sx*trans[:,0]
@@ -1266,6 +1337,18 @@ def add_scarf(c,k,o,im):
             y=391+.29*(x+68)
             wrist=(Y>=y+1)&(Y<432+.41*(x+68))&(x>-78)&(x<34)
         out=mix(out,im,blur(wrist&fg(im),.95))
+    if c=='sasha' and KEYS.index(k)<8:
+        # A separate lock can be visible through the opening between the
+        # right sleeve and the waist. Continue the negative space upwards.
+        r,g,b=cv2.split(out.astype(np.int16))
+        region=(X>cx+40)&(X<cx+83)&(Y>334)&(Y<419)
+        dark=(r<99)&(g<62)&(b<54)&(r>=g)&(g>=b-3)
+        curl=biggest(close(dark&region,3),51)
+        gap=(~fg(out))&region
+        spot=curl&(dist(~gap)<51)
+        if spot.any():
+            part=close(spot|gap,4)
+            out=mix(out,BG,blur(erode(part,1),.85))
     comp=fg(out)
     keep=dil(fill(biggest(comp,240)),4)
     out[(~keep)&(Y<545)&(abs(X-cx)<265)]=BG
@@ -1316,6 +1399,27 @@ def adjust(pts,x=0,y=0,z=1.):
     return [(x+a*z,77+y+(b-77)*z) for a,b in pts]
 
 def aperture(c,i):
+    if c=='sasha':
+        if i<11:
+            p=[(-42,165),(-27,146),(-9,124),(0,117),(16,116),(24,123),(41,157),
+               (42,184),(33,202),(17,215),(2,222),(-16,214),(-32,202),(-40,187)]
+            if i==8:return adjust(p,-2,-6,1.15)
+            if i in (9,10):
+                return [(-53,180),(-37,148),(-25,128),(-10,120),(13,120),(24,127),
+                        (49,167),(44,197),(33,222),(-4,255),(-24,246),(-48,217)]
+            return p
+        if i<19:
+            return [(-52,163),(-40,136),(-36,120),(-25,114),(-9,114),(0,121),
+                    (13,151),(30,172),(26,193),(6,212),(-18,222),(-30,218),(-48,195)]
+        if i<=21:
+            return [(-62,161),(-57,133),(-43,119),(-28,119),(-15,132),(7,168),
+                    (22,179),(17,209),(-13,232),(-35,238),(-46,229),(-63,202),(-68,192)]
+        if i<=29:
+            p=[(-55,148),(-50,128),(-40,115),(-33,121),(-21,151),(-6,168),
+               (8,182),(3,203),(-15,214),(-39,221),(-47,217),(-55,197),(-64,184),(-54,169)]
+            return p if i<=23 else adjust(p,4,0,1.06)
+        return [(-57,163),(-54,131),(-43,118),(-32,114),(-26,124),(-15,152),
+                (7,175),(15,192),(13,213),(-13,231),(-48,243),(-60,234),(-63,211),(-73,198)]
     if c=='kavitha':
         if i<9:return K0
         if i<11:return adjust(K0,-2,0,1.06 if i==9 else 1.1)
@@ -1332,6 +1436,13 @@ def aperture(c,i):
     raise ValueError(c)
 
 def scarf_fit(c,i):
+    if c=='sasha':
+        if i<=10:return -1,74,1.09 if i<8 else 1.15
+        if i<=18:return 1,75,1.05
+        if i<=21:return -3,76,1.11
+        if i<=29:return -2,75,1.06
+        if i<=32:return -2,75,1.09
+        return 0,75,1.11
     if c=='kavitha':
         if i<=7:return 0,74,1.065
         if i<=10:return 0,74,1.12
@@ -1345,6 +1456,26 @@ def scarf_fit(c,i):
 def own_cut(c,k,rgb,alpha,green,core):
     i=KEYS.index(k)
     sx=centre(alpha>.45,130)
+    if c=='sasha':
+        # Several of the lower folds are labelled blue. Infer the edge
+        # from the transition between pink and cream. Sample green only.
+        r,g,b=cv2.split(rgb.astype(np.int16))
+        pink=(r>105)&(r-g>26)&(g-b<22)&(alpha>.42)
+        pink=biggest(close(pink,5),280)
+        if i<=10:
+            hem=[(-123,244),(-92,254),(-57,277),(-22,284),(15,280),(82,267),(110,245)]
+        elif i<=32:
+            lo=38 if i%11>=8 else 0
+            hem=[(-147,261+lo),(-64,279+lo),(-38,282+lo),(21,268+lo),
+                 (48,278+lo),(66,295+lo),(101,367+lo),(150,386+lo)]
+        else:
+            lo=33 if i>=41 else 0
+            hem=[(-125,262+lo),(-69,257+lo),(-44,262+lo),(-6,305+lo),
+                 (39,354+lo),(63,365+lo),(75,359+lo),(106,309+lo),(145,267+lo)]
+        edge=np.interp(X-sx,*zip(*hem))
+        field=(alpha>.45)&(Y<edge)
+        field|=pink&(Y<edge+5)
+        return biggest(blur(close(field,5),4)>.43)
     if c=='kavitha':
         # Pink sleeves touch the pink shawl in this matte. Trace the painted
         # seam before extending its lower folds past the horizontal mask cut.
@@ -1368,6 +1499,8 @@ def own_cut(c,k,rgb,alpha,green,core):
     raise ValueError(c)
 
 def classify_hair(c,i,r,g,b):
+    if c=='sasha':
+        return (r<221)&(r>g+5)&(g>b-3)&(b<144)&(g<160)&(r-b<111)
     if c=='kavitha':
         return (r<108)&(g<94)&(b<82)&(r>=g-2)&(g>=b-5)&(r-b<48)
     raise ValueError(c)
@@ -1377,6 +1510,14 @@ def base_y(c,i,dy,z):
     return y,[y+12,y+68,y+151,y+218]
 
 def fitted_width(c,i):
+    if c=='sasha':
+        if i<11:return ([-57,-94,-100,-109],[72,101,103,115],347 if i<9 else 390)
+        if i<=18:return ([-41,-73,-64,-55],[57,78,81,82],321)
+        if i<=21:return ([-32,-69,-71,-69],[83,114,114,111],369)
+        if i<=29:return ([-14,-55,-48,-42],[49,66,66,69],407)
+        if i<=32:return ([-2,-52,-56,-49],[79,99,96,89],442)
+        if i<=40:return ([-54,-84,-89,-90],[57,88,96,98],372)
+        return ([-46,-70,-83,-78],[80,117,122,126],448)
     if c=='kavitha':
         if i<11:return ([-67,-100,-103,-108],[70,98,102,115],473)
         if i<22:return ([-31,-80,-71,-75],[57,85,84,85],471)
@@ -1409,6 +1550,19 @@ def braid_zone(i,x):
 
 def lengthen(c,i,m,tex,sx):
     # Map along the folds, keeping the crown and face coordinates fixed.
+    if c=='sasha':
+        t=ramp(Y,185,323)
+        xx=sx+(X-sx)*(1-.10*t)
+        if i>=33:
+            xx+=t*(35 if i<36 else 6)
+            yy=Y-.145*np.maximum(0,Y-217)
+        else:
+            yy=Y-(.31 if i<11 else .245*ramp(X-sx,104,9))*np.maximum(0,Y-199)
+            if i in (9,10):
+                xx+=3*t
+                yy-=33*ramp(Y,206,361)
+            if i in (19,20,21,30,31,32):yy=Y-.1*np.maximum(0,Y-199)
+        return sample(np.float32(m),xx,yy,0),sample(tex,xx,yy)
     if c=='kavitha':
         x=X-sx
         if i<11:
