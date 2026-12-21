@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf227", "21 Dis 2026", ["👗 Koleksi di Ubah rupa kini ikut jantina: perempuan hanya nampak pakaian perempuan, lelaki hanya pakaian lelaki (hoodie, jersi, pijama dan seumpamanya untuk kedua-duanya)", "📌 Pakaian tetap: simpan satu pakaian Koleksi untuk Biasa, Formal & majlis, Kerja dan Tidur, dan watak memakainya sendiri ikut waktu"]],
    ["hf226", "21 Dis 2026", ["👗 Aisyah, Kavitha, Sasha dan Seri Anggerik kini dilukis tangan dalam 12 pakaian yang sama dengan Ratu Cantik: harian, kurung moden, kerja kilang, pejabat dan sukan, baju kurung, kebaya, baju Raya, baju tidur, dan kebaya Koleksi biru laut, Mawar dan Seri Kuning — 44 pose setiap satu. Aisyah kekal bertudung"]],
    ["hf225", "20 Dis 2026", ["👑 Ratu Cantik (Melur) kini dilukis tangan dalam 12 pakaian: harian, kurung moden, kerja kilang, pejabat dan sukan, baju kurung, kebaya, baju Raya, baju tidur, dan kebaya Koleksi biru laut, Mawar dan Seri Kuning — 44 pose setiap satu, tiaranya kekal"]],
    ["hf224", "20 Dis 2026", ["👗 Semua 39 pakaian Koleksi kini dilukis tangan untuk Nadia: harian, kerja, rasmi, kebaya dan baju kurung, gaun majlis, sukan dan santai, baju hujan dan pijama — 44 pose setiap satu. Pilih di Ubah rupa › Pakaian › Koleksi, Simpan rupa, dan Nadia terus memakainya dalam game"]],
@@ -62755,5 +62756,119 @@ try {
   } catch (x) { fail(x); return null }
  };
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1176", e) } catch (x) { } }
+/* ---------- §1177 hf227 (HF.kolTetap227). Owner 21 Dec 2026: "Untuk ubah gaya - pakaian dekat koleksi keluar untuk perempuan atau
+   lelaki sahaja - perempuan tak pakai pakaian lelaki dan lelaki tak pakai pakaian perempuan. Lps tu boleh set pakaian tetap untuk
+   biasa, formal, kerja dan sebagainya".
+   1. Koleksi by sex: every card is a women's card (kebaya, kurung, gowns, skirts, blouse sets), a men's card (baju Melayu, jubah
+      and kopiah, kurta, suits, kain pelikat) or one for both (hoodie, jersey, polo, pyjamas, raincoat, sweater, flannel, plain shirt,
+      shop apron, coverall), going by what the card's own picture shows. A woman sees women's and both cards only, a man men's and
+      both; "Tunjuk semua" now shows every age of the same sex, never the other sex's cards.
+   2. Pakaian tetap: one Koleksi card per occasion, kept together: Biasa (everyday), Formal & majlis (open houses, kenduri, Raya),
+      Kerja (going to work), Tidur (night). Tapping a card files it under its own occasion (Harian / Sukan → Biasa; Rasmi / Majlis /
+      Raya → Formal; Kerja → Kerja; Tidur → Tidur) and the chips under the cards move it to another occasion it fits (a suit or a
+      gown can be Biasa or Formal). In play, when the game changes a person's clothes for the time of day (wearOf: work, night,
+      party, Raya), the card filed for that occasion is put on, over the person's own clothes from before the first card; an
+      occasion with no card keeps the person's own clothes. A suit or gown filed under Formal is worn at a party as it is (the
+      person is drawn in it, not in their Tradisional clothes). "Pakaian asal" clears every occasion. Saved in the person's ap
+      (ap.kolSet = {biasa, formal, kerja, tidur}: card ids; ap.kolBase: the clothes before); an older save loads as before.
+   localStorage rkhf_koltetap227 = "0": as before (no sex filter, one card at a time). ---------- */
+try {
+ const HF = window.RKHF, KO = HF.koleksi235, ST = HF.studio233;
+ const KT = HF.kolTetap227 = { on: (() => { try { return localStorage.getItem("rkhf_koltetap227") !== "0" } catch (e) { return true } })(), n: 0, sw: 0 };
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §1177", e) } catch (x) { } };
+ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+ if (KT.on && KO && Array.isArray(KO.items)) {
+  /* ---- 1. by sex ---- */
+  const F = "h_denim h_sage h_kardigan k_blazer k_mandarin r_kemejagaun r_blazerkrim m_baldu m_emas m_kuning m_sekuin m_zamrud t_mawar t_gading t_laut t_denim t_lavender t_kurung t_pink222 t_kuning222 kk_gaun kk_gaun2 kk_kurung kk_sekolahf ke_kurunglonggar".split(" ");
+  const M = "r_jaketformal r_kemejatali r_sut3 r_blazermarin t_jubah t_kurta t_melayu_biru t_melayu_gading t_melayu_hijau tm_mawar tm_gading tm_laut tm_denim tm_lavender tm_teluk km_melayu kk_sekolahm ke_pelikat".split(" ");
+  const A8 = "fa ft fk fe ma mt mk me";
+  KT.sexOf = id => F.includes(id) ? "f" : M.includes(id) ? "m" : "";
+  for (const it of KO.items) {
+   const id = it[0], sx = KT.sexOf(id); if (!sx) continue;
+   const cur = (KO.aud[id] || A8).split(" "); let keep = cur.filter(t => t[0] === sx);
+   if (!keep.length) keep = (sx + "a " + sx + "t " + sx + "e").split(" ");
+   KO.aud[id] = keep.join(" ")
+  }
+  const v0 = KO.visible;
+  KO.visible = (ap, stage, all) => { const g = KO.groupOf(ap, stage), sx = g[0];
+   return all ? KO.items.filter(x => KO.audOf(x[0]).some(t => t[0] === sx)) : v0(ap, stage, false) };
+  /* ---- 2. pakaian tetap ---- */
+  KT.SLOTS = [["biasa", "🏠 Biasa"], ["formal", "🎉 Formal & majlis"], ["kerja", "💼 Kerja"], ["tidur", "🌙 Tidur"]];
+  const typeOf = (id, ap, stage) => { const v = KO.variant(id, ap, stage); return v ? v.w : "" };
+  KT.fits = (id, ap, stage) => { const w = typeOf(id, ap, stage); return w === "casual" ? ["biasa", "formal"] : w === "trad" ? ["formal"] : w === "work" ? ["kerja"] : w === "sleep" ? ["tidur"] : [] };
+  KT.home = (id, ap, stage) => { const it = KO.items.find(x => x[0] === id); const c = it && it[2]; const f = KT.fits(id, ap, stage);
+   const want = c === "kerja" ? "kerja" : c === "tidur" ? "tidur" : c === "rasmi" || c === "malam" || c === "raya" ? "formal" : "biasa"; return f.includes(want) ? want : f[0] };
+  const setOf = ap => ap.kolSet && typeof ap.kolSet === "object" ? ap.kolSet : (ap.kolSet = {});
+  const any = ap => !!(ap && ap.kolSet && Object.values(ap.kolSet).some(Boolean));
+  KT.file = (ap, id, slot, stage) => { if (!id || !KT.fits(id, ap, stage).includes(slot)) return false;
+   if (!ap.kolBase && ap.kol235 && ap.kol235.prev) ap.kolBase = ap.kol235.prev;
+   const S2 = setOf(ap); for (const k of Object.keys(S2)) if (S2[k] === id && k !== slot) delete S2[k]; S2[slot] = id; KT.n++; return true };
+  KT.unfile = (ap, slot) => { const S2 = setOf(ap); delete S2[slot]; if (!any(ap)) { delete ap.kolSet; delete ap.kolBase } };
+  /* tapping a card in the creator files it under its own occasion */
+  const ap0 = KO.apply;
+  KO.apply = (ap, id, stage) => { const prevBase = ap.kol235 && ap.kol235.prev; const r = ap0(ap, id, stage);
+   try { if (r && KT.on && typeof cac !== "undefined" && cac && cac.ap === ap) { if (!ap.kolBase) ap.kolBase = prevBase || (ap.kol235 && ap.kol235.prev); KT.file(ap, id, (cac._kolSlot && KT.fits(id, ap, stage).includes(cac._kolSlot)) ? cac._kolSlot : KT.home(id, ap, stage), stage) } } catch (e) { fail(e) }
+   return r };
+  const cl0 = KO.clear;
+  KO.clear = ap => { const r = cl0(ap); try { if (ap) { delete ap.kolSet; delete ap.kolBase; WM.delete(ap) } } catch (e) { } return r };
+  /* ---- in play: the card of the occasion the game dresses the person for ---- */
+  const WM = new WeakMap();
+  const slotOf = w => w === "casual" ? "biasa" : w === "trad" || w === "raya" ? "formal" : w === "work" ? "kerja" : w === "sleep" ? "tidur" : null;
+  const dress = (s2, slot) => {   /* the person's own clothes from before the first card, then the occasion's card over them */
+   const ap = s2.ap, o = JSON.parse(ap.kolBase), wear = ap.wear, set = ap.kolSet, base = ap.kolBase;
+   for (const f of ["casual", "work", "trad", "sleep", "hat"]) if (o[f] != null) ap[f] = JSON.parse(JSON.stringify(o[f]));
+   if (o.atl) ap.atl233 = JSON.parse(JSON.stringify(o.atl)); else delete ap.atl233;
+   delete ap.kol235; const id = set && set[slot];
+   if (id && KO.items.some(x => x[0] === id)) { ap0(ap, id, s2.stage || "adult"); if (ap.kol235) ap.kol235.prev = base }
+   ap.wear = wear; ap.kolSet = set; ap.kolBase = base; KT.sw++
+  };
+  KT.wearFix = (s2, w) => {
+   const ap = s2 && s2.ap; if (!KT.on || !ap || !any(ap) || !ap.kolBase || typeof w !== "string") return w;
+   try {
+    if (w !== "casual" && w === ap.wear && S.autoWear !== false) {   /* the person's own "wear" choice outside work, night and parties: everyday */
+     const h = hourF(), P = S.party, nat = w === "work" ? !!(s2.cur && s2.cur.type === "leave" && s2.cur.dest === "work")
+      : w === "sleep" ? !s2.away && (h >= 21.5 || h < 6) : w === "trad" ? !!(P && !P.over && !s2.away) : w === "raya";
+     if (!nat) w = "casual"
+    }
+    const slot = slotOf(w); if (!slot) return w;
+    const k = slot + "|" + (ap.kolSet[slot] || "") + "|" + ap.kolBase.length;
+    if (WM.get(ap) !== k) { WM.set(ap, k); dress(s2, slot) }
+    if (slot === "formal" && ap.kol235 && ap.kol235.w === "casual") return "casual";   /* a suit or a gown: worn as it is at the party */
+    if (slot === "biasa" && ap.kol235 && ap.kol235.w === "trad") return "trad";
+    return w
+   } catch (e) { fail(e); return w }
+  };
+  try { const wo0 = wearOf; wearOf = function (s2) { return KT.wearFix(s2, wo0.apply(this, arguments)) }; KT.hooked = 1 } catch (e) { KT.hooked = 0; fail(e) }
+  /* ---- the creator: the occasions under the cards ---- */
+  const own = ST && ST.own && ST.own.koleksi;
+  if (own && own.mount) {
+   const m0 = own.mount;
+   own.mount = pane => {
+    const el = m0(pane);
+    try {
+     if (!el || typeof cac === "undefined" || !cac || !cac.ap) return el;
+     const ap = cac.ap, stage = cac.stage || "adult", S2 = ap.kolSet || {}, cur = ap.kol235 && ap.kol235.id;
+     const nm = id => { const it = KO.items.find(x => x[0] === id); if (!it) return ""; const v = KO.variant(id, ap, stage); return v && v.l ? v.l : it[1] };
+     const rows = KT.SLOTS.map(([k, l]) => `<div class="st-atl-row kt-row"><span class="st-atl-nm">${l}<small>${S2[k] ? esc(nm(S2[k])) : "Pakaian sendiri"}</small></span>${S2[k] ? `<button type="button" class="btn" data-ktclr="${k}" aria-label="Buang ${esc(l)}">✕</button>` : ""}</div>`).join("");
+     const fits = cur ? KT.fits(cur, ap, stage) : [];
+     const mv = cur && fits.length > 1 ? `<p class="hint">Simpan <b>${esc(nm(cur))}</b> untuk: ${fits.map(k => `<button type="button" class="chip" data-ktslot="${k}" aria-pressed="${S2[k] === cur}">${(KT.SLOTS.find(x => x[0] === k) || [k, k])[1]}</button>`).join(" ")}</p>` : "";
+     el.insertAdjacentHTML("beforeend", `<div class="kt227"><p class="hint"><b>👗 Pakaian tetap</b>: satu pakaian untuk setiap waktu. Ketik kad untuk menyimpannya; dalam game ia dipakai sendiri ikut waktu.</p>${mv}${rows}</div>`);
+     const fr = el.querySelector(".st-kol-for b"); if (fr) fr.insertAdjacentHTML("afterend", " · hanya pakaian " + (KO.groupOf(ap, stage)[0] === "f" ? "perempuan" : "lelaki"));
+    } catch (e) { fail(e) }
+    return el
+   }
+  }
+  document.addEventListener("click", ev => {
+   try {
+    const t = ev.target && ev.target.closest && ev.target.closest("#cac .kt227 [data-ktslot],#cac .kt227 [data-ktclr]"); if (!t || typeof cac === "undefined" || !cac || !cac.ap) return;
+    ev.stopPropagation(); ev.preventDefault(); const ap = cac.ap, st = cac.stage || "adult", cur = ap.kol235 && ap.kol235.id;
+    if (t.dataset.ktslot && cur) { KT.file(ap, cur, t.dataset.ktslot, st); cac._kolSlot = t.dataset.ktslot }
+    if (t.dataset.ktclr) KT.unfile(ap, t.dataset.ktclr);
+    try { ST.snap && ST.snap() } catch (e) { }
+    const p = document.querySelector("#cac-pane"), sc = p ? p.scrollTop : 0; renderCAC(); const p2 = document.querySelector("#cac-pane"); if (p2) p2.scrollTop = sc
+   } catch (e) { fail(e) }
+  }, true);
+ }
+} catch (e) { try { window.RKHF.err++; console.warn("RKHF §1177", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
