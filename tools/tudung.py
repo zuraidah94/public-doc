@@ -902,14 +902,28 @@ def face_cut(c,k,im,cx,dy,z):
     r,g,b=cv2.split(im.astype(np.int16))
     skin=(r>137)&(r-g>9)&(g-b>-1)&(b>58)
     if c in ('kavitha','nadia'):skin=(r>111)&(r-g>23)&(g-b>4)
+    if c=='serianggerik':
+        skin|=(r>79)&(r-g>36)&(r-b>27)&(Y>172)
     if c=='sasha':skin=(r>190)&(r-g>30)&(g-b>14)
     skin=fill(biggest(close(skin&dil(a,4),4)))
     hull=close((a&dil(skin,1))|erode(a,7),3)
-    if c in ('kavitha','sasha'):
+    if c in ('kavitha','sasha','serianggerik'):
         hull=close(a&dil(skin,1),9)
         if 28<=i<=32:
             hull&=~((X>cx-23)&(Y<184)&(r<95)&~dil(skin,1))
             hull=fill(biggest(close(hull,3)))
+    if c=='serianggerik' and 17<=i<=32:
+        # In profile the nose and lips actually touch the silhouette.
+        # Extend each row out to its painted contour, including the lipstick.
+        miny=[171,176,182,182,182][i-17] if i<22 else 164
+        chin={17:220,18:230,19:266,20:249,21:249,30:253,31:252,32:260}.get(i,224)
+        near=fg(im)&(X>cx-100)&(X<cx-7)&(Y>miny)&(Y<chin+dy)
+        near&=((r>169)&(r-g>17))|((r>79)&(r-g>37)&(r-b>28))
+        lip=biggest(near)
+        outline=(X<=cx+7)&(Y>miny)&(Y<=(chin+dy-.54*np.maximum(0,X-cx+39)))&fg(im)
+        hull|=dil(lip,2)&outline
+        hull=close(biggest(hull),7)
+        hull=(blur(hull,2.8)>.46)|(hull&(X<cx-29)&(Y>miny))
     if c=='sasha':
         # Keep the fringe and the hoop earrings outside the opening.
         if i<9:
@@ -1004,6 +1018,14 @@ def shape_curve(xx,ys):
 
 def erase_hair(c,k,im,cx,dy,z,cloth):
     i=KEYS.index(k)
+    if c=='serianggerik':
+        # The bun lies wholly above the collar, with no trailing locks.
+        # Retain the original garment under the drape.
+        y=238 if i%11<8 else 260
+        if i==19:y=275
+        base=im.copy()
+        base[(Y<y+dy)&(abs(X-cx)<175)]=BG
+        return base
     left,right,stop=width(c,i)
     cut=239+dy
     if i%11>=8:cut+=26
@@ -1263,6 +1285,18 @@ def add_scarf(c,k,o,im):
         tone=np.float32(PALETTE[o])
         tex=u8((lum/220.)[...,None]*tone)
     if c in ('kavitha','sasha'):m,tex=lengthen(c,KEYS.index(k),m,tex,sx)
+    if c=='serianggerik':
+        i=KEYS.index(k)
+        x=sx+(X-sx)*(1-.025*ramp(Y,154,276))
+        y=Y-.07*np.maximum(0,Y-207)
+        if i in (17,18,28,29):y+=.37*np.maximum(0,Y-270)
+        if i in (8,9,10,19,20,21,30,31,32):
+            # The loose end stops before the seated hands and forearms.
+            y+=(1.55 if i in (31,32) else .73)*np.maximum(0,Y-287)
+        if i>=33:x+=ramp(Y,182,341)*10
+        if i==15:y-=24*ramp(Y,174,290)*ramp(X-sx,48,-12)
+        m=sample(np.float32(m),x,y,0)
+        tex=sample(tex,x,y)
     if c=='melur' and KEYS.index(k) in (42,43):
         trans[:,0]*=-1
         trans[:,2]-=2*sx*trans[:,0]
@@ -1277,7 +1311,7 @@ def add_scarf(c,k,o,im):
         if i==43:y=Y-.59*np.maximum(0,Y-154)
         m=sample(np.float32(m),x,y,0)
         tex=sample(tex,x,y)
-    if c=='melur' and KEYS.index(k) in (13,14,16):
+    if c in ('melur','serianggerik') and KEYS.index(k) in (13,14,16):
         # Cover the V neck where the movement of the shoulders differs.
         y=Y-44*ramp(Y,169,299)*ramp(X-sx,47,-18)
         tex=sample(tex,X,y)
@@ -1297,6 +1331,8 @@ def add_scarf(c,k,o,im):
             above=np.maximum(0,rows[0]+5-Y)
             below=np.maximum(0,Y-rows[-1]+4)
             limit=limit-np.minimum(15,above*.49)-np.minimum(24,below*.42)-np.maximum(0,below-53)*.9
+            if c=='serianggerik':
+                limit+=1.5
             if c=='kavitha':
                 limit=np.maximum(limit,np.interp(np.arange(H),rows,left)[:,None]-2.1-
                                  np.minimum(9,above*.36)+np.minimum(12,below*.64)-
@@ -1305,7 +1341,7 @@ def add_scarf(c,k,o,im):
                 limit=np.maximum(limit,cx-65+np.minimum(26,below*1.7)-np.maximum(0,below-29)*.43-(np.maximum(0,rows[-1]-Y)*2))
             limit=blur(limit.astype(np.float32),3)
             area&=X>=limit
-    if c=='melur' and KEYS.index(k) in (13,14,16):
+    if c in ('melur','serianggerik') and KEYS.index(k) in (13,14,16):
         # Continue across the upper chest to prevent a notch behind the tip.
         x=cx-41-22*ramp(Y,223,319)
         area|=(X>x)&(X<cx+19)&(Y>217)&(Y<303-.35*(X-cx))
@@ -1399,6 +1435,35 @@ def adjust(pts,x=0,y=0,z=1.):
     return [(x+a*z,77+y+(b-77)*z) for a,b in pts]
 
 def aperture(c,i):
+    if c=='serianggerik':
+        if i<11:
+            p=[(-53,170),(-39,146),(-28,125),(-10,116),(11,115),(25,124),(42,153),
+               (44,183),(38,202),(21,218),(-3,232),(-16,230),(-38,211),(-46,194)]
+            if i==8:return adjust(p,0,4,1.045)
+            if i>8:return adjust(p,-1,4,1.105)
+            return p
+        if i<=16:
+            return [(-57,163),(-53,139),(-40,121),(-20,117),(-6,118),(12,143),
+                    (29,166),(29,186),(11,208),(-22,229),(-34,229),(-43,215),(-56,194)]
+        if i==18:
+            return [(-59,161),(-53,139),(-38,120),(-18,117),(-10,119),(18,151),(26,178),
+                    (18,205),(-12,226),(-42,231),(-49,221),(-54,198),(-61,185)]
+        if i<=18:
+            return [(-54,146),(-50,131),(-38,117),(-18,112),(-9,114),(8,137),(22,161),
+                    (23,178),(9,196),(-26,219),(-39,218),(-50,190),(-57,179)]
+        if i==19:
+            return [(-68,172),(-64,147),(-53,131),(-34,124),(-18,126),(21,173),
+                    (35,197),(30,217),(-8,249),(-35,264),(-50,259),(-66,225)]
+        if i<=21:
+            return [(-58,163),(-56,137),(-43,122),(-26,120),(-15,125),(5,155),
+                    (25,172),(26,195),(2,222),(-30,240),(-42,238),(-54,213),(-65,199)]
+        if i<=29:
+            p=[(-58,141),(-54,123),(-45,113),(-36,113),(-19,137),(-1,158),
+               (2,186),(-7,205),(-34,221),(-48,221),(-56,199),(-69,183),(-56,165)]
+            return adjust(p,3,0,1.035) if i in (26,28) else p
+        return [(-64,151),(-59,129),(-50,117),(-40,115),(-28,130),(-9,156),
+                (11,175),(12,200),(-2,218),(-35,243),(-48,251),(-62,244),(-67,220),
+                (-78,203),(-61,184)]
     if c=='sasha':
         if i<11:
             p=[(-42,165),(-27,146),(-9,124),(0,117),(16,116),(24,123),(41,157),
@@ -1436,6 +1501,14 @@ def aperture(c,i):
     raise ValueError(c)
 
 def scarf_fit(c,i):
+    if c=='serianggerik':
+        if i<=7:return 0,75,1.10
+        if i<=10:return -4,75,1.13
+        if i<=18:return -1,76,1.095
+        if i<=21:return 5,75,1.17
+        if i<=29:return 0,76,1.08
+        if i<=32:return 0,75,1.15
+        return 3,75,1.085
     if c=='sasha':
         if i<=10:return -1,74,1.09 if i<8 else 1.15
         if i<=18:return 1,75,1.05
