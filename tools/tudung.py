@@ -729,5 +729,406 @@ def main():
     if args.sheet or not (args.key or args.outfit):
         contact(c)
 
+
+# Job A. RGB highlight colours are fixed per outfit. The ratio of the
+# original light and dark folds is preserved by the luminance transfer.
+PALETTE={
+ 'baju-kurung':(211,235,207), 'baju-tidur':(205,228,248),
+ 'harian':(242,230,204), 'kebaya':(255,212,207),
+ 'kebaya-biru-laut':(183,226,229),'kebaya-mawar':(255,220,224),
+ 'kebaya-seri-kuning':(255,233,189),'kerja-kilang':(205,222,241),
+ 'kerja-pejabat':(240,232,217),'kerja-sukan':(195,236,227),
+ 'kurung-moden':(255,231,176),'raya':(239,215,246)
+}
+
+def scarf_source(c):
+    return 'tudung-contoh' if c in ('melur','serianggerik') else c
+
+def polygon(coords,dx=0):
+    a=np.zeros(X.shape,np.uint8)
+    pts=np.int32(np.rint(np.array(coords)+[dx-L,0]))
+    cv2.fillPoly(a,[pts],1)
+    return a>0
+
+def nearest(im,valid,region):
+    # Use the closest reliable sample for extending the cut at the edge.
+    x,y,w,h=cv2.boundingRect(np.uint8(region|valid))
+    sl=np.s_[y:y+h,x:x+w]
+    src=valid[sl]
+    if not src.any():return im
+    _,labels=cv2.distanceTransformWithLabels(np.uint8(~src),cv2.DIST_L2,5,
+                                             labelType=cv2.DIST_LABEL_PIXEL)
+    values=np.zeros((labels.max()+1,3),np.uint8)
+    out=im.copy()
+    values[labels[src]]=im[sl][src]
+    out[sl][region[sl]]=values[labels[region[sl]]]
+    return out
+
+def cloth_texture(c,k,green,alpha,rgb):
+    """Repair holes in the matte using only green-labelled colour samples."""
+    i=KEYS.index(k)
+    # Restrict green to the drape connected to the crown. The supplied masks
+    # include stray specks on sleeves, outlines and in transparent areas.
+    core=biggest(close(green,4))
+    if c=='tudung-contoh':
+        # Some masks misclassify a fold as skin, or lose the shadow half of
+        # the veil. Use the silhouette up to the seam of the yellow top.
+        r,g,b=cv2.split(rgb.astype(np.int16))
+        cloth=(g-b>44)&(r-b>65)&(g>83)
+        cloth=biggest(close(cloth,3),70)
+        drape=(alpha>.4)&(Y<256)&~cloth
+        # Continue the silhouette into pink folds lost by the green matte.
+        pink=(alpha>.6)&(Y<503)&(b>120)&(g-b<31)&(r-g>2)&(r>165)
+        pink=biggest(close(pink,3),220)
+        if i in (13,14,15,16,17,18,21,24,25,26,27) and i<33:
+            pink&=(Y<302)|(X>centre(alpha>.5,130))
+        core|=pink
+        if i in (17,18,24,30,38,40):drape|=(alpha>.4)&(Y<310)&~dil(cloth,2)
+        core|=drape
+        if i in (11,12,19,20,21,22,23,30,31,32):
+            core=close(core,8)
+        if i in (17,18,24,30,38,40):
+            # Rejoin the gap over the shoulder, without sampling red or blue.
+            core=close(core,11)
+        core=biggest(close(core,4))&(alpha>.19)
+    else:
+        core=own_cut(c,k,rgb,alpha,green,core)
+    # Build a closed cloth base. The original face silhouette will form the
+    # aperture. No face or neck colour is sampled from the source.
+    core=biggest(close(core,4))
+    mask=fill(core)
+    for y in range(83,242 if i%11>=8 else 215):
+        z=np.flatnonzero(mask[y])
+        if len(z)>20:mask[y,z[0]:z[-1]+1]=True
+    hcx=centre(alpha>.45,130)
+    if 11<=i<33:
+        # In profile the face area touches the outside of the source matte.
+        # Keep some fabric under the jaw and over the forehead.
+        left=(X>hcx-42)&(X<hcx+25)
+        mask|=left&(alpha>.43)&(Y>113)&(Y<(250 if i%11>=8 else 225))
+    mask=fill(biggest(close(mask,4)))
+    good=green&mask&(alpha>.48)
+    good&=Y<555
+    if c=='tudung-contoh':
+        good&=(b>95)&(g-b<39)&(r>146)&(r-g<92)
+        mask=blur(mask,3.8)>.46
+        if i>=33:
+            # Close the missing lower fold over the arm in the back views.
+            mask=blur(close(mask,25),5)>.44
+            for j in range(228,330 if i<41 else 377):
+                q=np.flatnonzero(mask[j])
+                if len(q)>10:
+                    lo=int(hcx-L-54+(j-225)*.37)
+                    mask[j,min(lo,q[0]):q[0]]=True
+            mask=blur(mask,8)>.47
+        mask=biggest(mask)
+    # Exclude mask contamination near the red face and small black holes.
+    good=biggest(close(good,1),8)&good
+    tex=nearest(rgb,good,dil(mask,5)&~good)
+    smooth=blur(tex,2.8)
+    tex=mix(tex,smooth,blur(dil(mask,4)&~good,1.7))
+    return tex,mask
+
+@lru_cache(6)
+def fabric(c,k):
+    s=scarf_source(c)
+    rgb,a,mask=source(s,k)
+    r,g,b=cv2.split(mask)
+    green=(g>92)&(g>r)&(g>b)&(a>.15)
+    tex,m=cloth_texture(s,k,green,a,rgb)
+    return tex,m,centre(a>.5,130)
+
+# Aperture contours in local head coordinates. A light closing rounds the
+# lip of the scarf while leaving the body pixels within it untouched.
+M0=[(-39,169),(-33,145),(-18,135),(-5,130),(9,130),(20,137),(34,151),(41,170),(35,193),(26,207),(10,219),(0,223),(-11,219),(-26,206),(-34,191)]
+M1=[(-48,164),(-43,143),(-38,135),(-25,133),(-16,136),(-5,155),(18,174),(19,201),(9,213),(-13,224),(-28,227),(-37,220),(-47,198)]
+M2=[(-45,136),(-38,153),(-30,164),(-8,179),(4,186),(-2,202),(-18,218),(-36,225),(-43,224),(-47,213),(-49,204),(-58,191),(-50,180),(-50,153)]
+def melur_face(i):
+    if i<=7:return M0
+    if i==8:return [(x*1.05,y*1.06) for x,y in M0]
+    if i in (9,10):
+        return [(-46,189),(-42,161),(-29,145),(-14,144),(4,151),(33,183),(39,199),
+                (33,219),(12,241),(-10,251),(-22,248),(-42,228)]
+    if i<=18:return M1
+    if i<=21:
+        return [(-60,193),(-56,167),(-40,146),(-27,145),(-12,158),(4,176),
+                (23,197),(25,219),(11,239),(-25,256),(-44,257),(-57,228)]
+    if i<=29:return M2
+    return [(-62,182),(-54,155),(-43,150),(-34,158),(-18,187),(6,209),
+            (10,226),(-2,242),(-32,258),(-49,258),(-57,241),(-69,226),(-59,209)]
+
+@lru_cache(8)
+def ref_frame(c,k):
+    return upper(read(body(c,'laut' if c=='nadia' else 'harian',k))).copy()
+
+def head_frame(c,k,im):
+    a=ref_frame(c,k)
+    refx=int(centre(fg(a),130))
+    if c=='melur':return refx,0,1.
+    return register(c,k,im,a,refx)
+
+def face_cut(c,k,im,cx,dy,z):
+    i=KEYS.index(k)
+    if i>=33:return np.zeros_like(X)
+    pts=melur_face(i) if c=='melur' else aperture(c,i)
+    pts=[(x*z,77+(y-77)*z+dy) for x,y in pts]
+    a=polygon(pts,cx)
+    # Trim to the painted skin at the hairline and jaw. Keep eye and lip
+    # strokes in the interior including the tip of the nose in profile.
+    r,g,b=cv2.split(im.astype(np.int16))
+    skin=(r>137)&(r-g>9)&(g-b>-1)&(b>58)
+    if c in ('kavitha','nadia'):skin=(r>111)&(r-g>23)&(g-b>4)
+    skin=fill(biggest(close(skin&dil(a,4),4)))
+    hull=close((a&dil(skin,1))|erode(a,7),3)
+    return ramp(blur(hull,1.6),.26,.76)
+
+def scarf_matrix(c,k,cx,dy,z,sx):
+    i=KEYS.index(k)
+    m=similarity(landmarks('kepala',scarf_source(c),k),landmarks('badan',c,k))
+    # Limit side-on fits using the actual head position. Missing profiles
+    # and backs use a two-anchor fit at the crown and base of the skull.
+    zoom=1.
+    shift=0
+    top=77
+    if c=='melur':
+        top=96
+        zoom=1.04
+        shift=6 if i<9 else (-6 if i<=10 else (-8 if i<=21 else 0))
+        if i%11>=8:zoom=1.11
+        if i in (9,10):shift=-6
+        if i in (13,14,15,16):shift=-13
+        if i>=33:shift=7
+        if i>40:zoom=1.08
+        if i in (42,43):shift=-4
+        if 11<=i<=21:shift=-2
+        if i in (13,14,15,16):shift=6
+    else:shift,top,zoom=scarf_fit(c,i)
+    u=zoom*z
+    v=0.
+    tx=cx+shift*z
+    ty=top+dy
+    if m is not None:
+        x,y=m@np.array([sx,77.,1.])
+        tx+=float(np.clip(x-tx,-6,6))
+        ty+=float(np.clip(y-ty,-5,5))
+        u+=float(np.clip(np.hypot(*m[0,:2])-u,-.04,.04))
+        v=float(np.clip(m[1,0],-.035,.035))
+    return np.array([[u,-v,tx-sx*u+77*v],[v,u,ty-sx*v-77*u]],np.float32)
+
+def tiara(im,k,cx):
+    # The silver pixels are achromatic, the surrounding hair is warm brown.
+    i=KEYS.index(k)
+    a=im[64:182,int(cx)-L-92:int(cx)-L+92]
+    r,g,b=cv2.split(a.astype(np.int16))
+    lum=(r+g+b)/3
+    metal=(abs(r-b)<18)&(abs(g-b)<12)&(lum>76)&(lum<248)
+    metal|=(lum>=240)&(abs(r-b)<20)
+    metal&=fg(a)
+    val=biggest(close(metal,3))
+    val=fill(close(val,3))
+    val|=dil(val,2)&metal
+    # Retain the open-work dark lines between the bright pieces.
+    mask=np.zeros_like(X)
+    val&=dil(metal,2)
+    mask[64:182,int(cx)-L-92:int(cx)-L+92]=blur(dil(val,1),.58)
+    return mask
+
+def melur_width(i):
+    # Expected garment edges under the hair at shoulder, chest and waist.
+    if i<=8:return ([-78,-97,-99,-105],[80,104,108,114],370)
+    if i<=10:return ([-65,-89,-90,-80],[89,118,120,120],415)
+    if i<=18:
+        right=([74,80,103,112] if i in (13,14,16) else [63,64,58,55])
+        return ([-42,-68,-62,-60],right,381 if i in (17,18) else 406)
+    if i<=21:return ([-19,-56,-56,-53],[93,112,111,106],471)
+    if i<=29:return ([-8,-59,-50,-46],[42,65,66,69] if i not in (24,25,26,27) else [44,66,101,115],445)
+    if i<=32:return ([-4,-51,-55,-46],[68,90,93,88],520)
+    if i<=40:return ([-53,-78,-77,-85],[89,105,114,117],445)
+    if i==41:return ([-63,-97,-107,-112],[80,91,94,95],541)
+    return ([-93,-128,-124,-119],[58,84,92,104],539)
+
+def hair_pixels(c,i,a):
+    r,g,b=cv2.split(a.astype(np.int16))
+    if c=='melur':return (r<149)&(g<109)&(b<94)&(r>g+6)&(g>=b-3)&(r-b<82)
+    return classify_hair(c,i,r,g,b)
+
+def width(c,i):
+    return melur_width(i) if c=='melur' else fitted_width(c,i)
+
+def shape_curve(xx,ys):
+    return blur(np.interp(np.arange(H),ys,xx).astype(np.float32)[:,None],6)
+
+def erase_hair(c,k,im,cx,dy,z,cloth):
+    i=KEYS.index(k)
+    left,right,stop=width(c,i)
+    cut=239+dy
+    if i%11>=8:cut+=26
+    if c=='melur':
+        ys=[254,318,390,452]
+        if i%11>=8:ys=[280,344,418,490]
+    else:
+        cut,ys=base_y(c,i,dy,z)
+    a=shape_curve(left,ys)*z+cx
+    b=shape_curve(right,ys)*z+cx
+    # Body guide: restrict changes to the area occupied by head and hair.
+    hair=hair_pixels(c,i,im)
+    ref=ref_frame(c,k)
+    refhair=hair_pixels(c,i,ref)
+    if c!='melur':
+        rx=centre(fg(ref),130)
+        refhair=sample(np.uint8(refhair),(X-cx)/z+rx,(Y-77-dy)/z+77,0)>0
+    hair=(hair&dil(refhair,13)) | (refhair&~fg(im))
+    outer=(X>a-125)&(X<b+140)&(Y<stop+18)
+    if c=='melur':
+        r0,g0,b0=cv2.split(im.astype(np.int16))
+        delta=dil(refhair,6)
+        proximity=dist(~delta)<(54 if i>=41 else 24)
+        solid=(r0<142)&(g0<100)&(b0<87)&(r0>=g0)&(r0-b0<69)&(g0-b0>=2)
+        hair=(hair|refhair)&delta
+        hair|=biggest(close(solid&proximity,2),40)
+        if i in (24,25,26,27):
+            # Some variants have a trailing sleeve, some have only the
+            # curls here. Test for a painted cuff below the ends of the hair.
+            px=int(cx)-L
+            if fg(im[432:453,px+90:px+119]).sum()<112:
+                b=shape_curve([47,57,53,66],ys)+cx
+        if i==43: outer&=X<cx+158
+        if i in (31,32):outer&=~((Y>419)&(X<cx-37))
+        if i<=8:hair|=(X>cx+63)&(X<cx+87)&(Y>305)&(Y<388)&(ref[:,:,0]<80)&(ref[:,:,1]<37)
+        if i in (17,18):outer&=Y<380
+        if i in (39,40):outer&=X>cx-83
+        if i==42:outer&=X<cx+108
+    hair=biggest(close(hair&outer,3),28)
+    old=dil(hair,4)&outer
+    # Curls tend to leave isolated highlights. Span short interruptions.
+    old=fill(close(old,5))
+    old|=(Y<cut+12)&(abs(X-cx)<160)
+    old|=(Y<cut)&(X>cx-156)&(X<cx+165)
+    # Hands in front of the hair must remain visible.
+    r,g,bch=cv2.split(im.astype(np.int16))
+    skin=(r>155)&(r-g>24)&(g-bch>10)&(Y>cut+27)
+    if 'talk' in k and c!='melur':
+        old&=~(dil(biggest(skin,100),2)&((X<a+10)|(X>b-10)))
+    if c=='melur':
+        if i in (19,20,21):old&=~((Y>430)&(X<cx-31))
+        if i in (17,18):
+            old&=~((Y>352)&(X<cx-83))
+            hand=(r>167)&(r-g>20)&(g-bch>8)&(X<cx-80)&(Y>290)&(Y<380)
+            old&=~dil(biggest(hand,45),4)
+        if i in (9,10,20,21,31,32):old&=~((Y>302)&(X<cx-104))
+        if i in (6,7):
+            hand=(r>163)&(r-g>23)&(g-bch>8)&(X<cx-97)&(Y>312)&(Y<392)
+            old&=~(dil(biggest(hand,45),4)|((X<cx-101)&(Y>=359)))
+        if i==31:old&=~((Y>=407)&(X<cx-65))
+        if i in (28,29):old&=~((Y>315)&(X<cx-61))
+        if i==43:
+            a=np.minimum(a,cx-112)
+            b=np.maximum(b,cx+119)
+    w=1-.67*ramp(Y,cut+52,cut-20)
+    a=cx+(a-cx)*w
+    b=cx+(b-cx)*w
+    torso=(X>=a)&(X<=b)&(Y>=cut-6)
+    # Sample only from painted textile, excluding background, skin and hair.
+    valid=fg(im)&~old&~hair&torso&~(skin&((X<a+10)|(X>b-10)))
+    hole=old&torso
+    near=nearest(im,erode(valid,2),hole)
+    out=im.copy()
+    # Small holes: fast marching on the original textile. Large holes:
+    # carry the nearest fold into the repair, then soften its interior.
+    if hole.any():
+        val=blur(near,3)
+        patch=mix(near,val,ramp(dist(hole),.2,7))
+        if c=='melur' and i>=41:
+            strip=sample(im,cx+(X-cx)*.63,569+(Y-496)*.18)
+            patch=mix(patch,strip,ramp(dist(hole),2,23))
+        edge=np.minimum(X-a,b-X)
+        patch=mix(patch,patch*.25,ramp(edge,3,0))
+        out=mix(im,patch,blur(hole,.7))
+    out[old&~torso]=BG
+    out[(Y<cut-6)&(X>cx-154)&(X<cx+160)]=BG
+    return out
+
+def add_scarf(c,k,o,im):
+    cx,dy,z=head_frame(c,k,im)
+    tex,m,sx=fabric(c,k)
+    trans=scarf_matrix(c,k,cx,dy,z,sx)
+    if c in ('melur','serianggerik'):
+        lum=cv2.cvtColor(tex,cv2.COLOR_RGB2GRAY).astype(np.float32)
+        tone=np.float32(PALETTE[o])
+        tex=u8((lum/220.)[...,None]*tone)
+    if c=='melur' and KEYS.index(k) in (42,43):
+        trans[:,0]*=-1
+        trans[:,2]-=2*sx*trans[:,0]
+    if c=='melur' and k[0]=='3':
+        # Extend the lower drape toward the bottom of the original tresses.
+        i=KEYS.index(k)
+        y=Y-ramp(Y,164,450)*(97 if i<41 else (165 if i==43 else 62))
+        x=X+(13 if i<41 else (29 if i==41 else -22))*ramp(Y,219,365)
+        if i>=41:
+            t=ramp(Y,181,424)
+            x=sx+(X-sx)*(1-.26*t)+(33 if i==41 else (19 if i==43 else 13))*t
+        if i==43:y=Y-.59*np.maximum(0,Y-154)
+        m=sample(np.float32(m),x,y,0)
+        tex=sample(tex,x,y)
+    if c=='melur' and KEYS.index(k) in (13,14,16):
+        # Cover the V neck where the movement of the shoulders differs.
+        y=Y-44*ramp(Y,169,299)*ramp(X-sx,47,-18)
+        tex=sample(tex,X,y)
+        m=sample(np.float32(m),X,y,0)
+    veil,alpha=warp_layer(tex,blur(m,.77),trans)
+    face=face_cut(c,k,im,cx,dy,z)
+    base=erase_hair(c,k,im,cx,dy,z,alpha)
+    # One-pixel dark seam on the fabric side of the opening and outer edge.
+    area=alpha>.4
+    if face.any():
+        hf=face>.45
+        area|=dil(hf,5)
+        if k[0] in '12':
+            rows=np.flatnonzero(hf.any(1))
+            left=np.argmax(hf[rows],1)+L
+            limit=np.interp(np.arange(H),rows,left)[:,None]-3.5
+            above=np.maximum(0,rows[0]+5-Y)
+            below=np.maximum(0,Y-rows[-1]+4)
+            limit=limit-np.minimum(15,above*.49)-np.minimum(24,below*.42)-np.maximum(0,below-53)*.9
+            limit=blur(limit.astype(np.float32),3)
+            area&=X>=limit
+    if c=='melur' and KEYS.index(k) in (13,14,16):
+        # Continue across the upper chest to prevent a notch behind the tip.
+        x=cx-41-22*ramp(Y,223,319)
+        area|=(X>x)&(X<cx+19)&(Y>217)&(Y<303-.35*(X-cx))
+        area=blur(close(area,14),5)>.46
+    area=biggest(blur(close(area,6),2.25)>.47)
+    extra=area&(alpha<.2)
+    if extra.any():veil=nearest(veil,alpha>.8,dil(extra,2))
+    alpha=blur(area,.72)
+    edge=ramp(dist(area),3.45,.63)
+    edge=np.maximum(edge,ramp(dist(face<.5),2.7,.6))
+    veil=mix(veil,veil*.23,clip(edge))
+    out=mix(base,veil,alpha)
+    out=mix(out,im,face)
+    if c=='melur':out=mix(out,im,tiara(im,k,cx))
+    if c=='melur':
+        i=KEYS.index(k)
+        if i in (17,18,28,29):
+            left=-65 if i<19 else -96
+            hand=((X<cx+11)&(X>cx+left-4)&(Y>383)&(Y<435)) if i<19 else ((X<cx-65)&(Y>320)&(Y<420))
+            hand&=fg(im)
+            out=mix(out,im,blur(hand,.77))
+    comp=fg(out)
+    keep=dil(fill(biggest(comp,240)),4)
+    out[(~keep)&(Y<545)&(abs(X-cx)<265)]=BG
+    return out
+
+def review_scarf(c,k,o,before,out):
+    im=upper(before)
+    cx,dy,z=head_frame(c,k,im)
+    face=face_cut(c,k,im,cx,dy,z)
+    flags=[]
+    inner=face>.999
+    if k[0]!='3':
+        if inner.sum()<1250:flags.append('small-face')
+        if np.any(out[inner]!=im[inner]):flags.append('face-changed')
+    return flags
+
 if __name__=='__main__':
     main()
