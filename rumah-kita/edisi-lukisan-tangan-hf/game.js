@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf226", "21 Dis 2026", ["👗 Aisyah, Kavitha, Sasha dan Seri Anggerik kini dilukis tangan dalam 12 pakaian yang sama dengan Ratu Cantik: harian, kurung moden, kerja kilang, pejabat dan sukan, baju kurung, kebaya, baju Raya, baju tidur, dan kebaya Koleksi biru laut, Mawar dan Seri Kuning — 44 pose setiap satu. Aisyah kekal bertudung"]],
    ["hf225", "20 Dis 2026", ["👑 Ratu Cantik (Melur) kini dilukis tangan dalam 12 pakaian: harian, kurung moden, kerja kilang, pejabat dan sukan, baju kurung, kebaya, baju Raya, baju tidur, dan kebaya Koleksi biru laut, Mawar dan Seri Kuning — 44 pose setiap satu, tiaranya kekal"]],
    ["hf224", "20 Dis 2026", ["👗 Semua 39 pakaian Koleksi kini dilukis tangan untuk Nadia: harian, kerja, rasmi, kebaya dan baju kurung, gaun majlis, sukan dan santai, baju hujan dan pijama — 44 pose setiap satu. Pilih di Ubah rupa › Pakaian › Koleksi, Simpan rupa, dan Nadia terus memakainya dalam game"]],
    ["hf223", "20 Dis 2026", ["👘 Nadia kini memakai kebaya lukisan tangan sendiri: Kebaya biru laut, Kebaya renda merah jambu bereben dan Kebaya kuning emas berselendang (Koleksi Raya & Tradisional) — setiap pose dilukis, dari depan, sisi dan belakang, berjalan, bercakap dan duduk"]],
@@ -62713,5 +62714,46 @@ try {
   if (e.wear === "casual") { ap.casual = Object.assign({}, ap.casual, e.ap0.casual); m.wear = "casual" } else { m.wear = e.wear; if (e.style0 && e.wear !== "raya") ap[e.wear] = Object.assign({}, ap[e.wear], { style: e.style0 }) }
   try { if (m.ap.kol235) delete m.ap.kol235 } catch (x) { } toast("👑 " + e.ratu) }] } catch (e) { }
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1175", e) } catch (x) { } }
+/* ---------- §1176 hf226 (HF.watak226): Aisyah, Kavitha, Sasha and Seri Anggerik painted in the same 12 outfits as Ratu Cantik
+   (§1175). Owner 20 Dec 2026: "Now make the same prompt for other character ... same pakaian and same pose", "No 1 & 2 first";
+   ChatGPT / Codex painted each one's 44 frames (public-doc branch rujukan-watak; tools/hf/watak226.py; img/orang-hf/kol/*-baju-*,
+   watak226.json). As for Melur, the sheets go in front of each one's older sheets so the game's usual choice (outfit kind, style,
+   clothes) finds them first; Kavitha keeps her own Deepavali / Raya painting first (her new Raya kurung comes after it), and her
+   sari keeps its own sheet (another style). Aisyah keeps her tudung, as painted. The Koleksi kebaya biru laut, Mawar and Seri
+   Kuning are drawn from their own sheets when they wear them. localStorage rkhf_watak226 = "0": as before. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const W6 = HF.watak226 = { on: (() => { try { return localStorage.getItem("rkhf_watak226") !== "0" } catch (e) { return true } })(), n: 0, kol: {}, put: 0 };
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §1176", e) } catch (x) { } };
+ const half = e => {
+  const s = e.h.s || .5, sc = f => f.map(v => v * s), fr = {}; for (const [di, D] of Object.entries(e.frames)) { fr[di] = {}; for (const [st, L] of Object.entries(D)) fr[di][st] = L.map(sc) }
+  e._full = { file: e.file, k: e.k || 2, frames: e.frames, faces: e.faces, mask: e.mask }; return Object.assign(e, { file: e.h.file, mask: e.h.mask, k: (e.k || 2) * s, frames: fr, _fs: s })
+ };
+ const late = e => e.pid === "kavitha" && e.wear === "raya";   /* her own Raya / Deepavali painting stays first */
+ let list = null;
+ const put = () => {
+  try {
+   const P = HF.PNT; if (!list || !P || !Array.isArray(P.idx) || P.idx._w6) return;
+   const add = list.filter(e => !e.kol && !P.idx.includes(e));
+   P.idx.unshift(...add.filter(e => !late(e))); P.idx.push(...add.filter(late)); P.idx._w6 = 1; W6.put++
+  } catch (x) { fail(x) }
+ };
+ if (W6.on) fetch("img/orang-hf/kol/watak226.json?v=" + encodeURIComponent(HF.pntV || "hf226")).then(r => r.ok ? r.json() : null).then(j => {
+  if (!j) return; list = []; const low = !!(HF.PNT && HF.PNT.low);
+  for (const [k, e] of Object.entries(j)) { if (!e || typeof e !== "object") continue; e._k = k; if (low && e.h) half(e); list.push(e); if (e.kol) W6.kol[e.pid + "|" + e.kol] = e }
+  put(); const t = setInterval(put, 1500); setTimeout(() => clearInterval(t), 120000)
+ }).catch(() => { });
+ const prev = HF.kolNadia, hjOn = h => !!h && h !== "none";
+ HF.kolNadia = (r, ap, stage, wear) => {
+  const a = prev ? prev(r, ap, stage, wear) : null; if (a) return a;
+  try {
+   if (!W6.on || !r || !r.e || !ap || (stage || "adult") !== "adult") return null;
+   const k = ap.kol235; if (!k || !(wear === k.w || k.w === "trad" && wear === "raya")) return null;
+   const M = (HF.kol222 && HF.kol222.map) || {}; const e = W6.kol[r.e.pid + "|" + (M[k.id] || k.id)]; if (!e) return null;
+   if (hjOn(ap.hijab) !== hjOn(e.hijab0)) return null;   /* Aisyah's are painted with her tudung, the others' without one */
+   W6.n++; return { e, k: "" }
+  } catch (x) { fail(x); return null }
+ };
+} catch (e) { try { window.RKHF.err++; console.warn("RKHF §1176", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
