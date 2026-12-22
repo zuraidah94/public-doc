@@ -44,3 +44,38 @@ Keep the tudung identical in shape and colour across all 44 poses of one outfit,
 
 Work one character at a time (melur, kavitha, sasha, serianggerik, nadia). Check every image against its BODY image before committing; redo any frame with a changed face, visible hair, a missing or floating tiara (melur), an extra hand, a cropped foot or a changed outfit. Also make hasil/semak/C-tudung.jpg contact sheets (one idle0 frame per outfit and direction). After each character, commit and push to rujukan-tudung-ai with a message such as "Lukis tudung Melur dalam 12 pakaian".
 ```
+
+## Kerja tambahan: Aisyah TANPA tudung (rambut sanggul)
+
+Versi OpenCV Aisyah tanpa tudung (cawangan `rujukan-tudung`) tidak cukup licin dalam game, jadi ia dilukis semula juga dengan generative AI.
+
+- `badan/aisyah/<baju>/aisyah-<baju>-<arah>-<aksi><n>.webp`: Aisyah BERTUDUNG dalam 12 pakaian (pose, wajah dan baju kekal).
+- `rambut-rujukan/aisyah/aisyah-<arah>-<aksi><n>.jpg`: Aisyah tanpa tudung, rambut sanggul coklat gelap, pose yang sama (rujukan rambut, leher dan garis leher baju).
+- `contoh-aisyah.jpg`: atas badan, bawah rujukan rambut.
+- Hasil: `hasil/aisyah-rambut/<baju>/aisyah-rambut-<baju>-<arah>-<aksi><n>.png`
+
+### Prompt untuk ChatGPT Codex (Aisyah)
+
+```
+Repository: zuraidah94/public-doc, branch rujukan-tudung-ai. Read README.md and look at contoh-aisyah.jpg. Upload every result to this same branch.
+
+Task: repaint, with image generation (generative AI image editing), every pose of Aisyah in 12 outfits WITHOUT her tudung, showing her own dark brown hair in a low bun.
+
+For every outfit O (harian, kurung-moden, kerja-kilang, kerja-pejabat, kerja-sukan, baju-kurung, kebaya, raya, baju-tidur, kebaya-biru-laut, kebaya-mawar, kebaya-seri-kuning) and frame key "<D>-<A><N>" (direction D 0-3, action A, frame N, 44 poses per outfit):
+- BODY + POSE + OUTFIT + FACE: badan/aisyah/O/aisyah-O-D-AN.webp (Aisyah wearing a tudung).
+- HAIR: rambut-rujukan/aisyah/aisyah-D-AN.jpg (Aisyah in the same pose without a tudung: her hair, hairline, bun, ears and neck).
+- OUTPUT: hasil/aisyah-rambut/O/aisyah-rambut-O-D-AN.png
+
+Rules for every image:
+1. Edit the BODY image: remove the whole tudung (the part on the head and the drape over the shoulders, chest and back) and change nothing else. Same face, eyes, expression, skin tone, body, pose, hands, feet, shoes, size and position on the canvas.
+2. Paint her hair exactly like the HAIR reference for the same frame: dark brown, neat centre parting, smooth hair pulled back into a low bun at the nape, two thin loose strands by the face; ears and neck in her own skin tone.
+3. Where the tudung covered the outfit, paint the outfit's own neckline, collar, shoulders, chest and back, continuing the same cut, colour, pattern, lace, buttons and brooch as the rest of the outfit. Kebaya and baju kurung keep a modest high round or mandarin neckline. No skin below the neck.
+4. Same hand-painted game art style: soft cel shading, clean dark outline, warm colours, smooth clean edges, no noise, no specks, no seams. Full body from head to shoes, nothing cropped.
+5. Modest clothing only. No tattoos, no piercings except small stud earrings, no logos, no text.
+6. Back view (direction 3) talking poses: only ONE raised hand, the same hand as in the BODY image.
+7. 1024 x 1024 PNG, flat cream background RGB(235,227,214), no shadow, no floor.
+
+Keep the hair identical in shape and colour across all 44 poses and all 12 outfits so the animation does not flicker.
+
+Check every image against its BODY and HAIR images before committing; redo any frame with a changed face, leftover tudung fabric, a changed outfit, a low or open neckline, an extra hand, a cropped foot, or rough edges. Also make hasil/semak/aisyah-rambut.jpg (one idle0 frame per outfit and direction). Commit and push to rujukan-tudung-ai with the message "Lukis Aisyah tanpa tudung dalam 12 pakaian".
+```
