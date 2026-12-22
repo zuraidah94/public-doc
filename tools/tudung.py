@@ -110,6 +110,11 @@ def background(im):
     out=cv2.copyTo(im,np.uint8(near!=64),np.full_like(im,BG))
     return out
 
+def foreground_exact(im):
+    # Ivory lace, satin and pink highlights can be nearly the colour of
+    # the canvas. The exterior was already flood-filled with exact BG.
+    return cv2.inRange(im,(235,227,214),(235,227,214))==0
+
 def fg(a):
     return cv2.inRange(a,(209,204,188),(255,250,240))==0
 
@@ -669,7 +674,7 @@ def review(c,k,o,before,after):
     assert (after[:12]==BG).all() and (after[-12:]==BG).all()
     assert (after[:,:12]==BG).all() and (after[:,-12:]==BG).all()
     a=upper(after)
-    s=fg(a)
+    s=foreground_exact(a) if c=='nadia' else fg(a)
     main=biggest(s)
     assert main[:190].sum()>2000 and main[400:520].sum()>2000,(k,o,'disconnected')
     flags=[]
@@ -840,11 +845,22 @@ def cloth_texture(c,k,green,alpha,rgb):
         r,g,b=cv2.split(rgb.astype(np.int16))
         good&=(r>120)&(r-g>11)&(g-b<23)&(b>74)
         good&=(Y>243)|((b>100)&(g-b<20))
+    if c=='nadia':
+        r,g,b=cv2.split(rgb.astype(np.int16))
+        good&=(b>78)&(b-g>2)&(r-g>3)&(r-b<32)
+        mask=blur(mask,2.3)>.43
     # Exclude mask contamination near the red face and small black holes.
     good=biggest(close(good,1),8)&good
     tex=nearest(rgb,good,dil(mask,5)&~good)
     smooth=blur(tex,2.8)
     tex=mix(tex,smooth,blur(dil(mask,4)&~good,1.7))
+    if c=='nadia':
+        soft=blur(tex,13)
+        tex=mix(tex,soft,ramp(dist(~good),1,20))
+        if i==7:
+            # Continue the three folds through the area occluded by a hand.
+            fl=sample(tex,X,335+.5*(Y-360))
+            tex=mix(tex,fl,ramp(Y,356,383)*ramp(Y,479,447))
     if c=='sasha' and i in (9,15,17,18,26,28,37,39,41,43):
         # Ease the change into the extrapolated shading where an entire
         # horizontal strip of the original veil was labelled as garment.
@@ -883,18 +899,34 @@ def melur_face(i):
 
 @lru_cache(8)
 def ref_frame(c,k):
-    return upper(read(body(c,'laut' if c=='nadia' else 'harian',k))).copy()
+    return upper(read(body(c,'h_denim' if c=='nadia' else 'harian',k))).copy()
 
-def head_frame(c,k,im):
+def head_frame(c,k,im,o=None):
+    if c=='nadia' and o=='laut':
+        i=KEYS.index(k)
+        dy=-17 if i in (0,1,6,7,9,10,11,12,17,18,19,20,21,28,29) else -4
+        if i>=33:dy=0
+        return int(centre(fg(im),130)),dy,1.
     a=ref_frame(c,k)
     refx=int(centre(fg(a),130))
     if c=='melur':return refx,0,1.
     return register(c,k,im,a,refx)
 
-def face_cut(c,k,im,cx,dy,z):
+def face_cut(c,k,im,cx,dy,z,o=None):
     i=KEYS.index(k)
     if i>=33:return np.zeros_like(X)
     pts=melur_face(i) if c=='melur' else aperture(c,i)
+    if c=='nadia' and o=='laut':
+        if i<=7:pts=adjust(pts,-5,0,1.02)
+        if i in (8,9,10):pts=adjust(pts,-10,5,1.04 if i==8 else 1.10)
+        if i in (11,12,17,18):pts=adjust(pts,1,4,1.025)
+        if i==12:pts=adjust(pts,1,-5)
+        if i in (7,9,10):pts=adjust(pts,-2,0,1.035)
+        if i in (13,14,15,16):pts=adjust(pts,-2,0,1.06)
+        if i in (19,20,21):pts=adjust(pts,-8,6,1.1)
+        if i in (22,23):pts=adjust(aperture(c,13),-2,1,1.02)
+        if i in (28,29):pts=adjust(aperture(c,29),-4,4,1.06)
+        if i>=30:pts=adjust(pts,-11,-2,1.03)
     pts=[(x*z,77+(y-77)*z+dy) for x,y in pts]
     a=polygon(pts,cx)
     # Trim to the painted skin at the hairline and jaw. Keep eye and lip
@@ -907,11 +939,61 @@ def face_cut(c,k,im,cx,dy,z):
     if c=='sasha':skin=(r>190)&(r-g>30)&(g-b>14)
     skin=fill(biggest(close(skin&dil(a,4),4)))
     hull=close((a&dil(skin,1))|erode(a,7),3)
-    if c in ('kavitha','sasha','serianggerik'):
+    if c in ('kavitha','sasha','serianggerik','nadia'):
         hull=close(a&dil(skin,1),9)
         if 28<=i<=32:
             hull&=~((X>cx-23)&(Y<184)&(r<95)&~dil(skin,1))
             hull=fill(biggest(close(hull,3)))
+    if c=='nadia':
+        skin=fill(biggest(close((r>143)&(r-g>30)&(g-b>5)&dil(a,4),3)))
+        hull=fill(biggest(close(a&skin,4)))
+        # Restore the eyes where the lashes divide the skin region at
+        # the side of the opening. Do not let this change the lower lip.
+        if i<11 or (o=='laut' and i<24):
+            cnt=cv2.findNonZero(np.uint8(hull))
+            if cnt is not None:
+                poly=cv2.convexHull(cnt).reshape((-1,2))
+                convex=polygon(poly,L)
+                hull|=convex&(Y<dy+77+124*z)&(Y>dy+77+78*z)&fg(im)
+                if i>=11:hull&=dil(skin,9)
+        if i<11:
+            hull|=erode(a,10)&dil(skin,5)
+            hull=close(hull,7)
+    if c=='nadia' and i>=11:
+        # Recover the tip of the nose and lips in front of the scarf.
+        outline=(X<cx-18)&(Y>174+dy)&(Y<dy+77+(166 if i<30 else 188)*z)
+        nose=fg(im)&outline&(X>cx-117)&(r>135)&(r-g>34)&(g-b>8)
+        hull|=dil(biggest(nose),1)&fg(im)&outline
+        hull=close(biggest(hull),5)
+        hull=(blur(hull,3.3)>.46)|(hull&(X<cx-39)&(Y>174+dy))
+        if i>=22 and not (o=='laut' and i<24):
+            hull&=((r>=110)|dil(skin,1)|(Y>dy+77+103*z)|(X>cx-44))
+            hull=close(biggest(hull),3)
+        hull&=(X<cx-21)|(Y>dy+77+113*z)|(r>109)|dil(skin,1)
+        hull=biggest(hull)
+    if c=='nadia' and 11<=i<=21 and o!='laut':
+        # Locate the whites of the far eye. The dark lashes may run
+        # directly into the hairline. Keep a narrow border around the eye.
+        cy=77+dy+z*({11:89,17:88,18:88,19:103,20:101,21:101}.get(i,96))
+        roi=(abs(Y-cy)<13)&(X<cx-37*z)&(X>cx-85*z)
+        sclera=roi&(r>179)&(g>161)&(b>137)&fg(im)&dil(hull,5)
+        edge=dil(biggest(sclera,4),4)&fg(im)&dil(hull,6)
+        if i<20:
+            convex=polygon(cv2.convexHull(cv2.findNonZero(np.uint8(hull))).reshape(-1,2),L)
+            hull=close(hull|edge|(convex&roi),4)
+        if i in (20,21):
+            cap=(X-cx)>(Y-dy-119)*.68-33
+            hull&=~(cap&(Y<142+dy))
+        hull=blur(biggest(hull),2)>.44
+    if c=='nadia' and o=='laut':
+        if i in (7,9):
+            hull&=Y<=(228 if i==7 else 258)-.69*abs(X-cx+(5 if i==7 else 6))
+        if i in (13,14,15,16,19,20,21):
+            # The far eyelashes are on the outer contour of this painting.
+            row=171 if i<17 else 177
+            left={13:-62,14:-65,15:-64,16:-68,19:-71,20:-81,21:-81}[i]
+            hull|=fg(im)&(X>=cx+left)&(X<cx-38)&(abs(Y-row)<12)
+            hull=blur(biggest(close(hull,4)),2.25)>.42
     if c=='serianggerik' and 17<=i<=32:
         # In profile the nose and lips actually touch the silhouette.
         # Extend each row out to its painted contour, including the lipstick.
@@ -1016,7 +1098,7 @@ def width(c,i):
 def shape_curve(xx,ys):
     return blur(np.interp(np.arange(H),ys,xx).astype(np.float32)[:,None],6)
 
-def erase_hair(c,k,im,cx,dy,z,cloth):
+def erase_hair(c,k,im,cx,dy,z,cloth,o=None):
     i=KEYS.index(k)
     if c=='serianggerik':
         # The bun lies wholly above the collar, with no trailing locks.
@@ -1038,7 +1120,7 @@ def erase_hair(c,k,im,cx,dy,z,cloth):
     b=shape_curve(right,ys)*z+cx
     # Body guide: restrict changes to the area occupied by head and hair.
     hair=hair_pixels(c,i,im)
-    ref=ref_frame(c,k)
+    ref=im if c=='nadia' and o=='laut' else ref_frame(c,k)
     refhair=hair_pixels(c,i,ref)
     if c!='melur':
         rx=centre(fg(ref),130)
@@ -1064,6 +1146,19 @@ def erase_hair(c,k,im,cx,dy,z,cloth):
         if i in (17,18):outer&=Y<380
         if i in (39,40):outer&=X>cx-83
         if i==42:outer&=X<cx+108
+    if c=='nadia':
+        x=X-cx
+        hair=refhair|(hair_pixels(c,i,im)&(dist(~refhair)<22))
+        if i>=41:outer&=Y<524
+        if i in (19,20,21):outer&=Y<391
+        if i in (17,18):b=shape_curve([58,80,60,47],ys)+cx
+        if i in (13,14,15,16,24,25,26,27):b=shape_curve([47,94,107,126],ys)+cx
+        if i<11:outer&=abs(x)<129
+        if i in (17,18,20,21,28,29,31,32):outer&=(x>-78)|(Y<311)
+        if i in (39,40,42,43):outer&=x>-95
+        if i in (17,18):outer&=Y<354+.23*(x+81)
+        if i in (28,29):outer&=(Y<359)|(x>8)
+        if i==35:a=shape_curve([-43,-91,-93,-95],ys)+cx
     if c=='sasha':
         x=X-cx
         # The green harian garment separates the curls from the torso.
@@ -1092,6 +1187,57 @@ def erase_hair(c,k,im,cx,dy,z,cloth):
     old=fill(close(old,5))
     old|=(Y<cut+12)&(abs(X-cx)<160)
     old|=(Y<cut)&(X>cx-156)&(X<cx+165)
+    if c=='nadia':
+        # The low-contrast hair tips in some webp files are pure black.
+        # Complete the two locks under the leading edge of the veil.
+        x=X-cx
+        if i<33:
+            old|=(Y<cut+49)&(abs(x)<80)
+            if o=='laut':
+                # This group has sweeping locks outside the shoulder and a
+                # shorter neck. The teal fabric makes a clean local guide.
+                if i<11:
+                    a=shape_curve([-118,-126,-115,-109],ys)+cx
+                    b=shape_curve([123,134,131,122],ys)+cx
+                    sweep=(x>72)&(x<162)&(Y<379)
+                    if i<9:sweep|=(x<-85)&(x>-148)&(Y<330)
+                    tail=(im[:,:,0].astype(np.int16)>im[:,:,1].astype(np.int16)+2)&(im[:,:,0]<135)
+                    old|=dil(sweep&tail,3)
+                    if i>=8:old|=(abs(x)<125)&(Y<322)
+                    if i<=7:
+                        old&=~((~tail)&(im[:,:,1]>im[:,:,0])&(Y>270))
+                if 11<=i<=21:
+                    a=shape_curve([-108,-110,-95,-79],ys)+cx
+                    b=shape_curve([85,107,111,120],ys)+cx
+                    if i>=19:b+=16
+                if 22<=i<=32:
+                    a=shape_curve([-75,-91,-78,-69],ys)+cx
+                    if i in (28,29):a-=15
+                    b=shape_curve([85,103,112,118],ys)+cx
+                    if i>=30:b+=22
+                if 11<=i<=32:old|=(Y<307)&(x>-85)&(x<89)
+            if i in (22,23) and o!='laut':b=shape_curve([65,91,84,84],ys)+cx
+            if i<11:
+                # Do not square off the shoulder with an arbitrary patch.
+                # Keep the sleeve up to the boundary of the dark lock.
+                old|=(abs(x)<72)&(Y<331)
+                if o!='laut':old&=(Y<300)|(x>-77)&(x<76)
+                if o=='laut' and i<=7:
+                    b=shape_curve([84,99,106,117],ys)+cx
+            if i in (11,12,13,14,15,16,19,20,21):
+                old|=(x>-87)&(x<35)&(Y<(331 if i<19 else 361))
+                if i>=19 and o!='laut':old|=(x>77)&(x<168)&(Y<365)
+                if o=='laut':
+                    old|=(x>81)&(x<145)&(Y<292)
+            if i in (22,23,24,25,26,27,28,29):old|=(x>-70)&(x<28)&(Y<339)
+            if i in (30,31,32):old|=(x>-52)&(x<43)&(Y<385)
+        if i>=33:old|=(Y<307)&(x>-64)&(x<85)
+        if o=='laut' and i in (37,38):
+            b=shape_curve([96,124,128,133],ys)+cx
+        if i in (42,43):
+            old|=(x>0)&(x<144)&(Y<449)
+            old|=(x>38)&(x<155)&(Y<497)
+            b=shape_curve([86,141,148,151],ys)+cx
     if c=='kavitha':
         x=X-cx
         # The gold tie and the tapered, nearly black brush at the end
@@ -1210,11 +1356,14 @@ def erase_hair(c,k,im,cx,dy,z,cloth):
         b=shape_curve([86,103,105,104,123],[264,330,409,458,491])+cx
         old&=~((X<cx-36)&(Y>404))
     w=1-.67*ramp(Y,cut+52,cut-20)
+    if c=='nadia' and o=='laut':
+        w=1-.45*ramp(Y,cut+36,cut-28)
     a=cx+(a-cx)*w
     b=cx+(b-cx)*w
     torso=(X>=a)&(X<=b)&(Y>=cut-6)
     # Sample only from painted textile, excluding background, skin and hair.
-    valid=fg(im)&~old&~hair&torso&~(skin&((X<a+10)|(X>b-10)))
+    painted=foreground_exact(im) if c=='nadia' else fg(im)
+    valid=painted&~old&~hair&torso&~(skin&((X<a+10)|(X>b-10)))
     hole=old&torso
     near=nearest(im,erode(valid,2),hole)
     out=im.copy()
@@ -1277,14 +1426,14 @@ def erase_hair(c,k,im,cx,dy,z,cloth):
     return out
 
 def add_scarf(c,k,o,im):
-    cx,dy,z=head_frame(c,k,im)
+    cx,dy,z=head_frame(c,k,im,o)
     tex,m,sx=fabric(c,k)
     trans=scarf_matrix(c,k,cx,dy,z,sx)
     if c in ('melur','serianggerik'):
         lum=cv2.cvtColor(tex,cv2.COLOR_RGB2GRAY).astype(np.float32)
         tone=np.float32(PALETTE[o])
         tex=u8((lum/220.)[...,None]*tone)
-    if c in ('kavitha','sasha'):m,tex=lengthen(c,KEYS.index(k),m,tex,sx)
+    if c in ('kavitha','sasha','nadia'):m,tex=lengthen(c,KEYS.index(k),m,tex,sx)
     if c=='serianggerik':
         i=KEYS.index(k)
         x=sx+(X-sx)*(1-.025*ramp(Y,154,276))
@@ -1317,8 +1466,112 @@ def add_scarf(c,k,o,im):
         tex=sample(tex,X,y)
         m=sample(np.float32(m),X,y,0)
     veil,alpha=warp_layer(tex,blur(m,.77),trans)
-    face=face_cut(c,k,im,cx,dy,z)
-    base=erase_hair(c,k,im,cx,dy,z,alpha)
+    face=face_cut(c,k,im,cx,dy,z,o)
+    base=erase_hair(c,k,im,cx,dy,z,alpha,o)
+    if c=='nadia' and o in ('kuning','pink'):
+        # The two soft-focus gowns have longer hair than the denim guide.
+        # The loose ends are silhouetted against the background between
+        # the sleeve and waist, and just outside the upper arm.
+        i=KEYS.index(k)
+        x=X-cx
+        r,g,b=cv2.split(base.astype(np.int16))
+        brown=(r<142)&(g<103)&(b<81)&(r>=g-4)
+        space=np.zeros_like(brown)
+        if i<=7:
+            space|=(abs(x)>86)&(abs(x)<139)&(Y<360)
+            space|=(abs(x)>57)&(abs(x)<78)&(Y>355)&(Y<405)
+            if i in (6,7):space&=(x>-129)&((Y<346)|(x>-110))
+            if o=='kuning' and i==4:space|=(x>88)&(x<148)&(Y<383)
+        elif i<=16:
+            space|=(x>21)&(x<77)&(Y>347)&(Y<425)
+            space|=(x>82)&(x<149)&(Y<383)
+        elif i==19:
+            space|=(x>94)&(x<162)&(Y<450)
+        cut=biggest(close(space&brown,2),6)
+        if cut.any():
+            expanded=dil(cut,6)
+            pale=(r>154)&(r-g>21)&(b>72)
+            clear=(dil(cut,2)|(expanded&~pale))
+            # Cover high-key antialiasing left around the soft outlines.
+            clear=blur(close(clear,5),2.2)>.34
+            base=mix(base,BG,blur(clear,.84))
+        if i<=7:
+            # Fit a smooth top seam under the veil, continuing the cloth
+            # from each sleeve. This is separate from the raised wrist.
+            dx=abs(x)
+            band=(dx>54)&(dx<143)&(Y>245)&(Y<386)
+            if i in (6,7):band&=~((x<-124)&(Y>340))
+            r,g,b=cv2.split(base.astype(np.int16))
+            edge=shape_curve([84,99,107,114,119],[253,296,323,355,381])*z
+            edge=edge-ramp(-x,0,79)*ramp(Y,278,350)*(8 if i<6 else 14)
+            valid=band&(r>146)&(g>92)&(r-g>19)&(b>75)
+            valid&=(dx>70)&(dx<edge-2)
+            inside=(dx<edge)&(dx>56)&band
+            patch=nearest(base,erode(valid,2),inside)
+            cloth=mix(patch,blur(patch,1.85),blur(~valid,1))
+            cloth=mix(cloth,cloth*.68,ramp(edge-dx,3,0))
+            sleeve=mix(np.full_like(im,BG),cloth,blur(inside,1.1))
+            base=mix(base,sleeve,blur(band,1.2)*ramp(Y,373,351)*ramp(dx,56,71))
+        if 11<=i<=16:
+            # Round the negative space where an end of the hair hung
+            # behind the arm rather than leave a serrated edge.
+            region=(x>19)&(x<77)&(Y>320)&(Y<438)
+            gap=(~foreground_exact(base))&region
+            rounded=blur(gap,4.1)>.44
+            r,g,b=cv2.split(base.astype(np.int16))
+            valid=region&(r>142)&(r-g>18)&(b>71)
+            patch=nearest(base,erode(valid,1),dil(gap,3))
+            base=mix(base,patch,blur(dil(gap,2)&~erode(rounded,3),1))
+            base=mix(base,BG,blur(rounded,1.1))
+        if i in (8,9,10):
+            # The seated lock on the far side lies outside the usual braid.
+            r,g,b=cv2.split(im.astype(np.int16))
+            reg=(x<-47)&(x>-139)&(Y>247)&(Y<387)
+            use=reg&(r>165)&(g>95)&(r-g>19)&(b>89)
+            fore=reg&(x>shape_curve([-93,-103,-109,-116],[260,315,345,370]))
+            pat=nearest(im,erode(use,1),reg)
+            pat=mix(pat,blur(pat,3),blur(~use,2.1))
+            pat=mix(np.full_like(im,BG),pat,blur(fore,1.2))
+            base=mix(base,pat,blur(reg,1)*ramp(Y,365,351))
+            sleeve=(x>78)&(x<161)&(Y>301)&(Y<400)
+            textile=sleeve&(r>151)&(g>92)&(b>73)&(r-g>18)
+            base=mix(base,im,blur(dil(textile,2),1.1))
+        if i==22:base[(x<-74)&(Y<331)]=BG
+    if c=='nadia' and o in ('h_flanel','k_kedai','pink','t_mawar','ke_sweater','h_kardigan','kuning'):
+        # Warm sleeve colours overlap the hair classifier. Keep the original
+        # painted seam on the outside of the arm in the rear walk cycle.
+        i=KEYS.index(k)
+        x=X-cx
+        if i in (33,34,35,36,37,38):
+            r,g,b=cv2.split(im.astype(np.int16))
+            arm=(Y>285)&(Y<480)&(x>62)&(x<164)
+            colour=((r>131)&(g<204)&(b>49))|((r-g>72)&(r>116))
+            core=biggest(arm&colour,45)
+            use=(dil(core,5)&arm&~((r>g+11)&(g<65)&(r<90)&(b<64)))|core
+            base=mix(base,im,blur(use,.75))
+    if c=='nadia' and o=='laut':
+        i=KEYS.index(k)
+        x=X-cx
+        # Trim only the extended shoulder, keeping the original sleeve
+        # and the arm that rises in the foreground.
+        if 11<=i<=32:
+            left=shape_curve([-21,-39,-82,-121],[209,254,302,336])
+            if i>=22:left=shape_curve([-20,-40,-68,-107],[222,275,308,345])
+            if i in (19,20,21):left=shape_curve([-17,-41,-73,-121],[233,281,323,373])
+            if i>=30:left=shape_curve([-19,-36,-54,-115],[240,298,345,387])
+            strip=(x<left)&(x>-118)&(Y<376)
+            if i in (28,29):strip&=Y<324
+            base=mix(base,BG,blur(strip,.76))
+        if i in (9,10):
+            left=shape_curve([-74,-94,-111,-120],[194,253,286,328])
+            base[(x<left)&(x>-128)&(Y<329)]=BG
+        if i in (37,38):
+            base=mix(base,BG,blur((x>shape_curve([94,109,141,167],[240,282,312,346]))&(Y<354),.72))
+        if i in (9,10):
+            base=mix(base,BG,blur((x<shape_curve([-90,-101,-126],[273,308,354]))&(x>-127)&(Y<351),.78))
+    if c=='nadia' and KEYS.index(k) in (19,20,21):
+        limit=shape_curve([109,122,127,158],[297,353,396,456])
+        base=mix(base,BG,blur((X>cx+limit)&(X<cx+176)&(Y<431),.8))
     # One-pixel dark seam on the fabric side of the opening and outer edge.
     area=alpha>.4
     if face.any():
@@ -1346,9 +1599,64 @@ def add_scarf(c,k,o,im):
         x=cx-41-22*ramp(Y,223,319)
         area|=(X>x)&(X<cx+19)&(Y>217)&(Y<303-.35*(X-cx))
         area=blur(close(area,14),5)>.46
+    if c=='nadia':
+        i=KEYS.index(k)
+        x=X-cx
+        if i<11:
+            # Align the front folds over the two locks and the V neckline.
+            t=ramp(Y,194+dy,289+dy)
+            area|=(abs(x)<(57+42*t)*z)&(Y>168+dy)&(Y<308+dy)
+            if o=='laut':
+                area|=(abs(x)<shape_curve([74,103,116,94],[166,219,259,324]))&(Y>169)&(Y<301)
+                if i==8:area|=(x>-115)&(x<86)&(Y>245)&(Y<315)
+            if o!='laut':
+                span=shape_curve([69,98,97,83,74,59],[210,278,303,328,354,376])
+                area|=(abs(x)<span*z)&(Y>203)&(Y<370)
+            area=blur(close(area,11),5)>.49
+        if 11<=i<=32:
+            # Close the wedge between the original face and the front fold.
+            # In profile the jaw projects beyond the front of the neck.
+            d=rows[-1]
+            j=int(np.min(left[rows>d-9]))
+            l=min(j+7,cx-38)
+            # The shoulder on these bodies sits farther forward than the
+            # matching source's shoulder, particularly in the walking keys.
+            fw=98 if i<22 else 79
+            if i in (17,18):fw=80
+            if i in (11,12,13,14,15,16):fw=89
+            if i in (19,20,21):fw=91
+            if i>=30:fw=71
+            front=shape_curve([j+7,l,cx-fw+9,cx-fw,cx-fw+6,cx-fw+22],
+                              [d-9,d+6,d+45,d+71,d+104,d+128])
+            field=(X>front)&(x<23)&(Y>d-6)&(Y<d+123-.44*np.maximum(x+fw-16,0))
+            area|=field
+            area&=(Y<d+3)|(X>=front-6-np.maximum(0,Y-d-80))
+            if i in (22,23):
+                area|=(x>40)&(x<shape_curve([73,120,118,91],[193,287,342,407]))&(Y>210)&(Y<363)
+            if i in (19,20,21,30,31,32):
+                right=shape_curve([84,116,146,131,91],[190,240,318,359,403])
+                area|=(x>42)&(x<right)&(Y>210)&(Y<347+.29*(x-44))
+            if o=='laut' and i in (11,12,13,14,15,16,17,18,19,20,21):
+                area|=(x>34)&(x<shape_curve([70,108,127,107],[153,227,282,341]))&(Y>180)&(Y<312)
+            if o=='laut' and i in (22,23,28,29):
+                area|=(x>73)&(x<shape_curve([86,129,141,110],[204,280,337,390]))&(Y>212)&(Y<377)
+            area=blur(close(area,19),7)>.47
+        if i>=33:
+            side=shape_curve([61,86,121,101,76],[161,224,296,342,404])
+            if i==35:
+                area|=(Y>180)&(Y<353)&(x>-side)&(x<62)
+            elif i<41:
+                area|=(Y>180)&(Y<363)&(x>-57)&(x<side)
+            else:
+                area|=(Y>182)&(Y<337)&(x>-65)&(x<114)
+            area=blur(close(area,13),5)>.48
     area=biggest(blur(close(area,6),2.25)>.47)
     extra=area&(alpha<.2)
-    if extra.any():veil=nearest(veil,alpha>.8,dil(extra,2))
+    if extra.any():
+        veil=nearest(veil,alpha>.8,dil(extra,2))
+        if c=='nadia':
+            veil=nearest(veil,alpha>.83,dil(extra,13))
+            veil=mix(veil,blur(veil,5),ramp(dist(alpha<.81),1,9))
     alpha=blur(area,.72)
     edge=ramp(dist(area),3.45,.63)
     edge=np.maximum(edge,ramp(dist(face<.5),2.7,.6))
@@ -1373,6 +1681,16 @@ def add_scarf(c,k,o,im):
             y=391+.29*(x+68)
             wrist=(Y>=y+1)&(Y<432+.41*(x+68))&(x>-78)&(x<34)
         out=mix(out,im,blur(wrist&fg(im),.95))
+    if c=='nadia':
+        # These two actions have the arm in front of the chest on the
+        # Koleksi body, whereas the laut arm reaches out to the left.
+        if o!='laut' and i in (17,18,28,29):
+            top={17:343,18:343,28:393,29:381}[i]
+            slope=.47 if i<19 else .30
+            y0=top+slope*(x+78)
+            wrist=(Y>=y0)&(Y<=y0+60)&(x>-123)&(x<31)
+            wrist|=(x<-77)&(x>-165)&(Y>top-30)&(Y<top+36)
+            out=mix(out,im,blur(wrist&foreground_exact(im),.78))
     if c=='sasha' and KEYS.index(k)<8:
         # A separate lock can be visible through the opening between the
         # right sleeve and the waist. Continue the negative space upwards.
@@ -1385,15 +1703,15 @@ def add_scarf(c,k,o,im):
         if spot.any():
             part=close(spot|gap,4)
             out=mix(out,BG,blur(erode(part,1),.85))
-    comp=fg(out)
+    comp=foreground_exact(out) if c=='nadia' else fg(out)
     keep=dil(fill(biggest(comp,240)),4)
     out[(~keep)&(Y<545)&(abs(X-cx)<265)]=BG
     return out
 
 def review_scarf(c,k,o,before,out):
     im=upper(before)
-    cx,dy,z=head_frame(c,k,im)
-    face=face_cut(c,k,im,cx,dy,z)
+    cx,dy,z=head_frame(c,k,im,o)
+    face=face_cut(c,k,im,cx,dy,z,o)
     flags=[]
     inner=face>.999
     if k[0]!='3':
@@ -1435,6 +1753,36 @@ def adjust(pts,x=0,y=0,z=1.):
     return [(x+a*z,77+y+(b-77)*z) for a,b in pts]
 
 def aperture(c,i):
+    if c=='nadia':
+        if i<11:
+            p=[(-44,177),(-25,147),(-14,130),(-4,124),(9,124),(20,131),(42,168),
+               (43,190),(37,213),(26,226),(6,244),(-5,245),(-24,233),(-39,216)]
+            if i in (6,7):return adjust(p,-1,2)
+            if i>=8:return adjust(p,-1,2,1.04 if i!=9 else 1.075)
+            return p
+        if i<20:
+            p=[(-64,162),(-56,139),(-43,121),(-30,115),(-21,119),(-7,144),
+               (18,177),(18,197),(8,213),(-15,225),(-37,232),(-50,232),
+               (-56,222),(-66,202)]
+            if i==11:return adjust(p,2,1)
+            if i in (17,18):return adjust(p,1,-3,.985)
+            if i==19:return adjust(p,0,1,1.065)
+            return adjust(p,0,4)
+        if i<=21:
+            return [(-66,175),(-59,133),(-45,117),(-27,117),(-9,148),(17,182),
+                    (19,203),(9,222),(-17,242),(-42,253),(-57,254),(-68,235),
+                    (-70,216),(-79,200)]
+        if i<28:
+            p=[(-59,134),(-51,119),(-42,120),(-27,144),(9,180),(9,202),
+               (-17,224),(-44,235),(-59,236),(-71,214),(-74,201),(-85,189),
+               (-71,172),(-62,162)]
+            return adjust(p,0,3 if i in (23,26,27) else 0)
+        p=[(-72,131),(-60,113),(-51,119),(-38,146),(-8,181),(-6,204),
+           (-19,224),(-48,238),(-68,238),(-75,224),(-82,204),(-94,192),
+           (-75,168)]
+        if i==29:return p
+        if i==28:return adjust(p,9,2,1.045)
+        return adjust(p,8,3,1.10)
     if c=='serianggerik':
         if i<11:
             p=[(-53,170),(-39,146),(-28,125),(-10,116),(11,115),(25,124),(42,153),
@@ -1501,6 +1849,11 @@ def aperture(c,i):
     raise ValueError(c)
 
 def scarf_fit(c,i):
+    if c=='nadia':
+        if i<11:return 0,74,1.13 if i<8 else 1.18
+        if i<=21:return -3,74,1.13 if i<19 else 1.17
+        if i<=32:return -5,74,1.11 if i<30 else 1.16
+        return 1,74,1.10
     if c=='serianggerik':
         if i<=7:return 0,75,1.10
         if i<=10:return -4,75,1.13
@@ -1529,6 +1882,17 @@ def scarf_fit(c,i):
 def own_cut(c,k,rgb,alpha,green,core):
     i=KEYS.index(k)
     sx=centre(alpha>.45,130)
+    if c=='nadia':
+        # The exposed hand splits one of the folds on the talking frame.
+        # Continue the same edges across the gap using the fabric above it.
+        field=core|((alpha>.45)&(Y<241))
+        if i==7:
+            field|=polygon([(-76,349),(44,345),(41,466),(-81,468)],sx)
+        if i in (17,18,28,29):
+            field=close(field,8)
+        if i>=41:
+            field&=Y<565-.72*abs(X-sx-85)
+        return biggest(close(field,5))
     if c=='sasha':
         # Several of the lower folds are labelled blue. Infer the edge
         # from the transition between pink and cream. Sample green only.
@@ -1572,6 +1936,8 @@ def own_cut(c,k,rgb,alpha,green,core):
     raise ValueError(c)
 
 def classify_hair(c,i,r,g,b):
+    if c=='nadia':
+        return (r<151)&(g<98)&(r>g+7)&(g>=b-2)&(r-b<108)
     if c=='sasha':
         return (r<221)&(r>g+5)&(g>b-3)&(b<144)&(g<160)&(r-b<111)
     if c=='kavitha':
@@ -1583,6 +1949,14 @@ def base_y(c,i,dy,z):
     return y,[y+12,y+68,y+151,y+218]
 
 def fitted_width(c,i):
+    if c=='nadia':
+        if i<11:return ([-59,-93,-91,-96],[58,97,95,94],366)
+        if i<=18:return ([-26,-73,-80,-76],[55,88,92,94],381)
+        if i<=21:return ([-26,-65,-67,-63],[57,99,102,106],418)
+        if i<=29:return ([-16,-43,-56,-55],[53,93,100,101],389)
+        if i<=32:return ([-5,-49,-56,-58],[65,103,113,111],454)
+        if i<=40:return ([-56,-92,-89,-83],[53,86,90,89],395)
+        return ([-49,-67,-61,-68],[86,121,124,126],477)
     if c=='sasha':
         if i<11:return ([-57,-94,-100,-109],[72,101,103,115],347 if i<9 else 390)
         if i<=18:return ([-41,-73,-64,-55],[57,78,81,82],321)
@@ -1623,6 +1997,30 @@ def braid_zone(i,x):
 
 def lengthen(c,i,m,tex,sx):
     # Map along the folds, keeping the crown and face coordinates fixed.
+    if c=='nadia':
+        t=ramp(Y,205,344)
+        xx=sx+(X-sx)*(1+.045*t)-(24 if i<8 else 31)*ramp(Y,249,354)
+        yy=Y+(.88 if i<8 else 1.12)*np.maximum(0,Y-262)
+        if 11<=i<33:
+            x=X-sx
+            side=ramp(x,19,83)
+            xx=X+t*(side*20-(1-side)*(8 if i<22 else 24))
+            if i in (19,20,21,30,31,32):
+                xx=X+t*(side*18-(1-side)*20)
+            yy=Y+.76*np.maximum(0,Y-258)
+            yy-=26*ramp(Y,188,290)
+            if i in (11,12,13,14,15,16,19,20,21,30,31,32):
+                yy+=ramp(x,43,-38)*ramp(Y,181,234)*ramp(Y,365,259)*(22 if i<17 else 41)
+            if i in (17,18,28,29):yy=Y+.47*np.maximum(0,Y-241)-21*t
+            if i in (22,23,28,29):xx-=24*ramp(x,44,111)*t
+        if i>=33:
+            xx=sx+(X-sx)*(1-.22*t)+t*(12 if i<39 else 0)
+            if i==35:xx-=t*57
+            if i>=41:xx=sx+(X-sx)*(1-.13*t)+t*(11 if i==41 else 31)
+            yy=Y+.11*np.maximum(0,Y-268)
+            if i>=41:yy=Y+.39*np.maximum(0,Y-277)
+            if i==35:xx=2*sx-xx
+        return sample(np.float32(m),xx,yy,0),sample(tex,xx,yy)
     if c=='sasha':
         t=ramp(Y,185,323)
         xx=sx+(X-sx)*(1-.10*t)
