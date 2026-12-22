@@ -22974,7 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
-   ["hf229", "22 Dis 2026", ["💇 Aisyah tanpa tudung (rambut sanggul) kini dilukis dalam 12 pakaian: buka tudungnya di Ubah rupa dan lukisan bersanggul terus dipakai"]],
+   ["hf229", "23 Dis 2026", ["🧕 Ratu Cantik, Kavitha, Sasha dan Seri Anggerik kini dilukis bertudung dalam 12 pakaian, dan Nadia dalam 39 pakaian Koleksi: pakai tudung di Ubah rupa dan lukisan bertudung terus dipakai", "💇 Aisyah tanpa tudung (rambut sanggul) dalam 12 pakaian", "🎨 Tudung dan rambut dalam lukisan baru ini kekal dengan warna yang dilukis, supaya licin tanpa bintik"]],
    ["hf228", "21 Dis 2026", ["📱 Ubah rupa di telefon lebih lapang: watak dalam pratonton lebih besar, butang zoom dan undur di atas pratonton, butang bahagian satu baris, dan ruang senarai baju hampir dua kali ganda", "🔍 Zoom kini perlahan dan berhenti pada badan atas, tak lagi terlalu dekat ke muka"]],
    ["hf227", "21 Dis 2026", ["👗 Koleksi di Ubah rupa kini ikut jantina: perempuan hanya nampak pakaian perempuan, lelaki hanya pakaian lelaki (hoodie, jersi, pijama dan seumpamanya untuk kedua-duanya)", "📌 Pakaian tetap: simpan satu pakaian Koleksi untuk Biasa, Formal & majlis, Kerja dan Tidur, dan watak memakainya sendiri ikut waktu"]],
    ["hf226", "21 Dis 2026", ["👗 Aisyah, Kavitha, Sasha dan Seri Anggerik kini dilukis tangan dalam 12 pakaian yang sama dengan Ratu Cantik: harian, kurung moden, kerja kilang, pejabat dan sukan, baju kurung, kebaya, baju Raya, baju tidur, dan kebaya Koleksi biru laut, Mawar dan Seri Kuning — 44 pose setiap satu. Aisyah kekal bertudung"]],
@@ -62698,7 +62698,7 @@ try {
  };
  if (R5.on) fetch("img/orang-hf/kol/ratu225.json?v=" + encodeURIComponent(HF.pntV || "hf225")).then(r => r.ok ? r.json() : null).then(j => {
   if (!j) return; list = [];
-  for (const [k, e] of Object.entries(j)) { if (!e || typeof e !== "object") continue; e._k = k; if (low() && e.h) half(e); list.push(e); if (e.kol) R5.kol[e.kol] = e }
+  for (const [k, e] of Object.entries(j)) { if (!e || typeof e !== "object") continue; e._k = k; e._t9 = 1; if (low() && e.h) half(e); list.push(e); if (e.kol) R5.kol[e.kol] = e }
   put(); const t = setInterval(put, 1500); setTimeout(() => clearInterval(t), 120000)
  }).catch(() => { });
  /* the Koleksi kebaya biru laut on her, from its own painting (the same rule as Nadia's, §1170) */
@@ -62743,7 +62743,7 @@ try {
  };
  if (W6.on) fetch("img/orang-hf/kol/watak226.json?v=" + encodeURIComponent(HF.pntV || "hf226")).then(r => r.ok ? r.json() : null).then(j => {
   if (!j) return; list = []; const low = !!(HF.PNT && HF.PNT.low);
-  for (const [k, e] of Object.entries(j)) { if (!e || typeof e !== "object") continue; e._k = k; if (low && e.h) half(e); list.push(e); if (e.kol) W6.kol[e.pid + "|" + e.kol] = e }
+  for (const [k, e] of Object.entries(j)) { if (!e || typeof e !== "object") continue; e._k = k; e._t9 = 1; if (low && e.h) half(e); list.push(e); if (e.kol) W6.kol[e.pid + "|" + e.kol] = e }
   put(); const t = setInterval(put, 1500); setTimeout(() => clearInterval(t), 120000)
  }).catch(() => { });
  const prev = HF.kolNadia, hjOn = h => !!h && h !== "none";
@@ -62913,9 +62913,9 @@ try {
 /* ---------- §1179 hf229 (HF.tudung229): the tudung versions, and Aisyah without hers. Owner 22 Dec 2026: "Use phyton or cv to
    replicate image with clothing for all character with same pose for aisyah without tudung and others with tudung", "yang tak
    bertudung tu dah lukis guna codex atau hugging face". ChatGPT Codex (Python / OpenCV, no repainting) took Aisyah's tudung off in
-   her 12 outfits (her own bun). The tudung versions it made for the others were not accepted ("Aisyah ok yang lain tak ok"); they
-   are being repainted with generative AI (public-doc branch rujukan-tudung-ai) and this loader takes them as they are packed into
-   tudung229.json. public-doc branch rujukan-tudung; tools/hf/tudung229.py;
+   her 12 outfits (her own bun). The tudung versions it made for the others were not accepted ("Aisyah ok yang lain tak ok"); Codex
+   repainted them with generative AI (public-doc branch rujukan-tudung-ai, tools/hf/tudung230.py packs them into tudung229.json):
+   Ratu Cantik (Melur), Kavitha, Sasha and Seri Anggerik in 12 outfits, Nadia in her 39 Koleksi outfits. public-doc branch rujukan-tudung; tools/hf/tudung229.py;
    img/orang-hf/kol/*-tudung-*, aisyah-rambut-baju-*, tudung229.json. A person whose look has a tudung on is drawn from the tudung
    sheet of the outfit, and without one from the sheet without (Aisyah's bun sheets). Kavitha's own Raya / Deepavali painting stays
    first, as in §1176. localStorage rkhf_tudung229 = "0": as before. ---------- */
@@ -62939,7 +62939,7 @@ try {
  };
  if (T9.on) fetch("img/orang-hf/kol/tudung229.json?v=" + encodeURIComponent(HF.pntV || "hf229")).then(r => r.ok ? r.json() : null).then(j => {
   if (!j) return; list = []; const low = !!(HF.PNT && HF.PNT.low);
-  for (const [k, e] of Object.entries(j)) { if (!e || typeof e !== "object") continue; e._k = k; if (low && e.h) half(e); list.push(e); if (e.kol) T9.kol[e.pid + "|" + e.kol + "|" + (hjOn(e.hijab0) ? 1 : 0)] = e }
+  for (const [k, e] of Object.entries(j)) { if (!e || typeof e !== "object") continue; e._k = k; e._t9 = 1; if (low && e.h) half(e); list.push(e); if (e.kol) T9.kol[e.pid + "|" + e.kol + "|" + (hjOn(e.hijab0) ? 1 : 0)] = e }
   put(); const t = setInterval(put, 1500); setTimeout(() => clearInterval(t), 120000)
  }).catch(() => { });
  const prev = HF.kolNadia;
@@ -62955,6 +62955,11 @@ try {
   } catch (x) { fail(x) }
   return prev ? prev(r, ap, stage, wear) : null
  };
+ /* 23 Dec: the tudung and the hair on these sheets keep the colour they were painted in (HF.lookKeep bit 2), so the game recolours
+    no pixel of them: on a tudung the same colour as the outfit, or round a lace neckline, the tudung's mask cannot be exact, and a
+    recolour there left stripes and specks ("x smooth"). */
+ const wrapLK = () => { try { const lk = HF.lookKeep; if (!T9.on || (lk && lk._t9)) return; const f = (e, ap) => (e && e._t9 ? 2 : 0) | (lk ? lk(e, ap) : 0); f._t9 = 1; HF.lookKeep = f } catch (x) { fail(x) } };
+ wrapLK(); const tw = setInterval(wrapLK, 1000); setTimeout(() => clearInterval(tw), 120000);
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1179", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
