@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf232", "23 Dis 2026", ["🏡 Enam jiran lelaki baru pindah masuk: Faris, Jun Hao, Ethan, Aiman, Daniel dan Arjun, setiap seorang dengan rumah sendiri", "🎨 Mereka dilukis tangan dalam semua 44 pose, dan ada juga dalam Cipta Teman → Gaya"]],
    ["hf231", "23 Dis 2026", ["✨ Menu tab di bawah kini lebih moden: bar terang separa lutsinar, ikon tanpa bingkai bulat, dan tab yang dibuka ditanda dengan latar hijau lembut serta garis kecil"]],
    ["hf230", "23 Dis 2026", ["🧕 Tudung ikut tempat: wanita yang bertudung membuka tudung di rumah sendiri, dan memakainya sendiri bila keluar rumah, berziarah ke rumah orang, atau bila ada tetamu lelaki di rumah", "⚙️ Suis di Keluarga → ⚙️ Tetapan → Tudung ikut tempat; pilihan tudung di Ubah rupa kekal seperti dipilih"]],
    ["hf229", "23 Dis 2026", ["🧕 Ratu Cantik, Kavitha, Sasha dan Seri Anggerik kini dilukis bertudung dalam 12 pakaian, dan Nadia dalam 39 pakaian Koleksi: pakai tudung di Ubah rupa dan lukisan bertudung terus dipakai", "💇 Aisyah tanpa tudung (rambut sanggul) dalam 12 pakaian", "🎨 Tudung dan rambut dalam lukisan baru ini kekal dengan warna yang dilukis, supaya licin tanpa bintik"]],
@@ -63066,5 +63067,66 @@ ${B} .tabs .hfbdg{box-shadow:0 0 0 2px #fffbf3}
   tag(); document.addEventListener("DOMContentLoaded", tag); setTimeout(tag, 1500);
  }
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1181", e) } catch (x) { } }
+/* ---------- §1182 hf232 (HF.lelaki232): six new neighbours. Owner 23 Dec 2026: "Use hugging face to create each character",
+   then "Ya" to six ORIGINAL men (no real person's face; looks chosen with her) and "Lukis semua pose". ChatGPT Codex painted all
+   44 poses of each with generative AI (public-doc branch rujukan-lelaki); tools/hf/lelaki232.py packs them into
+   img/orang-hf/kol/pk-<name>-casual.* and lelaki232.json. Each is a neighbour of his own (NPC id "pk_<name>", ap.pnt the same,
+   so only he wears his face; ownFace keeps it off everyone else), with his own house on the street (the game's own neighbour lot
+   "nb:pk_<name>", built when first visited), and a painted preset in Cipta Teman → Gaya. They move in once (S.hfL232 = 1), with
+   one toast. localStorage rkhf_lelaki232 = "0": not added (already added ones stay as neighbours, drawn by the game's own art). ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const L2 = HF.lelaki232 = { on: (() => { try { return localStorage.getItem("rkhf_lelaki232") !== "0" } catch (e) { return true } })(), put: 0, add: 0 };
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §1182", e) } catch (x) { } };
+ const MEN = [
+  ["pk_faris", "Faris", "Kind", "Jurutera kilang yang tenang; suka kopi dan berbual santai di beranda", "manufacturing"],
+  ["pk_junhao", "Jun Hao", "Thoughtful", "Peguam muda; menghargai janji yang ditepati", "guaman"],
+  ["pk_ethan", "Ethan", "Thoughtful", "Akauntan syarikat yang teliti; gemar buku dan catur", "business"],
+  ["pk_aiman", "Aiman", "Cheerful", "Pereka grafik yang ceria; suka muzik dan lukisan", "media"],
+  ["pk_daniel", "Daniel", "Grumpy", "Pegawai bank yang serius; lambat mesra tetapi setia", "bank"],
+  ["pk_arjun", "Arjun", "Playful", "Juruteknik IT yang suka bergurau; menunggang motosikal setiap hujung minggu", "it"]
+ ];
+ L2.ids = MEN.map(m => m[0]);
+ let list = null;
+ const put = () => {
+  try {
+   const P = HF.PNT; if (!list || !P || !Array.isArray(P.idx) || P.idx._l232) return;
+   P.idx.push(...list.filter(e => !P.idx.includes(e))); P.idx._l232 = 1; L2.put++
+  } catch (x) { fail(x) }
+ };
+ const half = e => {
+  const s = e.h.s || .5, sc = f => f.map(v => v * s), fr = {}; for (const [di, D] of Object.entries(e.frames)) { fr[di] = {}; for (const [st, Lx] of Object.entries(D)) fr[di][st] = Lx.map(sc) }
+  return Object.assign(e, { file: e.h.file, mask: e.h.mask, k: (e.k || 2) * s, frames: fr, _fs: s })
+ };
+ const byPid = {};
+ const moveIn = () => {
+  try {
+   if (!L2.on || !list || typeof S === "undefined" || !S || !Array.isArray(S.nb) || S.hfL232) return;
+   const nm = [];
+   for (const [id, name, trait, tip] of MEN) {
+    const e = byPid[id]; if (!e) return;
+    const had = !!(S.npcs && S.npcs[id]);
+    const n = ensureNpc(id, { name, fem: false, trait, tip, status: "neighbour", stage: "adult", ap: JSON.parse(JSON.stringify(e.ap0)) });
+    n.name = name; n.ap.pnt = id; n.ap.hijab = "none";
+    if (!had) nm.push(name)
+   }
+   S.hfL232 = 1; L2.add++;
+   if (nm.length) { const m = `🏡 ${nm.length} jiran baru pindah ke kawasan anda: ${nm.join(", ")}. Lawat rumah mereka atau tunggu mereka singgah.`; try { toast(m) } catch (x) { } try { diary(m) } catch (x) { } }
+  } catch (x) { fail(x) }
+ };
+ if (L2.on) fetch("img/orang-hf/kol/lelaki232.json?v=" + encodeURIComponent(HF.pntV || "hf232")).then(r => r.ok ? r.json() : null).then(j => {
+  if (!j) return; list = []; const low = !!(HF.PNT && HF.PNT.low);
+  for (const [k, e] of Object.entries(j)) { if (!e || typeof e !== "object" || !e.pid) continue; e._k = k; if (low && e.h) half(e); list.push(e); byPid[e.pid] = e }
+  put(); const t = setInterval(put, 1500); setTimeout(() => clearInterval(t), 120000)
+ }).catch(() => { });
+ /* his own house (the game's neighbour lot, built when first visited) gets his own work instead of a random one */
+ const jobs = () => {
+  try {
+   if (typeof S === "undefined" || !S || !S.homes) return;
+   for (const [id, , , , car] of MEN) { const H = S.homes["nb:" + id]; if (!H || !Array.isArray(H.sims)) continue; for (const x of H.sims) if (x && x.nbId === id && !x.l232 && CAREERS[car]) { x.job = { career: car, level: 1, perf: 20 }; x.l232 = 1 } }
+  } catch (x) { fail(x) }
+ };
+ setInterval(() => { moveIn(); jobs() }, 2000)
+} catch (e) { try { window.RKHF.err++; console.warn("RKHF §1182", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
