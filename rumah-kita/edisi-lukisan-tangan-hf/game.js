@@ -22974,7 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
-   ["hf233", "24 Dis 2026", ["✨ Antara muka lebih moden: jam, duit, kelajuan, pil watak, tab tempat, bar tindakan dan kad tugas kini kad terang separa lutsinar dengan sudut bulat dan bayang lembut", "🟢 Pilihan yang aktif (kelajuan, Bawah, Laman ...) ditanda pil hijau lembut seperti menu tab", "🏡 Bingkai bilik kekal kayu tetapi lebih nipis dan bersudut bulat; lukisan kampung tidak berubah"]],
+   ["hf233", "24 Dis 2026", ["✨ Antara muka lebih moden: jam, duit, kelajuan, pil watak, tab tempat, bar tindakan dan kad tugas kini kad terang separa lutsinar dengan sudut bulat dan bayang lembut", "🟢 Pilihan yang aktif (kelajuan, Bawah, Laman ...) ditanda pil hijau lembut seperti menu tab", "📋 Isi menu Keperluan, Matlamat, Kerjaya, Bina dan Keluarga juga moden: tab kecil, kad, butang, bar keperluan, cip dan kotak isian", "🏡 Bingkai bilik kekal kayu tetapi lebih nipis dan bersudut bulat; lukisan kampung tidak berubah"]],
    ["hf232", "23 Dis 2026", ["🏡 Enam jiran lelaki baru pindah masuk: Faris, Jun Hao, Ethan, Aiman, Daniel dan Arjun, setiap seorang dengan rumah sendiri", "🎨 Mereka dilukis tangan dalam semua 44 pose, dan ada juga dalam Cipta Teman → Gaya"]],
    ["hf231", "23 Dis 2026", ["✨ Menu tab di bawah kini lebih moden: bar terang separa lutsinar, ikon tanpa bingkai bulat, dan tab yang dibuka ditanda dengan latar hijau lembut serta garis kecil"]],
    ["hf230", "23 Dis 2026", ["🧕 Tudung ikut tempat: wanita yang bertudung membuka tudung di rumah sendiri, dan memakainya sendiri bila keluar rumah, berziarah ke rumah orang, atau bila ada tetamu lelaki di rumah", "⚙️ Suis di Keluarga → ⚙️ Tetapan → Tudung ikut tempat; pilihan tudung di Ubah rupa kekal seperti dipilih"]],
@@ -63131,7 +63131,8 @@ try {
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1182", e) } catch (x) { } }
 /* ---------- §1183 hf233 (HF.ui233): a modern interface around the kampung game. Owner 23 Dec 2026: "I want the interface
    change to modern but maintain the kampung game". Same spirit as §1181's tab bar: the top chips (clock, money, speed,
-   settings, bell), the person pill and the place tabs, the action bar under the room and the "now" card turn from cream
+   settings, bell), the person pill and the place tabs, the action bar under the room, the "now" card and (owner 23 Dec: "Apply to all inside menu tab kerjaya, matlamat, keperluan, bina and keluarga")
+   the insides of the drawer panels (sub-tabs, cards, buttons, bars, lists, fields) turn from cream
    cards with dark hand-drawn outlines into light frosted cards with even rounded corners and soft shadows; the open choice
    (speed, Bawah / Laman ...) is a soft green pill as in the tab bar; numbers use the plain UI font. The room's frame stays warm
    wood but slimmer with rounded corners. The painted game (house, people, kampung) is not touched. Only CSS; every button, its
@@ -63141,7 +63142,7 @@ try {
  const on = (() => { try { return localStorage.getItem("rkhf_ui233") !== "0" } catch (e) { return true } })();
  HF.ui233 = { on };
  if (on) {
-  const B = "body.ui233";
+  const B = "body.ui233", D = "body.ui233 .drawer";
   const GL = "background:rgba(255,251,243,.92)!important;-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 6px 16px -9px rgba(60,40,20,.38),0 0 0 1px rgba(70,48,28,.07)!important";
   const ON = "background:linear-gradient(180deg,rgba(220,238,214,.98),rgba(203,228,196,.98))!important;color:#2e6b42!important;box-shadow:inset 0 0 0 1px rgba(46,107,66,.16)!important;text-shadow:none!important";
   const st = document.createElement("style"); st.id = "rk-ui233";
@@ -63175,6 +63176,35 @@ ${B} .drawer{background:rgba(255,251,243,.96)!important;-webkit-backdrop-filter:
 ${B} .drawer .hfmmh i{background:rgba(59,42,32,.22)!important;width:38px!important}
 ${B} .stage .bb{border:0!important;border-radius:999px!important;background:rgba(255,251,243,.94)!important;box-shadow:0 4px 12px -5px rgba(40,25,10,.4)!important}
 ${B} button:focus-visible{outline:2px solid #3f8f59;outline-offset:2px}
+${D} .hf212-sub{background:rgba(255,251,243,.97)!important;background-image:none!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(70,48,28,.10)!important;border-radius:16px!important;padding:3px!important;box-shadow:0 4px 12px -8px rgba(60,40,20,.35)!important}
+${D} .hf212-sub button{border-radius:12px!important;background:transparent!important;box-shadow:none!important;color:#6f5c48!important;text-shadow:none!important;border:0!important}
+${D} .hf212-sub button[aria-selected=true]{${ON}}
+${D} .seg{background:rgba(59,42,32,.06)!important;border-radius:14px!important;box-shadow:none!important;padding:3px!important}
+${D} .seg button{border-radius:11px!important;box-shadow:none!important;border:0!important;background:transparent!important;color:#6f5c48!important}
+${D} .seg button[aria-pressed=true]{${ON}}
+${D} .btn{background:#fff!important;background-image:none!important;border:1px solid rgba(70,48,28,.14)!important;border-radius:12px!important;box-shadow:0 2px 6px -3px rgba(60,40,20,.3)!important;text-shadow:none!important}
+${D} .btn.pri{background:linear-gradient(180deg,#4f9a68,#3d7d52)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 4px 10px -5px rgba(46,107,66,.6)!important}
+${D} .btn.danger{color:#b0443a!important}
+${D} .btn:disabled{opacity:.55}
+${D} .card,${D} .nb,${D} .want,${D} .task,${D} .item,${D} .fest,${D} .hfcer,${D} .hfcab{background:rgba(255,255,255,.72)!important;background-image:none!important;border:1px solid rgba(70,48,28,.09)!important;border-radius:16px!important;box-shadow:0 4px 14px -10px rgba(60,40,20,.4)!important}
+${D} .bcat button{border-radius:14px!important}
+${D} .bcat button[aria-pressed=true],${D} .hfsearch button[aria-pressed=true]{${ON}}
+${D} .hfsearch button{border-radius:999px!important}
+${D} .tud230b{background:#fff!important;border:1px solid rgba(70,48,28,.14)!important;border-radius:12px!important;box-shadow:0 2px 6px -3px rgba(60,40,20,.3)!important;padding:8px 12px!important;font:600 .85rem/1.2 Figtree,system-ui,sans-serif!important;color:#2e2418!important}
+${D} .tud230b[aria-pressed=true]{${ON}}
+${D} .fest{background:linear-gradient(180deg,rgba(255,246,222,.95),rgba(250,238,206,.9))!important}
+${D} li{border-radius:12px!important}
+${D} li:not(.ok){background:rgba(255,255,255,.72)!important;border-color:rgba(70,48,28,.09)!important}
+${D} .prog{border-radius:999px!important;box-shadow:none!important;background:rgba(59,42,32,.09)!important;overflow:hidden}
+${D} .prog>*{border-radius:999px!important}
+${D} .tr{border:0!important;border-radius:999px!important;background:rgba(59,42,32,.09)!important;box-shadow:none!important;overflow:hidden}
+${D} .tr>i{border-radius:999px!important}
+${D} .tr::before,${D} .tr::after{display:none!important}
+${D} input,${D} select,${D} textarea{background:#fff!important;border:1px solid rgba(70,48,28,.14)!important;border-radius:12px!important}
+${D} .pill,${D} .hw,${D} .hfml{border-radius:999px!important}
+${D} .moodbadge{box-shadow:0 6px 14px -6px rgba(46,107,66,.55)!important}
+${D} .hfsw{border-color:#fff!important;box-shadow:0 0 0 1px rgba(70,48,28,.15),0 2px 6px -3px rgba(60,40,20,.4)!important}
+${D} .hfsw[aria-pressed=true]{box-shadow:0 0 0 2.5px #3f8f59,0 2px 6px -3px rgba(60,40,20,.4)!important}
 @media (prefers-reduced-motion:reduce){${B} .status .speed button,${B} .famstrip .acts .floors button{transition:none}}`;
   document.head.appendChild(st);
   const tag = () => { try { if (document.body && !document.body.classList.contains("ui233")) document.body.classList.add("ui233") } catch (e) { } };
