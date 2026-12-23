@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf233", "24 Dis 2026", ["✨ Antara muka lebih moden: jam, duit, kelajuan, pil watak, tab tempat, bar tindakan dan kad tugas kini kad terang separa lutsinar dengan sudut bulat dan bayang lembut", "🟢 Pilihan yang aktif (kelajuan, Bawah, Laman ...) ditanda pil hijau lembut seperti menu tab", "📋 Isi menu Keperluan, Matlamat, Kerjaya, Bina dan Keluarga juga moden: tab kecil, kad, butang, bar keperluan, cip dan kotak isian", "🏡 Bingkai bilik kekal kayu tetapi lebih nipis dan bersudut bulat; lukisan kampung tidak berubah"]],
    ["hf232", "23 Dis 2026", ["🏡 Enam jiran lelaki baru pindah masuk: Faris, Jun Hao, Ethan, Aiman, Daniel dan Arjun, setiap seorang dengan rumah sendiri", "🎨 Mereka dilukis tangan dalam semua 44 pose, dan ada juga dalam Cipta Teman → Gaya"]],
    ["hf231", "23 Dis 2026", ["✨ Menu tab di bawah kini lebih moden: bar terang separa lutsinar, ikon tanpa bingkai bulat, dan tab yang dibuka ditanda dengan latar hijau lembut serta garis kecil"]],
    ["hf230", "23 Dis 2026", ["🧕 Tudung ikut tempat: wanita yang bertudung membuka tudung di rumah sendiri, dan memakainya sendiri bila keluar rumah, berziarah ke rumah orang, atau bila ada tetamu lelaki di rumah", "⚙️ Suis di Keluarga → ⚙️ Tetapan → Tudung ikut tempat; pilihan tudung di Ubah rupa kekal seperti dipilih"]],
@@ -63128,5 +63129,87 @@ try {
  };
  setInterval(() => { moveIn(); jobs() }, 2000)
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1182", e) } catch (x) { } }
+/* ---------- §1183 hf233 (HF.ui233): a modern interface around the kampung game. Owner 23 Dec 2026: "I want the interface
+   change to modern but maintain the kampung game". Same spirit as §1181's tab bar: the top chips (clock, money, speed,
+   settings, bell), the person pill and the place tabs, the action bar under the room, the "now" card and (owner 23 Dec: "Apply to all inside menu tab kerjaya, matlamat, keperluan, bina and keluarga")
+   the insides of the drawer panels (sub-tabs, cards, buttons, bars, lists, fields) turn from cream
+   cards with dark hand-drawn outlines into light frosted cards with even rounded corners and soft shadows; the open choice
+   (speed, Bawah / Laman ...) is a soft green pill as in the tab bar; numbers use the plain UI font. The room's frame stays warm
+   wood but slimmer with rounded corners. The painted game (house, people, kampung) is not touched. Only CSS; every button, its
+   order and its taps are as before. localStorage rkhf_ui233 = "0": as before. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const on = (() => { try { return localStorage.getItem("rkhf_ui233") !== "0" } catch (e) { return true } })();
+ HF.ui233 = { on };
+ if (on) {
+  const B = "body.ui233", D = "body.ui233 .drawer";
+  const GL = "background:rgba(255,251,243,.92)!important;-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 6px 16px -9px rgba(60,40,20,.38),0 0 0 1px rgba(70,48,28,.07)!important";
+  const ON = "background:linear-gradient(180deg,rgba(220,238,214,.98),rgba(203,228,196,.98))!important;color:#2e6b42!important;box-shadow:inset 0 0 0 1px rgba(46,107,66,.16)!important;text-shadow:none!important";
+  const st = document.createElement("style"); st.id = "rk-ui233";
+  st.textContent = `${B} .status .clock,${B} .status .money,${B} .status .speed{${GL};border-radius:14px!important}
+${B} .status #setbtn,${B} #hfbell2{${GL};border-radius:14px!important}
+${B} #hfbell2{border-radius:50%!important}
+${B} .status #time,${B} .status .money{font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif!important;font-weight:800!important;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:#2e2418!important}
+${B} .status #dnum{color:#8a7660!important;font-weight:600}
+${B} .status .speed button{border-radius:10px!important;color:#6f5c48!important;box-shadow:none!important;transition:background-color .2s ease,color .2s ease}
+${B} .status .speed button[aria-pressed=true],${B} .status .speed button.on,${B} .status .speed button.sel{${ON}}
+${B} .famstrip .mem{${GL};border-radius:999px!important}
+${B} .famstrip .mem.on,${B} .famstrip .mem[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px rgba(63,143,89,.55),0 6px 16px -9px rgba(60,40,20,.38)!important}
+${B} .famstrip .acts{${GL};border-radius:16px!important;padding:3px!important}
+${B} .famstrip .acts .floors{border-radius:12px!important;background:transparent!important;box-shadow:none!important}
+${B} .famstrip .acts .floors button{border-radius:11px!important;color:#5a4634!important;box-shadow:none!important;transition:background-color .2s ease,color .2s ease}
+${B} .famstrip .acts .floors button.on,${B} .famstrip .acts .floors button[aria-pressed=true]{${ON}}
+${B} .famstrip .acts .floors+.floors{border-left:0!important}
+${B} #stage.stage{border-radius:20px!important;border:5px solid transparent!important;border-image:none!important;background:linear-gradient(#e4d7b9,#e4d7b9) padding-box,linear-gradient(135deg,#8a5a34,#5e3a20 30%,#9a6a40 62%,#6b4426) border-box!important;box-shadow:0 0 0 1px rgba(59,42,32,.35),inset 0 0 0 1px rgba(255,255,255,.18),0 14px 30px -16px rgba(40,25,10,.55)!important}
+${B} #stage #cvwrap,${B} #stage #hfroad{border-radius:15px;overflow:hidden}
+${B} #zoomctl{${GL};border-radius:18px!important;padding:4px!important;gap:4px}
+${B} #zoomctl button{border-radius:13px!important;box-shadow:none!important;background:rgba(255,255,255,.55)!important;color:#3d2f22!important;border:0!important}
+${B} #zoomctl button.hfr,${B} #zoomctl button.hff{background:linear-gradient(180deg,#4f9a68,#3d7d52)!important;color:#fff!important}
+${B} #zoomctl #zoomlbl{font-variant-numeric:tabular-nums;font-weight:700;color:#5a4634}
+${B} #hfcard .pf{box-shadow:0 0 0 3px rgba(255,251,243,.9),0 6px 14px -4px rgba(0,0,0,.35)!important}
+${B} #now.now{${GL};border-radius:20px!important}
+${B} #now .ic{border-radius:12px!important;background:rgba(63,143,89,.12)!important}
+${B} #now .lbl{font-weight:700;color:#2e2418}
+${B} #now .sub{color:#8a7660!important}
+${B} #now button{border-radius:999px!important;background:rgba(255,255,255,.75)!important;border:1px solid rgba(70,48,28,.14)!important;box-shadow:0 2px 6px -3px rgba(60,40,20,.3)!important;color:#3d2f22!important}
+${B} .drawer{background:rgba(255,251,243,.96)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:0!important;border-radius:22px 22px 0 0!important;box-shadow:0 -10px 28px -14px rgba(50,30,10,.45)!important}
+${B} .drawer .hfmmh i{background:rgba(59,42,32,.22)!important;width:38px!important}
+${B} .stage .bb{border:0!important;border-radius:999px!important;background:rgba(255,251,243,.94)!important;box-shadow:0 4px 12px -5px rgba(40,25,10,.4)!important}
+${B} button:focus-visible{outline:2px solid #3f8f59;outline-offset:2px}
+${D} .hf212-sub{background:rgba(255,251,243,.97)!important;background-image:none!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(70,48,28,.10)!important;border-radius:16px!important;padding:3px!important;box-shadow:0 4px 12px -8px rgba(60,40,20,.35)!important}
+${D} .hf212-sub button{border-radius:12px!important;background:transparent!important;box-shadow:none!important;color:#6f5c48!important;text-shadow:none!important;border:0!important}
+${D} .hf212-sub button[aria-selected=true]{${ON}}
+${D} .seg{background:rgba(59,42,32,.06)!important;border-radius:14px!important;box-shadow:none!important;padding:3px!important}
+${D} .seg button{border-radius:11px!important;box-shadow:none!important;border:0!important;background:transparent!important;color:#6f5c48!important}
+${D} .seg button[aria-pressed=true]{${ON}}
+${D} .btn{background:#fff!important;background-image:none!important;border:1px solid rgba(70,48,28,.14)!important;border-radius:12px!important;box-shadow:0 2px 6px -3px rgba(60,40,20,.3)!important;text-shadow:none!important}
+${D} .btn.pri{background:linear-gradient(180deg,#4f9a68,#3d7d52)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 4px 10px -5px rgba(46,107,66,.6)!important}
+${D} .btn.danger{color:#b0443a!important}
+${D} .btn:disabled{opacity:.55}
+${D} .card,${D} .nb,${D} .want,${D} .task,${D} .item,${D} .fest,${D} .hfcer,${D} .hfcab{background:rgba(255,255,255,.72)!important;background-image:none!important;border:1px solid rgba(70,48,28,.09)!important;border-radius:16px!important;box-shadow:0 4px 14px -10px rgba(60,40,20,.4)!important}
+${D} .bcat button{border-radius:14px!important}
+${D} .bcat button[aria-pressed=true],${D} .hfsearch button[aria-pressed=true]{${ON}}
+${D} .hfsearch button{border-radius:999px!important}
+${D} .tud230b{background:#fff!important;border:1px solid rgba(70,48,28,.14)!important;border-radius:12px!important;box-shadow:0 2px 6px -3px rgba(60,40,20,.3)!important;padding:8px 12px!important;font:600 .85rem/1.2 Figtree,system-ui,sans-serif!important;color:#2e2418!important}
+${D} .tud230b[aria-pressed=true]{${ON}}
+${D} .fest{background:linear-gradient(180deg,rgba(255,246,222,.95),rgba(250,238,206,.9))!important}
+${D} li{border-radius:12px!important}
+${D} li:not(.ok){background:rgba(255,255,255,.72)!important;border-color:rgba(70,48,28,.09)!important}
+${D} .prog{border-radius:999px!important;box-shadow:none!important;background:rgba(59,42,32,.09)!important;overflow:hidden}
+${D} .prog>*{border-radius:999px!important}
+${D} .tr{border:0!important;border-radius:999px!important;background:rgba(59,42,32,.09)!important;box-shadow:none!important;overflow:hidden}
+${D} .tr>i{border-radius:999px!important}
+${D} .tr::before,${D} .tr::after{display:none!important}
+${D} input,${D} select,${D} textarea{background:#fff!important;border:1px solid rgba(70,48,28,.14)!important;border-radius:12px!important}
+${D} .pill,${D} .hw,${D} .hfml{border-radius:999px!important}
+${D} .moodbadge{box-shadow:0 6px 14px -6px rgba(46,107,66,.55)!important}
+${D} .hfsw{border-color:#fff!important;box-shadow:0 0 0 1px rgba(70,48,28,.15),0 2px 6px -3px rgba(60,40,20,.4)!important}
+${D} .hfsw[aria-pressed=true]{box-shadow:0 0 0 2.5px #3f8f59,0 2px 6px -3px rgba(60,40,20,.4)!important}
+@media (prefers-reduced-motion:reduce){${B} .status .speed button,${B} .famstrip .acts .floors button{transition:none}}`;
+  document.head.appendChild(st);
+  const tag = () => { try { if (document.body && !document.body.classList.contains("ui233")) document.body.classList.add("ui233") } catch (e) { } };
+  tag(); document.addEventListener("DOMContentLoaded", tag); setTimeout(tag, 1500);
+ }
+} catch (e) { try { window.RKHF.err++; console.warn("RKHF §1183", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
