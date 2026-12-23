@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf231", "23 Dis 2026", ["✨ Menu tab di bawah kini lebih moden: bar terang separa lutsinar, ikon tanpa bingkai bulat, dan tab yang dibuka ditanda dengan latar hijau lembut serta garis kecil"]],
    ["hf230", "23 Dis 2026", ["🧕 Tudung ikut tempat: wanita yang bertudung membuka tudung di rumah sendiri, dan memakainya sendiri bila keluar rumah, berziarah ke rumah orang, atau bila ada tetamu lelaki di rumah", "⚙️ Suis di Keluarga → ⚙️ Tetapan → Tudung ikut tempat; pilihan tudung di Ubah rupa kekal seperti dipilih"]],
    ["hf229", "23 Dis 2026", ["🧕 Ratu Cantik, Kavitha, Sasha dan Seri Anggerik kini dilukis bertudung dalam 12 pakaian, dan Nadia dalam 39 pakaian Koleksi: pakai tudung di Ubah rupa dan lukisan bertudung terus dipakai", "💇 Aisyah tanpa tudung (rambut sanggul) dalam 12 pakaian", "🎨 Tudung dan rambut dalam lukisan baru ini kekal dengan warna yang dilukis, supaya licin tanpa bintik"]],
    ["hf228", "21 Dis 2026", ["📱 Ubah rupa di telefon lebih lapang: watak dalam pratonton lebih besar, butang zoom dan undur di atas pratonton, butang bahagian satu baris, dan ruang senarai baju hampir dua kali ganda", "🔍 Zoom kini perlahan dan berhenti pada badan atas, tak lagi terlalu dekat ke muka"]],
@@ -63038,5 +63039,32 @@ try {
   try { toast(T.on ? "🧕 Tudung ikut tempat dihidupkan" : "🧕 Tudung ikut tempat dimatikan: tudung dipakai seperti dipilih") } catch (x) { }
  });
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1180", e) } catch (x) { } }
+
+/* ---------- §1181 hf231 (HF.tab231): a modern look for the drawer tabs. Owner 23 Dec 2026: "Improve menu tab bagi nampak
+   modern". The wooden tray of round gold-ringed buttons (lt-hud) becomes a light frosted bar: the painted icons sit without a
+   ring, labels are plain and quiet, and the open tab gets a soft green pill and a short green line under its label. Only CSS;
+   the buttons, their order, badges and taps are as before. localStorage rkhf_tab231 = "0": the wooden tray as before. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const on = (() => { try { return localStorage.getItem("rkhf_tab231") !== "0" } catch (e) { return true } })();
+ HF.tab231 = { on };
+ if (on) {
+  const B = "body.lt-hud.tab231";
+  const st = document.createElement("style"); st.id = "rk-tab231";
+  st.textContent = `${B} .tabs{background:rgba(255,251,243,.94)!important;-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid rgba(70,48,28,.10)!important;border-top:1px solid rgba(255,255,255,.7);padding:6px 6px 5px!important;gap:4px!important;box-shadow:0 6px 18px -12px rgba(60,40,20,.35)}
+${B} .tabs button{color:#86735f!important;font:600 .62rem/1.15 system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:.01em;padding:35px 0 6px!important;text-shadow:none!important;border:0!important;border-radius:14px!important;background:transparent!important;transition:background-color .2s ease,color .2s ease}
+${B} .tabs button::before{top:6px!important;width:27px!important;height:27px!important;margin-left:-13.5px!important;border-radius:9px!important;background-color:transparent!important;background-size:92%!important;border:0!important;box-shadow:none!important;filter:saturate(.8) brightness(1.02);transition:transform .2s ease,filter .2s ease}
+${B} .tabs button[aria-selected=true]{color:#2e6b42!important;font-weight:700!important;background:linear-gradient(180deg,rgba(220,238,214,.95),rgba(205,229,198,.95))!important;box-shadow:inset 0 0 0 1px rgba(46,107,66,.14)}
+${B} .tabs button[aria-selected=true]::before{box-shadow:none!important;filter:none;transform:translateY(-1px) scale(1.08)}
+${B} .tabs button[aria-selected=true]::after{content:"";position:absolute;left:50%;bottom:2px;width:16px;height:3px;margin-left:-8px;border-radius:3px;background:#3f8f59}
+${B} .tabs button:not([aria-selected=true]):hover{background:rgba(90,60,30,.06)!important;color:#5a4634!important}
+${B} .tabs button:active{transform:scale(.97)}
+${B} .tabs .hfbdg{box-shadow:0 0 0 2px #fffbf3}
+@media (prefers-reduced-motion:reduce){${B} .tabs button,${B} .tabs button::before{transition:none}}`;
+  document.head.appendChild(st);
+  const tag = () => { try { if (document.body && !document.body.classList.contains("tab231")) document.body.classList.add("tab231") } catch (e) { } };
+  tag(); document.addEventListener("DOMContentLoaded", tag); setTimeout(tag, 1500);
+ }
+} catch (e) { try { window.RKHF.err++; console.warn("RKHF §1181", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
