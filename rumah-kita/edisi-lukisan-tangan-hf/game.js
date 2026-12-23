@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf230", "23 Dis 2026", ["🧕 Tudung ikut tempat: wanita yang bertudung membuka tudung di rumah sendiri, dan memakainya sendiri bila keluar rumah, berziarah ke rumah orang, atau bila ada tetamu lelaki di rumah", "⚙️ Suis di Keluarga → ⚙️ Tetapan → Tudung ikut tempat; pilihan tudung di Ubah rupa kekal seperti dipilih"]],
    ["hf229", "23 Dis 2026", ["🧕 Ratu Cantik, Kavitha, Sasha dan Seri Anggerik kini dilukis bertudung dalam 12 pakaian, dan Nadia dalam 39 pakaian Koleksi: pakai tudung di Ubah rupa dan lukisan bertudung terus dipakai", "💇 Aisyah tanpa tudung (rambut sanggul) dalam 12 pakaian", "🎨 Tudung dan rambut dalam lukisan baru ini kekal dengan warna yang dilukis, supaya licin tanpa bintik"]],
    ["hf228", "21 Dis 2026", ["📱 Ubah rupa di telefon lebih lapang: watak dalam pratonton lebih besar, butang zoom dan undur di atas pratonton, butang bahagian satu baris, dan ruang senarai baju hampir dua kali ganda", "🔍 Zoom kini perlahan dan berhenti pada badan atas, tak lagi terlalu dekat ke muka"]],
    ["hf227", "21 Dis 2026", ["👗 Koleksi di Ubah rupa kini ikut jantina: perempuan hanya nampak pakaian perempuan, lelaki hanya pakaian lelaki (hoodie, jersi, pijama dan seumpamanya untuk kedua-duanya)", "📌 Pakaian tetap: simpan satu pakaian Koleksi untuk Biasa, Formal & majlis, Kerja dan Tidur, dan watak memakainya sendiri ikut waktu"]],
@@ -62119,6 +62120,7 @@ ${P} #setpop #ujibtn,${P} #setpop #senybtn,${P} #setpop #ujistat{display:none!im
    if (c.classList.contains("relq") || c.classList.contains("relgrid") || c.classList.contains("relnone")) return "jiran";
    const t = c.textContent.trim().slice(0, 60);
    if (/^⚙️?\s*Tetapan Teman/.test(t)) return "tetapan";
+   if (c.classList.contains("tud230")) return "tetapan";
    if (/^Jiran di/i.test(t)) return "jiran";
    if (/^(Keluarga di rumah lain|🏡 Latar belakang|👑 Istana)/.test(t)) return "lain";
    return "rumah";
@@ -62961,5 +62963,80 @@ try {
  const wrapLK = () => { try { const lk = HF.lookKeep; if (!T9.on || (lk && lk._t9)) return; const f = (e, ap) => (e && e._t9 ? 2 : 0) | (lk ? lk(e, ap) : 0); f._t9 = 1; HF.lookKeep = f } catch (x) { fail(x) } };
  wrapLK(); const tw = setInterval(wrapLK, 1000); setTimeout(() => clearInterval(tw), 120000);
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1179", e) } catch (x) { } }
+
+/* ---------- §1180 hf230 (HF.tudung230): Tudung ikut tempat. Owner 23 Dec 2026, choosing idea 1 of 3 ("No 1 ya"): a woman who
+   wears a tudung takes it off at home and puts it on by herself when she goes out, visits another house, or a male guest is at
+   home. Her own choice in Ubah rupa is kept in ap.hj230 (ap.hj230l: the value last set here, so a change made anywhere else is
+   taken as her new choice); ap.hijab follows the place. A painted person whose outfit has no painting without the tudung keeps
+   it on. Ubah rupa opens with her chosen tudung. Switch: Keluarga → ⚙️ Tetapan; localStorage rkhf_tudung230 = "0": off, every
+   tudung back on. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §1180", e) } catch (x) { } };
+ const LSK = "rkhf_tudung230";
+ const T = HF.tudung230 = { on: (() => { try { return localStorage.getItem(LSK) !== "0" } catch (e) { return true } })(), off: 0, put: 0 };
+ const hjOn = h => !!h && h !== "none";
+ const fem = ap => typeof isFemAp === "function" ? isFemAp(ap) : !!ap && ap.shape != null && ap.shape < .5;
+ const elig = s => !!s && !!s.ap && !(typeof isBaby === "function" && isBaby(s)) && fem(s.ap);
+ const apOfV = v => { try { return v.ap || (v.rel && v.rel.ap) || (typeof nbAp === "function" ? nbAp(v.id) : null) } catch (e) { return null } };
+ /* a man who is not of this house: a visitor, a party guest, or a person here on a visit */
+ const guestMan = () => {
+  try { for (const v of (typeof allVis === "function" ? allVis() : [])) { const ap = apOfV(v); if (ap && !fem(ap)) return true } } catch (e) { }
+  for (const x of S.sims || []) if (x && x.visitFrom != null && x.ap && !fem(x.ap) && !x.away) return true;
+  return false
+ };
+ const out = s => !!(s.visitFrom != null || (S.visiting && S.visiting.sim === s.id) || s.leaving || s.away);
+ const OK = new Map();
+ const wr = s => { try { return typeof wearOf === "function" ? wearOf(s) : s.wear } catch (e) { return s.wear } };
+ /* without her tudung she must still be drawn as painted, if she is painted in it */
+ const okOff = s => {
+  const k = s.id + "|" + wr(s) + "|" + s.ap.hj230 + "|" + (s.ap.kol235 && s.ap.kol235.id || ""), now = Date.now(), c = OK.get(k);
+  if (c && now - c.t < 15000) return c.v;
+  let v = true;
+  if (HF.pntFor) { const keep = s.ap.hijab; try { s.ap.hijab = s.ap.hj230; const a = HF.pntFor(s, s.stage, wr(s)); s.ap.hijab = "none"; const b = HF.pntFor(s, s.stage, wr(s)); v = !a || !!b } catch (e) { v = false } s.ap.hijab = keep }
+  OK.set(k, { v, t: now }); return v
+ };
+ const casOpen = () => { try { return typeof cac !== "undefined" && !!cac } catch (e) { return false } };
+ const tick = () => {
+  try {
+   if (!T.on || typeof S === "undefined" || !S || !Array.isArray(S.sims) || casOpen()) return;
+   const gm = guestMan();
+   for (const s of S.sims) {
+    if (!elig(s)) continue; const ap = s.ap;
+    if (ap.hj230 === undefined) { if (!hjOn(ap.hijab)) continue; ap.hj230 = ap.hijab; ap.hj230l = ap.hijab }
+    else if (ap.hijab !== ap.hj230l) { ap.hj230 = hjOn(ap.hijab) ? ap.hijab : ""; ap.hj230l = ap.hijab }
+    if (!ap.hj230) continue;
+    const v = out(s) || gm || !okOff(s) ? ap.hj230 : "none";
+    if (ap.hijab !== v) { if (v === "none" && (!ap.hair || ap.hair === "none" || ap.hair === "bald")) ap.hair = "bun"; ap.hijab = v; ap.hj230l = v; if (v === "none") T.off++; else T.put++ }
+   }
+  } catch (e) { fail(e) }
+ };
+ const allBack = () => { try { for (const s of (typeof S !== "undefined" && S && S.sims) || []) if (s && s.ap && s.ap.hj230) { s.ap.hijab = s.ap.hj230; s.ap.hj230l = s.ap.hj230 } } catch (e) { fail(e) } };
+ T.tick = tick; T.allBack = allBack;
+ setInterval(tick, 600);
+ if (typeof openCAC === "function") {
+  const oc = openCAC;
+  openCAC = function (id, first, tab2, obj) {
+   try { const s2 = obj || (typeof simById === "function" ? simById(id) : null); if (s2 && s2.ap && s2.ap.hj230) { s2.ap.hijab = s2.ap.hj230; s2.ap.hj230l = s2.ap.hj230 } } catch (e) { fail(e) }
+   return oc.apply(this, arguments)
+  }
+ }
+ const card = () => `<div class="clp tud230"><p><b>⚙️ Tetapan Tudung ikut tempat</b></p><p class="hint">Wanita yang bertudung membuka tudung di rumah sendiri, dan memakainya bila keluar rumah, berziarah, atau bila ada tetamu lelaki.</p><button type="button" class="tud230b" aria-pressed="${T.on}">🧕 Tudung ikut tempat: ${T.on ? "hidup" : "mati"}</button></div>`;
+ if (typeof renderFamily === "function") {
+  const rf = renderFamily;
+  renderFamily = function () {
+   const r = rf.apply(this, arguments);
+   try { const el = document.getElementById("p-family"); if (el && !el.querySelector(":scope>.tud230")) el.insertAdjacentHTML("beforeend", card()) } catch (e) { fail(e) }
+   return r
+  }
+ }
+ document.addEventListener("click", e => {
+  const b = e.target && e.target.closest && e.target.closest(".tud230b"); if (!b) return;
+  T.on = !T.on; try { localStorage.setItem(LSK, T.on ? "1" : "0") } catch (x) { }
+  if (T.on) tick(); else allBack();
+  b.setAttribute("aria-pressed", String(T.on)); b.textContent = `🧕 Tudung ikut tempat: ${T.on ? "hidup" : "mati"}`;
+  try { toast(T.on ? "🧕 Tudung ikut tempat dihidupkan" : "🧕 Tudung ikut tempat dimatikan: tudung dipakai seperti dipilih") } catch (x) { }
+ });
+} catch (e) { try { window.RKHF.err++; console.warn("RKHF §1180", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
