@@ -63357,7 +63357,8 @@ try {
   for (const g of new Set(go)) { const n = nbOf(g); if (n) n.status = "moved"; dropHome(g) }
   try { if (S.homes && S.homes[hk] && S.home !== hk && hk.startsWith("nb:")) delete S.homes[hk] } catch (e) { fail(e) }   /* the whole household has gone */
   /* a new neighbour moves in */
-  let p = newPerson("adult"); for (let r = 0; r < 12 && pkNames().has(p.name); r++) p = newPerson("adult"); let i = 1; while (S.npcs["hj_" + i]) i++; const nid = "hj_" + i, f = isFemAp(p.ap);
+  const taken = new Set([...pkNames(), ...Object.values(S.npcs || {}).filter(q => q && (S.nb || []).some(n => n.id === q.id && n.status !== "moved")).map(q => q.name)]);
+  let p = newPerson("adult"); for (let r = 0; r < 20 && taken.has(p.name); r++) p = newPerson("adult"); let i = 1;   /* a name nobody here has yet */ while (S.npcs["hj_" + i]) i++; const nid = "hj_" + i, f = isFemAp(p.ap);
   ensureNpc(nid, { name: p.name, fem: f, trait: p.trait, tip: TIPS[p.trait] || "", status: "neighbour", stage: "adult", ap: p.ap }).masuk = dayIdx();
   news(`🚚 ${d.name}${sp ? " dan " + S.npcs[sp].name + " sekeluarga" : fam2 ? " sekeluarga" : ""} berpindah keluar. ${p.name}, jiran baru, pindah masuk ke kampung.`); return true
  };
