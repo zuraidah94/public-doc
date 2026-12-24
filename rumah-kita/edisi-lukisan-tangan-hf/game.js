@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf238", "24 Dis 2026", ["🤰 Rancang bersalin melalui app Klinik Ibu di telefon: pilih hospital kerajaan, pusat perubatan swasta atau bidan kampung, bersalin biasa atau pembedahan, ubat tahan sakit dan teman bersalin", "🏥 Wad bersalin berperingkat: awal, aktif dan bayi lahir; ubat tahan sakit epidural boleh gagal dan dicuba semula; pulang selepas berehat", "👨‍👩‍👧 Teman bersalin ikut ke hospital dan dapat cuti keluarga 2 hari; pembedahan tambah 3 hari pantang dan cuti", "🩺 Jururawat datang ke rumah 3 hari selepas bersalin untuk timbang bayi dan periksa ibu"]],
    ["hf237", "24 Dis 2026", ["🎓 Foto konvokesyen baru gaya studio: latar perpustakaan, jubah biru tua bersulam emas dengan hud, topi graduan, jambak bunga dengan teddy dan folder skrol, dilukis dengan Hugging Face", "👨‍👩‍👧 Keluarga berdiri dan duduk di sekeliling graduan dengan potret lukisan masing-masing; nama, ijazah dan kelas tertera pada jalur biru di bawah"]],
    ["hf236", "24 Dis 2026", ["🎓 Belajar dalam talian di rumah (Kerjaya → 🎓 Belajar): daftar Diploma, Ijazah, Sarjana atau PhD, belajar di Meja komputer bila-bila masa, tiada tarikh akhir, yuran 30% lebih murah", "👥 Kumpulan belajar: sekali sehari seorang jiran datang belajar bersama, kursus lebih laju dan persahabatan bertambah", "💬 Ruang sembang pelajar: empat rakan sekelas bersembang pagi dan malam (butang dalam kad dan apl Kelas Online di telefon); kawan baik kadang-kadang kongsi nota", "🖼️ Hiasan dinding baru di Beli → Hias: Bingkai ijazah dan Potret konvokesyen, dilukis dengan Hugging Face", "💼 Galakan kerjaya: kelulusan dalam talian yang sesuai dengan kerja memberi gaji +5% dan prestasi lebih tinggi"]],
    ["hf235", "24 Dis 2026", ["👥 Kawal penduduk (Keluarga → Tetapan): had keluarga di kampung dan di bandar, hidup/mati keluarga baru datang sendiri, dan butang isi rumah kosong", "👗 Peraturan pakaian: orang yang dibuat game sentiasa berpakaian sopan; wanita Melayu bertudung bila keluar (pilihan), dan butang betulkan pakaian jiran sekarang", "📣 Panggil jiran (Keluarga → Jiran): jemput datang, minta tolong kemas rumah, ajak makan bersama, atau telefon untuk berbual"]],
@@ -63988,5 +63989,233 @@ try {
    return r
   } }
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1188", e) } catch (x) { } }
+/* ---------- §1189 hf238 (HF.lahir238): childbirth made more real. Owner 24 Dec 2026 sent a page about a realistic childbirth
+   mod and picked "1,2,3,4,6"; built in Rumah Kita's own way (pictures: Hugging Face Z-Image-Turbo, seeds 238001-238003,
+   img/bersalin238/). The birth itself stays off screen.
+   1 📞 Rancangan bersalin: while expecting, the family phones the clinic (button in Keluarga, or the Klinik Ibu app) to choose
+     where (Hospital Harmoni, Pusat Perubatan Swasta Harmoni, or the bidan kampung at home), normal or caesarean (hospital
+     only), a companion, and pain relief. When labour starts the plan is followed without the old question.
+   2 🏥 Di wad, berperingkat: sakit awal (about 5 hours), sakit kuat (3 hours), lahir, then rest in the ward; caesarean: the
+     birth follows about an hour after the epidural works. Home after rest (6 hours, a caesarean 24 hours), by the Bawa pulang
+     button or by itself after two days. The baby comes home with the mother (the game's own birth).
+   3 💉 Ubat bius (epidural): asked for in the ward (or in the plan); it works about 6 times in 10, else ask for another.
+   4 👫 Teman bersalin: a family member goes along to the ward and stays until the mother comes home; with a job they get
+     2 days of family leave (the father already has paternity leave). Their company and a working epidural make the stay calmer.
+   6 🩺 Pemeriksaan selepas bersalin: 3 days after the birth the community nurse comes to check mother and baby.
+   Also: "A baby is due on ..." in Keluarga now reads in Malay. A caesarean adds 3 days of pantang and leave.
+   Save: S.pregnancy.plan = {tempat, cara, teman, bius}; S.hfLahir = {mid, tempat, cara, bius, teman, t0, stage, bornAt, tries, post}. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §1189", e) } catch (x) { } };
+ const IMG = "img/bersalin238/";
+ const TEMPAT = { kerajaan: ["🏥 Hospital Harmoni", 250, 600, 50], swasta: ["🏨 Pusat Perubatan Swasta Harmoni", 1200, 2500, 300], bidan: ["🏠 Bidan kampung di rumah", 60, 0, 0] };
+ const L = () => S.hfLahir && typeof S.hfLahir === "object" ? S.hfLahir : null;
+ const mom = () => { try { return pregMother(S.pregnancy) } catch (e) { return null } };
+ const nm = id => { const x = simById(id); return x ? x.name : "" };
+ const fem = x => { try { return isFemS(x) } catch (e) { return false } };
+ const temanList = m => (S.sims || []).filter(x => x !== m && !isBaby(x) && ["adult", "elder", "teen"].includes(x.stage));
+ const plan = () => { const p = S.pregnancy; if (!p) return null; return p.plan || null };
+ const cost = (P) => { const t = TEMPAT[P.tempat] || TEMPAT.kerajaan; return P.tempat === "bidan" ? t[1] : (P.cara === "czer" ? t[2] : t[1]) };
+ /* ---- 2/3/4: the ward ---- */
+ const toHosp = P => {
+  const p = S.pregnancy; if (!p) return; const m = pregMother(p); if (!m) return;
+  p.labour = false; p.where = "hospital";
+  const c = cost(P); S.money -= c;
+  cancelCur(m); m.queue = []; m.path = []; m.away = "hospital"; m.awayUntil = S.t + 2880; m.bersalin = true;
+  const W = S.hfLahir = { mid: m.id, tempat: P.tempat === "swasta" ? "swasta" : "kerajaan", cara: P.cara === "czer" ? "czer" : "normal", bius: "none", teman: 0, t0: S.t, stage: P.cara === "czer" ? "tunggu" : "awal", bornAt: 0, tries: 0 };
+  const t = P.teman && simById(P.teman);
+  if (t && t !== m && !t.away && !isBaby(t)) { cancelCur(t); t.queue = []; t.path = []; t.away = "hospital"; t.awayUntil = m.awayUntil; t.hfTeman = true; W.teman = t.id }
+  toast(`🏥 ${m.name} ke ${TEMPAT[W.tempat][0]}${W.teman ? ", ditemani " + nm(W.teman) : ""}. ${W.cara === "czer" ? "Pembedahan caesarean dirancang." : "Bersalin normal."} Kos RM ${c.toLocaleString()}.`);
+  try { diary(`${m.name} dimasukkan ke wad bersalin ${TEMPAT[W.tempat][0].replace(/^\S+ /, "")}.`) } catch (e) { }
+  if (P.bius || W.cara === "czer") setTimeout(() => { try { bius(true) } catch (e) { fail(e) } }, 1500);
+  try { renderAll() } catch (e) { }
+ };
+ const bius = auto => {
+  const W = L(); if (!W || W.bornAt || !["awal", "aktif", "tunggu"].includes(W.stage)) return;
+  const c = TEMPAT[W.tempat][3]; S.money -= c; W.tries++;
+  const ok = Math.random() < .6 || W.tries >= 3;
+  W.bius = ok ? "ok" : "fail";
+  if (ok && W.cara === "czer") { W.stage = "bedah"; W.bedahAt = S.t + 60 }
+  toast(ok ? `💉 Ubat bius berkesan. ${nm(W.mid)} rasa lega${W.cara === "czer" ? ", pembedahan dalam sejam" : ""}.` : `💉 Ubat bius kurang berkesan. Minta doktor tukar ubat bius.`);
+  try { renderAll() } catch (e) { }
+ };
+ const born = () => { const W = L(); W.bornAt = S.t; W.stage = "rehat"; toast(`👶 Alhamdulillah, bayi ${nm(W.mid)} selamat dilahirkan! Ibu dan bayi berehat di wad.`); try { diary(`Bayi ${nm(W.mid)} selamat dilahirkan di ${TEMPAT[W.tempat][0].replace(/^\S+ /, "")}.`) } catch (e) { } try { sfx("promo") } catch (e) { } };
+ const restMin = W => W.cara === "czer" ? 1440 : 360;
+ const tick = () => {
+  const W = L(); if (!W || W.out) return; const m = simById(W.mid); if (!m || m.away !== "hospital") { if (W.stage !== "pulang") { W.stage = "pulang"; W.out = true } return }
+  const dt = S.t - W.t0;
+  if (W.stage === "awal" && dt >= 300) { W.stage = "aktif"; toast(`😖 ${m.name} sakit kuat sekarang. Bayi akan lahir tidak lama lagi.`) }
+  else if (W.stage === "aktif" && dt >= 480) born();
+  else if (W.stage === "tunggu" && dt >= 180) { W.tries = 3; bius(true) }
+  else if (W.stage === "bedah" && S.t >= (W.bedahAt || 0)) born();
+ };
+ HOURX.push(() => { try { tick() } catch (e) { fail(e) } });
+ const pulang = () => {
+  const W = L(); if (!W || !W.bornAt) return; if (S.t - W.bornAt < restMin(W)) { toast(`Doktor mahu ${nm(W.mid)} berehat ${W.cara === "czer" ? "sehari" : "6 jam"} dahulu.`); return }
+  const m = simById(W.mid); if (m) m.awayUntil = S.t; const t = W.teman && simById(W.teman); if (t && t.hfTeman) t.awayUntil = S.t
+ };
+ /* the mother's own way home stays the game's (tripReturn: the baby is born then); the companion comes back with her */
+ { const tr = tripReturn; tripReturn = function (s2) {
+   try {
+    if (s2 && s2.hfTeman) { s2.hfTeman = false; s2.away = null; s2.trip = null; s2.f = 0; s2.x = DOOR.x + .5; s2.y = DOOR.y + .5; s2.path = []; s2.cur = null; s2.needs.social = clamp(s2.needs.social + 15, 0, 100); return }
+    const W = L();
+    if (s2 && s2.bersalin && W && W.mid === s2.id) {
+     if (!W.bornAt) W.bornAt = S.t;
+     const t = W.teman && simById(W.teman); if (t && t.hfTeman) { tripReturn(t) }
+     W.stage = "pulang"; W.out = true; W.home = S.t
+    }
+   } catch (e) { fail(e) }
+   return tr.apply(this, arguments)
+  } }
+ /* after the game's own birth (and its pantang / leave): caesarean extras, the companion's leave, the nurse's visit */
+ { const bi = birth; birth = function () {
+   const n0 = S.sims.length, r = bi.apply(this, arguments);
+   try {
+    const b = S.sims[S.sims.length - 1], W = L();
+    if (S.sims.length > n0 && b && isBaby(b)) {
+     const m = (b.parents || []).map(simById).find(x => x && fem(x)) || (W && simById(W.mid));
+     if (W && W.out && !W.post && m && W.mid === m.id && S.t - (W.home || 0) < 300) {
+      if (W.cara === "czer") { if (m.pantang) m.pantang.until += 1440 * 3; m.leaveUntil = Math.max(m.leaveUntil ?? -1, dayIdx() + 10) }
+      if (W.bius === "ok") m.needs.fun = clamp(m.needs.fun + 10, 0, 100);
+      const t = W.teman && simById(W.teman);
+      if (t) { t.needs.social = clamp(t.needs.social + 10, 0, 100); m.needs.social = clamp(m.needs.social + 15, 0, 100); if (t.job && !(b.parents || []).includes(t.id)) { t.leaveUntil = Math.max(t.leaveUntil ?? -1, dayIdx() + 2); t.leaveKind = "keluarga"; setTimeout(() => toast(`👫 ${t.name} dapat cuti keluarga 2 hari (bergaji) kerana menemani ${m.name} bersalin.`), 4200) } }
+     }
+     if (m) { const o = S.hfLahir = W && W.mid === m.id ? W : { mid: m.id, out: true }; o.post = { day: dayIdx() + 3, baby: b.id, done: false } }
+    }
+   } catch (e) { fail(e) }
+   return r
+  } }
+ /* ---- 1: the plan is followed when labour starts ---- */
+ { const lc = labourChoice; labourChoice = function (m) {
+   try {
+    const p = S.pregnancy, P = p && p.plan;
+    if (p && p.labour && P && !HF.lahir238off) {
+     toast(`📋 Ikut rancangan bersalin: ${TEMPAT[P.tempat][0]}${P.tempat !== "bidan" && P.cara === "czer" ? " (caesarean)" : ""}.`);
+     if (P.tempat === "bidan") { labourDeliver("home"); return }
+     toHosp(P); return
+    }
+   } catch (e) { fail(e) }
+   return lc.apply(this, arguments)
+  } }
+ { const ld = labourDeliver; labourDeliver = function (where) {
+   try { if (where === "hospital" && !HF.lahir238off && S.pregnancy && pregMother(S.pregnancy)) { toHosp(S.pregnancy.plan && S.pregnancy.plan.tempat !== "bidan" ? S.pregnancy.plan : { tempat: "kerajaan", cara: "normal", teman: 0, bius: false }); return } } catch (e) { fail(e) }
+   return ld.apply(this, arguments)
+  } }
+ /* ---- 6: the nurse's visit ---- */
+ HOURX.push(h => { try { const W = L(); if (h === 9 && W && W.post && !W.post.done && dayIdx() >= W.post.day && W.post.tm !== dayIdx()) { W.post.tm = dayIdx(); toast(`🩺 Hari ini jururawat klinik boleh datang memeriksa ${nm(W.mid)} dan bayi (Keluarga → Rumah).`) } } catch (e) { fail(e) } });
+ const periksa = () => {
+  const W = L(); if (!W || !W.post || W.post.done) return; const m = simById(W.mid), b = simById(W.post.baby);
+  if (dayIdx() < W.post.day) { toast(`Pemeriksaan dijadualkan pada hari ${W.post.day + 1}.`); return }
+  W.post.done = true; const kg = (2.9 + Math.random() * 1.1).toFixed(1);
+  W.post.kg = kg;
+  if (m) { m.needs.fun = clamp(m.needs.fun + 15, 0, 100); m.needs.social = clamp(m.needs.social + 10, 0, 100) }
+  toast(`🩺 Jururawat datang ke rumah. ${b ? b.name : "Bayi"} ${kg} kg, sihat dan menyusu dengan baik. ${m ? m.name : "Ibu"} pulih dengan baik. Suntikan bayi dicatat dalam buku rekod kesihatan.`);
+  try { diary(`Jururawat klinik memeriksa ${m ? m.name : "ibu"} dan ${b ? b.name : "bayi"} di rumah: ${kg} kg, sihat.`) } catch (e) { }
+  try { famPost(m ? m.name : "Ibu", `Jururawat datang periksa tadi. Alhamdulillah ${b ? first(b.name) : "baby"} ${kg} kg, sihat 🩺👶`, "🩺") } catch (e) { }
+  try { renderAll() } catch (e) { }
+ };
+ const first = n => String(n || "").split(" ")[0];
+ /* ---- the plan sheet (Keluarga card button and the Klinik Ibu app) ---- */
+ let SH = null, draft = null;
+ const sheetHTML = () => {
+  const p = S.pregnancy, m = mom();
+  if (!p || !m) return `<div class="pn"><div class="hd" style="background-image:url(${IMG}rancang.webp)"><button class="x" type="button" data-k="x" aria-label="Tutup">✕</button><div class="tt"><b>🤰 Klinik Ibu Harmoni</b><small>Rancangan bersalin</small></div></div><div class="bd"><p class="hint">Tiada sesiapa dalam keluarga yang sedang mengandung sekarang.</p></div></div>`;
+  const P = draft || (draft = Object.assign({ tempat: "kerajaan", cara: "normal", teman: (() => { const d = temanList(m).find(x => (p.parents || []).includes(x.id)); return d ? d.id : 0 })(), bius: false }, p.plan || {}));
+  if (P.tempat === "bidan") { P.cara = "normal"; P.bius = false }
+  const T = temanList(m), chip = (k, v, t, on, dis) => `<button type="button" class="chip" data-k="${k}" data-v="${v}" aria-pressed="${on}"${dis ? " disabled" : ""}>${t}</button>`;
+  return `<div class="pn"><div class="hd" style="background-image:url(${IMG}rancang.webp)"><button class="x" type="button" data-k="x" aria-label="Tutup">✕</button><div class="tt"><b>🤰 Rancangan bersalin ${esc(m.name)}</b><small>Klinik Ibu Harmoni · ${esc(dueTxt())}</small></div></div><div class="bd">`
+   + `<p class="lb">Tempat bersalin</p><div class="chips">${Object.entries(TEMPAT).map(([k, t]) => chip("tempat", k, `${t[0]} · RM ${t[1].toLocaleString()}${k !== "bidan" ? ` (caesarean RM ${t[2].toLocaleString()})` : ""}`, P.tempat === k)).join("")}</div>`
+   + `<p class="lb">Cara bersalin</p><div class="chips">${chip("cara", "normal", "🌸 Normal", P.cara === "normal")}${chip("cara", "czer", "🩺 Caesarean (dirancang)", P.cara === "czer", P.tempat === "bidan")}</div>`
+   + `<p class="lb">Ubat bius (epidural)</p><div class="chips">${chip("bius", "1", "💉 Ya, minta di wad", !!P.bius, P.tempat === "bidan" || P.cara === "czer")}${chip("bius", "0", "Tidak perlu", !P.bius && P.cara !== "czer", P.tempat === "bidan" || P.cara === "czer")}</div>${P.cara === "czer" ? `<p class="hint">Caesarean sentiasa dengan ubat bius dahulu.</p>` : ""}`
+   + `<p class="lb">Teman bersalin</p><div class="chips">${chip("teman", "0", "Tiada", !P.teman)}${T.map(x => chip("teman", x.id, esc(x.name), P.teman === x.id)).join("")}</div>`
+   + `<p class="hint">Teman ikut ke wad dan pulang bersama. Jika bekerja, dapat cuti keluarga 2 hari.</p>`
+   + `<div class="chips"><button type="button" class="btn pri" data-k="simpan">💾 Simpan rancangan</button></div></div></div>`
+ };
+ const dueTxt = () => { try { const p = S.pregnancy; const d = Math.floor(p.due / 1440); return `jangka lahir hari ${d + 1} (${WD[d % 7]})` } catch (e) { return "" } };
+ const openPlan = () => {
+  try {
+   draft = null;
+   if (!SH) {
+    SH = document.createElement("div"); SH.id = "lhr238"; SH.hidden = true; SH.setAttribute("role", "dialog"); SH.setAttribute("aria-label", "Rancangan bersalin");
+    document.body.appendChild(SH);
+    SH.addEventListener("click", e => {
+     try {
+      if (e.target === SH || (e.target.closest && e.target.closest("[data-k=x]"))) { SH.hidden = true; return }
+      const b = e.target.closest && e.target.closest("[data-k]"); if (!b || b.disabled) return; const k = b.dataset.k, v = b.dataset.v;
+      if (k === "simpan") { const p = S.pregnancy; if (p && draft) { p.plan = Object.assign({}, draft); toast(`📋 Rancangan bersalin disimpan: ${TEMPAT[draft.tempat][0]}${draft.tempat !== "bidan" ? (draft.cara === "czer" ? ", caesarean" : ", normal") : ""}${draft.teman ? ", teman " + nm(draft.teman) : ""}.`); try { renderAll() } catch (x) { } } SH.hidden = true; return }
+      if (k === "tempat") draft.tempat = v; else if (k === "cara") draft.cara = v; else if (k === "bius") draft.bius = v === "1"; else if (k === "teman") draft.teman = +v || 0;
+      SH.innerHTML = sheetHTML()
+     } catch (x) { fail(x) }
+    });
+   }
+   SH.innerHTML = sheetHTML(); SH.hidden = false
+  } catch (e) { fail(e) }
+ };
+ try { if (!APPS.some(a => a[0] === "klinik238")) APPS.push(["klinik238", "🤰", "Klinik Ibu", 1]) } catch (e) { fail(e) }
+ { const oa = openApp; openApp = function (k) { if (k === "klinik238") { openPlan(); return } return oa.apply(this, arguments) } }
+ document.addEventListener("click", e => { try { const b = e.target && e.target.closest && e.target.closest('[data-v="app:klinik238"],[data-app="klinik238"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); openPlan() } catch (x) { fail(x) } }, true);
+ /* ---- the card in Keluarga ---- */
+ const STG = { awal: ["😣", "Sakit awal", "Bukaan masih kecil. Berjalan perlahan dan berehat."], aktif: ["😖", "Sakit kuat", "Bayi akan lahir tidak lama lagi."], tunggu: ["🩺", "Menunggu pembedahan", "Doktor perlu ubat bius berkesan dahulu."], bedah: ["🩺", "Pembedahan caesarean", "Bayi akan lahir dalam masa sejam."], rehat: ["🥰", "Berehat bersama bayi", "Ibu dan bayi berehat di wad."] };
+ const card = () => {
+  const p = S.pregnancy, W = L(), m = mom();
+  let h = "";
+  if (W && !W.out && W.stage && STG[W.stage]) {
+   const g = STG[W.stage], x = simById(W.mid), dt = S.t - W.t0, pc = W.bornAt ? 100 : Math.min(95, Math.round(100 * dt / (W.cara === "czer" ? 240 : 480)));
+   const mood = W.bornAt ? "🥰 Bahagia" : W.bius === "ok" ? "😌 Lega (ubat bius berkesan)" : W.teman ? "🤝 Tenang ditemani" : g[0] + " " + g[1];
+   const canGo = W.bornAt && S.t - W.bornAt >= restMin(W);
+   h = `<div class="card lhr238"><div class="ban" style="background-image:url(${IMG}wad.webp)" role="img" aria-label="Wad bersalin"></div><p class="cap">🏥 Wad bersalin · ${esc(TEMPAT[W.tempat][0].replace(/^\S+ /, ""))}</p>`
+    + `<p class="hint"><b>${esc(x ? x.name : "")}</b>: ${g[0]} <b>${g[1]}</b>. ${g[2]}${W.teman ? ` Ditemani <b>${esc(nm(W.teman))}</b>.` : ""}</p>`
+    + `<div class="prog"><i style="width:${pc}%"></i></div><p class="hint">Perasaan: ${mood}${W.cara === "czer" ? " · caesarean" : ""}</p><div class="chips">`
+    + (!W.bornAt && W.bius !== "ok" ? `<button type="button" class="chip lhr238b pri" data-k="bius">💉 ${W.bius === "fail" ? "Minta tukar ubat bius" : "Minta ubat bius (epidural)"} · RM ${TEMPAT[W.tempat][3]}</button>` : "")
+    + (W.bornAt ? `<button type="button" class="chip lhr238b${canGo ? " pri" : ""}" data-k="pulang"${canGo ? "" : " disabled"}>🏠 Bawa pulang${canGo ? "" : ` (rehat ${W.cara === "czer" ? "sehari" : "6 jam"} dahulu)`}</button>` : "")
+    + `</div></div>`;
+   return h
+  }
+  if (p && m) {
+   const P = p.plan;
+   h = `<div class="card lhr238"><div class="ban" style="background-image:url(${IMG}rancang.webp)" role="img" aria-label="Rancangan bersalin"></div><p class="cap">🤰 Rancangan bersalin</p>`
+    + `<p class="hint">${esc(m.name)} mengandung, ${esc(dueTxt())}.</p>`
+    + (P ? `<p class="hint">📋 ${esc(TEMPAT[P.tempat][0])}${P.tempat !== "bidan" ? ` · ${P.cara === "czer" ? "caesarean" : "normal"}${P.bius || P.cara === "czer" ? " · ubat bius" : ""}` : ""}${P.teman ? ` · teman ${esc(nm(P.teman))}` : ""}</p>` : `<p class="hint">Belum ada rancangan. Telefon klinik untuk memilih tempat, cara bersalin dan teman.</p>`)
+    + `<div class="chips"><button type="button" class="chip lhr238b pri" data-k="plan">📞 ${P ? "Ubah rancangan" : "Telefon klinik"}</button></div></div>`;
+   return h
+  }
+  if (W && W.post && !W.post.done) {
+   const ok = dayIdx() >= W.post.day, b = simById(W.post.baby);
+   return `<div class="card lhr238"><div class="ban" style="background-image:url(${IMG}jururawat.webp)" role="img" aria-label="Jururawat memeriksa bayi"></div><p class="cap">🩺 Pemeriksaan selepas bersalin</p><p class="hint">Jururawat klinik akan memeriksa ${esc(nm(W.mid))} dan ${esc(b ? b.name : "bayi")} ${ok ? "hari ini" : `pada hari ${W.post.day + 1}`}.</p><div class="chips"><button type="button" class="chip lhr238b${ok ? " pri" : ""}" data-k="periksa"${ok ? "" : " disabled"}>🩺 Jururawat datang periksa</button></div></div>`
+  }
+  return ""
+ };
+ const put = () => {
+  try {
+   const el = document.getElementById("p-family"); if (!el) return;
+   for (const hp of el.querySelectorAll("p.hint")) if (/^🍼 A baby is due on/.test(hp.textContent)) hp.textContent = hp.textContent.replace(/^🍼 A baby is due on (\S+)\./, "🍼 Bayi dijangka lahir pada hari $1.");
+   const old = el.querySelector(":scope>.lhr238"), h = card();
+   if (!h) { if (old) old.remove(); return }
+   if (old) { if (old.dataset.h !== h) { const d = document.createElement("div"); d.innerHTML = h; const n = d.firstElementChild; n.dataset.h = h; if (old.dataset.g) n.dataset.g = old.dataset.g; old.replaceWith(n) } }
+   else { const d = document.createElement("div"); d.innerHTML = h; const n = d.firstElementChild; n.dataset.h = h; const bar = el.querySelector(":scope>.hf212-sub"); el.insertBefore(n, bar ? bar.nextSibling : el.firstChild) }
+  } catch (e) { fail(e) }
+ };
+ if (typeof renderFamily === "function") { const rf = renderFamily; renderFamily = function () { const r = rf.apply(this, arguments); put(); return r } }
+ document.addEventListener("click", e => {
+  try {
+   const t = e.target && e.target.closest && e.target.closest(".lhr238b"); if (!t || t.disabled) return; const k = t.dataset.k;
+   if (k === "plan") openPlan(); else if (k === "bius") bius(false); else if (k === "pulang") pulang(); else if (k === "periksa") periksa();
+   put()
+  } catch (x) { fail(x) }
+ });
+ HF.lahir238 = { openPlan, toHosp, bius, tick, pulang, periksa, card, put, born };
+ const css = document.createElement("style"); css.id = "rk-lahir238";
+ css.textContent = `.lhr238 .ban{height:128px;border-radius:12px;background:center/cover no-repeat;margin:-2px 0 8px}.lhr238 .chips,#lhr238 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.lhr238 .chip,#lhr238 .chip{border-radius:999px;padding:7px 11px;font:600 .8rem/1.2 Figtree,system-ui,sans-serif;background:#fff;border:1px solid #d9d2c3;color:#3a3226;cursor:pointer;text-align:left}
+.lhr238 .chip.pri,#lhr238 .chip[aria-pressed=true]{background:#2f7d4f;border-color:#2f7d4f;color:#fff}.lhr238 .chip:disabled,#lhr238 .chip:disabled{opacity:.45;cursor:default}
+.lhr238 .prog{height:12px;border-radius:999px;background:#ece5d6;overflow:hidden;margin:6px 0 2px}.lhr238 .prog i{display:block;height:100%;background:linear-gradient(90deg,#d77a9a,#f0b3c6)!important;border-radius:999px}
+#lhr238{position:fixed;inset:0;z-index:120;background:rgba(20,16,10,.42);display:flex;align-items:center;justify-content:center;padding:12px}#lhr238[hidden]{display:none}
+#lhr238 .pn{width:min(440px,100%);max-height:min(700px,94vh);display:flex;flex-direction:column;background:#fffdf7;border-radius:20px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+#lhr238 .hd{position:relative;height:140px;background:center 35%/cover no-repeat;flex:none}#lhr238 .hd .tt{position:absolute;left:0;right:0;bottom:0;padding:18px 14px 8px;background:linear-gradient(transparent,rgba(110,40,80,.9));color:#fff;display:flex;flex-direction:column}
+#lhr238 .hd .tt small{opacity:.92;font-size:.74rem}#lhr238 .x{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:1rem;cursor:pointer}
+#lhr238 .bd{overflow:auto;padding:8px 14px 12px}#lhr238 .lb{margin:8px 0 0;font:700 .8rem Figtree,system-ui,sans-serif;color:#5a4a3a}
+.ic[data-app="klinik238"] .ico,[data-v="app:klinik238"] .ico{background:url(${IMG}rancang.webp) 62% 30%/260% no-repeat;color:transparent!important}`;
+ document.head.appendChild(css)
+} catch (e) { try { window.RKHF.err++; console.warn("RKHF §1189", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
