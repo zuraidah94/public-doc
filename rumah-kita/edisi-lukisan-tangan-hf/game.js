@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf240", "25 Dis 2026", ["🧳 Anak ikut berpindah: bila ibu atau bapa berpindah rumah (contohnya Permaisuri ikut suami ke Istana), bayi, kanak-kanak dan remaja mereka ikut sekali", "🏡 Anak yang tertinggal tanpa ibu bapa sebelum ini dibawa tinggal bersama ibu atau bapa mereka"]],
    ["hf239", "24 Dis 2026", ["💬 Sembang Pagar: jiran datang ke pagar pinjam gula, telur atau tangga; beri dan mereka balas dengan masakan", "☕ Kopi gantung di kafe: belanja secawan kopi untuk orang yang memerlukan", "🏠 Dah balik kerja: salam dan hidang air di pintu bila pasangan pulang", "💡 Lampu dan bil elektrik: padam lampu bilik kosong untuk jimat setiap minggu", "🏓 Meja ping pong dalam Beli › Rehat; 🥒 pickleball dan 🏎️ go-kart di Taman Rekreasi", "📢 Papan iklan bandar untuk niaga dari rumah dan 🪙 Kedai Emas 916 dalam telefon"]],
    ["hf238", "24 Dis 2026", ["🤰 Rancang bersalin melalui app Klinik Ibu di telefon: pilih hospital kerajaan, pusat perubatan swasta atau bidan kampung, bersalin biasa atau pembedahan, ubat tahan sakit dan teman bersalin", "🏥 Wad bersalin berperingkat: awal, aktif dan bayi lahir; ubat tahan sakit epidural boleh gagal dan dicuba semula; pulang selepas berehat", "👨‍👩‍👧 Teman bersalin ikut ke hospital dan dapat cuti keluarga 2 hari; pembedahan tambah 3 hari pantang dan cuti", "🩺 Jururawat datang ke rumah 3 hari selepas bersalin untuk timbang bayi dan periksa ibu"]],
    ["hf237", "24 Dis 2026", ["🎓 Foto konvokesyen baru gaya studio: latar perpustakaan, jubah biru tua bersulam emas dengan hud, topi graduan, jambak bunga dengan teddy dan folder skrol, dilukis dengan Hugging Face", "👨‍👩‍👧 Keluarga berdiri dan duduk di sekeliling graduan dengan potret lukisan masing-masing; nama, ijazah dan kelas tertera pada jalur biru di bawah"]],
@@ -64489,5 +64490,85 @@ try {
 .ic[data-app="iklan239"] .ico,[data-v="app:iklan239"] .ico{background:url(${IMG}iklan.webp) 30% 30%/240% no-repeat;color:transparent!important}`;
  document.head.appendChild(css)
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1190", e) } catch (x) { } }
+
+/* ---------- §1191 hf240 (HF.anak240): children move with their parent. Owner 24 Dec 2026: "Jika bayi ditinggalkan macam
+   permaisuri ikut suami pindah - kena angkut anak juga baby, kanak2 dan remaja". Some moves took only the parent (the
+   Permaisuri moving to Istana Harmoni, a wife moving to her own house, a member walking back to the istana...), so babies,
+   children and teens stayed behind without her. Now any move of a parent (the game's relocate) takes along that parent's
+   babies, toddlers, children and teens who live in the same house, unless their other parent stays in that house (the
+   husband's night at another wife's house leaves the children with their mother). Visits, festival trips and the istana's
+   own rule for the late Sultan's children are left as they are. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §1191", e) } catch (x) { } };
+ const A = HF.anak240 = HF.anak240 || { on: true, n: 0 };
+ const minor = x => { try { return isBaby(x) || ["baby", "toddler", "child", "teen"].includes(x.stage) } catch (e) { return false } };
+ const grown = x => x && !x.dead && !minor(x);
+ let inner = false;
+ const kidsOf = (movers, fromKey, toKey) => {
+  const from = homeArr(fromKey); if (!from || !homeArr(toKey) || fromKey === toKey) return [];
+  const mv = new Set(movers), out = [];
+  for (const k of from) {
+   if (!k || mv.has(k) || !minor(k) || k.away || k.visitFrom || k.eventFrom || k.dead) continue;
+   const ps = k.parents || []; if (!movers.some(m => grown(m) && ps.includes(m.id))) continue;
+   /* the other parent stays in this house: the child stays with them */
+   if (from.some(y => y !== k && !mv.has(y) && grown(y) && !y.visitFrom && !y.eventFrom && ps.includes(y.id))) continue;
+   /* the late Sultan's children keep the istana's own rule */
+   if (k.ikutIbu203 && fromKey === "nb:sultan") continue;
+   out.push(k)
+  }
+  return out
+ };
+ { const r0 = relocate; relocate = function (movers, fromKey, toKey) {
+   if (inner || A.on === false || !Array.isArray(movers) || !movers.length) return r0.apply(this, arguments);
+   let kids = [];
+   try { if (!movers.some(m => m && (m.visitFrom || m.eventFrom))) kids = kidsOf(movers, fromKey, toKey) } catch (e) { fail(e); kids = [] }
+   const r = r0.apply(this, arguments);
+   if (kids.length) {
+    try {
+     inner = true; r0.call(this, kids, fromKey, toKey); inner = false;
+     for (const k of kids) { try { if (k.nbId && S.npcs && S.npcs[k.nbId]) S.npcs[k.nbId].home = toKey } catch (e) { } }
+     A.n += kids.length;
+     const p = movers.find(grown), where = toKey === S.home ? "rumah anda" : toKey === "nb:sultan" ? "Istana Harmoni" : homeName(toKey);
+     if (fromKey === S.home || toKey === S.home || fromKey === "nb:sultan" || toKey === "nb:sultan") toast(`🧳 ${kids.map(k => k.name).join(", ")} ikut ${p ? p.name : "ibu bapa"} berpindah ke ${where}.`);
+     try { diary(`${kids.map(k => k.name).join(", ")} ikut ${p ? p.name : "ibu bapa"} berpindah ke ${where}.`) } catch (e) { }
+    } catch (e) { inner = false; fail(e) }
+   }
+   return r
+  } }
+ /* a sweep for children already left behind: a minor living in a house where neither parent lives, while a parent lives elsewhere */
+ const sweep = () => {
+  if (A.on === false) return 0; let n = 0;
+  try {
+   const all = [[S.home, S.sims], ...Object.entries(S.homes || {}).map(([k, H2]) => [k, H2.sims || []])];
+   const where = id => { for (const [k, arr] of all) { const y = arr.find(z => z.id === id); if (y) return [k, y] } return null };
+   const groups = new Map();
+   for (const [k, arr] of all) for (const c of arr) {
+    if (!c || !minor(c) || c.away || c.visitFrom || c.eventFrom || c.dead) continue;
+    const ps = (c.parents || []).filter(Boolean); if (!ps.length) continue;
+    if (arr.some(y => ps.includes(y.id) && grown(y))) continue;
+    const pl = ps.map(where).filter(w => w && grown(w[1]) && !w[1].visitFrom && !w[1].eventFrom && !w[1].away);
+    if (!pl.length) continue;
+    const mom = pl.find(w => { try { return isFemS(w[1]) } catch (e) { return false } }) || pl[0];
+    if (![k, mom[0]].some(x => x === S.home || x === "nb:sultan")) continue;
+    if (k === S.home && S.sims.filter(y => y !== c).length === 0) continue;
+    const g = k + "|" + mom[0]; if (!groups.has(g)) groups.set(g, { from: k, to: mom[0], p: mom[1], kids: [] }); groups.get(g).kids.push(c)
+   }
+   for (const G of groups.values()) {
+    const rest = (homeArr(G.from) || []).filter(y => !G.kids.includes(y));
+    if (G.from === S.home && !rest.length) continue;
+    inner = true; try { relocate(G.kids, G.from, G.to) } finally { inner = false }
+    for (const c of G.kids) { try { if (c.nbId && S.npcs && S.npcs[c.nbId]) S.npcs[c.nbId].home = G.to } catch (e) { } }
+    n += G.kids.length; A.n += G.kids.length;
+    const t = `🧳 ${G.kids.map(c => c.name).join(", ")} kini tinggal bersama ${G.p.name} di ${G.to === S.home ? "rumah anda" : G.to === "nb:sultan" ? "Istana Harmoni" : homeName(G.to)}.`;
+    try { if (G.from === S.home || G.to === S.home) toast(t); diary(t.replace(/^\S+\s/, "")) } catch (e) { }
+   }
+  } catch (e) { inner = false; fail(e) }
+  return n
+ };
+ HOURX.push(() => { try { if (Math.floor(((S.t % 1440) + 1440) % 1440 / 60) === 6) sweep() } catch (e) { fail(e) } });
+ setTimeout(() => { try { sweep() } catch (e) { fail(e) } }, 4000);
+ A.kidsOf = kidsOf; A.sweep = sweep;
+} catch (e) { try { window.RKHF.err++; console.warn("RKHF §1191", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
