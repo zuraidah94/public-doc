@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf235", "24 Dis 2026", ["👥 Kawal penduduk (Keluarga → Tetapan): had keluarga di kampung dan di bandar, hidup/mati keluarga baru datang sendiri, dan butang isi rumah kosong", "👗 Peraturan pakaian: orang yang dibuat game sentiasa berpakaian sopan; wanita Melayu bertudung bila keluar (pilihan), dan butang betulkan pakaian jiran sekarang", "📣 Panggil jiran (Keluarga → Jiran): jemput datang, minta tolong kemas rumah, ajak makan bersama, atau telefon untuk berbual"]],
    ["hf234", "24 Dis 2026", ["🏘️ Hidup jiran: jiran kini hidup sendiri. Mereka boleh berkahwin, dapat anak, tukar kerja dan pindah rumah, dan jiran baru pindah masuk", "⚙️ Keluarga → Tetapan → Hidup jiran: hidup/mati, pilih apa yang boleh berlaku dan kekerapannya (Jarang, Biasa, Kerap)", "📰 Berita kampung terkini dalam kad yang sama", "🧭 Kehendak bebas: pilih apa yang orang buat sendiri (kemas rumah, main di luar, kerja sekolah, jaga bayi, berbual), matikan gaduh adik-beradik, dan hentikan tindakan berulang", "🪄 Kod pantas dengan ketik: tambah duit, penuhkan keperluan, kemahiran maksimum, naik umur atau hentikan menua, dan tetapkan persahabatan dengan jiran"]],
    ["hf233", "24 Dis 2026", ["✨ Antara muka lebih moden: jam, duit, kelajuan, pil watak, tab tempat, bar tindakan dan kad tugas kini kad terang separa lutsinar dengan sudut bulat dan bayang lembut", "🟢 Pilihan yang aktif (kelajuan, Bawah, Laman ...) ditanda pil hijau lembut seperti menu tab", "📋 Isi menu Keperluan, Matlamat, Kerjaya, Bina dan Keluarga juga moden: tab kecil, kad, butang, bar keperluan, cip dan kotak isian", "🏡 Bingkai bilik kekal kayu tetapi lebih nipis dan bersudut bulat; lukisan kampung tidak berubah"]],
    ["hf232", "23 Dis 2026", ["🏡 Enam jiran lelaki baru pindah masuk: Faris, Jun Hao, Ethan, Aiman, Daniel dan Arjun, setiap seorang dengan rumah sendiri", "🎨 Mereka dilukis tangan dalam semua 44 pose, dan ada juga dalam Cipta Teman → Gaya"]],
@@ -62127,6 +62128,8 @@ ${P} #setpop #ujibtn,${P} #setpop #senybtn,${P} #setpop #ujistat{display:none!im
    if (c.classList.contains("tud230")) return "tetapan";
    if (c.classList.contains("hid234")) return "tetapan";
    if (c.classList.contains("fw234") || c.classList.contains("kp234")) return "tetapan";
+   if (c.classList.contains("pop235") || c.classList.contains("baju235")) return "tetapan";
+   if (c.classList.contains("pg235")) return "jiran";
    if (/^Jiran di/i.test(t)) return "jiran";
    if (/^(Keluarga di rumah lain|🏡 Latar belakang|👑 Istana)/.test(t)) return "lain";
    return "rumah";
@@ -63511,5 +63514,124 @@ try {
  css.textContent = `.fw234 .chips,.kp234 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.fw234 .chip,.kp234 .chip{border-radius:999px;padding:6px 11px;font:600 .8rem/1.2 Figtree,system-ui,sans-serif;background:#fff;border:1px solid rgba(70,48,28,.16);color:#3d2f22}.fw234 .chip[aria-pressed=true]{background:linear-gradient(180deg,rgba(220,238,214,.98),rgba(203,228,196,.98));color:#2e6b42;border-color:rgba(46,107,66,.25)}.kp234 .chip:active{transform:scale(.97)}.kp234r{display:flex;align-items:center;gap:8px;margin:4px 0}.kp234s{flex:1;min-width:0;padding:7px 10px;border-radius:12px;border:1px solid rgba(70,48,28,.16);background:#fff;font:500 .85rem Figtree,system-ui,sans-serif}.kp234v{font:600 .78rem system-ui;color:#8a7660;white-space:nowrap}`;
  document.head.appendChild(css)
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1185", e) } catch (x) { } }
+/* ---------- §1186 hf235 (HF.pop235, HF.baju235, HF.pg235): the rest of the control centre the owner picked on 24 Dec 2026
+   ("2,5,7"): population control, outfit rules and calling neighbours over.
+   👥 Penduduk (Keluarga → ⚙️ Tetapan): how many families may live in the kampung (10 / 15 / 20, the game's own most) and in the
+      town (10 / 15 / 20 / 25); new families arriving by themselves on or off (the game's own S.noArrivals / S.noArrivalsT);
+      buttons to fill one empty house now in the kampung or the town. Save: S.hfPop = {k, t}.
+   👗 Pakaian (same place): people the game makes (new families, newcomers, new children) are dressed modestly: women and girls
+      get no off-shoulder, crop, mini or sun dress and no shorts or short skirt; men and boys from teen up wear long trousers;
+      a Malay woman or teen girl gets a tudung for going out (on by default; §1180 takes it off at home). A button dresses the
+      neighbours already living here the same way (not the painted people, whose clothes are their own). Save: S.hfBaju = {on, tudung}.
+   📣 Panggil jiran (Keluarga → Jiran): pick a neighbour, then 🚪 jemput datang, 🧹 minta tolong kemas rumah, 🍽️ ajak makan
+      bersama or 📞 telefon berbual. Friendship grows once a day per neighbour. Needs someone of the family at home; one guest
+      at a time (the game's own visitor). ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §1186", e) } catch (x) { } };
+ const chip = (cls, k, t, on, extra) => `<button type="button" class="chip ${cls}" data-k="${k}"${on == null ? "" : ` aria-pressed="${on}"`}${extra || ""}>${t}</button>`;
+ /* ---- population ---- */
+ const pop = () => { let o = S.hfPop; if (!o || typeof o !== "object") o = S.hfPop = {}; if (![10, 15, 20].includes(o.k)) o.k = 20; if (![10, 15, 20, 25].includes(o.t)) o.t = 25; return o };
+ HF.pop235 = { pop };
+ const kampN = () => { try { return lotIds().length } catch (e) { return 0 } }, townN = () => { try { return townIds().length } catch (e) { return 0 } };
+ if (typeof maybeArrive === "function") { const f0 = maybeArrive; maybeArrive = function () { try { if (kampN() >= pop().k) return } catch (e) { } return f0.apply(this, arguments) } }
+ if (typeof maybeArriveT === "function") { const f0 = maybeArriveT; maybeArriveT = function () { try { if (townN() >= pop().t) return } catch (e) { } return f0.apply(this, arguments) } }
+ const TT = ["teres", "banglo", "flatppr", "apartmen", "berkembar", "teres", "apartmen"];
+ const popCard = () => {
+  const o = pop(), k = kampN(), t = townN();
+  return `<div class="clp pop235"><p><b>👥 Penduduk</b></p><p class="hint">Kampung: <b>${k}</b> rumah · Bandar Harmoni: <b>${t}</b> keluarga.</p>`
+   + `<p class="hint"><b>Had kampung</b></p><div class="chips">${[10, 15, 20].map(n => chip("pop235b", "k:" + n, n + " rumah", o.k === n)).join("")}</div>`
+   + `<p class="hint"><b>Had bandar</b></p><div class="chips">${[10, 15, 20, 25].map(n => chip("pop235b", "t:" + n, n + " keluarga", o.t === n)).join("")}</div>`
+   + `<p class="hint"><b>Keluarga baru datang sendiri</b></p><div class="chips">${chip("pop235b", "ak", "🏡 Ke kampung", !S.noArrivals)}${chip("pop235b", "at", "🏙️ Ke bandar", !S.noArrivalsT)}</div>`
+   + `<p class="hint"><b>Isi rumah kosong sekarang</b></p><div class="chips">${chip("pop235b", "fk", "➕ Satu keluarga ke kampung", null, k >= o.k ? " disabled" : "")}${chip("pop235b", "ft", "➕ Satu keluarga ke bandar", null, t >= o.t || !t ? " disabled" : "")}</div></div>`
+ };
+ const popTap = k => {
+  const o = pop();
+  if (/^[kt]:/.test(k)) { o[k[0]] = +k.slice(2); return }
+  if (k === "ak") { S.noArrivals = !S.noArrivals; return }
+  if (k === "at") { S.noArrivalsT = !S.noArrivalsT; return }
+  if (k === "fk") { if (kampN() >= o.k) { toast("Kampung sudah cukup penuh mengikut had anda."); return } const r = autoFamily(); toast(r ? "🏡 Satu keluarga baru berpindah ke kampung." : "Tidak dapat menambah keluarga sekarang."); return }
+  if (k === "ft") { if (townN() >= o.t) { toast("Bandar sudah cukup penuh mengikut had anda."); return } const r = townFamily(pick(TT), false); toast(r ? "🏙️ Satu keluarga baru berpindah ke Bandar Harmoni." : "Tidak dapat menambah keluarga sekarang."); return }
+ };
+ /* ---- outfit rules ---- */
+ const baju = () => { let o = S.hfBaju; if (!o || typeof o !== "object") o = S.hfBaju = {}; if (typeof o.on !== "boolean") o.on = true; if (typeof o.tudung !== "boolean") o.tudung = true; return o };
+ const BADF = new Set(["offshoulder", "croptop", "minidress", "sundress"]), FTOP = ["blouse", "kurungmoden", "peplum", "cardigan", "abaya", "tee"], BADB = new Set(["shorts", "skirt"]), FBOT = ["longskirt", "trousers", "jeans", "palazzo"];
+ const isF = ap => { try { return isFemAp(ap) } catch (e) { return (ap && ap.shape) < .5 } };
+ const MY_F = () => { try { return new Set(NMP.melayu.f) } catch (e) { return new Set() } };
+ const dress = (ap, stage, name) => {
+  if (!ap || typeof ap !== "object" || ap.pnt) return 0; let n = 0; const f = isF(ap), big = stage !== "child" && stage !== "baby";
+  for (const k of Object.keys(ap)) {
+   const c = ap[k]; if (!c || typeof c !== "object" || Array.isArray(c) || !("top" in c || "bottom" in c)) continue;
+   if (f) {
+    if (BADF.has(c.top)) { c.top = pick(FTOP); n++ }
+    if (BADB.has(c.bottom)) { c.bottom = pick(FBOT); n++ }
+   } else if (big && c.bottom === "shorts" && k !== "sport" && k !== "swim" && k !== "sleep") { c.bottom = pick(["trousers", "jeans"]); n++ }
+  }
+  const o = baju();
+  if (o.tudung && f && (stage === "adult" || stage === "teen" || stage === "elder") && name && MY_F().has(String(name).split(" ")[0]) && (!ap.hijab || ap.hijab === "none")) { ap.hijab = pick(["bawal", "shawl", "instant"]); if (!ap.hijabColor) ap.hijabColor = pick(PAL.cloth); n++ }
+  return n
+ };
+ HF.baju235 = { dress };
+ if (typeof newPerson === "function") { const f0 = newPerson; newPerson = function (stage) { const p = f0.apply(this, arguments); try { if (baju().on && p && p.ap) dress(p.ap, stage, p.name) } catch (e) { fail(e) } return p } }
+ if (typeof randomAp === "function") { const f0 = randomAp; randomAp = function (stage) { const ap = f0.apply(this, arguments); try { if (typeof S !== "undefined" && S && baju().on) dress(ap, stage, null) } catch (e) { fail(e) } return ap } }
+ const fixAll = () => {
+  let n = 0;
+  for (const [id, d] of Object.entries(S.npcs || {})) { if (!d || !d.ap || /^(lg_|rj_|pk_)/.test(id)) continue; n += dress(d.ap, d.stage || "adult", d.name) }
+  for (const H of Object.values(S.homes || {})) for (const x of H && H.sims || []) if (x && x.nbId && x.ap && !/^(lg_|rj_|pk_)/.test(x.nbId)) n += dress(x.ap, x.stage, x.name);
+  return n
+ };
+ const bajuCard = () => {
+  const o = baju();
+  return `<div class="clp baju235"><p><b>👗 Pakaian sopan</b></p><p class="hint">Orang yang dibuat game (keluarga baru, jiran baru, anak baru) sentiasa berpakaian sopan. Orang yang dilukis tangan memakai pakaian mereka sendiri.</p>`
+   + `<div class="chips">${chip("baju235b", "on", o.on ? "✅ Hidup" : "⛔ Mati", o.on)}${chip("baju235b", "tudung", "🧕 Wanita Melayu bertudung bila keluar", o.tudung)}</div>`
+   + `<div class="chips">${chip("baju235b", "fix", "👕 Betulkan pakaian jiran sekarang")}</div></div>`
+ };
+ const bajuTap = k => { const o = baju(); if (k === "on") o.on = !o.on; else if (k === "tudung") o.tudung = !o.tudung; else if (k === "fix") { const n = fixAll(); toast(n ? `👗 ${n} helai pakaian jiran dibetulkan supaya sopan.` : "👗 Pakaian semua jiran sudah sopan."); try { renderAll() } catch (e) { } } };
+ /* ---- call a neighbour over ---- */
+ let pgSel = null;
+ const nbName = id => { try { return nbDef(id).name } catch (e) { return id } };
+ const known = () => (S.nb || []).filter(n => n.status === "neighbour" && (S.npcs && S.npcs[n.id] || nbDef(n.id))).map(n => [n.id, nbName(n.id)]).sort((a, b) => a[1].localeCompare(b[1]));
+ const PG = [["datang", "🚪 Jemput datang", 180, 2], ["kemas", "🧹 Minta tolong kemas rumah", 120, 3], ["makan", "🍽️ Ajak makan bersama", 150, 4], ["telefon", "📞 Telefon berbual", 0, 3]];
+ const pgCard = () => {
+  const L = known(); if (!pgSel || !L.some(l => l[0] === pgSel)) pgSel = L.length ? L[0][0] : null;
+  let v = null; try { v = S.visitor ? nbName(S.visitor.id) : null } catch (e) { }
+  return `<div class="clp pg235"><p><b>📣 Panggil jiran</b></p><p class="hint">Pilih jiran, kemudian minta sesuatu.${v ? ` <b>${esc(v)}</b> sedang bertandang sekarang.` : ""}</p>`
+   + (L.length ? `<div class="pg235r"><select class="pg235s" aria-label="Pilih jiran">${L.map(([id, n]) => `<option value="${id}"${id === pgSel ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></div><div class="chips">${PG.map(([k, t]) => chip("pg235b", k, t)).join("")}</div>` : `<p class="hint">Belum kenal mana-mana jiran.</p>`) + `</div>`
+ };
+ const pgTap = k => {
+  const id = pgSel, g = PG.find(x => x[0] === k); if (!id || !g) return; const nm = nbName(id), me = act();
+  if (!me || isBaby(me) || me.away) { toast("Pilih seorang Teman yang ada di rumah dahulu."); return }
+  const o = S.hfPg && typeof S.hfPg === "object" ? S.hfPg : (S.hfPg = {}), d = dayIdx();
+  const grow = () => { if (o[id] !== d) { o[id] = d; try { dRel(id, g[3]) } catch (e) { } } };
+  if (k === "telefon") { me.needs.social = Math.min(100, me.needs.social + 15); grow(); toast(`📞 ${me.name} berbual di telefon dengan ${nm}.`); try { diary(`${me.name} menelefon ${nm}.`) } catch (e) { } return }
+  if (S.visiting) { toast("Balik ke rumah sendiri dahulu untuk menjemput jiran."); return }
+  if (S.party && !S.party.over) { toast("Ada majlis sedang berjalan."); return }
+  if (S.visitor) { toast(`${nbName(S.visitor.id)} masih bertandang. Satu tetamu pada satu masa.`); return }
+  try { spawnVisitor(id, g[2]) } catch (e) { fail(e); return }
+  grow();
+  if (k === "kemas") { S.mess = Math.max(0, (S.mess || 0) - 4); if (S.laundry) S.laundry = Math.max(0, S.laundry - 4); toast(`🧹 ${nm} datang menolong kemas rumah. Rumah lebih bersih!`) }
+  else if (k === "makan") { for (const x of S.sims) if (x.needs && !x.away && !isBaby(x)) { x.needs.social = Math.min(100, x.needs.social + 20); x.needs.fun = Math.min(100, x.needs.fun + 10) } toast(`🍽️ ${nm} datang makan bersama keluarga.`) }
+ };
+ /* ---- the cards ---- */
+ const CARDS = [["pop235", popCard], ["baju235", bajuCard], ["pg235", pgCard]];
+ /* the call card stands at the top of the Jiran list (before the neighbours' cards), the other two at the end of Tetapan */
+ const jiranTop = el => [...el.children].find(c => c.classList && (c.classList.contains("relq") || c.classList.contains("relgrid") || c.classList.contains("relnone") || /^Jiran di/i.test((c.textContent || "").trim().slice(0, 30))));
+ const put = () => { try { const el = document.getElementById("p-family"); if (!el) return; for (const [c, f] of CARDS) { const old = el.querySelector(":scope>." + c), h = f(); if (old) { if (old.outerHTML !== h) old.outerHTML = h } else { const at = c === "pg235" ? jiranTop(el) : null; if (at) at.insertAdjacentHTML("beforebegin", h); else el.insertAdjacentHTML("beforeend", h) } } } catch (e) { fail(e) } };
+ if (typeof renderFamily === "function") { const rf = renderFamily; renderFamily = function () { const r = rf.apply(this, arguments); put(); return r } }
+ const redo = c => { const f = (CARDS.find(x => x[0] === c) || [])[1], el = document.querySelector("#p-family>." + c); if (f && el) el.outerHTML = f() };
+ document.addEventListener("click", e => {
+  try {
+   const t = e.target && e.target.closest && e.target.closest(".pop235b, .baju235b, .pg235b"); if (!t || t.disabled) return;
+   const k = t.dataset.k;
+   if (t.classList.contains("pop235b")) { popTap(k); redo("pop235") }
+   else if (t.classList.contains("baju235b")) { bajuTap(k); redo("baju235") }
+   else { pgTap(k); redo("pg235") }
+  } catch (x) { fail(x) }
+ });
+ document.addEventListener("change", e => { try { const s = e.target; if (s && s.classList && s.classList.contains("pg235s")) { pgSel = s.value; redo("pg235") } } catch (x) { fail(x) } });
+ const css = document.createElement("style"); css.id = "rk-cc235";
+ css.textContent = `.pop235 .chips,.baju235 .chips,.pg235 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.pop235 .chip,.baju235 .chip,.pg235 .chip{border-radius:999px;padding:6px 11px;font:600 .8rem/1.2 Figtree,system-ui,sans-serif;background:#fff;border:1px solid rgba(70,48,28,.16);color:#3d2f22}.pop235 .chip[aria-pressed=true],.baju235 .chip[aria-pressed=true]{background:linear-gradient(180deg,rgba(220,238,214,.98),rgba(203,228,196,.98));color:#2e6b42;border-color:rgba(46,107,66,.25)}.pop235 .chip:disabled{opacity:.5}.pg235r{display:flex;margin:4px 0}.pg235s{flex:1;min-width:0;padding:7px 10px;border-radius:12px;border:1px solid rgba(70,48,28,.16);background:#fff;font:500 .85rem Figtree,system-ui,sans-serif}`;
+ document.head.appendChild(css)
+} catch (e) { try { window.RKHF.err++; console.warn("RKHF §1186", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
