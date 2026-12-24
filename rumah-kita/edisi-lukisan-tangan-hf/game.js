@@ -22974,6 +22974,8 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf239", "24 Dis 2026", ["💬 Sembang Pagar: jiran datang ke pagar pinjam gula, telur atau tangga; beri dan mereka balas dengan masakan", "☕ Kopi gantung di kafe: belanja secawan kopi untuk orang yang memerlukan", "🏠 Dah balik kerja: salam dan hidang air di pintu bila pasangan pulang", "💡 Lampu dan bil elektrik: padam lampu bilik kosong untuk jimat setiap minggu", "🏓 Meja ping pong dalam Beli › Rehat; 🥒 pickleball dan 🏎️ go-kart di Taman Rekreasi", "📢 Papan iklan bandar untuk niaga dari rumah dan 🪙 Kedai Emas 916 dalam telefon"]],
+   ["hf238", "24 Dis 2026", ["🤰 Rancang bersalin melalui app Klinik Ibu di telefon: pilih hospital kerajaan, pusat perubatan swasta atau bidan kampung, bersalin biasa atau pembedahan, ubat tahan sakit dan teman bersalin", "🏥 Wad bersalin berperingkat: awal, aktif dan bayi lahir; ubat tahan sakit epidural boleh gagal dan dicuba semula; pulang selepas berehat", "👨‍👩‍👧 Teman bersalin ikut ke hospital dan dapat cuti keluarga 2 hari; pembedahan tambah 3 hari pantang dan cuti", "🩺 Jururawat datang ke rumah 3 hari selepas bersalin untuk timbang bayi dan periksa ibu"]],
    ["hf237", "24 Dis 2026", ["🎓 Foto konvokesyen baru gaya studio: latar perpustakaan, jubah biru tua bersulam emas dengan hud, topi graduan, jambak bunga dengan teddy dan folder skrol, dilukis dengan Hugging Face", "👨‍👩‍👧 Keluarga berdiri dan duduk di sekeliling graduan dengan potret lukisan masing-masing; nama, ijazah dan kelas tertera pada jalur biru di bawah"]],
    ["hf236", "24 Dis 2026", ["🎓 Belajar dalam talian di rumah (Kerjaya → 🎓 Belajar): daftar Diploma, Ijazah, Sarjana atau PhD, belajar di Meja komputer bila-bila masa, tiada tarikh akhir, yuran 30% lebih murah", "👥 Kumpulan belajar: sekali sehari seorang jiran datang belajar bersama, kursus lebih laju dan persahabatan bertambah", "💬 Ruang sembang pelajar: empat rakan sekelas bersembang pagi dan malam (butang dalam kad dan apl Kelas Online di telefon); kawan baik kadang-kadang kongsi nota", "🖼️ Hiasan dinding baru di Beli → Hias: Bingkai ijazah dan Potret konvokesyen, dilukis dengan Hugging Face", "💼 Galakan kerjaya: kelulusan dalam talian yang sesuai dengan kerja memberi gaji +5% dan prestasi lebih tinggi"]],
    ["hf235", "24 Dis 2026", ["👥 Kawal penduduk (Keluarga → Tetapan): had keluarga di kampung dan di bandar, hidup/mati keluarga baru datang sendiri, dan butang isi rumah kosong", "👗 Peraturan pakaian: orang yang dibuat game sentiasa berpakaian sopan; wanita Melayu bertudung bila keluar (pilihan), dan butang betulkan pakaian jiran sekarang", "📣 Panggil jiran (Keluarga → Jiran): jemput datang, minta tolong kemas rumah, ajak makan bersama, atau telefon untuk berbual"]],
@@ -63988,5 +63990,504 @@ try {
    return r
   } }
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1188", e) } catch (x) { } }
+/* ---------- §1189 hf238 (HF.lahir238): childbirth made more real. Owner 24 Dec 2026 sent a page about a realistic childbirth
+   mod and picked "1,2,3,4,6"; built in Rumah Kita's own way (pictures: Hugging Face Z-Image-Turbo, seeds 238001-238003,
+   img/bersalin238/). The birth itself stays off screen.
+   1 📞 Rancangan bersalin: while expecting, the family phones the clinic (button in Keluarga, or the Klinik Ibu app) to choose
+     where (Hospital Harmoni, Pusat Perubatan Swasta Harmoni, or the bidan kampung at home), normal or caesarean (hospital
+     only), a companion, and pain relief. When labour starts the plan is followed without the old question.
+   2 🏥 Di wad, berperingkat: sakit awal (about 5 hours), sakit kuat (3 hours), lahir, then rest in the ward; caesarean: the
+     birth follows about an hour after the epidural works. Home after rest (6 hours, a caesarean 24 hours), by the Bawa pulang
+     button or by itself after two days. The baby comes home with the mother (the game's own birth).
+   3 💉 Ubat bius (epidural): asked for in the ward (or in the plan); it works about 6 times in 10, else ask for another.
+   4 👫 Teman bersalin: a family member goes along to the ward and stays until the mother comes home; with a job they get
+     2 days of family leave (the father already has paternity leave). Their company and a working epidural make the stay calmer.
+   6 🩺 Pemeriksaan selepas bersalin: 3 days after the birth the community nurse comes to check mother and baby.
+   Also: "A baby is due on ..." in Keluarga now reads in Malay. A caesarean adds 3 days of pantang and leave.
+   Save: S.pregnancy.plan = {tempat, cara, teman, bius}; S.hfLahir = {mid, tempat, cara, bius, teman, t0, stage, bornAt, tries, post}. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §1189", e) } catch (x) { } };
+ const IMG = "img/bersalin238/";
+ const TEMPAT = { kerajaan: ["🏥 Hospital Harmoni", 250, 600, 50], swasta: ["🏨 Pusat Perubatan Swasta Harmoni", 1200, 2500, 300], bidan: ["🏠 Bidan kampung di rumah", 60, 0, 0] };
+ const L = () => S.hfLahir && typeof S.hfLahir === "object" ? S.hfLahir : null;
+ const mom = () => { try { return pregMother(S.pregnancy) } catch (e) { return null } };
+ const nm = id => { const x = simById(id); return x ? x.name : "" };
+ const fem = x => { try { return isFemS(x) } catch (e) { return false } };
+ const temanList = m => (S.sims || []).filter(x => x !== m && !isBaby(x) && ["adult", "elder", "teen"].includes(x.stage));
+ const plan = () => { const p = S.pregnancy; if (!p) return null; return p.plan || null };
+ const cost = (P) => { const t = TEMPAT[P.tempat] || TEMPAT.kerajaan; return P.tempat === "bidan" ? t[1] : (P.cara === "czer" ? t[2] : t[1]) };
+ /* ---- 2/3/4: the ward ---- */
+ const toHosp = P => {
+  const p = S.pregnancy; if (!p) return; const m = pregMother(p); if (!m) return;
+  p.labour = false; p.where = "hospital";
+  const c = cost(P); S.money -= c;
+  cancelCur(m); m.queue = []; m.path = []; m.away = "hospital"; m.awayUntil = S.t + 2880; m.bersalin = true;
+  const W = S.hfLahir = { mid: m.id, tempat: P.tempat === "swasta" ? "swasta" : "kerajaan", cara: P.cara === "czer" ? "czer" : "normal", bius: "none", teman: 0, t0: S.t, stage: P.cara === "czer" ? "tunggu" : "awal", bornAt: 0, tries: 0 };
+  const t = P.teman && simById(P.teman);
+  if (t && t !== m && !t.away && !isBaby(t)) { cancelCur(t); t.queue = []; t.path = []; t.away = "hospital"; t.awayUntil = m.awayUntil; t.hfTeman = true; W.teman = t.id }
+  toast(`🏥 ${m.name} ke ${TEMPAT[W.tempat][0]}${W.teman ? ", ditemani " + nm(W.teman) : ""}. ${W.cara === "czer" ? "Pembedahan caesarean dirancang." : "Bersalin normal."} Kos RM ${c.toLocaleString()}.`);
+  try { diary(`${m.name} dimasukkan ke wad bersalin ${TEMPAT[W.tempat][0].replace(/^\S+ /, "")}.`) } catch (e) { }
+  if (P.bius || W.cara === "czer") setTimeout(() => { try { bius(true) } catch (e) { fail(e) } }, 1500);
+  try { renderAll() } catch (e) { }
+ };
+ const bius = auto => {
+  const W = L(); if (!W || W.bornAt || !["awal", "aktif", "tunggu"].includes(W.stage)) return;
+  const c = TEMPAT[W.tempat][3]; S.money -= c; W.tries++;
+  const ok = Math.random() < .6 || W.tries >= 3;
+  W.bius = ok ? "ok" : "fail";
+  if (ok && W.cara === "czer") { W.stage = "bedah"; W.bedahAt = S.t + 60 }
+  toast(ok ? `💉 Ubat bius berkesan. ${nm(W.mid)} rasa lega${W.cara === "czer" ? ", pembedahan dalam sejam" : ""}.` : `💉 Ubat bius kurang berkesan. Minta doktor tukar ubat bius.`);
+  try { renderAll() } catch (e) { }
+ };
+ const born = () => { const W = L(); W.bornAt = S.t; W.stage = "rehat"; toast(`👶 Alhamdulillah, bayi ${nm(W.mid)} selamat dilahirkan! Ibu dan bayi berehat di wad.`); try { diary(`Bayi ${nm(W.mid)} selamat dilahirkan di ${TEMPAT[W.tempat][0].replace(/^\S+ /, "")}.`) } catch (e) { } try { sfx("promo") } catch (e) { } };
+ const restMin = W => W.cara === "czer" ? 1440 : 360;
+ const tick = () => {
+  const W = L(); if (!W || W.out) return; const m = simById(W.mid); if (!m || m.away !== "hospital") { if (W.stage !== "pulang") { W.stage = "pulang"; W.out = true } return }
+  const dt = S.t - W.t0;
+  if (W.stage === "awal" && dt >= 300) { W.stage = "aktif"; toast(`😖 ${m.name} sakit kuat sekarang. Bayi akan lahir tidak lama lagi.`) }
+  else if (W.stage === "aktif" && dt >= 480) born();
+  else if (W.stage === "tunggu" && dt >= 180) { W.tries = 3; bius(true) }
+  else if (W.stage === "bedah" && S.t >= (W.bedahAt || 0)) born();
+ };
+ HOURX.push(() => { try { tick() } catch (e) { fail(e) } });
+ const pulang = () => {
+  const W = L(); if (!W || !W.bornAt) return; if (S.t - W.bornAt < restMin(W)) { toast(`Doktor mahu ${nm(W.mid)} berehat ${W.cara === "czer" ? "sehari" : "6 jam"} dahulu.`); return }
+  const m = simById(W.mid); if (m) m.awayUntil = S.t; const t = W.teman && simById(W.teman); if (t && t.hfTeman) t.awayUntil = S.t
+ };
+ /* the mother's own way home stays the game's (tripReturn: the baby is born then); the companion comes back with her */
+ { const tr = tripReturn; tripReturn = function (s2) {
+   try {
+    if (s2 && s2.hfTeman) { s2.hfTeman = false; s2.away = null; s2.trip = null; s2.f = 0; s2.x = DOOR.x + .5; s2.y = DOOR.y + .5; s2.path = []; s2.cur = null; s2.needs.social = clamp(s2.needs.social + 15, 0, 100); return }
+    const W = L();
+    if (s2 && s2.bersalin && W && W.mid === s2.id) {
+     if (!W.bornAt) W.bornAt = S.t;
+     const t = W.teman && simById(W.teman); if (t && t.hfTeman) { tripReturn(t) }
+     W.stage = "pulang"; W.out = true; W.home = S.t
+    }
+   } catch (e) { fail(e) }
+   return tr.apply(this, arguments)
+  } }
+ /* after the game's own birth (and its pantang / leave): caesarean extras, the companion's leave, the nurse's visit */
+ { const bi = birth; birth = function () {
+   const n0 = S.sims.length, r = bi.apply(this, arguments);
+   try {
+    const b = S.sims[S.sims.length - 1], W = L();
+    if (S.sims.length > n0 && b && isBaby(b)) {
+     const m = (b.parents || []).map(simById).find(x => x && fem(x)) || (W && simById(W.mid));
+     if (W && W.out && !W.post && m && W.mid === m.id && S.t - (W.home || 0) < 300) {
+      if (W.cara === "czer") { if (m.pantang) m.pantang.until += 1440 * 3; m.leaveUntil = Math.max(m.leaveUntil ?? -1, dayIdx() + 10) }
+      if (W.bius === "ok") m.needs.fun = clamp(m.needs.fun + 10, 0, 100);
+      const t = W.teman && simById(W.teman);
+      if (t) { t.needs.social = clamp(t.needs.social + 10, 0, 100); m.needs.social = clamp(m.needs.social + 15, 0, 100); if (t.job && !(b.parents || []).includes(t.id)) { t.leaveUntil = Math.max(t.leaveUntil ?? -1, dayIdx() + 2); t.leaveKind = "keluarga"; setTimeout(() => toast(`👫 ${t.name} dapat cuti keluarga 2 hari (bergaji) kerana menemani ${m.name} bersalin.`), 4200) } }
+     }
+     if (m) { const o = S.hfLahir = W && W.mid === m.id ? W : { mid: m.id, out: true }; o.post = { day: dayIdx() + 3, baby: b.id, done: false } }
+    }
+   } catch (e) { fail(e) }
+   return r
+  } }
+ /* ---- 1: the plan is followed when labour starts ---- */
+ { const lc = labourChoice; labourChoice = function (m) {
+   try {
+    const p = S.pregnancy, P = p && p.plan;
+    if (p && p.labour && P && !HF.lahir238off) {
+     toast(`📋 Ikut rancangan bersalin: ${TEMPAT[P.tempat][0]}${P.tempat !== "bidan" && P.cara === "czer" ? " (caesarean)" : ""}.`);
+     if (P.tempat === "bidan") { labourDeliver("home"); return }
+     toHosp(P); return
+    }
+   } catch (e) { fail(e) }
+   return lc.apply(this, arguments)
+  } }
+ { const ld = labourDeliver; labourDeliver = function (where) {
+   try { if (where === "hospital" && !HF.lahir238off && S.pregnancy && pregMother(S.pregnancy)) { toHosp(S.pregnancy.plan && S.pregnancy.plan.tempat !== "bidan" ? S.pregnancy.plan : { tempat: "kerajaan", cara: "normal", teman: 0, bius: false }); return } } catch (e) { fail(e) }
+   return ld.apply(this, arguments)
+  } }
+ /* ---- 6: the nurse's visit ---- */
+ HOURX.push(h => { try { const W = L(); if (h === 9 && W && W.post && !W.post.done && dayIdx() >= W.post.day && W.post.tm !== dayIdx()) { W.post.tm = dayIdx(); toast(`🩺 Hari ini jururawat klinik boleh datang memeriksa ${nm(W.mid)} dan bayi (Keluarga → Rumah).`) } } catch (e) { fail(e) } });
+ const periksa = () => {
+  const W = L(); if (!W || !W.post || W.post.done) return; const m = simById(W.mid), b = simById(W.post.baby);
+  if (dayIdx() < W.post.day) { toast(`Pemeriksaan dijadualkan pada hari ${W.post.day + 1}.`); return }
+  W.post.done = true; const kg = (2.9 + Math.random() * 1.1).toFixed(1);
+  W.post.kg = kg;
+  if (m) { m.needs.fun = clamp(m.needs.fun + 15, 0, 100); m.needs.social = clamp(m.needs.social + 10, 0, 100) }
+  toast(`🩺 Jururawat datang ke rumah. ${b ? b.name : "Bayi"} ${kg} kg, sihat dan menyusu dengan baik. ${m ? m.name : "Ibu"} pulih dengan baik. Suntikan bayi dicatat dalam buku rekod kesihatan.`);
+  try { diary(`Jururawat klinik memeriksa ${m ? m.name : "ibu"} dan ${b ? b.name : "bayi"} di rumah: ${kg} kg, sihat.`) } catch (e) { }
+  try { famPost(m ? m.name : "Ibu", `Jururawat datang periksa tadi. Alhamdulillah ${b ? first(b.name) : "baby"} ${kg} kg, sihat 🩺👶`, "🩺") } catch (e) { }
+  try { renderAll() } catch (e) { }
+ };
+ const first = n => String(n || "").split(" ")[0];
+ /* ---- the plan sheet (Keluarga card button and the Klinik Ibu app) ---- */
+ let SH = null, draft = null;
+ const sheetHTML = () => {
+  const p = S.pregnancy, m = mom();
+  if (!p || !m) return `<div class="pn"><div class="hd" style="background-image:url(${IMG}rancang.webp)"><button class="x" type="button" data-k="x" aria-label="Tutup">✕</button><div class="tt"><b>🤰 Klinik Ibu Harmoni</b><small>Rancangan bersalin</small></div></div><div class="bd"><p class="hint">Tiada sesiapa dalam keluarga yang sedang mengandung sekarang.</p></div></div>`;
+  const P = draft || (draft = Object.assign({ tempat: "kerajaan", cara: "normal", teman: (() => { const d = temanList(m).find(x => (p.parents || []).includes(x.id)); return d ? d.id : 0 })(), bius: false }, p.plan || {}));
+  if (P.tempat === "bidan") { P.cara = "normal"; P.bius = false }
+  const T = temanList(m), chip = (k, v, t, on, dis) => `<button type="button" class="chip" data-k="${k}" data-v="${v}" aria-pressed="${on}"${dis ? " disabled" : ""}>${t}</button>`;
+  return `<div class="pn"><div class="hd" style="background-image:url(${IMG}rancang.webp)"><button class="x" type="button" data-k="x" aria-label="Tutup">✕</button><div class="tt"><b>🤰 Rancangan bersalin ${esc(m.name)}</b><small>Klinik Ibu Harmoni · ${esc(dueTxt())}</small></div></div><div class="bd">`
+   + `<p class="lb">Tempat bersalin</p><div class="chips">${Object.entries(TEMPAT).map(([k, t]) => chip("tempat", k, `${t[0]} · RM ${t[1].toLocaleString()}${k !== "bidan" ? ` (caesarean RM ${t[2].toLocaleString()})` : ""}`, P.tempat === k)).join("")}</div>`
+   + `<p class="lb">Cara bersalin</p><div class="chips">${chip("cara", "normal", "🌸 Normal", P.cara === "normal")}${chip("cara", "czer", "🩺 Caesarean (dirancang)", P.cara === "czer", P.tempat === "bidan")}</div>`
+   + `<p class="lb">Ubat bius (epidural)</p><div class="chips">${chip("bius", "1", "💉 Ya, minta di wad", !!P.bius, P.tempat === "bidan" || P.cara === "czer")}${chip("bius", "0", "Tidak perlu", !P.bius && P.cara !== "czer", P.tempat === "bidan" || P.cara === "czer")}</div>${P.cara === "czer" ? `<p class="hint">Caesarean sentiasa dengan ubat bius dahulu.</p>` : ""}`
+   + `<p class="lb">Teman bersalin</p><div class="chips">${chip("teman", "0", "Tiada", !P.teman)}${T.map(x => chip("teman", x.id, esc(x.name), P.teman === x.id)).join("")}</div>`
+   + `<p class="hint">Teman ikut ke wad dan pulang bersama. Jika bekerja, dapat cuti keluarga 2 hari.</p>`
+   + `<div class="chips"><button type="button" class="btn pri" data-k="simpan">💾 Simpan rancangan</button></div></div></div>`
+ };
+ const dueTxt = () => { try { const p = S.pregnancy; const d = Math.floor(p.due / 1440); return `jangka lahir hari ${d + 1} (${WD[d % 7]})` } catch (e) { return "" } };
+ const openPlan = () => {
+  try {
+   draft = null;
+   if (!SH) {
+    SH = document.createElement("div"); SH.id = "lhr238"; SH.hidden = true; SH.setAttribute("role", "dialog"); SH.setAttribute("aria-label", "Rancangan bersalin");
+    document.body.appendChild(SH);
+    SH.addEventListener("click", e => {
+     try {
+      if (e.target === SH || (e.target.closest && e.target.closest("[data-k=x]"))) { SH.hidden = true; return }
+      const b = e.target.closest && e.target.closest("[data-k]"); if (!b || b.disabled) return; const k = b.dataset.k, v = b.dataset.v;
+      if (k === "simpan") { const p = S.pregnancy; if (p && draft) { p.plan = Object.assign({}, draft); toast(`📋 Rancangan bersalin disimpan: ${TEMPAT[draft.tempat][0]}${draft.tempat !== "bidan" ? (draft.cara === "czer" ? ", caesarean" : ", normal") : ""}${draft.teman ? ", teman " + nm(draft.teman) : ""}.`); try { renderAll() } catch (x) { } } SH.hidden = true; return }
+      if (k === "tempat") draft.tempat = v; else if (k === "cara") draft.cara = v; else if (k === "bius") draft.bius = v === "1"; else if (k === "teman") draft.teman = +v || 0;
+      SH.innerHTML = sheetHTML()
+     } catch (x) { fail(x) }
+    });
+   }
+   SH.innerHTML = sheetHTML(); SH.hidden = false
+  } catch (e) { fail(e) }
+ };
+ try { if (!APPS.some(a => a[0] === "klinik238")) APPS.push(["klinik238", "🤰", "Klinik Ibu", 1]) } catch (e) { fail(e) }
+ { const oa = openApp; openApp = function (k) { if (k === "klinik238") { openPlan(); return } return oa.apply(this, arguments) } }
+ document.addEventListener("click", e => { try { const b = e.target && e.target.closest && e.target.closest('[data-v="app:klinik238"],[data-app="klinik238"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); openPlan() } catch (x) { fail(x) } }, true);
+ /* ---- the card in Keluarga ---- */
+ const STG = { awal: ["😣", "Sakit awal", "Bukaan masih kecil. Berjalan perlahan dan berehat."], aktif: ["😖", "Sakit kuat", "Bayi akan lahir tidak lama lagi."], tunggu: ["🩺", "Menunggu pembedahan", "Doktor perlu ubat bius berkesan dahulu."], bedah: ["🩺", "Pembedahan caesarean", "Bayi akan lahir dalam masa sejam."], rehat: ["🥰", "Berehat bersama bayi", "Ibu dan bayi berehat di wad."] };
+ const card = () => {
+  const p = S.pregnancy, W = L(), m = mom();
+  let h = "";
+  if (W && !W.out && W.stage && STG[W.stage]) {
+   const g = STG[W.stage], x = simById(W.mid), dt = S.t - W.t0, pc = W.bornAt ? 100 : Math.min(95, Math.round(100 * dt / (W.cara === "czer" ? 240 : 480)));
+   const mood = W.bornAt ? "🥰 Bahagia" : W.bius === "ok" ? "😌 Lega (ubat bius berkesan)" : W.teman ? "🤝 Tenang ditemani" : g[0] + " " + g[1];
+   const canGo = W.bornAt && S.t - W.bornAt >= restMin(W);
+   h = `<div class="card lhr238"><div class="ban" style="background-image:url(${IMG}wad.webp)" role="img" aria-label="Wad bersalin"></div><p class="cap">🏥 Wad bersalin · ${esc(TEMPAT[W.tempat][0].replace(/^\S+ /, ""))}</p>`
+    + `<p class="hint"><b>${esc(x ? x.name : "")}</b>: ${g[0]} <b>${g[1]}</b>. ${g[2]}${W.teman ? ` Ditemani <b>${esc(nm(W.teman))}</b>.` : ""}</p>`
+    + `<div class="prog"><i style="width:${pc}%"></i></div><p class="hint">Perasaan: ${mood}${W.cara === "czer" ? " · caesarean" : ""}</p><div class="chips">`
+    + (!W.bornAt && W.bius !== "ok" ? `<button type="button" class="chip lhr238b pri" data-k="bius">💉 ${W.bius === "fail" ? "Minta tukar ubat bius" : "Minta ubat bius (epidural)"} · RM ${TEMPAT[W.tempat][3]}</button>` : "")
+    + (W.bornAt ? `<button type="button" class="chip lhr238b${canGo ? " pri" : ""}" data-k="pulang"${canGo ? "" : " disabled"}>🏠 Bawa pulang${canGo ? "" : ` (rehat ${W.cara === "czer" ? "sehari" : "6 jam"} dahulu)`}</button>` : "")
+    + `</div></div>`;
+   return h
+  }
+  if (p && m) {
+   const P = p.plan;
+   h = `<div class="card lhr238"><div class="ban" style="background-image:url(${IMG}rancang.webp)" role="img" aria-label="Rancangan bersalin"></div><p class="cap">🤰 Rancangan bersalin</p>`
+    + `<p class="hint">${esc(m.name)} mengandung, ${esc(dueTxt())}.</p>`
+    + (P ? `<p class="hint">📋 ${esc(TEMPAT[P.tempat][0])}${P.tempat !== "bidan" ? ` · ${P.cara === "czer" ? "caesarean" : "normal"}${P.bius || P.cara === "czer" ? " · ubat bius" : ""}` : ""}${P.teman ? ` · teman ${esc(nm(P.teman))}` : ""}</p>` : `<p class="hint">Belum ada rancangan. Telefon klinik untuk memilih tempat, cara bersalin dan teman.</p>`)
+    + `<div class="chips"><button type="button" class="chip lhr238b pri" data-k="plan">📞 ${P ? "Ubah rancangan" : "Telefon klinik"}</button></div></div>`;
+   return h
+  }
+  if (W && W.post && !W.post.done) {
+   const ok = dayIdx() >= W.post.day, b = simById(W.post.baby);
+   return `<div class="card lhr238"><div class="ban" style="background-image:url(${IMG}jururawat.webp)" role="img" aria-label="Jururawat memeriksa bayi"></div><p class="cap">🩺 Pemeriksaan selepas bersalin</p><p class="hint">Jururawat klinik akan memeriksa ${esc(nm(W.mid))} dan ${esc(b ? b.name : "bayi")} ${ok ? "hari ini" : `pada hari ${W.post.day + 1}`}.</p><div class="chips"><button type="button" class="chip lhr238b${ok ? " pri" : ""}" data-k="periksa"${ok ? "" : " disabled"}>🩺 Jururawat datang periksa</button></div></div>`
+  }
+  return ""
+ };
+ const put = () => {
+  try {
+   const el = document.getElementById("p-family"); if (!el) return;
+   for (const hp of el.querySelectorAll("p.hint")) if (/^🍼 A baby is due on/.test(hp.textContent)) hp.textContent = hp.textContent.replace(/^🍼 A baby is due on (\S+)\./, "🍼 Bayi dijangka lahir pada hari $1.");
+   const old = el.querySelector(":scope>.lhr238"), h = card();
+   if (!h) { if (old) old.remove(); return }
+   if (old) { if (old.dataset.h !== h) { const d = document.createElement("div"); d.innerHTML = h; const n = d.firstElementChild; n.dataset.h = h; if (old.dataset.g) n.dataset.g = old.dataset.g; old.replaceWith(n) } }
+   else { const d = document.createElement("div"); d.innerHTML = h; const n = d.firstElementChild; n.dataset.h = h; const bar = el.querySelector(":scope>.hf212-sub"); el.insertBefore(n, bar ? bar.nextSibling : el.firstChild) }
+  } catch (e) { fail(e) }
+ };
+ if (typeof renderFamily === "function") { const rf = renderFamily; renderFamily = function () { const r = rf.apply(this, arguments); put(); return r } }
+ document.addEventListener("click", e => {
+  try {
+   const t = e.target && e.target.closest && e.target.closest(".lhr238b"); if (!t || t.disabled) return; const k = t.dataset.k;
+   if (k === "plan") openPlan(); else if (k === "bius") bius(false); else if (k === "pulang") pulang(); else if (k === "periksa") periksa();
+   put()
+  } catch (x) { fail(x) }
+ });
+ HF.lahir238 = { openPlan, toHosp, bius, tick, pulang, periksa, card, put, born };
+ const css = document.createElement("style"); css.id = "rk-lahir238";
+ css.textContent = `.lhr238 .ban{height:128px;border-radius:12px;background:center/cover no-repeat;margin:-2px 0 8px}.lhr238 .chips,#lhr238 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.lhr238 .chip,#lhr238 .chip{border-radius:999px;padding:7px 11px;font:600 .8rem/1.2 Figtree,system-ui,sans-serif;background:#fff;border:1px solid #d9d2c3;color:#3a3226;cursor:pointer;text-align:left}
+.lhr238 .chip.pri,#lhr238 .chip[aria-pressed=true]{background:#2f7d4f;border-color:#2f7d4f;color:#fff}.lhr238 .chip:disabled,#lhr238 .chip:disabled{opacity:.45;cursor:default}
+.lhr238 .prog{height:12px;border-radius:999px;background:#ece5d6;overflow:hidden;margin:6px 0 2px}.lhr238 .prog i{display:block;height:100%;background:linear-gradient(90deg,#d77a9a,#f0b3c6)!important;border-radius:999px}
+#lhr238{position:fixed;inset:0;z-index:120;background:rgba(20,16,10,.42);display:flex;align-items:center;justify-content:center;padding:12px}#lhr238[hidden]{display:none}
+#lhr238 .pn{width:min(440px,100%);max-height:min(700px,94vh);display:flex;flex-direction:column;background:#fffdf7;border-radius:20px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+#lhr238 .hd{position:relative;height:140px;background:center 35%/cover no-repeat;flex:none}#lhr238 .hd .tt{position:absolute;left:0;right:0;bottom:0;padding:18px 14px 8px;background:linear-gradient(transparent,rgba(110,40,80,.9));color:#fff;display:flex;flex-direction:column}
+#lhr238 .hd .tt small{opacity:.92;font-size:.74rem}#lhr238 .x{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:1rem;cursor:pointer}
+#lhr238 .bd{overflow:auto;padding:8px 14px 12px}#lhr238 .lb{margin:8px 0 0;font:700 .8rem Figtree,system-ui,sans-serif;color:#5a4a3a}
+.ic[data-app="klinik238"] .ico,[data-v="app:klinik238"] .ico{background:url(${IMG}rancang.webp) 62% 30%/260% no-repeat;color:transparent!important}`;
+ document.head.appendChild(css)
+} catch (e) { try { window.RKHF.err++; console.warn("RKHF §1189", e) } catch (x) { } }
+
+/* ---------- §1190 hf239 (HF.suri239): eight ideas from the SURI game (owner 24 Dec 2026: "All ideas suri", "Use hugging face
+   for game suri implementation"). Mechanics only; Rumah Kita's own Malay, names and pictures (Hugging Face Z-Image-Turbo,
+   seeds 239001-239018, img/suri239/). The fence chat itself is hf205's; this adds favours over the fence.
+   1 💬 Sembang Pagar: some mornings a neighbour at the fence asks to borrow something small (gula, telur, tangga...). Lend it
+     and they come back a day or two later with something they cooked; say sorry and it is a small step back.
+   2 ☕ Kopi gantung: at the café, pay for a cup that hangs on the board for someone who needs it; later someone takes it.
+   3 🏠 Dah balik kerja: when a family member comes home from work and their spouse is home and awake, a salam at the door.
+   4 💡 Lampu & bil elektrik: lights come on at night; a floor left lit with nobody awake there adds units; each week the
+     lights add to (or take off) the bill. "Padam lampu bilik kosong" in Keluarga.
+   5 🏓 Meja ping pong in Beli > Rehat.
+   6 🥒 Pickleball and 🏎️ go-kart at the Taman Rekreasi (go-kart keeps each person's best time).
+   7 📢 Papan iklan: rent the town billboard for 7 days (RM 36) and the home business gets a second round of orders each day.
+   8 🪙 Kedai emas: buy 916 gold by the gram; the price moves a little every day; sell back at 95%.
+   Save: S.hfSuri239 = {fav, favN, kg:{n, given}, salam, lampu:{on, waste, used, wk, nt}, kart:{}, iklan:{until}, emas:{g, cost, p, hist, d}}. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §1190", e) } catch (x) { } };
+ const IMG = "img/suri239/";
+ const day = () => dayIdx();
+ const hr = () => Math.floor(((S.t % 1440) + 1440) % 1440 / 60);
+ const X = () => { const x = S.hfSuri239 && typeof S.hfSuri239 === "object" ? S.hfSuri239 : (S.hfSuri239 = {}); x.kg = x.kg || { n: 0, given: 0 }; x.salam = x.salam || {}; x.lampu = x.lampu || { on: {}, waste: 0, used: 0, wk: -1, nt: -1 }; x.kart = x.kart || {}; x.iklan = x.iklan || { until: -1 }; x.emas = x.emas || { g: 0, cost: 0, p: 420, hist: [], d: -1 }; return x };
+ const rm = v => "RM " + Math.round(v).toLocaleString();
+ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+ const pk = a => a[Math.floor(Math.random() * a.length)];
+ const N = (s2, k, v) => { try { if (s2 && s2.needs && k in s2.needs) s2.needs[k] = clamp(s2.needs[k] + v, 0, 100) } catch (e) { } };
+ const asleep = s2 => !!(s2 && s2.cur && (s2.cur.act === "sleep" || s2.cur.act === "nap"));
+ const home = () => (S.sims || []).filter(x => x && !x.away && !x.visitFrom);
+ const awakeHome = () => home().filter(x => !asleep(x) && !isBaby(x));
+ const skill = (s2, k, v) => { try { if (s2 && s2.skills) s2.skills[k] = Math.min(10, (s2.skills[k] || 0) + v) } catch (e) { } };
+ /* ---- a small painted card that floats above the game (does not block the board) ---- */
+ let PO = null, poT = 0;
+ const pop = (img, cap, text, btns, ms) => {
+  try {
+   if (!PO) { PO = document.createElement("div"); PO.id = "sb239"; PO.hidden = true; PO.setAttribute("role", "status"); document.body.appendChild(PO);
+    PO.addEventListener("click", e => { try { const b = e.target.closest && e.target.closest("[data-i]"); if (!b) { if (e.target.closest && e.target.closest("[data-x]")) PO.hidden = true; return } const f = PO._b && PO._b[+b.dataset.i]; PO.hidden = true; if (f && f[1]) f[1]() } catch (x) { fail(x) } }) }
+   PO._b = btns || [];
+   PO.innerHTML = `<div class="pc"><div class="im" style="background-image:url(${IMG}${img}.webp)"></div><button type="button" class="x" data-x aria-label="Tutup">✕</button><p class="cp">${cap}</p><p class="tx">${text}</p>${(btns || []).length ? `<div class="bt">${btns.map((b, i) => `<button type="button" class="chip${i ? "" : " pri"}" data-i="${i}">${b[0]}</button>`).join("")}</div>` : ""}</div>`;
+   PO.hidden = false; clearTimeout(poT); poT = setTimeout(() => { try { if (PO && PO._b === btns) { PO.hidden = true; const d = btns && btns.find(b => b[2]); if (d && d[1]) d[1]() } } catch (x) { fail(x) } }, ms || 9000)
+  } catch (e) { fail(e) }
+ };
+ /* ---- 1 Sembang Pagar: favours ---- */
+ const REQ = [
+  ["🍚", "Boleh pinjam secawan gula? Saya nak buat kek pandan.", "secawan gula", 2, "sepotong kek pandan"],
+  ["🥚", "Telur saya habis. Ada dua biji lebih?", "dua biji telur", 2, "sepinggan cucur udang"],
+  ["🪜", "Nak pinjam tangga sekejap, nak tukar mentol lampu.", "tangga", 0, "sebungkus rambutan"],
+  ["☂️", "Macam nak hujan. Boleh pinjam payung? Esok saya pulangkan.", "payung", 0, "sebekas kuih seri muka"],
+  ["🧅", "Bawang merah saya tak cukup untuk masak lauk tengah hari.", "sedikit bawang merah", 1, "semangkuk sup ayam"],
+  ["🔧", "Awak ada sepana? Paip sinki saya bocor sikit.", "sepana", 0, "sebalang sambal ikan bilis"],
+  ["🧂", "Garam saya habis, boleh minta sedikit?", "sedikit garam", 1, "sebungkus keropok lekor"],
+  ["🌿", "Ada daun pandan? Nak masak nasi lemak.", "beberapa helai daun pandan", 0, "dua bungkus nasi lemak"]
+ ];
+ const nbList = () => { try { const fam = new Set((S.sims || []).map(s => s.nbId).filter(Boolean)); return (S.nb || []).filter(n => { if (!n || n.status !== "neighbour" || fam.has(n.id) || /^(bn|lg_|rj_)/.test(String(n.id))) return false; const d = nbDef(n.id); return !!d && !/kebayan|bunian|puteri|tuanku|tengku|dewi|jin|hantu/i.test(d.name || "") }) } catch (e) { return [] } };
+ const nbName = id => { try { return nbDef(id).name } catch (e) { return "Jiran" } };
+ const relUp = (id, v) => { try { const st = nbSt(id); if (st) st.rel = clamp((st.rel || 0) + v, -100, 100) } catch (e) { } };
+ const favAsk = force => {
+  const x = X(); if (x.fav && !x.fav.done) return false; if (!force && (x.favD === day() || Math.random() > .45)) return false;
+  const who = awakeHome().filter(s => ["teen", "adult", "elder"].includes(s.stage)); if (!who.length) return false;
+  const L = nbList(); if (!L.length) return false; const n = pk(L), r = pk(REQ), me = pk(who);
+  x.favD = day();
+  const ch = $("#choice"); if (!force && ch && !ch.hidden) return false;
+  openChoice("💬 Sembang Pagar", `${nbName(n.id)} di pagar`, `${r[0]} "${r[1]}" — ${nbName(n.id)} bertanya kepada ${me.name}.`, [
+   [`🤝 Beri ${r[2]}${r[3] ? ` (${rm(r[3])})` : ""}`, () => { try { S.money -= r[3]; x.fav = { nb: n.id, r: REQ.indexOf(r), back: day() + rnd(1, 2), by: me.id, done: false }; x.favN = (x.favN || 0) + 1; relUp(n.id, 6); N(me, "social", 8); toast(`🤝 ${me.name} beri ${r[2]} kepada ${nbName(n.id)}. "Terima kasih banyak! Nanti saya balas."`); try { diary(`${me.name} beri ${r[2]} kepada jiran, ${nbName(n.id)}.`) } catch (e) { } } catch (e) { fail(e) } }],
+   ["🙏 Maaf, tiada sekarang", () => { try { relUp(n.id, -1); toast(`🙏 ${me.name} minta maaf. "Tak apa, saya tanya jiran lain," kata ${nbName(n.id)}.`) } catch (e) { fail(e) } }]
+  ]);
+  try { const hero = document.querySelector("#choice .dr-hero"); if (hero && !hero.querySelector(".sb239i")) hero.insertAdjacentHTML("afterbegin", `<div class="sb239i" style="background-image:url(${IMG}pagar.webp)" role="img" aria-label="Jiran bersembang di pagar"></div>`) } catch (e) { }
+  return true
+ };
+ const favBack = force => {
+  const x = X(), f = x.fav; if (!f || f.done || (!force && day() < f.back)) return false;
+  f.done = true; const r = REQ[f.r] || REQ[0]; relUp(f.nb, 4);
+  for (const s2 of home()) N(s2, "hunger", 10);
+  pop("pagar", `💬 Sembang Pagar`, `${esc(nbName(f.nb))} datang ke pagar membawa <b>${esc(r[4])}</b>: "Terima kasih sebab tolong saya hari tu!" Semua di rumah merasa.`, [], 8000);
+  toast(`🎁 ${nbName(f.nb)} hantar ${r[4]} sebagai tanda terima kasih. Hubungan dengan jiran bertambah.`);
+  try { diary(`${nbName(f.nb)} hantar ${r[4]} sebagai balasan.`) } catch (e) { }
+  return true
+ };
+ /* ---- 2 Kopi gantung ---- */
+ const kgLabel = () => { try { const n = X().kg.n; ERR.hf_kopigantung.label = `Belanja kopi gantung untuk orang lain (RM 7)${n ? ` · ${n} cawan tergantung` : ""}` } catch (e) { } };
+ try {
+  ERR.hf_kopigantung = { label: "Belanja kopi gantung untuk orang lain (RM 7)", icon: "☕", dur: 15, cost: 7, ages: ["teen", "adult", "elder"], eff: {}, place: "kafe", when: (d, h) => h >= 8 && h < 22, whenTxt: "8:00–22:00" };
+  if (PLACES.kafe && !PLACES.kafe.acts.includes("hf_kopigantung")) PLACES.kafe.acts.push("hf_kopigantung");
+ } catch (e) { fail(e) }
+ const kafeName = () => { try { return PLACES.kafe.name.replace(/\s*\(.*\)$/, "") } catch (e) { return "kafe" } };
+ const kgDone = s2 => { const x = X(); x.kg.n++; N(s2, "social", 6); N(s2, "fun", 4); kgLabel(); pop("kopi", "☕ Kopi gantung", `${esc(s2.name)} membayar secawan kopi lebih dan menggantung resitnya di papan ${esc(kafeName())}. Sesiapa yang memerlukan boleh ambil. <b>${x.kg.n}</b> cawan tergantung.`, [], 7000); toast(`☕ ${s2.name} menggantung secawan kopi di ${kafeName()}. ${x.kg.n} cawan sedang menunggu orang yang memerlukan.`) };
+ const KGW = ["Seorang pelajar universiti", "Pak cik pengawal keselamatan", "Abang penghantar makanan", "Mak cik tukang sapu jalan", "Seorang ayah muda yang baru habis syif malam", "Seorang atuk yang menunggu bas"];
+ const kgTake = force => { const x = X(); if (!x.kg.n || (!force && Math.random() > .6)) return false; x.kg.n--; x.kg.given++; kgLabel(); try { S.lp = (S.lp || 0) + 15 } catch (e) { } const w = pk(KGW); toast(`☕ ${w} mengambil kopi gantung keluarga anda di ${kafeName()} dan tersenyum. (+15 mata hidup)`); if ([1, 5, 10, 20].includes(x.kg.given)) try { diary(`${x.kg.given} kopi gantung keluarga sudah sampai kepada orang yang memerlukan.`) } catch (e) { } return true };
+ /* ---- 3 home from work: salam at the door ---- */
+ const salam = (s2, force) => {
+  const x = X(); if (!s2 || isBaby(s2) || (!force && x.salam[s2.id] === day())) return false;
+  const p = s2.partner && simById(s2.partner); const kids = awakeHome().filter(k => k !== s2 && k !== p && ["child", "teen"].includes(k.stage));
+  const pOk = p && !p.away && !asleep(p);
+  if (!pOk && !kids.length) return false;
+  x.salam[s2.id] = day();
+  const kd = kids.length ? ` ${kids.map(k => k.name).join(" dan ")} berlari ke pintu.` : "";
+  if (!pOk) { for (const k of kids) N(k, "social", 6); N(s2, "social", 8); N(s2, "fun", 4); toast(`🏠 ${s2.name} dah balik kerja!${kd}`); return true }
+  const title = isFemS(s2) ? "Sayang dah balik!" : "Abang dah balik!";
+  pop("salam", `🏠 ${title}`, `${esc(s2.name)} pulang dari kerja. ${esc(p.name)} sambut di pintu.${esc(kd)}`, [
+   ["🤝 Salam & sambut", () => { N(s2, "social", 10); N(p, "social", 10); N(s2, "fun", 5); N(p, "fun", 4); for (const k of kids) N(k, "social", 6); toast(`🤝 ${p.name} bersalam dengan ${s2.name} di pintu. "Penat kerja hari ni?" Hati dua-dua lega.`) }, 1],
+   ["☕ Hidang air", () => { N(s2, "energy", 8); N(s2, "hunger", 8); N(s2, "fun", 5); N(p, "social", 6); toast(`☕ ${p.name} hidangkan teh panas untuk ${s2.name}. Penat kerja hilang sedikit.`) }]
+  ], 14000);
+  return true
+ };
+ { const tr = tripReturn; tripReturn = function (s2) { let w = false; try { w = !!(s2 && s2.away === "work") } catch (e) { } const r = tr.apply(this, arguments); try { if (w && s2 && !s2.away && S.sims.includes(s2)) setTimeout(() => { try { salam(s2) } catch (e) { fail(e) } }, 600) } catch (e) { fail(e) } return r } }
+ /* ---- 4 lights and the electricity bill ---- */
+ const floors = () => { let n = 1; try { n = Math.max(1, nLevels()) } catch (e) { } return Array.from({ length: n }, (_, i) => i) };
+ const flName = f => { try { return floorName(f) } catch (e) { return f ? "Tingkat " + f : "Tingkat bawah" } };
+ const night = h => h >= 19 || h < 6;
+ const lampTick = () => {
+  const x = X(), L = x.lampu, h = hr();
+  if (h === 19) { for (const f of floors()) if (home().some(s => s.f === f)) L.on[f] = true; L.on.laman = true }
+  if (night(h)) {
+   for (const f of floors()) {
+    const there = awakeHome().some(s => s.f === f);
+    if (there) L.on[f] = true;
+    if (L.on[f]) { if (there) L.used++; else L.waste++ }
+   }
+   if (L.on.laman) { if (h >= 23 || h < 6) L.waste++; else L.used++ }
+   if (h === 22 && L.nt !== day() && floors().some(f => L.on[f] && !awakeHome().some(s => s.f === f))) { L.nt = day(); toast(`💡 Lampu ${floors().filter(f => L.on[f] && !awakeHome().some(s => s.f === f)).map(flName).join(", ")} masih menyala, tiada orang di sana. Padam dalam Keluarga untuk jimat bil.`) }
+  }
+  if (h === 6) { L.on = {} }
+  if (h === 1 && day() > 0 && day() % 7 === 0 && L.wk !== day()) {
+   L.wk = day(); const w = L.waste, c = Math.round(w * .8);
+   if (w <= 3) { S.money += 15; toast(`💡 Bil elektrik minggu ini: keluarga rajin padam lampu (${w} unit membazir). Jimat RM 15!`) }
+   else { S.money -= c; toast(`💡 Bil elektrik minggu ini naik ${rm(c)}: ${w} unit lampu menyala di bilik kosong.`) }
+   try { diary(w <= 3 ? `Minggu ini keluarga jimat elektrik: lampu dipadam bila tiada orang.` : `Bil elektrik naik ${rm(c)} sebab lampu bilik kosong dibiarkan menyala.`) } catch (e) { }
+   L.lastW = w; L.waste = 0; L.used = 0
+  }
+ };
+ const padam = () => { const x = X(), L = x.lampu; let n = 0; for (const f of floors()) if (L.on[f] && !awakeHome().some(s => s.f === f)) { L.on[f] = false; n++ } if (hr() >= 23 || hr() < 6) { if (L.on.laman) { L.on.laman = false; n++ } } toast(n ? `💡 ${n} lampu dipadam. Jimat elektrik!` : `💡 Tiada lampu membazir sekarang.`); return n };
+ const toggle = k => { const L = X().lampu; L.on[k] = !L.on[k]; toast(`💡 Lampu ${k === "laman" ? "laman" : flName(+k)} ${L.on[k] ? "dibuka" : "dipadam"}.`) };
+ /* ---- 5 ping pong table ---- */
+ try {
+  if (!ACT.pingpong) ACT.pingpong = { label: "Main ping pong", icon: "🏓", dur: 40, eff: { fun: .7, social: .3, energy: -.15, hygiene: -.05 }, need: "fun", ages: ["child", "teen", "adult", "elder"], skill: ["fitness", .8] };
+  if (!ITEMS.pingpong) ITEMS.pingpong = { name: "Meja ping pong", price: 380, decor: 1, acts: ["pingpong"], h: .6, note: "Main ping pong · Seronok, Sosial, Kecergasan" };
+  const c = BCAT.find(c => c[0] === "rehat"); if (c && !c[2].includes("pingpong")) c[2].push("pingpong");
+  const dq = drawItem;
+  drawItem = function (o2, ts) {
+   if (!(o2 && o2.type === "pingpong")) return dq.apply(this, arguments);
+   try {
+    const D = window.RKDal; if (D && D.lukisan && D.lukisan(o2)) return dq.apply(this, arguments);
+    const i = o2.x, j = o2.y;
+    for (const [a, b] of [[.12, .18], [.82, .18], [.12, .76], [.82, .76]]) box(i + a, j + b, i + a + .05, j + b + .05, 0, .5, "#3d4a52");
+    box(i + .06, j + .14, i + .94, j + .86, .5, .05, "#2e7d5b");
+    const l1 = P(i + .5, j + .14, .56), l2 = P(i + .5, j + .86, .56); ctx.strokeStyle = "#f2f2ee"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(l1[0], l1[1]); ctx.lineTo(l2[0], l2[1]); ctx.stroke();
+    const a1 = P(i + .06, j + .5, .56), a2 = P(i + .94, j + .5, .56), a3 = P(i + .94, j + .5, .66), a4 = P(i + .06, j + .5, .66); poly([a1, a2, a3, a4], "rgba(245,245,240,.85)");
+    const bl = P(i + .3, j + .35, .75); ctx.fillStyle = "#ff8a1e"; ctx.beginPath(); ctx.arc(bl[0], bl[1], Math.max(1.5, TW * .025), 0, 7); ctx.fill()
+   } catch (e) { fail(e) }
+  };
+ } catch (e) { fail(e) }
+ /* ---- 6 pickleball and go-kart at the Taman Rekreasi ---- */
+ try {
+  ERR.hf_pickleball = { label: "Main pickleball di gelanggang (RM 5)", icon: "🥒", dur: 60, cost: 5, ages: ["child", "teen", "adult", "elder"], eff: {}, place: "tamanrek", when: (d, h) => h >= 7 && h < 22, whenTxt: "7:00–22:00" };
+  ERR.hf_gokart = { label: "Lumba go-kart, 3 pusingan (RM 25)", icon: "🏎️", dur: 45, cost: 25, ages: ["child", "teen", "adult", "elder"], eff: {}, place: "tamanrek", when: (d, h) => h >= 10 && h < 22, whenTxt: "10:00–22:00" };
+  const T = PLACES.tamanrek; if (T) { for (const k of ["hf_pickleball", "hf_gokart"]) if (!T.acts.includes(k)) T.acts.push(k); if (!/pickleball/.test(T.note)) T.note += " Baru: gelanggang pickleball dan litar go-kart." }
+ } catch (e) { fail(e) }
+ const pbDone = s2 => { N(s2, "fun", 20); N(s2, "social", 10); N(s2, "energy", -15); N(s2, "hygiene", -10); skill(s2, "fitness", .5); const r = pk(["menang 11-7", "kalah tipis 9-11", "menang 11-9 selepas rali panjang", "seri satu set, menang set kedua"]); pop("pickle", "🥒 Pickleball", `${esc(s2.name)} main pickleball berpasangan di Taman Rekreasi dan ${r}. Seronok dan berpeluh!`, [], 7000); toast(`🥒 ${s2.name} main pickleball: ${r}. Kecergasan naik.`) };
+ const kartDone = s2 => {
+  const x = X(), sk = (s2.skills && s2.skills.fitness) || 0, base = s2.stage === "child" ? 66 : s2.stage === "elder" ? 64 : 58;
+  const t = Math.round((base - sk * .6 + Math.random() * 8) * 10) / 10, best = x.kart[s2.id];
+  const rec = !best || t < best; if (rec) x.kart[s2.id] = t;
+  const fam = Object.values(x.kart).length ? Math.min(...Object.values(x.kart)) : t;
+  N(s2, "fun", 30); N(s2, "energy", -10);
+  const f = v => `${Math.floor(v / 60)}:${(v % 60).toFixed(1).padStart(4, "0")}`;
+  pop("gokart", "🏎️ Litar go-kart", `${esc(s2.name)} tamat 3 pusingan dalam <b>${f(t)}</b>${rec ? " — rekod peribadi baharu!" : ` (rekod ${f(best)}).`} Rekod keluarga: ${f(fam)}.`, [], 7000);
+  toast(`🏎️ ${s2.name} lumba go-kart: ${f(t)}${rec ? ", rekod baharu!" : "."}`);
+ };
+ { const em0 = emit; emit = function (s2, ev, data) {
+   const r = em0.apply(this, arguments);
+   try {
+    if (s2 && S.sims.includes(s2) && !s2.visitFrom && data && data.act) {
+     if (ev === "errand") { if (data.act === "hf_kopigantung") kgDone(s2); else if (data.act === "hf_pickleball") pbDone(s2); else if (data.act === "hf_gokart") kartDone(s2) }
+     else if (ev === "a" && data.act === "pingpong") { const o = awakeHome().filter(k => k !== s2); if (o.length && Math.random() < .5) { const w = pk(o); N(w, "fun", 6); N(w, "social", 6); toast(`🏓 ${s2.name} lawan ping pong dengan ${w.name}. ${pk(["Rali 20 pukulan!", "Smash yang hebat!", "Bola terkena net, gelak ketawa!"])}`) } }
+    }
+   } catch (e) { fail(e) }
+   return r
+  } }
+ /* ---- 7 town billboard for the home business ---- */
+ const niaga = () => { try { return S.hfNiaga && S.hfNiaga.line ? S.hfNiaga : null } catch (e) { return null } };
+ const iklanOn = () => X().iklan.until >= day();
+ const sewaIklan = () => {
+  const x = X(); if (!niaga()) { toast("📢 Mulakan niaga dari rumah dahulu (tab Niaga), kemudian iklankan di papan bandar."); return false }
+  if (iklanOn()) { toast(`📢 Papan iklan masih disewa hingga hari ${x.iklan.until + 1}.`); return false }
+  if (S.money < 36) { toast("Duit tak cukup untuk sewa papan iklan (RM 36)."); return false }
+  S.money -= 36; x.iklan.until = day() + 6; x.iklan.n = (x.iklan.n || 0) + 1;
+  toast(`📢 Papan iklan tepi tasik disewa 7 hari (RM 36). Lebih ramai jiran akan buat tempahan!`); try { diary("Sewa papan iklan bandar untuk niaga dari rumah.") } catch (e) { } return true
+ };
+ const iklanTick = () => {
+  const x = X(), h = hr(), P = niaga();
+  if (h === 14 && iklanOn() && P && x.iklan.d !== day()) { x.iklan.d = day(); try { let m = 0; for (let i = 0; i < 4 && !m && HF.niaga && HF.niaga.gen; i++) { P.od = -1; m = HF.niaga.gen(true) || 0 } P.od = day(); if (m) toast(`📢 ${m} tempahan baharu datang kerana papan iklan bandar.`); P.rep = Math.min(100, (P.rep || 0) + 1) } catch (e) { fail(e) } }
+  if (h === 8 && x.iklan.until === day() - 1 && x.iklan.endT !== day()) { x.iklan.endT = day(); toast("📢 Sewa papan iklan sudah tamat. Sewa lagi dalam app Papan Iklan.") }
+ };
+ /* ---- 8 gold shop ---- */
+ const emasTick = force => {
+  const E = X().emas; if (!force && E.d === day()) return; E.d = day();
+  const g = (Math.random() + Math.random() + Math.random() - 1.5) * .022 + .0008;
+  E.p = Math.max(300, Math.min(700, Math.round(E.p * (1 + g))));
+  E.hist.push(E.p); if (E.hist.length > 30) E.hist.shift()
+ };
+ const beli = g => { const E = X().emas; emasTick(); const c = E.p * g; if (S.money < c) { toast(`Duit tak cukup untuk ${g} g emas (${rm(c)}).`); return false } S.money -= c; E.g += g; E.cost += c; toast(`🪙 Beli ${g} g emas 916 pada ${rm(E.p)}/g (${rm(c)}). Simpanan emas: ${E.g} g.`); try { diary(`Beli ${g} g emas 916 sebagai simpanan.`) } catch (e) { } return true };
+ const jual = g => { const E = X().emas; emasTick(); g = Math.min(g, E.g); if (!g) { toast("Tiada emas untuk dijual."); return false } const v = Math.round(E.p * .95 * g), avg = E.g ? E.cost / E.g : 0; E.cost -= avg * g; E.g -= g; S.money += v; toast(`🪙 Jual ${g} g emas pada ${rm(E.p * .95)}/g: dapat ${rm(v)}${v - avg * g >= 0 ? ` (untung ${rm(v - avg * g)})` : ` (rugi ${rm(avg * g - v)})`}.`); return true };
+ const spark = h => { if (h.length < 2) return ""; const mn = Math.min(...h), mx = Math.max(...h), w = 260, ht = 54, k = mx === mn ? 1 : (ht - 8) / (mx - mn); const pts = h.map((v, i) => `${(i * w / (h.length - 1)).toFixed(1)},${(ht - 4 - (v - mn) * k).toFixed(1)}`).join(" "); return `<svg viewBox="0 0 ${w} ${ht}" class="spk" aria-label="Harga emas 30 hari"><polyline points="${pts}" fill="none" stroke="#b8860b" stroke-width="2.2" stroke-linejoin="round"/></svg>` };
+ /* ---- the sheet for the two phone apps ---- */
+ let SH = null, mode = "emas";
+ const sheet = () => {
+  const x = X();
+  if (mode === "emas") {
+   const E = x.emas; if (!E.hist.length) emasTick(true);
+   const val = Math.round(E.g * E.p * .95), pl = val - E.cost;
+   return `<div class="pn"><div class="hd" style="background-image:url(${IMG}emas.webp)"><button class="x" type="button" data-k="x" aria-label="Tutup">✕</button><div class="tt"><b>🪙 Kedai Emas Harmoni</b><small>Emas 916 · harga berubah setiap hari</small></div></div><div class="bd">`
+    + `<p class="big">${rm(E.p)} <small>segram hari ini</small></p>${spark(E.hist)}<p class="hint">Jual semula kepada kedai: ${rm(E.p * .95)}/g (95%).</p>`
+    + `<p class="hint">Simpanan keluarga: <b>${E.g} g</b>${E.g ? ` · nilai ${rm(val)} · ${pl >= 0 ? "untung" : "rugi"} ${rm(Math.abs(pl))}` : ""}</p>`
+    + `<div class="chips">${[1, 5, 10].map(g => `<button type="button" class="chip pri" data-k="beli" data-v="${g}">Beli ${g} g · ${rm(E.p * g)}</button>`).join("")}</div>`
+    + `<div class="chips"><button type="button" class="chip" data-k="jual" data-v="1"${E.g ? "" : " disabled"}>Jual 1 g</button><button type="button" class="chip" data-k="jual" data-v="${E.g}"${E.g ? "" : " disabled"}>Jual semua</button></div>`
+    + `<p class="hint">Emas simpanan jangka panjang: harga naik turun, jadi beli sedikit-sedikit.</p></div></div>`
+  }
+  const P = niaga(), on = iklanOn();
+  return `<div class="pn"><div class="hd" style="background-image:url(${IMG}iklan.webp)"><button class="x" type="button" data-k="x" aria-label="Tutup">✕</button><div class="tt"><b>📢 Papan Iklan Bandar</b><small>Tepi tasik · 7 hari RM 36</small></div></div><div class="bd">`
+   + (on ? `<p class="hint">✅ Papan iklan niaga anda dipasang hingga hari ${x.iklan.until + 1}. Setiap petang datang lebih banyak tempahan.</p>` : `<p class="hint">Papan iklan kosong dan boleh disewa.</p>`)
+   + (P ? `<p class="hint">Niaga anda sekarang: <b>${esc((HF.niaga && HF.niaga.LINE && HF.niaga.LINE[P.line] && HF.niaga.LINE[P.line].nm) || P.line)}</b> · nama baik ${Math.round(P.rep || 0)}.</p>` : `<p class="hint">Belum ada niaga dari rumah. Mulakan dalam 🧺 Keperluan › 🏠 Niaga dahulu.</p>`)
+   + `<div class="chips"><button type="button" class="chip pri" data-k="sewa"${on || !P ? " disabled" : ""}>📢 Sewa 7 hari · RM 36</button></div></div></div>`
+ };
+ const open = m => { try { mode = m; if (!SH) { SH = document.createElement("div"); SH.id = "sh239"; SH.hidden = true; SH.setAttribute("role", "dialog"); document.body.appendChild(SH); SH.addEventListener("click", e => { try { if (e.target === SH || (e.target.closest && e.target.closest("[data-k=x]"))) { SH.hidden = true; return } const b = e.target.closest && e.target.closest("[data-k]"); if (!b || b.disabled) return; const k = b.dataset.k, v = +b.dataset.v; if (k === "beli") beli(v); else if (k === "jual") jual(v); else if (k === "sewa") sewaIklan(); SH.innerHTML = sheet(); try { renderAll() } catch (x) { } } catch (x) { fail(x) } }) } SH.setAttribute("aria-label", m === "emas" ? "Kedai emas" : "Papan iklan"); SH.innerHTML = sheet(); SH.hidden = false } catch (e) { fail(e) } };
+ try { for (const a of [["emas239", "🪙", "Kedai Emas", 1], ["iklan239", "📢", "Papan Iklan", 1]]) if (!APPS.some(x => x[0] === a[0])) APPS.push(a) } catch (e) { fail(e) }
+ { const oa = openApp; openApp = function (k) { if (k === "emas239") { open("emas"); return } if (k === "iklan239") { open("iklan"); return } return oa.apply(this, arguments) } }
+ document.addEventListener("click", e => { try { const b = e.target && e.target.closest && e.target.closest('[data-v="app:emas239"],[data-app="emas239"],[data-v="app:iklan239"],[data-app="iklan239"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); open(/emas/.test(b.dataset.v || b.dataset.app) ? "emas" : "iklan") } catch (x) { fail(x) } }, true);
+ /* ---- the lights card in Keluarga ---- */
+ const card = () => {
+  const L = X().lampu, h = hr(), fl = floors();
+  const chip = (k, t) => `<button type="button" class="chip sb239b${L.on[k] ? " on" : ""}" data-k="tg" data-v="${k}">${L.on[k] ? "💡" : "⚫"} ${t}</button>`;
+  const est = Math.round(L.waste * .8);
+  return `<div class="card sb239c"><div class="ban" style="background-image:url(${IMG}lampu.webp)" role="img" aria-label="Menutup suis lampu"></div><p class="cap">💡 Lampu & bil elektrik</p>`
+   + `<div class="chips">${fl.map(f => chip(f, esc(flName(f)))).join("")}${chip("laman", "Lampu laman")}</div>`
+   + `<p class="hint">${night(h) ? "Waktu malam: lampu menyala bila ada orang." : "Siang: lampu tak perlu dibuka."} Minggu ini <b>${L.waste}</b> unit membazir${L.waste > 3 ? ` (bil naik ~${rm(est)})` : " (jimat RM 15 jika kekal 3 unit atau kurang)"}.</p>`
+   + `<div class="chips"><button type="button" class="chip sb239b pri" data-k="padam">🔌 Padam lampu bilik kosong</button></div></div>`
+ };
+ const put = () => { try { const el = document.getElementById("p-family"); if (!el) return; const h = card(), old = el.querySelector(":scope>.sb239c"); if (old) { if (old.dataset.h !== h) { const d = document.createElement("div"); d.innerHTML = h; const n = d.firstElementChild; n.dataset.h = h; old.replaceWith(n) } return } const d = document.createElement("div"); d.innerHTML = h; const n = d.firstElementChild; n.dataset.h = h; const a = el.querySelector(":scope>.lhr238") || el.querySelector(":scope>.hf212-sub"); el.insertBefore(n, a ? a.nextSibling : el.firstChild) } catch (e) { fail(e) } };
+ if (typeof renderFamily === "function") { const rf = renderFamily; renderFamily = function () { const r = rf.apply(this, arguments); put(); return r } }
+ document.addEventListener("click", e => { try { const t = e.target && e.target.closest && e.target.closest(".sb239b"); if (!t) return; if (t.dataset.k === "padam") padam(); else if (t.dataset.k === "tg") toggle(t.dataset.v); put() } catch (x) { fail(x) } });
+ /* ---- the hour ---- */
+ HOURX.push(() => {
+  try {
+   const h = hr();
+   if (h === 8 || h === 9) favAsk(false);
+   if (h === 17) favBack(false);
+   if (h === 15) kgTake(false);
+   if (h === 9) emasTick(false);
+   lampTick(); iklanTick();
+  } catch (e) { fail(e) }
+ });
+ try { kgLabel() } catch (e) { }
+ HF.suri239 = { X, pop, favAsk, favBack, kgDone, kgTake, salam, lampTick, padam, toggle, pbDone, kartDone, sewaIklan, iklanTick, emasTick, beli, jual, open, card, put };
+ const css = document.createElement("style"); css.id = "rk-suri239";
+ css.textContent = `#sb239{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);transform:translateX(-50%);z-index:115;width:min(360px,92vw);pointer-events:none}#sb239[hidden]{display:none}
+#sb239 .pc{pointer-events:auto;position:relative;background:#fffdf7;border-radius:18px;overflow:hidden;box-shadow:0 10px 32px rgba(0,0,0,.28);animation:sb239in .35s ease-out}
+@keyframes sb239in{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+#sb239 .im{height:118px;background:center/cover no-repeat}#sb239 .cp{margin:8px 12px 0;font:800 .86rem Figtree,system-ui,sans-serif;color:#2f5d3a}#sb239 .tx{margin:4px 12px 10px;font:500 .82rem/1.35 Figtree,system-ui,sans-serif;color:#3a3226}
+#sb239 .bt{display:flex;gap:6px;flex-wrap:wrap;margin:0 12px 12px}#sb239 .x{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.9);cursor:pointer}
+#sb239 .chip,#sh239 .chip,.sb239c .chip{border-radius:999px;padding:7px 11px;font:600 .8rem/1.2 Figtree,system-ui,sans-serif;background:#fff;border:1px solid #d9d2c3;color:#3a3226;cursor:pointer}
+#sb239 .chip.pri,#sh239 .chip.pri,.sb239c .chip.pri{background:#2f7d4f;border-color:#2f7d4f;color:#fff}.sb239c .chip.on{background:#fff4c2;border-color:#e0b84a}#sh239 .chip:disabled{opacity:.45;cursor:default}
+.sb239c .ban{height:110px;border-radius:12px;background:center/cover no-repeat;margin:-2px 0 8px}.sb239c .chips,#sh239 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.sb239i{height:130px;border-radius:12px;background:center/cover no-repeat;margin:0 0 8px}
+#sh239{position:fixed;inset:0;z-index:120;background:rgba(20,16,10,.42);display:flex;align-items:center;justify-content:center;padding:12px}#sh239[hidden]{display:none}
+#sh239 .pn{width:min(440px,100%);max-height:min(700px,94vh);display:flex;flex-direction:column;background:#fffdf7;border-radius:20px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+#sh239 .hd{position:relative;height:150px;background:center 40%/cover no-repeat;flex:none}#sh239 .hd .tt{position:absolute;left:0;right:0;bottom:0;padding:18px 14px 8px;background:linear-gradient(transparent,rgba(70,50,10,.88));color:#fff;display:flex;flex-direction:column}
+#sh239 .hd .tt small{opacity:.92;font-size:.74rem}#sh239 .x{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:1rem;cursor:pointer}
+#sh239 .bd{overflow:auto;padding:8px 14px 12px}#sh239 .big{margin:6px 0 0;font:800 1.5rem Figtree,system-ui,sans-serif;color:#8a6408}#sh239 .big small{font:600 .76rem Figtree,system-ui,sans-serif;color:#6b5a3a}#sh239 .spk{width:100%;height:56px;display:block;margin:4px 0}
+.ic[data-app="emas239"] .ico,[data-v="app:emas239"] .ico{background:url(${IMG}emas.webp) 75% 70%/300% no-repeat;color:transparent!important}
+.ic[data-app="iklan239"] .ico,[data-v="app:iklan239"] .ico{background:url(${IMG}iklan.webp) 30% 30%/240% no-repeat;color:transparent!important}`;
+ document.head.appendChild(css)
+} catch (e) { try { window.RKHF.err++; console.warn("RKHF §1190", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
