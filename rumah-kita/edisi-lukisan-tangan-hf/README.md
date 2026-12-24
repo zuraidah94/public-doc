@@ -1,5 +1,5 @@
 # Rumah Kita — Edisi Lukisan Tangan (HF)
 
-Versi semasa: hf238.
+Versi semasa: hf239.
 
 Mekanik Pixel Plays dibawa dengan kredit MIT kepada Amir Mushich.
