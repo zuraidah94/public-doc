@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf237", "24 Dis 2026", ["🎓 Foto konvokesyen baru gaya studio: latar perpustakaan, jubah biru tua bersulam emas dengan hud, topi graduan, jambak bunga dengan teddy dan folder skrol, dilukis dengan Hugging Face", "👨‍👩‍👧 Keluarga berdiri dan duduk di sekeliling graduan dengan potret lukisan masing-masing; nama, ijazah dan kelas tertera pada jalur biru di bawah"]],
    ["hf236", "24 Dis 2026", ["🎓 Belajar dalam talian di rumah (Kerjaya → 🎓 Belajar): daftar Diploma, Ijazah, Sarjana atau PhD, belajar di Meja komputer bila-bila masa, tiada tarikh akhir, yuran 30% lebih murah", "👥 Kumpulan belajar: sekali sehari seorang jiran datang belajar bersama, kursus lebih laju dan persahabatan bertambah", "💬 Ruang sembang pelajar: empat rakan sekelas bersembang pagi dan malam (butang dalam kad dan apl Kelas Online di telefon); kawan baik kadang-kadang kongsi nota", "🖼️ Hiasan dinding baru di Beli → Hias: Bingkai ijazah dan Potret konvokesyen, dilukis dengan Hugging Face", "💼 Galakan kerjaya: kelulusan dalam talian yang sesuai dengan kerja memberi gaji +5% dan prestasi lebih tinggi"]],
    ["hf235", "24 Dis 2026", ["👥 Kawal penduduk (Keluarga → Tetapan): had keluarga di kampung dan di bandar, hidup/mati keluarga baru datang sendiri, dan butang isi rumah kosong", "👗 Peraturan pakaian: orang yang dibuat game sentiasa berpakaian sopan; wanita Melayu bertudung bila keluar (pilihan), dan butang betulkan pakaian jiran sekarang", "📣 Panggil jiran (Keluarga → Jiran): jemput datang, minta tolong kemas rumah, ajak makan bersama, atau telefon untuk berbual"]],
    ["hf234", "24 Dis 2026", ["🏘️ Hidup jiran: jiran kini hidup sendiri. Mereka boleh berkahwin, dapat anak, tukar kerja dan pindah rumah, dan jiran baru pindah masuk", "⚙️ Keluarga → Tetapan → Hidup jiran: hidup/mati, pilih apa yang boleh berlaku dan kekerapannya (Jarang, Biasa, Kerap)", "📰 Berita kampung terkini dalam kad yang sama", "🧭 Kehendak bebas: pilih apa yang orang buat sendiri (kemas rumah, main di luar, kerja sekolah, jaga bayi, berbual), matikan gaduh adik-beradik, dan hentikan tindakan berulang", "🪄 Kod pantas dengan ketik: tambah duit, penuhkan keperluan, kemahiran maksimum, naik umur atau hentikan menua, dan tetapkan persahabatan dengan jiran"]],
@@ -63910,5 +63911,82 @@ try {
 .ic[data-app="kelas236"] .ico,[data-v="app:kelas236"] .ico{background:url(${IMGP}sembang.webp) 50% 40%/180% no-repeat;color:transparent!important}`;
  document.head.appendChild(css)
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1187", e) } catch (x) { } }
+/* ---------- §1188 hf237 (HF.konvo237): the convocation photo as a painted studio portrait. Owner 24 Dec 2026 sent photos of
+   Malaysian convocation studio pictures ("Make convo pic like this using hugging face"). The game's konvoSVG (maroon curtain,
+   drawn gown) is replaced by: a painted library backdrop, the graduate in a navy gown with gold songket panel and hood, a
+   mortarboard, a bouquet with a small teddy bear and a navy scroll folder, the family around (the elders seated in front,
+   the young ones behind) in baju kurung or baju Melayu in different colours, and a navy band with the gold caption below.
+   Painted with Hugging Face Z-Image-Turbo, seeds 237002-237007 and 237011 (img/konvo237/); the faces are each person's own
+   painted portrait. The pictures go into the SVG as data: URLs so "Simpan gambar" keeps them; until they are in, and for
+   anyone without a painted face, the game's own picture is used. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §1188", e) } catch (x) { } };
+ const K = ["latar", "jubah", "topi", "jambak", "folder"], D = {}, SZ = {};
+ const load = k => fetch("img/konvo237/" + k + ".webp?v=hf237").then(r => r.ok ? r.blob() : null).then(b => b && new Promise(res => { const f = new FileReader(); f.onload = () => res(f.result); f.readAsDataURL(b) })).then(u => { if (!u) return; const im = new Image(); im.onload = () => { SZ[k] = [im.naturalWidth, im.naturalHeight]; D[k] = u }; im.src = u }).catch(() => { });
+ setTimeout(() => { for (const k of K) load(k) }, 2500);
+ const ready = () => K.every(k => D[k] && SZ[k]);
+ const img = (k, x, y, w, extra) => { const [iw, ih] = SZ[k], h = w * ih / iw; return `<image href="${D[k]}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="none"${extra || ""}/>` };
+ const fem = x => { try { return isFemS(x) } catch (e) { return false } };
+ let miss = false;
+ const faceOf = (m, i) => { let h = ""; try { h = portrait(m.ap, m.stage, "face", "trad", "kv7" + m.id + i) } catch (e) { } h = String(h || "").trim(); if (h.indexOf("<img") === 0) { const r = /src="([^"]+)"/.exec(h), q = /data-ey="([^"]+)"/.exec(h); let ey = null; if (q) { const v = q[1].split(/[;,]/).map(Number); if (v.length >= 8 && v.every(isFinite)) ey = v } return r ? { src: r[1], ey } : null } if (h.indexOf("<svg") === 0) return { svg: h }; miss = true; return null };
+ /* where the eyes are in a painted bust (its data-ey: two eye boxes, 0..1 of the picture), so the cap and the gown sit on the person */
+ const eyes = (f, x0, y0, s) => { const v = f && f.ey; if (!v) return { ex: x0 + s * .5, ey: y0 + s * .27, d: s * .12 }; const ax = v[0] + v[2] / 2, ay = v[1] + v[3] / 2, bx = v[4] + v[6] / 2, by = v[5] + v[7] / 2; return { ex: x0 + s * (ax + bx) / 2, ey: y0 + s * (ay + by) / 2, d: Math.max(s * .06, s * Math.abs(bx - ax)) } };
+ const fade = `<linearGradient id="k7fg" x1="0" y1="0" x2="0" y2="1"><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="k7m" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#k7fg)"/></mask>`;
+ const person = (m, i, cx, top, s, grad) => {
+  const f = faceOf(m, i); if (!f && !grad) return { svg: "" };
+  const x = cx - s / 2; let out = "";
+  out += !f ? `<ellipse cx="${cx}" cy="${top + s * .3}" rx="${s * .12}" ry="${s * .15}" fill="#f1dcc0" opacity=".9"/>` : f.src ? `<image href="${f.src}" x="${x}" y="${top}" width="${s}" height="${s}" preserveAspectRatio="xMidYMid slice" mask="url(#k7m)"/>` : nestSvg(f.svg, x, top, s, s * 1.33);
+  const e = eyes(f, x, top, s);
+  if (grad) {
+   const gw = e.d * 6.6, gt = e.ey + e.d * 1.5, [jw, jh] = SZ.jubah, gh = Math.max(gw * jh / jw, 600 - gt);
+   out += `<image href="${D.jubah}" x="${(e.ex - gw / 2).toFixed(1)}" y="${gt.toFixed(1)}" width="${gw.toFixed(1)}" height="${gh.toFixed(1)}" preserveAspectRatio="none"/>`;
+   const cw = e.d * 3.4, [ciw, cih] = SZ.topi, ch = cw * cih / ciw; out += img("topi", e.ex - cw * .49, e.ey - e.d * .9 - ch * .74, cw);
+  }
+  return { svg: out, e }
+ };
+ const mine = E => {
+  const W2 = 1e3, H2 = 670, g = simById(E.grad); if (!g) return null;
+  const fam2 = (E.ids || []).map(simById).filter(Boolean).filter(x => x !== g).slice(0, 5);
+  const rank = x => x.stage === "elder" ? 0 : x.stage === "adult" ? 1 : x.stage === "teen" ? 2 : 3;
+  fam2.sort((a, b) => rank(a) - rank(b));
+  const L = (EDUL[E.lvl || "deg"] || EDUL.deg);
+  let out = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W2} ${H2}" width="${W2}" height="${H2}"><defs>`
+   + fade + `<linearGradient id="k7b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2f6e"/><stop offset="1" stop-color="#0e1a44"/></linearGradient><radialGradient id="k7v" cx=".5" cy=".45" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs>`
+   + img("latar", 0, 0, W2) + `<rect width="${W2}" height="${H2}" fill="url(#k7v)"/>`;
+  const n = fam2.length, gs = n ? 400 : 520, gtop = n ? 46 : 40;
+  /* slots [centre x, top, size]: the elders and adults in front (seated, lower), the young ones behind at the sides, a small one in front */
+  const SL = [[322, 292, 330], [678, 292, 330], [150, 176, 296], [850, 176, 296], [96, 330, 250]];
+  const back = [], front = [];
+  fam2.forEach((m, i) => { const q = SL[i]; (i >= 2 && i < 4 ? back : front).push(person(m, i, q[0], q[1], q[2], false).svg) });
+  out += back.join("");
+  const G = person(g, 9, 500, gtop, gs, true), e = G.e;
+  out += G.svg;
+  out += img("folder", e.ex + e.d * 1.35, e.ey + e.d * 2.7, e.d * 2.1, ` transform="rotate(-6 ${e.ex + e.d * 2.4} ${e.ey + e.d * 4.2})"`);
+  out += img("jambak", e.ex - e.d * 3.7, e.ey + e.d * 1.9, e.d * 3.3);
+  out += front.join("");
+  out += `<rect x="0" y="584" width="${W2}" height="86" fill="url(#k7b)"/><rect x="0" y="584" width="${W2}" height="4" fill="#d6b25a"/><rect x="0" y="664" width="${W2}" height="2" fill="#d6b25a" opacity=".6"/>`
+   + `<text x="500" y="621" text-anchor="middle" font-family="Georgia,serif" font-size="29" font-weight="700" fill="#f3d98c" letter-spacing="1">MAJLIS KONVOKESYEN · ${esc(UNI).toUpperCase()}</text>`
+   + `<text x="500" y="652" text-anchor="middle" font-family="Georgia,serif" font-size="19" fill="#ffffff">Tahniah ${esc(E.name)}! ${esc(L.t)} ${esc(cName(E.course))} · ${esc(String(E.cls || "").split(" (")[0])}</text>`
+   + `<text x="986" y="575" text-anchor="end" font-family="system-ui,sans-serif" font-size="15" fill="#fff" opacity=".85">Hari ${(E.day | 0) + 1}</text>`;
+  return out + `</svg>`
+ };
+ HF.konvo237 = { ready, D, mine };
+ if (typeof konvoSVG === "function") { const k0 = konvoSVG; konvoSVG = function (E) {
+   if (HF.konvo237off || !ready()) return k0.apply(this, arguments);
+   try { miss = false; const r = mine(E); HF.konvo237.miss = miss; if (r) return r } catch (e) { fail(e) }
+   return k0.apply(this, arguments)
+  } }
+ /* the painted faces are cut a moment after they are first asked for: the open photo is drawn again when they are in */
+ if (typeof openKonvo === "function") { const o0 = openKonvo; let tries = 0, tm = 0; openKonvo = function (E) {
+   const r = o0.apply(this, arguments);
+   try {
+    if (!E || E._k7) return r;
+    clearTimeout(tm); if (!E._k7r) tries = 0;
+    if (HF.konvo237.miss && tries < 8) { tries++; tm = setTimeout(() => { try { const el = document.getElementById("konvo"); if (el && !el.hidden && kvCur === E) { E._k7r = 1; openKonvo(E); E._k7r = 0 } } catch (e) { fail(e) } }, 700) }
+   } catch (e) { fail(e) }
+   return r
+  } }
+} catch (e) { try { window.RKHF.err++; console.warn("RKHF §1188", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
