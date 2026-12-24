@@ -22974,7 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
-   ["hf234", "24 Dis 2026", ["🏘️ Hidup jiran: jiran kini hidup sendiri. Mereka boleh berkahwin, dapat anak, tukar kerja dan pindah rumah, dan jiran baru pindah masuk", "⚙️ Keluarga → Tetapan → Hidup jiran: hidup/mati, pilih apa yang boleh berlaku dan kekerapannya (Jarang, Biasa, Kerap)", "📰 Berita kampung terkini dalam kad yang sama"]],
+   ["hf234", "24 Dis 2026", ["🏘️ Hidup jiran: jiran kini hidup sendiri. Mereka boleh berkahwin, dapat anak, tukar kerja dan pindah rumah, dan jiran baru pindah masuk", "⚙️ Keluarga → Tetapan → Hidup jiran: hidup/mati, pilih apa yang boleh berlaku dan kekerapannya (Jarang, Biasa, Kerap)", "📰 Berita kampung terkini dalam kad yang sama", "🧭 Kehendak bebas: pilih apa yang orang buat sendiri (kemas rumah, main di luar, kerja sekolah, jaga bayi, berbual), matikan gaduh adik-beradik, dan hentikan tindakan berulang", "🪄 Kod pantas dengan ketik: tambah duit, penuhkan keperluan, kemahiran maksimum, naik umur atau hentikan menua, dan tetapkan persahabatan dengan jiran"]],
    ["hf233", "24 Dis 2026", ["✨ Antara muka lebih moden: jam, duit, kelajuan, pil watak, tab tempat, bar tindakan dan kad tugas kini kad terang separa lutsinar dengan sudut bulat dan bayang lembut", "🟢 Pilihan yang aktif (kelajuan, Bawah, Laman ...) ditanda pil hijau lembut seperti menu tab", "📋 Isi menu Keperluan, Matlamat, Kerjaya, Bina dan Keluarga juga moden: tab kecil, kad, butang, bar keperluan, cip dan kotak isian", "🏡 Bingkai bilik kekal kayu tetapi lebih nipis dan bersudut bulat; lukisan kampung tidak berubah"]],
    ["hf232", "23 Dis 2026", ["🏡 Enam jiran lelaki baru pindah masuk: Faris, Jun Hao, Ethan, Aiman, Daniel dan Arjun, setiap seorang dengan rumah sendiri", "🎨 Mereka dilukis tangan dalam semua 44 pose, dan ada juga dalam Cipta Teman → Gaya"]],
    ["hf231", "23 Dis 2026", ["✨ Menu tab di bawah kini lebih moden: bar terang separa lutsinar, ikon tanpa bingkai bulat, dan tab yang dibuka ditanda dengan latar hijau lembut serta garis kecil"]],
@@ -62126,6 +62126,7 @@ ${P} #setpop #ujibtn,${P} #setpop #senybtn,${P} #setpop #ujistat{display:none!im
    if (/^⚙️?\s*Tetapan Teman/.test(t)) return "tetapan";
    if (c.classList.contains("tud230")) return "tetapan";
    if (c.classList.contains("hid234")) return "tetapan";
+   if (c.classList.contains("fw234") || c.classList.contains("kp234")) return "tetapan";
    if (/^Jiran di/i.test(t)) return "jiran";
    if (/^(Keluarga di rumah lain|🏡 Latar belakang|👑 Istana)/.test(t)) return "lain";
    return "rumah";
@@ -63403,5 +63404,112 @@ try {
  css.textContent = `.hid234 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.hid234 .chip{border-radius:999px;padding:6px 11px;font:600 .8rem/1.2 Figtree,system-ui,sans-serif;background:#fff;border:1px solid rgba(70,48,28,.16);color:#3d2f22}.hid234 .chip[aria-pressed=true]{background:linear-gradient(180deg,rgba(220,238,214,.98),rgba(203,228,196,.98));color:#2e6b42;border-color:rgba(46,107,66,.25)}.hid234l{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:5px}.hid234l li{padding:7px 10px;font-size:.82rem;line-height:1.35;background:rgba(255,255,255,.72);border:1px solid rgba(70,48,28,.09);border-radius:12px}.hid234l small{display:block;color:#8a7660;font-weight:600}`;
  document.head.appendChild(css)
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1184", e) } catch (x) { } }
+/* ---------- §1185 hf234 (HF.fw234, HF.kp234): free will rules and quick cheats. Owner 24 Dec 2026 picked "3 & 4" from the
+   control-centre ideas (Free will rules, Quick cheats). Two cards in Keluarga → ⚙️ Tetapan, under 🏘️ Hidup jiran:
+   🧭 Kehendak bebas: on/off (the game's own S.freeWill), and what people may start by themselves: 🧹 kemas rumah (tidy, laundry,
+      chickens), 🌳 main di luar (the errands free will starts), 📚 kerja sekolah, 👶 jaga bayi, 💬 berbual & menelefon; 😠 gaduh
+      adik-beradik (the quarrels of §(siblings) are held back while off); 🔁 hentikan ulangan (the same self-started action a
+      third time in a row within 3 hours is dropped). Eating, sleeping, bathing and the other needs are always allowed.
+      Save: S.hfFW = {kemas, luar, sekolah, bayi, sosial, gaduh, ulang}.
+   🪄 Kod pantas: tap buttons for the game's own cheats: money (+RM 1,000 / 10,000 / 50,000), fill needs (the chosen person or
+      the whole family), maximum skills, grow up one stage, stop / restart ageing, and friendship with one neighbour (Kenal /
+      Kawan / Kawan baik) for the chosen person. The typed Cheats bar stays as it is. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §1185", e) } catch (x) { } };
+ const FWK = [["kemas", "🧹 Kemas rumah"], ["luar", "🌳 Main di luar"], ["sekolah", "📚 Kerja sekolah"], ["bayi", "👶 Jaga bayi"], ["sosial", "💬 Berbual & telefon"], ["gaduh", "😠 Gaduh adik-beradik"]];
+ const fw = () => { let o = S.hfFW; if (!o || typeof o !== "object") o = S.hfFW = {}; for (const [k] of FWK) if (typeof o[k] !== "boolean") o[k] = true; if (typeof o.ulang !== "boolean") o.ulang = false; return o };
+ const KEMAS = /^(tidy|laundry|chickens|clean|sweep|sapu|basuh|siram|water)/, BAYI = /^(tukarlampin|feed|cuddle)$/, SOS = /^(chat|call|greet)$/;
+ const cat = q => {
+  if (!q) return null; const a = String(q.act || "");
+  if (KEMAS.test(a)) return "kemas"; if (a === "homework") return "sekolah"; if (BAYI.test(a)) return "bayi";
+  if (q.type === "social" || q.type === "fam" || SOS.test(a)) return "sosial";
+  if (q.type === "errand" || q.type === "yard") return "luar";
+  return null
+ };
+ const HF4 = HF.fw234 = { cut: 0, rep: 0, cat };
+ const repeat = (s2, q) => {
+  const k = q.act + "|" + (q.obj ?? q.npc ?? q.target ?? ""), now = S.t;
+  const H = (s2._fwH || (s2._fwH = [])).filter(x => now - x.t < 180); s2._fwH = H;
+  if (H.length >= 2 && H[H.length - 1].k === k && H[H.length - 2].k === k) return true;
+  H.push({ k, t: now }); if (H.length > 4) H.shift(); return false
+ };
+ if (typeof autonomy === "function") {
+  const au = autonomy;
+  autonomy = function (s2, gm) {
+   const q0 = s2 && s2.queue ? s2.queue.length : 0;
+   const r = au.apply(this, arguments);
+   try {
+    if (s2 && s2.queue && s2.queue.length > q0) {
+     const o = fw();
+     for (let i = s2.queue.length - 1; i >= q0; i--) {
+      const q = s2.queue[i], c = cat(q); if (!c) continue;
+      if (o[c] === false) { s2.queue.splice(i, 1); HF4.cut++ }
+      else if (o.ulang && repeat(s2, q)) { s2.queue.splice(i, 1); HF4.rep++ }
+     }
+    }
+   } catch (e) { fail(e) }
+   return r
+  }
+ }
+ /* sibling quarrels: §(siblings) waits two days after the last one (S.hfGd), so while they are off that day is kept as today */
+ setInterval(() => { try { if (typeof S !== "undefined" && S && S.hfFW && S.hfFW.gaduh === false) S.hfGd = dayIdx() } catch (e) { } }, 2000);
+ /* ---- quick cheats ---- */
+ const me = () => { try { return act() } catch (e) { return null } };
+ const KP = {
+  m1: ["💰 +RM 1,000", () => { S.money += 1000; return "💰 +RM 1,000 dimasukkan." }],
+  m10: ["💰 +RM 10,000", () => { S.money += 10000; return "💰 +RM 10,000 dimasukkan." }],
+  m50: ["💰 +RM 50,000", () => { S.money += 50000; return "💰 +RM 50,000 dimasukkan." }],
+  n1: ["❤️ Orang dipilih", () => { const x = me(); if (!x || !x.needs) return "Pilih seorang dahulu."; for (const k in x.needs) x.needs[k] = 100; return `❤️ Semua keperluan ${x.name} penuh.` }],
+  na: ["❤️ Seisi rumah", () => { for (const x of S.sims) if (x.needs && !x.visitFrom) for (const k in x.needs) x.needs[k] = 100; return "❤️ Semua keperluan keluarga penuh." }],
+  sk: ["🎓 Kemahiran maksimum", () => { const x = me(); if (!x || !x.skills) return "Pilih seorang dahulu."; for (const k in x.skills) x.skills[k] = 1e3; return `🎓 Kemahiran ${x.name} kini maksimum.` }],
+  up: ["🎂 Naik umur", () => { const x = me(); if (!x) return "Pilih seorang dahulu."; if (!NEXT[x.stage]) return `${x.name} sudah di peringkat umur paling tua.`; const a = x.stage; ageUp(x); return `🎂 ${x.name} naik umur.` }],
+  ag0: ["⏸️ Hentikan menua", () => { S.noAging = true; return "⏸️ Semua orang berhenti menua." }],
+  ag1: ["▶️ Teruskan menua", () => { S.noAging = false; return "▶️ Semua orang meningkat usia semula." }]
+ };
+ HF.kp234 = { KP };
+ const FR = [["0", "Kenal", 0], ["50", "Kawan", 50], ["100", "Kawan baik", 100]];
+ const knownNb = () => (S.nb || []).filter(n => n.status === "neighbour" && S.npcs && (S.npcs[n.id] || nbDef(n.id))).map(n => [n.id, nm2(n.id)]).sort((a, b) => a[1].localeCompare(b[1]));
+ const nm2 = id => { try { return nbDef(id).name } catch (e) { return id } };
+ let frSel = null;
+ const fwCard = () => {
+  const o = fw(), sw = (k, t, on) => `<button type="button" class="chip fw234b" data-fk="${k}" aria-pressed="${on}">${t}</button>`;
+  return `<div class="clp fw234"><p><b>🧭 Kehendak bebas</b></p><p class="hint">Apa yang orang buat sendiri tanpa disuruh. Makan, tidur, mandi dan keperluan lain sentiasa dibenarkan.</p>`
+   + `<div class="chips">${sw("on", S.freeWill ? "✅ Hidup" : "⛔ Mati", !!S.freeWill)}</div>`
+   + `<p class="hint"><b>Boleh buat sendiri</b></p><div class="chips">${FWK.map(([k, t]) => sw(k, t, o[k])).join("")}</div>`
+   + `<p class="hint"><b>Ulangan</b></p><div class="chips">${sw("ulang", "🔁 Hentikan tindakan berulang", o.ulang)}</div></div>`
+ };
+ const kpCard = () => {
+  const x = me(), L = knownNb(); if (!frSel || !L.some(l => l[0] === frSel)) frSel = L.length ? L[0][0] : null;
+  const b = k => `<button type="button" class="chip kp234b" data-kp="${k}">${KP[k][0]}</button>`;
+  let cur = null; try { if (frSel) cur = Math.round((S.nb.find(n => n.id === frSel) || {}).rel || 0) } catch (e) { }
+  return `<div class="clp kp234"><p><b>🪄 Kod pantas</b></p><p class="hint">Untuk ${x ? `<b>${esc(x.name)}</b> (orang yang dipilih)` : "orang yang dipilih"} dan rumah ini. Bar Cheats yang ditaip masih ada.</p>`
+   + `<p class="hint"><b>Duit</b></p><div class="chips">${b("m1")}${b("m10")}${b("m50")}</div>`
+   + `<p class="hint"><b>Penuhkan keperluan</b></p><div class="chips">${b("n1")}${b("na")}</div>`
+   + `<p class="hint"><b>Kemahiran & umur</b></p><div class="chips">${b("sk")}${b("up")}${S.noAging ? b("ag1") : b("ag0")}</div>`
+   + `<p class="hint"><b>Persahabatan dengan jiran</b></p>` + (L.length ? `<div class="kp234r"><select class="kp234s" aria-label="Pilih jiran">${L.map(([id, n]) => `<option value="${id}"${id === frSel ? " selected" : ""}>${esc(n)}</option>`).join("")}</select><span class="kp234v">${cur == null ? "" : "Sekarang " + cur}</span></div><div class="chips">${FR.map(([k, t]) => `<button type="button" class="chip kp234f" data-fr="${k}">${t}</button>`).join("")}</div>` : `<p class="hint">Belum kenal mana-mana jiran.</p>`)
+   + `</div>`
+ };
+ const put = () => {
+  try {
+   const el = document.getElementById("p-family"); if (!el) return;
+   for (const [c, f] of [["fw234", fwCard], ["kp234", kpCard]]) { const old = el.querySelector(":scope>." + c), h = f(); if (old) { if (old.outerHTML !== h) old.outerHTML = h } else el.insertAdjacentHTML("beforeend", h) }
+  } catch (e) { fail(e) }
+ };
+ if (typeof renderFamily === "function") { const rf = renderFamily; renderFamily = function () { const r = rf.apply(this, arguments); put(); return r } }
+ const redo = (c, f) => { const el = document.querySelector("#p-family>." + c); if (el) el.outerHTML = f() };
+ document.addEventListener("click", e => {
+  try {
+   const t = e.target && e.target.closest && e.target.closest(".fw234b, .kp234b, .kp234f"); if (!t) return;
+   if (t.classList.contains("fw234b")) { const o = fw(), k = t.dataset.fk; if (k === "on") S.freeWill = !S.freeWill; else o[k] = !o[k]; redo("fw234", fwCard); return }
+   if (t.classList.contains("kp234b")) { const f = KP[t.dataset.kp]; if (!f) return; const m = f[1](); try { sfx("cheat") } catch (x) { } try { toast(m || "Siap.") } catch (x) { } try { renderAll() } catch (x) { } redo("kp234", kpCard); return }
+   if (t.classList.contains("kp234f")) { const v = +t.dataset.fr; if (!frSel) return; relSet("rel", v, frSel); try { sfx("cheat") } catch (x) { } try { toast(`🤝 ${me() ? me().name + " dan " : ""}${nm2(frSel)}: persahabatan ${v}.`) } catch (x) { } redo("kp234", kpCard) }
+  } catch (x) { fail(x) }
+ });
+ document.addEventListener("change", e => { try { const s = e.target; if (s && s.classList && s.classList.contains("kp234s")) { frSel = s.value; redo("kp234", kpCard) } } catch (x) { fail(x) } });
+ const css = document.createElement("style"); css.id = "rk-fw234";
+ css.textContent = `.fw234 .chips,.kp234 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.fw234 .chip,.kp234 .chip{border-radius:999px;padding:6px 11px;font:600 .8rem/1.2 Figtree,system-ui,sans-serif;background:#fff;border:1px solid rgba(70,48,28,.16);color:#3d2f22}.fw234 .chip[aria-pressed=true]{background:linear-gradient(180deg,rgba(220,238,214,.98),rgba(203,228,196,.98));color:#2e6b42;border-color:rgba(46,107,66,.25)}.kp234 .chip:active{transform:scale(.97)}.kp234r{display:flex;align-items:center;gap:8px;margin:4px 0}.kp234s{flex:1;min-width:0;padding:7px 10px;border-radius:12px;border:1px solid rgba(70,48,28,.16);background:#fff;font:500 .85rem Figtree,system-ui,sans-serif}.kp234v{font:600 .78rem system-ui;color:#8a7660;white-space:nowrap}`;
+ document.head.appendChild(css)
+} catch (e) { try { window.RKHF.err++; console.warn("RKHF §1185", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
