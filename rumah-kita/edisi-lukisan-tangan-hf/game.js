@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf236", "24 Dis 2026", ["🎓 Belajar dalam talian di rumah (Kerjaya → 🎓 Belajar): daftar Diploma, Ijazah, Sarjana atau PhD, belajar di Meja komputer bila-bila masa, tiada tarikh akhir, yuran 30% lebih murah", "👥 Kumpulan belajar: sekali sehari seorang jiran datang belajar bersama, kursus lebih laju dan persahabatan bertambah", "💬 Ruang sembang pelajar: empat rakan sekelas bersembang pagi dan malam (butang dalam kad dan apl Kelas Online di telefon); kawan baik kadang-kadang kongsi nota", "🖼️ Hiasan dinding baru di Beli → Hias: Bingkai ijazah dan Potret konvokesyen, dilukis dengan Hugging Face", "💼 Galakan kerjaya: kelulusan dalam talian yang sesuai dengan kerja memberi gaji +5% dan prestasi lebih tinggi"]],
    ["hf235", "24 Dis 2026", ["👥 Kawal penduduk (Keluarga → Tetapan): had keluarga di kampung dan di bandar, hidup/mati keluarga baru datang sendiri, dan butang isi rumah kosong", "👗 Peraturan pakaian: orang yang dibuat game sentiasa berpakaian sopan; wanita Melayu bertudung bila keluar (pilihan), dan butang betulkan pakaian jiran sekarang", "📣 Panggil jiran (Keluarga → Jiran): jemput datang, minta tolong kemas rumah, ajak makan bersama, atau telefon untuk berbual"]],
    ["hf234", "24 Dis 2026", ["🏘️ Hidup jiran: jiran kini hidup sendiri. Mereka boleh berkahwin, dapat anak, tukar kerja dan pindah rumah, dan jiran baru pindah masuk", "⚙️ Keluarga → Tetapan → Hidup jiran: hidup/mati, pilih apa yang boleh berlaku dan kekerapannya (Jarang, Biasa, Kerap)", "📰 Berita kampung terkini dalam kad yang sama", "🧭 Kehendak bebas: pilih apa yang orang buat sendiri (kemas rumah, main di luar, kerja sekolah, jaga bayi, berbual), matikan gaduh adik-beradik, dan hentikan tindakan berulang", "🪄 Kod pantas dengan ketik: tambah duit, penuhkan keperluan, kemahiran maksimum, naik umur atau hentikan menua, dan tetapkan persahabatan dengan jiran"]],
    ["hf233", "24 Dis 2026", ["✨ Antara muka lebih moden: jam, duit, kelajuan, pil watak, tab tempat, bar tindakan dan kad tugas kini kad terang separa lutsinar dengan sudut bulat dan bayang lembut", "🟢 Pilihan yang aktif (kelajuan, Bawah, Laman ...) ditanda pil hijau lembut seperti menu tab", "📋 Isi menu Keperluan, Matlamat, Kerjaya, Bina dan Keluarga juga moden: tab kecil, kad, butang, bar keperluan, cip dan kotak isian", "🏡 Bingkai bilik kekal kayu tetapi lebih nipis dan bersudut bulat; lukisan kampung tidak berubah"]],
@@ -33800,7 +33801,7 @@ try {
  const K2 = HF.k2 = { on: true };
  const BR = HF.binaRumah || {};   /* section 95's tools (doors, windows, wall heights) */
  const AT = /*ATLAS:dinding3d*/ {"w":640,"h":543,"p":{"khat-selamat":[0,0,306,156,[3,3],[303,3],[3,153]],"khat-rumahkita":[308,0,306,156,[311,3],[611,3],[311,153]],"khat-kasih":[0,158,306,156,[3,161],[303,161],[3,311]],"khat-bersatu":[308,158,306,156,[311,161],[611,161],[311,311]],"batik":[0,316,161,225,[3,319],[158,319],[3,538]],"bingkai":[163,316,280,130,[166,319],[440,319],[166,443]]}} /*END:dinding3d*/;
- const WALLT = { khat: 1, batik: 1, bingkai: 1 };
+ const WALLT = { khat: 1, batik: 1, bingkai: 1, ijazah: 1, potretgrad: 1 };
  K2.WALLT = WALLT;
  const KHAT = [["selamat", "Selamat Datang"], ["rumahkita", "Rumah Kita"], ["kasih", "Kasih Sayang"], ["bersatu", "Bersatu Teguh"]];
  K2.KHAT = KHAT;
@@ -33816,12 +33817,16 @@ try {
   rehalquran: { name: "Rehal & telekung", price: 90, decor: 2, acts: ["mengaji"], h: .6, note: "Mengaji di rehal · ketenangan, +2 bilik", cat: "ilmu", wt: .96 },
   khat: { name: "Papan tulisan", price: 160, decor: 3, acts: [], h: .05, note: "Dinding: papan hijau tulisan emas (Selamat Datang, Rumah Kita ...), +3 bilik", cat: "hias" },
   batik: { name: "Kain gantung", price: 100, decor: 2, acts: [], h: .05, note: "Dinding: kain tenun polos berpetak pada galang, +2 bilik", cat: "hias" },
-  bingkai: { name: "Bingkai gambar keluarga", price: 110, decor: 2, acts: ["tengokgambar"], h: .05, note: "Dinding: tiga gambar lama · Sosial sedikit, +2 bilik", cat: "hias" }
+  bingkai: { name: "Bingkai gambar keluarga", price: 110, decor: 2, acts: ["tengokgambar"], h: .05, note: "Dinding: tiga gambar lama · Sosial sedikit, +2 bilik", cat: "hias" },
+  /* hf236 (§1187): two more wall pieces, painted with Hugging Face (img/belajar236) */
+  ijazah: { name: "Bingkai ijazah", price: 90, decor: 3, acts: ["tengokijazah"], h: .05, note: "Dinding: skrol ijazah berbingkai kayu jati · Seronok, +3 bilik", cat: "hias" },
+  potretgrad: { name: "Potret konvokesyen", price: 140, decor: 3, acts: ["tengokijazah"], h: .05, note: "Dinding: potret graduan berjubah dan bertopi · Seronok, Sosial, +3 bilik", cat: "hias" }
  };
  K2.NEW = NEW;
  ACT.tumbuk = { label: "Tumbuk rempah", icon: "🌶️", dur: 20, eff: { fun: .1 }, skill: ["cooking", .3], ages: TA };
  ACT.timba = { label: "Timba air", icon: "🪣", dur: 15, eff: { hygiene: .25, fun: .05 }, need: "hygiene", ages: TA };
  ACT.mengaji = { label: "Mengaji", icon: "📖", dur: 25, eff: { fun: .15, social: .05 }, ages: ALL };
+ ACT.tengokijazah = { label: "Tengok kenangan konvokesyen", icon: "🎓", dur: 10, eff: { fun: .35, social: .15 }, need: "fun", ages: ALL };
  ACT.tengokgambar = { label: "Tengok gambar lama", icon: "🖼️", dur: 10, eff: { social: .3, fun: .1 }, need: "social", ages: ALL };
  ACT.rehattilam = { label: "Rehat di tilam", icon: "🛏️", dur: 45, eff: { energy: .5, fun: .05 }, need: "energy", ages: ALL };
  for (const k in NEW) {
@@ -33833,7 +33838,11 @@ try {
  const loaded = () => IMG.complete && IMG.naturalWidth > 0 && !IMG._bad;
  IMG.onload = () => { try { for (const k in NEW) delete THB[k] } catch (e) { } try { LCACHE.clear() } catch (e) { } try { if (HF.lapis) HF.lapis.ver++ } catch (e) { } try { redrawNow() } catch (e) { } };
  IMG.onerror = () => { IMG._bad = true };
- setTimeout(() => { IMG.src = "img/perabot/dinding3d.webp?v=hf168" }, 600);   /* hf168: the four wall pieces rendered from small 3D models (tools/hf/dinding3d.mjs); the floor pieces have their sprites in the 3D sheets (a3db / b3db) */
+ setTimeout(() => { IMG.src = "img/perabot/dinding3d.webp?v=hf168" }, 600);
+ /* hf236: the framed degree and the two convocation portraits, each a whole painted picture (no sheet) */
+ const IMG2 = {};
+ for (const k of ["ijazah", "potret-p", "potret-l"]) { const im = new Image(); im.decoding = "async"; im.onload = () => { try { delete THB.ijazah; delete THB.potretgrad } catch (e) { } try { LCACHE.clear() } catch (e) { } try { if (HF.lapis) HF.lapis.ver++ } catch (e) { } try { redrawNow() } catch (e) { } }; im.onerror = () => { im._bad = true }; IMG2[k] = im; setTimeout(() => { im.src = "img/belajar236/" + k + ".webp?v=hf236" }, 700) }
+ K2.IMG2 = IMG2;   /* hf168: the four wall pieces rendered from small 3D models (tools/hf/dinding3d.mjs); the floor pieces have their sprites in the 3D sheets (a3db / b3db) */
  K2.loaded = loaded;
 
  /* ---- walls: slots ---- */
@@ -33967,6 +33976,15 @@ try {
   } finally { ctx.restore() }
   return true
  }
+ function plateImg(im, t, A, B, u0, u1, zTop, zBot) {
+  if (!im || !im.complete || !im.naturalWidth || im._bad) return false;
+  const [uL, uR] = t === "v" ? [u1, u0] : [u0, u1], w = .012, iw = im.naturalWidth, ih = im.naturalHeight;
+  const TL = Qp(t, A, B, uL, w, zTop), TR = Qp(t, A, B, uR, w, zTop), BL = Qp(t, A, B, uL, w, zBot);
+  const a = (TR[0] - TL[0]) / iw, b = (TR[1] - TL[1]) / iw, c = (BL[0] - TL[0]) / ih, d = (BL[1] - TL[1]) / ih;
+  ctx.save();
+  try { ctx.transform(a, b, c, d, TL[0], TL[1]); ctx.drawImage(im, 0, 0) } finally { ctx.restore() }
+  return true
+ }
  const quadFill = (t, A, B, u0, u1, z0, z1, w, col) => poly([Qp(t, A, B, u0, w, z0), Qp(t, A, B, u1, w, z0), Qp(t, A, B, u1, w, z1), Qp(t, A, B, u0, w, z1)], col);
  /* geometry of each wall piece: [u0, u1, zTop, zBot] given the plate's own aspect */
  function drawDecor(o, e, thumb) {
@@ -33982,6 +34000,12 @@ try {
    const r = AT.p.batik; if (!r) return fallbackDecor(o, e);
    const wu = .45 * sc0, hz = wu * (r[3] / r[2]) * zr, zt = thumb ? 1.15 : 1.12, c = cc;   /* a plain woven cloth on its rod (3D plate) */
    if (!plate("batik", t, A, B, c - wu / 2, c + wu / 2, zt + .02, zt + .02 - hz)) quadFill(t, A, B, c - wu / 2, c + wu / 2, zt - hz, zt, .014, "#3c5878");
+   return
+  }
+  if (o.type === "ijazah" || o.type === "potretgrad") {
+   const pg = o.type === "potretgrad", im = IMG2[pg ? ((o.v | 0) % 2 ? "potret-l" : "potret-p") : "ijazah"], asp = pg ? 1.5 : 328 / 480;
+   const wu = (pg ? .66 : .95) * sc0, hz = Math.min(.62, wu * asp * zr), zc = thumb ? .74 : pg ? .84 : .9;
+   if (!plateImg(im, t, A, B, cc - wu / 2, cc + wu / 2, zc + hz / 2, zc - hz / 2)) quadFill(t, A, B, cc - wu / 2, cc + wu / 2, zc - hz / 2, zc + hz / 2, .012, "#6b3f22");
    return
   }
   if (o.type === "bingkai") {
@@ -34021,7 +34045,7 @@ try {
  function plateBox(o) {
   const e = o.wl; if (!e) return null;
   const [t, A, B] = eParts(e), zr = zRatio(), pts = [];
-  const z0 = o.type === "bingkai" ? .72 : o.type === "batik" ? .58 : .78, z1 = decorTop(o) - .02;
+  const z0 = o.type === "bingkai" ? .72 : o.type === "batik" ? .58 : o.type === "potretgrad" ? .6 : o.type === "ijazah" ? .74 : .78, z1 = decorTop(o) - .02;
   const sp0 = freeSpan(e) || [0, 1]; for (const u of [sp0[0] + .12 * (sp0[1] - sp0[0]), sp0[1] - .12 * (sp0[1] - sp0[0])]) for (const z of [z0, z1]) pts.push(Qp(t, A, B, u, .01, z));
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
   return [Math.min(...xs) - 4, Math.min(...ys) - 4, Math.max(...xs) + 4, Math.max(...ys) + 4]
@@ -34097,6 +34121,7 @@ try {
     if (!p && K2.prevWall) { S.hfWall = K2.prevWall[0]; S.wallsUp = K2.prevWall[1]; K2.prevWall = null; try { syncCtl() } catch (er) { } redrawNow() }
     if (p && WALLT[p.type]) {
      if (!K2.prevWall && wallMode() !== "up") { K2.prevWall = [S.hfWall, S.wallsUp]; S.hfWall = "up"; S.wallsUp = true; try { syncCtl() } catch (er) { } toast("🧱 Dinding dinaikkan sementara supaya hiasan boleh digantung."); redrawNow() }
+     if (p.v == null && p.type === "potretgrad" && !p.moveId) { try { const L = S.hfOnl && S.hfOnl.last; p.v = L ? (L.f ? 0 : 1) : (isFemS(act()) ? 0 : 1) } catch (er) { p.v = 0 } }
      if (p.v == null) { const o = p.moveId && objById(p.moveId); p.v = o ? o.v | 0 : K2.khatV | 0 }
      const pb = $("#placebar");
      if (pb) {
@@ -55619,7 +55644,7 @@ try {
  const P3 = e => { const p = String(e).split(","); return [p[0], +p[1], +p[2]] };
  const sidesOf = e => { const [t, a, b] = P3(e); return t === "v" ? [[a - 1, b], [a, b]] : [[a, b - 1], [a, b]] };   /* the two tiles either side of an edge */
  const arOf = e => P3(e)[0] === "v" ? "x-" : "y-";
- const HANG = /^(aircond|kipas|kipassiling|tvwall|jamdinding|bingkai|batik|ampaian)$/;   /* pieces that hang on a wall or from the ceiling: they take no floor (the game's blockedSet leaves some of them out too) */
+ const HANG = /^(aircond|kipas|kipassiling|tvwall|jamdinding|bingkai|batik|ampaian|ijazah|potretgrad)$/;   /* pieces that hang on a wall or from the ceiling: they take no floor (the game's blockedSet leaves some of them out too) */
  /* ---------- §611. Reading a house into a raw plan: { id, jenis, nama, N, f0, door, stair, lev: [{ f, wall: [edge], luar: Set, outs: Set("x,y") }], objs: [{ id, type, x, y, f, mh, kr, rot }], buka(f, e), sims, tingkapDilukis, def, h } ---------- */
  const mhOn = () => { try { if (MH) for (const k in MH.houses) { const h = MH.houses[k]; if (h.on()) return h } } catch (e) { } return null };
  const k3On = () => { try { return !!(HF.k3d && HF.k3d.isOn && HF.k3d.isOn()) } catch (e) { return false } };
@@ -55893,7 +55918,7 @@ try {
  const mk = (t, c, s) => t === "v" ? "v," + c + "," + s : "h," + s + "," + c;
  const oth = t => t === "v" ? "h" : "v";
  const sidesOf = e => { const [t, a, b] = P3(e); return t === "v" ? [[a - 1, b], [a, b]] : [[a, b - 1], [a, b]] };
- const HANG = /^(aircond|kipas|kipassiling|tvwall|jamdinding|bingkai|batik|ampaian)$/;
+ const HANG = /^(aircond|kipas|kipassiling|tvwall|jamdinding|bingkai|batik|ampaian|ijazah|potretgrad)$/;
  const HRG = () => (BR && BR.harga) || { p: 60, t: 45, dinding: 15 };
  const RW = 8, RO = .7, MAXU = 20;
  const free = () => !!S.freeBuild;
@@ -63633,5 +63658,257 @@ try {
  css.textContent = `.pop235 .chips,.baju235 .chips,.pg235 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.pop235 .chip,.baju235 .chip,.pg235 .chip{border-radius:999px;padding:6px 11px;font:600 .8rem/1.2 Figtree,system-ui,sans-serif;background:#fff;border:1px solid rgba(70,48,28,.16);color:#3d2f22}.pop235 .chip[aria-pressed=true],.baju235 .chip[aria-pressed=true]{background:linear-gradient(180deg,rgba(220,238,214,.98),rgba(203,228,196,.98));color:#2e6b42;border-color:rgba(46,107,66,.25)}.pop235 .chip:disabled{opacity:.5}.pg235r{display:flex;margin:4px 0}.pg235s{flex:1;min-width:0;padding:7px 10px;border-radius:12px;border:1px solid rgba(70,48,28,.16);background:#fff;font:500 .85rem Figtree,system-ui,sans-serif}`;
  document.head.appendChild(css)
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1186", e) } catch (x) { } }
+/* ---------- §1187 hf236 (HF.onl236): study online at home. Owner 24 Dec 2026 sent a page about an online degree mod and picked all six
+   ideas ("All, can use hugging face to lukis something for those ideas"); built in Rumah Kita's own way, names and pictures our own
+   (Hugging Face Z-Image-Turbo, seeds 236001-236007, img/belajar236/).
+   1 🎓 Belajar dalam talian (Kerjaya → 🎓 Belajar): an adult or elder signs up for a Diploma, Ijazah, Sarjana or PhD with Universiti
+     Teknologi Harmoni online (fee 70% of the campus fee), stays at home and studies at the Meja komputer ("Kelas dalam talian",
+     60 min). No deadline: each class moves the course on; finishing it runs the game's own convocation (gradUni) without leaving home.
+   2 👥 Kumpulan belajar: a neighbour comes over to study together (the game's own visitor): the course moves faster, friendship
+     with that neighbour grows, social goes up. Once a day; one guest at a time.
+   3 💬 Ruang sembang pelajar: a classmates' chat (button in the card, and an app on the phone): four classmates (made-up names)
+     post tips and news twice a day; replying lifts social and friendship, a good friend sometimes shares notes (course +).
+   4 🖼️ Bingkai ijazah and 5 🎓 Potret konvokesyen: two wall pieces in Beli → Hias (§107's wall decor, painted plates).
+   6 💼 Galakan kerjaya: a qualification earned online in a field that fits the job gives +5% pay and +2 work performance a day
+     on top of the game's own boost, and +20 performance on the day of graduation.
+   Save: sim.onl = {course, lvl, n, need, grp}; a qualification earned online carries online: true; S.hfOnl = {chat, mates, seen, gd}. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §1187", e) } catch (x) { } };
+ const IMGP = "img/belajar236/";
+ const NEED = { dip: 6, deg: 10, mas: 8, phd: 12 }, FEE = l => Math.round(EDUL[l].cost * .7);
+ const st = () => { let o = S.hfOnl; if (!o || typeof o !== "object") o = S.hfOnl = {}; if (!Array.isArray(o.chat)) o.chat = []; if (!Array.isArray(o.mates)) o.mates = []; if (typeof o.seen !== "number") o.seen = 0; return o };
+ const studying = () => (S.sims || []).filter(x => x.onl && x.onl.course);
+ const fem = x => { try { return isFemS(x) } catch (e) { return false } };
+ /* ---- the class at the computer ---- */
+ ACT.kuliah = { label: "Kelas dalam talian", icon: "🎓", dur: 60, eff: { fun: .04 }, skill: ["logic", 1.1], ages: AD };
+ for (const k in ITEMS) { const d = ITEMS[k]; if (d && Array.isArray(d.acts) && d.acts.includes("freelance") && !d.acts.includes("kuliah")) d.acts.push("kuliah") }
+ { const ca = canAct; canAct = function (s2, a) { if (a === "kuliah") { try { if (!s2 || !s2.onl) return "Daftar kursus dalam talian dahulu (Kerjaya → 🎓 Belajar)"; if (!AD.includes(s2.stage)) return "Untuk orang dewasa" } catch (e) { fail(e) } } return ca.apply(this, arguments) } }
+ const pcObj = () => (S.objs || []).find(o => ITEMS[o.type] && (ITEMS[o.type].acts || []).includes("kuliah") && (o.f | 0) === (S.view | 0)) || (S.objs || []).find(o => ITEMS[o.type] && (ITEMS[o.type].acts || []).includes("kuliah"));
+ const gain = (s2, n) => {
+  const o = s2.onl; if (!o) return;
+  o.n = Math.min(o.need, (o.n || 0) + n);
+  if (o.n >= o.need) grad(s2); else { try { renderAll() } catch (e) { } }
+ };
+ { const fi = finish; finish = function (s2, c2) {
+   const r = fi.apply(this, arguments);
+   try { if (c2 && c2.act === "kuliah" && s2 && s2.onl) { const o = s2.onl, b = (o.grp || 0) > 0 ? 1.5 : 1; if (o.grp) o.grp--; gain(s2, b); if (s2.onl) toast(`🎓 ${s2.name} habis satu kelas dalam talian. ${cName(o.course)}: ${pct(s2)}%.`) } } catch (e) { fail(e) }
+   return r
+  } }
+ const pct = s2 => s2.onl ? Math.round(100 * Math.min(1, (s2.onl.n || 0) / s2.onl.need)) : 0;
+ /* ---- graduating at home: the game's own convocation ---- */
+ const grad = s2 => {
+  const o = s2.onl, keep = { x: s2.x, y: s2.y, f: s2.f, g: s2.grade, cur: s2.cur, q: s2.queue };
+  s2.onl = null;
+  s2.grade = Math.max(55, Math.min(95, Math.round(58 + (o.gb || 0) * 3 + (s2.skills && s2.skills.logic || 0) / 60)));
+  s2.uni = { course: o.course, until: dayIdx(), lvl: o.lvl }; s2.away = null;
+  const had = { dip: s2.diploma, deg: s2.degree, mas: s2.master, phd: s2.phd }[o.lvl], lu = HF.uniLulus;
+  HF.uniLulus = false;   /* online study has no campus final exam (§300's exam gate is for campus students) */
+  try { gradUni(s2) } catch (e) { fail(e) } finally { HF.uniLulus = lu }
+  s2.x = keep.x; s2.y = keep.y; s2.f = keep.f; s2.grade = keep.g;
+  const q = o.lvl === "dip" ? s2.diploma : o.lvl === "mas" ? s2.master : o.lvl === "phd" ? s2.phd : s2.degree;
+  if (!q || q === had) { s2.uni = null; s2.away = null; s2.onl = o; o.n = o.need - .5; toast(`🎓 Konvokesyen ${s2.name} belum dapat diadakan. Cuba satu kelas lagi.`); return }
+  q.online = true; q.day = dayIdx();
+  const j = s2.job; if (j && fits(q, j.career)) { j.perf = clamp(j.perf + 20, -60, 100); setTimeout(() => toast(`💼 Bos ${s2.name} kagum dengan ${EDUL[o.lvl].n} dalam talian: prestasi kerja +20.`), 2600) }
+  const og = st(); og.last = { id: s2.id, name: s2.name, lvl: o.lvl, course: o.course, f: fem(s2), day: dayIdx() };
+  setTimeout(() => toast(`🖼️ Gantung Bingkai ijazah dan Potret konvokesyen ${s2.name} di dinding: Beli → Hias.`), 5200);
+  post(pick(og.mates.length ? og.mates : [{ n: "Pensyarah" }]).n, `Tahniah ${first(s2.name)}! Dah bergraduat 🎓🎉 Jangan lupa kami dalam grup ni!`);
+  try { renderAll() } catch (e) { }
+ };
+ const fits = (q, car) => !!(q && COURSES[q.course] && (COURSES[q.course].car || []).includes(car));
+ /* ---- 6: career boost for an online qualification that fits the job ---- */
+ const onlFit = s2 => { const j = s2 && s2.job; if (!j) return false; for (const q of [s2.diploma, s2.degree, s2.master, s2.phd]) if (q && q.online && fits(q, j.career)) return true; return false };
+ if (typeof eduPayMul === "function") { const f0 = eduPayMul; eduPayMul = function (s2) { let m = f0.apply(this, arguments); try { if (onlFit(s2)) m += .05 } catch (e) { fail(e) } return m } }
+ if (typeof eduPerf === "function") { const f0 = eduPerf; eduPerf = function (s2) { let v = f0.apply(this, arguments); try { if (onlFit(s2)) v += 2 } catch (e) { fail(e) } return v } }
+ /* ---- 3: the classmates' chat ---- */
+ const first = n => String(n || "").split(" ")[0];
+ const makeMates = () => {
+  const o = st(); if (o.mates.length) return;
+  const used = new Set((S.sims || []).map(x => first(x.name))); try { for (const v of Object.values(S.npcs || {})) if (v && v.name) used.add(first(v.name)) } catch (e) { }
+  const G = [["melayu", "f"], ["cina", "m"], ["india", "f"], ["borneo", "m"]];
+  for (const [g, s] of G) { let L = []; try { L = (NMP[g][s] || []).filter(n => !used.has(first(n))) } catch (e) { } const n = L.length ? pick(L) : pick(s === "f" ? NAMES_F : NAMES_M); used.add(first(n)); o.mates.push({ n: g === "cina" ? n : first(n), g, f: s === "f", rel: 0 }) }
+ };
+ const post = (from, text, me) => { const o = st(); o.chat.push({ t: S.t, from, text, me: !!me }); if (o.chat.length > 80) o.chat.splice(0, o.chat.length - 80); try { drawChat() } catch (e) { } try { badge() } catch (e) { } };
+ const TIPS = [
+  "Siapa dah siap tugasan minggu ni? Saya baru separuh 😅", "Tip: belajar 25 minit, rehat 5 minit. Memang menjadi!", "Kuiz Jumaat ni ada 20 soalan, jangan lupa ulang kaji bab 3.",
+  "Ada sesiapa nak buat kumpulan belajar hujung minggu ni?", "Nota kuliah semalam saya dah kongsi dalam folder kelas 📚", "Pensyarah kata kelas esok bermula pukul 9 malam.",
+  "Alhamdulillah, markah projek saya dapat A- 🎉", "Belajar sambil jaga anak memang mencabar, tapi kita boleh! 💪", "Siapa ada contoh soalan peperiksaan tahun lepas?",
+  "Saya buat peta minda untuk topik ni, senang nak faham.", "Jangan lupa minum air dan tidur cukup, kawan-kawan 😴", "Esok ada sesi tanya jawab dengan pensyarah. Sediakan soalan!"
+ ];
+ const REP = [["👍 Terima kasih!", 5, ["Sama-sama! 😊", "Kecil punya hal 😄"]], ["💪 Kita boleh!", 5, ["Betul! Semangat 💪", "Sikit lagi nak habis!"]], ["📚 Jom belajar sama", 7, ["Jom! Malam ni pukul 9? 📚", "Boleh, saya join 😊"]], ["😂 Sama la kita", 4, ["Hehe, kita senasib 😂", "Geng belajar tengah malam 🌙"]], ["❓ Boleh kongsi nota?", 6, ["Boleh, nanti saya hantar 📚", "Dah ada dalam folder kelas 😉"]]];
+ const chatTick = h => {
+  if (h !== 10 && h !== 20) return; if (!studying().length) return; makeMates(); const o = st();
+  const m = pick(o.mates), seen = new Set(o.chat.slice(-8).map(c => c.text)), T = TIPS.filter(t => !seen.has(t)); post(m.n, pick(T.length ? T : TIPS));
+  if (Math.random() < .35) { const m2 = pick(o.mates.filter(x => x !== m)) || m; post(m2.n, pick(["Setuju! 👍", "Betul tu 😄", "Terima kasih kongsi!", "Saya pun sama 😅"])) }
+ };
+ HOURX.push(h => { try { chatTick(h) } catch (e) { fail(e) } });
+ const reply = i => {
+  const o = st(), a = act(), r = REP[i]; if (!a || !r) return;
+  if (!a.onl && !studying().length) { toast("Daftar kursus dalam talian dahulu untuk bersembang dengan rakan sekelas."); return }
+  makeMates(); post(first(a.name), r[0].replace(/^\S+ /, ""), true);
+  a.needs.social = clamp(a.needs.social + r[1], 0, 100);
+  const last = [...o.chat].reverse().find(m => !m.me), m = o.mates.find(x => last && x.n === last.from) || pick(o.mates);
+  m.rel = Math.min(100, (m.rel || 0) + 6);
+  if (m.rel >= 30 && !m.kawan) { m.kawan = true; toast(`🤝 ${m.n} kini kawan baik ${a.name} dari kelas dalam talian.`); try { diary(`${a.name} berkawan baik dengan ${m.n}, rakan sekelas dalam talian.`) } catch (e) { } }
+  setTimeout(() => { try {
+   if (m.kawan && a.onl && o.nd !== dayIdx() && Math.random() < .5) { o.nd = dayIdx(); post(m.n, `Nah ${first(a.name)}, nota ringkas saya. Moga senang faham! 📎`); gain(a, .5); toast(`📎 ${m.n} kongsi nota: kursus ${a.name} bergerak lebih cepat.`) }
+   else post(m.n, pick(r[2]))
+  } catch (e) { fail(e) } }, 900);
+ };
+ /* the chat sheet (also opened from the phone app) */
+ let CH = null;
+ const unread = () => { const o = st(); return Math.max(0, o.chat.length - o.seen) };
+ const badge = () => { for (const b of document.querySelectorAll(".onl236b[data-k=chat]")) b.textContent = `💬 Ruang sembang pelajar${unread() ? ` (${unread()})` : ""}` };
+ const drawChat = () => {
+  if (!CH || CH.hidden) return; const o = st(); o.seen = o.chat.length; makeMates();
+  const L = o.chat.slice(-40).map(m => `<div class="m${m.me ? " me" : ""}"><b>${esc(m.from)}</b>${esc(m.text)}<time>${(() => { try { return fmtT(m.t) } catch (e) { return "" } })()}</time></div>`).join("");
+  CH.querySelector(".bd").innerHTML = (L || `<p class="hint">Belum ada mesej. Rakan sekelas akan bersembang pagi dan malam.</p>`);
+  CH.querySelector(".mt").innerHTML = o.mates.map(m => `<span title="Persahabatan ${m.rel || 0}">${m.kawan ? "🤝" : "🙂"} ${esc(m.n)}</span>`).join("");
+  const bd = CH.querySelector(".bd"); bd.scrollTop = bd.scrollHeight; badge()
+ };
+ const openChat = () => {
+  try {
+   makeMates();
+   if (!CH) {
+    CH = document.createElement("div"); CH.id = "onl236c"; CH.hidden = true; CH.setAttribute("role", "dialog"); CH.setAttribute("aria-label", "Ruang sembang pelajar");
+    CH.innerHTML = `<div class="pn"><div class="hd" style="background-image:url(${IMGP}sembang.webp)"><button class="x" type="button" data-k="x" aria-label="Tutup">✕</button><div class="tt"><b>🎓 Ruang Sembang Pelajar</b><small>Universiti Teknologi Harmoni · kelas dalam talian</small></div></div><div class="mt"></div><div class="bd"></div><div class="rp">${REP.map((r, i) => `<button type="button" class="btn" data-q="${i}">${r[0]}</button>`).join("")}</div></div>`;
+    document.body.appendChild(CH);
+    CH.addEventListener("click", e => { try { if (e.target === CH || (e.target.closest && e.target.closest("[data-k=x]"))) { CH.hidden = true; return } const q = e.target.closest && e.target.closest("[data-q]"); if (q) reply(+q.dataset.q) } catch (x) { fail(x) } });
+   }
+   CH.hidden = false; drawChat()
+  } catch (e) { fail(e) }
+ };
+ /* the phone app */
+ try { if (!APPS.some(a => a[0] === "kelas236")) APPS.push(["kelas236", "🎓", "Kelas Online", 1]) } catch (e) { fail(e) }
+ { const oa = openApp; openApp = function (k) { if (k === "kelas236") { openChat(); return } return oa.apply(this, arguments) } }
+ document.addEventListener("click", e => { try { const b = e.target && e.target.closest && e.target.closest('[data-v="app:kelas236"],[data-app="kelas236"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); openChat() } catch (x) { fail(x) } }, true);
+ /* ---- 2: a study group with a neighbour ---- */
+ const nbName = id => { try { return nbDef(id).name } catch (e) { return id } };
+ const group = () => {
+  const a = act(); if (!a || !a.onl) { toast("Pilih Teman yang sedang belajar dalam talian."); return }
+  if (a.away || S.visiting) { toast(`${a.name} perlu ada di rumah sendiri.`); return }
+  const o = st(); if (o.gd === dayIdx()) { toast("Kumpulan belajar sudah berkumpul hari ini. Esok boleh lagi."); return }
+  if (S.party && !S.party.over) { toast("Ada majlis sedang berjalan."); return }
+  if (S.visitor) { toast(`${nbName(S.visitor.id)} masih bertandang. Satu tetamu pada satu masa.`); return }
+  const L = (S.nb || []).filter(n => n.status === "neighbour" && n.rel >= -10 && nbDef(n.id)); if (!L.length) { toast("Belum ada jiran untuk diajak belajar."); return }
+  const n = (o.gid && L.find(x => x.id === o.gid && Math.random() < .5)) || pick(L);
+  try { spawnVisitor(n.id, 150) } catch (e) { fail(e); return }
+  o.gd = dayIdx(); o.gid = n.id; a.onl.gb = (a.onl.gb || 0) + 1; a.onl.grp = (a.onl.grp || 0) + 2;
+  try { dRel(n.id, 4) } catch (e) { } a.needs.social = clamp(a.needs.social + 20, 0, 100); a.needs.fun = clamp(a.needs.fun + 6, 0, 100);
+  try { skillGain(a, "logic", 30) } catch (e) { }
+  gain(a, 1);
+  toast(`👥 ${nbName(n.id)} datang belajar bersama ${a.name}. Dua kelas seterusnya lebih laju, persahabatan bertambah.`);
+  try { diary(`${a.name} dan ${nbName(n.id)} belajar bersama di rumah.`) } catch (e) { }
+  makeMates(); post(first(nbName(n.id)), `Seronok belajar sama dengan ${first(a.name)} tadi! 📚`);
+ };
+ /* ---- 1: sign up, the card ---- */
+ const LV = ["dip", "deg", "mas", "phd"];
+ const okLv = (s2, l) => {
+  if (!AD.includes(s2.stage)) return "Untuk orang dewasa dan warga emas.";
+  if (s2.uni) return "Sedang belajar di kampus."; if (s2.onl) return "Sedang belajar dalam talian.";
+  if (l === "dip" && (s2.diploma || s2.degree)) return "Dah ada diploma atau ijazah.";
+  if (l === "deg" && s2.degree) return "Dah ada ijazah.";
+  if (l === "mas" && (!s2.degree || s2.master)) return s2.master ? "Dah ada Sarjana." : "Perlu ijazah dulu.";
+  if (l === "phd" && (!s2.master || s2.phd)) return s2.phd ? "Dah ada PhD." : "Perlu Sarjana dulu.";
+  if (S.money < FEE(l)) return `Perlu RM ${FEE(l).toLocaleString()} untuk yuran.`;
+  return null
+ };
+ let selC = null, selL = null;
+ const enrol = () => {
+  const a = act(); if (!a) return; const l = selL, c = selC; const why = okLv(a, l); if (why) { toast(why); return }
+  if (!COURSES[c]) { toast("Pilih bidang dahulu."); return }
+  S.money -= FEE(l); a.onl = { course: c, lvl: l, n: 0, need: NEED[l], gb: 0, grp: 0, day: dayIdx() };
+  makeMates(); try { sfx("promo") } catch (e) { }
+  toast(`🎓 ${a.name} mendaftar ${EDUL[l].n} dalam talian: ${cName(c)}. Belajar di Meja komputer bila-bila masa, tiada tarikh akhir.`);
+  try { diary(`${a.name} mula belajar ${EDUL[l].n} ${cName(c)} secara dalam talian.`) } catch (e) { }
+  post("Pensyarah Harmoni", `Selamat datang ${first(a.name)} ke kelas ${cName(c)}! Kelas boleh diikuti bila-bila masa 😊`);
+  try { renderAll() } catch (e) { }
+ };
+ const goClass = () => {
+  const a = act(); if (!a || !a.onl) return; if (a.away || S.visiting) { toast(`${a.name} perlu ada di rumah sendiri.`); return }
+  const o2 = pcObj(); if (!o2) { toast("Perlu Meja komputer di rumah (Beli → Perabot)."); return }
+  try { enqueue(a, { type: "obj", obj: o2.id, act: "kuliah" }); toast(`💻 ${a.name} ke meja komputer untuk kelas dalam talian.`) } catch (e) { fail(e) }
+ };
+ const card = () => {
+  const a = act(); if (!a || isBaby(a)) return "";
+  const og = st(), lastG = og.last;
+  let h = `<div class="card onl236"><div class="ban" style="background-image:url(${IMGP}online.webp)" role="img" aria-label="Belajar dalam talian di rumah"></div><p class="cap">🎓 Belajar dalam talian</p>`;
+  if (!AD.includes(a.stage)) h += `<p class="hint">Kelas dalam talian untuk orang dewasa dan warga emas. ${esc(a.name)} boleh belajar di sekolah dahulu.</p>`;
+  else if (a.onl) {
+   const o = a.onl, p = pct(a);
+   h += `<p class="hint"><b>${esc(a.name)}</b> sedang belajar <b>${esc(EDUL[o.lvl].n)}</b> dalam <b>${esc(cName(o.course))}</b>. Tiada tarikh akhir: setiap kelas di Meja komputer menggerakkan kursus.</p>`
+    + `<div class="prog"><i style="width:${p}%"></i></div><p class="hint">${p}% siap · ${Math.round(o.n * 10) / 10}/${o.need} kelas${o.grp ? ` · 👥 ${o.grp} kelas lebih laju` : ""}</p>`
+    + `<div class="chips"><button type="button" class="chip onl236b pri" data-k="kelas">💻 Mula kelas sekarang</button><button type="button" class="chip onl236b" data-k="grp"${og.gd === dayIdx() ? " disabled" : ""}>👥 Ajak jiran belajar bersama</button><button type="button" class="chip onl236b" data-k="chat">💬 Ruang sembang pelajar${unread() ? ` (${unread()})` : ""}</button><button type="button" class="chip onl236b" data-k="stop">✋ Berhenti</button></div>`
+    + `<div class="ban sm" style="background-image:url(${IMGP}kumpulan.webp)" role="img" aria-label="Kumpulan belajar bersama jiran"></div><p class="hint">👥 Kumpulan belajar: sekali sehari, seorang jiran datang belajar bersama. Dua kelas seterusnya 1.5 kali lebih laju.</p>`;
+  } else if (a.uni) h += `<p class="hint">${esc(a.name)} sedang belajar di kampus.</p>`;
+  else {
+   const ok = LV.filter(l => { const w = okLv(a, l); return !w || /^Perlu RM/.test(w) });
+   if (!ok.length) h += `<p class="hint">${esc(a.name)} sudah ada kelulusan tertinggi. Tahniah! 👩‍🔬</p>`;
+   else {
+    if (!selL || !ok.includes(selL)) selL = ok.includes("deg") ? "deg" : ok[0];
+    const cs = Object.keys(COURSES); if (!selC || !COURSES[selC]) selC = (a.job && cs.find(c => (COURSES[c].car || []).includes(a.job.career))) || cs[0];
+    const why = okLv(a, selL);
+    h += `<p class="hint">Belajar dari rumah dengan Universiti Teknologi Harmoni, tanpa tarikh akhir. ${esc(a.name)} kekal di rumah dan belajar di Meja komputer bila-bila masa.</p>`
+     + `<div class="chips">${ok.map(l => `<button type="button" class="chip onl236b" data-k="lv:${l}" aria-pressed="${l === selL}">${EDUL[l].ic} ${esc(EDUL[l].n)} · ${NEED[l]} kelas</button>`).join("")}</div>`
+     + `<select class="onl236s" aria-label="Pilih bidang">${cs.map(c => `<option value="${c}"${c === selC ? " selected" : ""}>${COURSES[c].e || ""} ${esc(COURSES[c].n)}${a.job && (COURSES[c].car || []).includes(a.job.career) ? " ⭐ sesuai dengan kerja" : ""}</option>`).join("")}</select>`
+     + `<div class="chips"><button type="button" class="chip onl236b pri" data-k="daftar"${why ? " disabled" : ""}>📝 Daftar · RM ${FEE(selL).toLocaleString()}</button></div>${why ? `<p class="hint">${esc(why)}</p>` : `<p class="hint">Yuran dalam talian 30% lebih murah daripada kampus.</p>`}`;
+   }
+   if (studying().length || og.chat.length) h += `<div class="chips"><button type="button" class="chip onl236b" data-k="chat">💬 Ruang sembang pelajar${unread() ? ` (${unread()})` : ""}</button></div>`;
+  }
+  const grads = (S.sims || []).filter(x => [x.diploma, x.degree, x.master, x.phd].some(q => q && q.online));
+  if (grads.length || lastG) {
+   const lg = lastG && simById(lastG.id) || grads[grads.length - 1];
+   h += `<div class="gr"><img src="${IMGP}${lg && fem(lg) ? "potret-p" : "potret-l"}.webp" alt="Potret konvokesyen" loading="lazy"><img src="${IMGP}ijazah.webp" alt="Bingkai ijazah" loading="lazy"><p class="hint"><b>🎓 Graduan dalam talian:</b> ${grads.map(x => esc(x.name)).join(", ") || esc(lastG.name)}. Gantung <b>Bingkai ijazah</b> dan <b>Potret konvokesyen</b> di dinding: Beli → Hias.</p></div>`;
+   const fit = grads.filter(onlFit);
+   h += `<div class="ban sm" style="background-image:url(${IMGP}kerjaya.webp)" role="img" aria-label="Galakan kerjaya"></div><p class="hint">💼 <b>Galakan kerjaya:</b> kelulusan dalam talian yang sesuai dengan kerja memberi gaji +5% dan prestasi +2 setiap hari kerja.${fit.length ? ` Sedang dapat: ${fit.map(x => esc(x.name)).join(", ")}.` : " Cari kerja yang sesuai dengan bidang untuk mendapatkannya."}</p>`;
+  }
+  return h + `</div>`
+ };
+ const put = () => { try { const pc = document.getElementById("p-career"); if (!pc || pc.hidden && !pc.children.length) return; const old = pc.querySelector(":scope>.onl236"), h = card(); if (!h) { if (old) old.remove(); return } if (old) { if (old.dataset.h !== String(h.length) + pct(act() || {})) { const d = document.createElement("div"); d.innerHTML = h; const n = d.firstElementChild; n.dataset.h = String(h.length) + pct(act() || {}); if (old.dataset.g) n.dataset.g = old.dataset.g; old.replaceWith(n) } } else { const d = document.createElement("div"); d.innerHTML = h; const n = d.firstElementChild; n.dataset.h = String(h.length) + pct(act() || {}); pc.appendChild(n) } } catch (e) { fail(e) } };
+ if (typeof renderCareer === "function") { const rc = renderCareer; renderCareer = function () { const r = rc.apply(this, arguments); put(); return r } }
+ HF.onl236 = { openChat, grad, gain, st, pct, reply, chatTick, group, enrol, put };
+ /* the convocation photo (the game's konvoSVG) nests each person's portrait as SVG; a painted person's portrait is an <img>, which
+    broke the photo (a stray ">" and the faces outside the picture). Such a portrait is now nested as an SVG <image>. */
+ if (typeof nestSvg === "function") { const n0 = nestSvg; nestSvg = function (svg, x, y, w2, h, extra) {
+   try {
+    if (typeof svg === "string" && svg.trim().indexOf("<svg") !== 0) {
+     const m = /src="([^"]+)"/.exec(svg), img = m ? `<image href="${m[1]}" x="0" y="0" width="240" height="262" preserveAspectRatio="xMidYMin slice"/>` : "";
+     svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320">${img}</svg>`
+    }
+   } catch (e) { fail(e) }
+   return n0.call(this, svg, x, y, w2, h, extra)
+  } }
+ document.addEventListener("click", e => {
+  try {
+   const t = e.target && e.target.closest && e.target.closest(".onl236b"); if (!t || t.disabled) return; const k = t.dataset.k;
+   if (k === "chat") { openChat(); return }
+   if (k.indexOf("lv:") === 0) selL = k.slice(3);
+   else if (k === "daftar") enrol();
+   else if (k === "kelas") goClass();
+   else if (k === "grp") group();
+   else if (k === "stop") { const a = act(); if (a && a.onl) { if (!t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "✋ Tekan lagi untuk berhenti (yuran tidak dipulangkan)"; return } toast(`${a.name} berhenti kursus ${cName(a.onl.course)}.`); a.onl = null } }
+   const pc = document.querySelector("#p-career>.onl236"); if (pc) pc.dataset.h = ""; put()
+  } catch (x) { fail(x) }
+ });
+ document.addEventListener("change", e => { try { const s = e.target; if (s && s.classList && s.classList.contains("onl236s")) { selC = s.value; const pc = document.querySelector("#p-career>.onl236"); if (pc) pc.dataset.h = ""; put() } } catch (x) { fail(x) } });
+ const css = document.createElement("style"); css.id = "rk-onl236";
+ css.textContent = `.onl236 .ban{height:128px;border-radius:12px;background:center/cover no-repeat;margin:-2px 0 8px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}.onl236 .ban.sm{height:92px;margin-top:8px}
+.onl236 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}.onl236 .chip{border-radius:999px;padding:7px 11px;font:600 .8rem/1.2 Figtree,system-ui,sans-serif;background:#fff;border:1px solid #d9d2c3;color:#3a3226;cursor:pointer}
+.onl236 .chip[aria-pressed=true],.onl236 .chip.pri{background:#2f7d4f;border-color:#2f7d4f;color:#fff}.onl236 .chip:disabled{opacity:.5;cursor:default}
+.onl236 select{width:100%;padding:8px 10px;border-radius:12px;border:1px solid #d9d2c3;font:500 .85rem Figtree,system-ui,sans-serif;background:#fff;margin:2px 0 4px}
+.onl236 .prog{height:12px;border-radius:999px;background:#ece5d6;overflow:hidden;margin:6px 0 2px}.onl236 .prog i{display:block;height:100%;background:linear-gradient(90deg,#3b9a63,#7cc48f)!important;border-radius:999px;opacity:1!important}
+.onl236 .gr{display:grid;grid-template-columns:64px 94px 1fr;gap:8px;align-items:center;margin-top:8px}.onl236 .gr img{width:100%;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+#onl236c{position:fixed;inset:0;z-index:120;background:rgba(20,16,10,.42);display:flex;align-items:center;justify-content:center;padding:12px}#onl236c[hidden]{display:none}
+#onl236c .pn{width:min(420px,100%);max-height:min(640px,92vh);display:flex;flex-direction:column;background:#fffdf7;border-radius:20px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+#onl236c .hd{position:relative;height:132px;background:center 30%/cover no-repeat;flex:none}#onl236c .hd .tt{position:absolute;left:0;right:0;bottom:0;padding:18px 14px 8px;background:linear-gradient(transparent,rgba(18,90,70,.92));color:#fff;display:flex;flex-direction:column}
+#onl236c .hd .tt small{opacity:.9;font-size:.72rem}#onl236c .x{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:1rem;cursor:pointer}
+#onl236c .mt{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0;font:600 .74rem Figtree,system-ui,sans-serif;color:#4a5a50}#onl236c .mt span{background:#eef6f0;border-radius:999px;padding:3px 8px}
+#onl236c .bd{flex:1;overflow:auto;padding:8px 12px;background:#efe7d8 linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35))}
+#onl236c .m{max-width:82%;background:#fff;border-radius:12px 12px 12px 4px;padding:6px 10px 4px;margin:6px 0;font:500 .82rem/1.35 Figtree,system-ui,sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+#onl236c .m b{display:block;font-size:.72rem;color:#1f7a5c}#onl236c .m.me{margin-left:auto;background:#dcf5d3;border-radius:12px 12px 4px 12px}#onl236c .m time{display:block;text-align:right;font-size:.64rem;color:#8a8273}
+#onl236c .rp{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;flex:none;border-top:1px solid #eadfcb}#onl236c .rp .btn{flex:none;white-space:nowrap}
+.ic[data-app="kelas236"] .ico,[data-v="app:kelas236"] .ico{background:url(${IMGP}sembang.webp) 50% 40%/180% no-repeat;color:transparent!important}`;
+ document.head.appendChild(css)
+} catch (e) { try { window.RKHF.err++; console.warn("RKHF §1187", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
