@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf241", "25 Dis 2026", ["🎯 Bar Misi hari ini di bawah rumah: tiga misi kecil setiap pagi, butang Pergi, dan pangkat keluarga (lencana) dengan skrin Naik Pangkat", "🏡 App Harian: tab Keluarga, Jumaat, Emas, Duit, Pasar dan Main", "🏫 Lawat anak di asrama atau kirim bekal; 🌤️ bayi kuning: jemur pagi dan klinik; 👵 penjaga pantang dan sup ikan haruan", "💍 Peti Emas: beli dan pakai barang kemas, cermin tangan, loket nama, gelang bayi, kilatkan; 🐐 kandang kambing dan lembu, perah susu", "🏦 KWSP dan tabung kecemasan; 🔢 lelong nombor plat; 🎁 kotak misteri harian; 🕌 kira selawat, sedekah dan Yasin malam Jumaat", "🐈 Kucing jalanan cari rumah; ✊ osom, 🧽 lawan pemadam, 🏐 bola jaring dan ⚽ penalti di padang; ♻️ Pasar Jiran barang terpakai; 🧶 mengait; 👨‍🍳 suami masak, gosok baju dan kad janji"]],
    ["hf240", "25 Dis 2026", ["🧳 Anak ikut berpindah: bila ibu atau bapa berpindah rumah (contohnya Permaisuri ikut suami ke Istana), bayi, kanak-kanak dan remaja mereka ikut sekali", "🏡 Anak yang tertinggal tanpa ibu bapa sebelum ini dibawa tinggal bersama ibu atau bapa mereka"]],
    ["hf239", "24 Dis 2026", ["💬 Sembang Pagar: jiran datang ke pagar pinjam gula, telur atau tangga; beri dan mereka balas dengan masakan", "☕ Kopi gantung di kafe: belanja secawan kopi untuk orang yang memerlukan", "🏠 Dah balik kerja: salam dan hidang air di pintu bila pasangan pulang", "💡 Lampu dan bil elektrik: padam lampu bilik kosong untuk jimat setiap minggu", "🏓 Meja ping pong dalam Beli › Rehat; 🥒 pickleball dan 🏎️ go-kart di Taman Rekreasi", "📢 Papan iklan bandar untuk niaga dari rumah dan 🪙 Kedai Emas 916 dalam telefon"]],
    ["hf238", "24 Dis 2026", ["🤰 Rancang bersalin melalui app Klinik Ibu di telefon: pilih hospital kerajaan, pusat perubatan swasta atau bidan kampung, bersalin biasa atau pembedahan, ubat tahan sakit dan teman bersalin", "🏥 Wad bersalin berperingkat: awal, aktif dan bayi lahir; ubat tahan sakit epidural boleh gagal dan dicuba semula; pulang selepas berehat", "👨‍👩‍👧 Teman bersalin ikut ke hospital dan dapat cuti keluarga 2 hari; pembedahan tambah 3 hari pantang dan cuti", "🩺 Jururawat datang ke rumah 3 hari selepas bersalin untuk timbang bayi dan periksa ibu"]],
@@ -64570,5 +64571,532 @@ try {
  setTimeout(() => { try { sweep() } catch (e) { fail(e) } }, 4000);
  A.kidsOf = kidsOf; A.sweep = sweep;
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1191", e) } catch (x) { } }
+
+/* ---------- §1192 hf241 (HF.suri241): fourteen more ideas from the SURI game, plus SURI-style screens. Owner 25 Dec 2026:
+   "Explore more suri academy game and go each lot and play every lot and every tab and get idea and take some picture and
+   interface and use the idea". Mechanics and screen ideas only; Rumah Kita's own Malay, names and pictures (Hugging Face
+   Z-Image-Turbo, seeds 241001-241029, img/suri241/). Everything opens from the new "Misi hari ini" bar under the board,
+   the 🏡 Harian app in the phone, and a small card in Keluarga.
+   Ideas: 1 lawat anak di asrama · 2 bayi kuning (jemur pagi, klinik) · 3 penjaga pantang + sup ikan haruan · 4 barang kemas
+   dipakai (Peti Emas, cermin tangan, gelang nama, gelang bayi, kilatkan) · 5 kandang kambing/lembu, perah susu · 6 KWSP dan
+   tabung kecemasan · 7 lelong nombor plat · 8 kotak misteri harian · 9 Jumaat: selawat, sedekah, Yasin · 10 kucing jalanan
+   cari rumah · 11 osom, lawan pemadam, bola jaring, penalti · 12 Pasar Jiran (barang terpakai) · 13 mengait · 14 suami tolong
+   (masak malam, gosok baju, kad janji).
+   Screens: misi harian bar with a Pergi button, a tabbed Harian sheet with chips and condition badges, a counter ring, stat
+   tiles, before/after card, and a "Naik Pangkat" celebration for badges (lencana) collected from missions.
+   Save: S.hfSuri241. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §1192", e) } catch (x) { } };
+ const IMG = "img/suri241/";
+ const day = () => dayIdx();
+ const hr = () => Math.floor(((S.t % 1440) + 1440) % 1440 / 60);
+ const wd = () => day() % 7; /* 0 Isn .. 3 Kha 4 Jum 5 Sab 6 Ahd */
+ const X = () => {
+  const x = S.hfSuri241 && typeof S.hfSuri241 === "object" ? S.hfSuri241 : (S.hfSuri241 = {});
+  x.m = x.m || { d: -1, list: [], done: {}, tot: 0, bonus: -1 }; x.rank = x.rank || 0;
+  x.kotak = x.kotak || { d: -1, n: 0 }; x.jum = x.jum || { d: -1, n: 0, tot: 0, sed: 0, yasin: -1 };
+  x.kemas = x.kemas || []; x.kid = x.kid || 1; x.susu = x.susu || { l: 0, tot: 0, d: -1, today: 0 };
+  x.kwsp = x.kwsp || { bal: {}, last: -1, a2: {} }; x.kec = x.kec || { n: 0, used: 0, last: -1 };
+  x.plat = x.plat || { wk: -1, lots: [], own: [], res: -1 }; x.kuc = x.kuc || null;
+  x.pj = x.pj || { d: -1, list: [], sell: [], earn: 0 }; x.kait = x.kait || { p: {}, items: [] };
+  x.janji = x.janji || { cards: [], wk: -1, used: -1 }; x.kuning = x.kuning || {}; x.asr = x.asr || {};
+  x.pan = x.pan || { hire: null, sup: -1 }; x.osom = x.osom || { w: 0, l: 0, s: 0 }; x.tolong = x.tolong || {};
+  return x
+ };
+ const rm = v => "RM " + Math.round(v).toLocaleString();
+ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+ const pk = a => a[Math.floor(Math.random() * a.length)];
+ const N = (s2, k, v) => { try { if (s2 && s2.needs && k in s2.needs) s2.needs[k] = clamp(s2.needs[k] + v, 0, 100) } catch (e) { } };
+ const asleep = s2 => !!(s2 && s2.cur && (s2.cur.act === "sleep" || s2.cur.act === "nap"));
+ const home = () => (S.sims || []).filter(x => x && !x.away && !x.visitFrom);
+ const awake = () => home().filter(x => !asleep(x) && !isBaby(x));
+ const grown = () => awake().filter(s => ["adult", "elder"].includes(s.stage));
+ const kids = () => awake().filter(s => ["child", "teen"].includes(s.stage));
+ const femS = s2 => { try { return !!isFemS(s2) } catch (e) { return s2 && s2.gen === 1 } };
+ const skill = (s2, k, v) => { try { if (s2 && s2.skills) s2.skills[k] = Math.min(10, (s2.skills[k] || 0) + v) } catch (e) { } };
+ const say = (t) => { try { toast(t) } catch (e) { } };
+ const dia = t => { try { diary(t) } catch (e) { } };
+ const lp = v => { try { S.lp = (S.lp || 0) + v } catch (e) { } };
+ const pop = (img, cap, text, btns, ms) => { try { HF.suri239 && HF.suri239.pop ? HF.suri239.pop("../suri241/" + img, cap, text, btns, ms) : say(cap + " " + String(text).replace(/<[^>]+>/g, "")) } catch (e) { fail(e) } };
+ const nbList = () => { try { const fam = new Set((S.sims || []).map(s => s.nbId).filter(Boolean)); return (S.nb || []).filter(n => { if (!n || n.status !== "neighbour" || fam.has(n.id) || /^(bn|lg_|rj_)/.test(String(n.id))) return false; const d = nbDef(n.id); return !!d && !/kebayan|bunian|puteri|tuanku|tengku|dewi|jin|hantu/i.test(d.name || "") }) } catch (e) { return [] } };
+ const nbName = id => { try { return nbDef(id).name } catch (e) { return "Jiran" } };
+ const relUp = (id, v) => { try { const st = nbSt(id); if (st) st.rel = clamp((st.rel || 0) + v, -100, 100) } catch (e) { } };
+ const E239 = () => { try { return HF.suri239.X().emas } catch (e) { return { p: 420, g: 0, cost: 0, hist: [] } } };
+ const gp = () => { try { HF.suri239.emasTick(false) } catch (e) { } return E239().p || 420 };
+
+ /* ================= missions and rank (SURI-style "Misi sekarang" + "Naik Pangkat") ================= */
+ const couple = () => { const out = []; for (const h of awake()) { if (femS(h) || !h.partner) continue; const w = simById(h.partner); if (w && !w.away && !asleep(w) && femS(w) && S.sims.includes(w)) out.push([h, w]) } return out };
+ const MIS = {
+  kotak: ["🎁", "Buka kotak misteri di pintu", () => kotakOpen()],
+  selawat: ["🤲", "Selawat 33 kali", () => hub("jumaat")],
+  sedekah: ["💝", "Sedekah ke tabung masjid", () => hub("jumaat")],
+  osom: ["✊", "Main osom dengan keluarga", () => hub("main")],
+  pasar: ["♻️", "Jenguk Pasar Jiran", () => hub("pasar")],
+  tabung: ["🏦", "Simpan dalam tabung kecemasan", () => hub("duit")],
+  emas: ["🪙", "Tengok harga emas hari ini", () => hub("emas")],
+  kait: ["🧶", "Mengait di sofa sekali", () => { hub("main"); say("🧶 Ketik sofa atau tikar, pilih Mengait.") }],
+  susu: ["🥛", "Perah susu ternakan", () => say("🥛 Ketik kandang di laman, pilih Perah susu.")],
+  janji: ["💌", "Tunaikan satu kad janji", () => hub("keluarga")],
+  tolong: ["👨‍🍳", "Suami tolong buat kerja rumah", () => hub("keluarga")]
+ };
+ const hasKandang = () => (S.objs || []).some(o => o && /^kandang(kambing|lembu)$/.test(o.type));
+ const misNew = () => {
+  const x = X(), d = day(); if (x.m.d === d) return;
+  let pool = ["kotak", "selawat", "sedekah", "osom", "pasar", "tabung", "emas", "kait"];
+  if (hasKandang()) pool.push("susu", "susu");
+  if (couple().length || (S.sims || []).some(s => s.partner && !femS(s))) pool.push("janji", "tolong");
+  const L = []; while (L.length < 3 && pool.length) { const k = pk(pool); pool = pool.filter(q => q !== k); L.push(k) }
+  x.m = { d, list: L, done: {}, tot: x.m.tot || 0, bonus: -1 }; bar()
+ };
+ const RANKS = [[5, "Keluarga Rajin"], [15, "Keluarga Cekap"], [30, "Keluarga Harmoni"], [60, "Keluarga Teladan"], [100, "Keluarga Mithali"]];
+ const rankName = n => { let r = "Keluarga Baru"; for (const [t, nm] of RANKS) if (n >= t) r = nm; return r };
+ const nextRank = n => RANKS.find(r => n < r[0]) || null;
+ const mDone = k => {
+  try {
+   const x = X(); misNew(); if (!x.m.list.includes(k) || x.m.done[k]) return;
+   x.m.done[k] = 1; x.m.tot = (x.m.tot || 0) + 1; lp(5);
+   say(`🎯 Misi selesai: ${MIS[k][1]}. +1 lencana (${x.m.tot} semuanya).`);
+   if (x.m.list.every(q => x.m.done[q]) && x.m.bonus !== day()) { x.m.bonus = day(); lp(30); setTimeout(() => say("🌟 Semua misi hari ini siap! +30 mata hidup. Misi baharu esok pagi."), 1600) }
+   let r = 0; for (const [t] of RANKS) if (x.m.tot >= t) r++;
+   if (r > (x.rank || 0)) { x.rank = r; setTimeout(() => pangkat(), 2200) }
+   bar(); refresh()
+  } catch (e) { fail(e) }
+ };
+ let PK = null;
+ const pangkat = () => {
+  try {
+   const x = X(); if (!PK) { PK = document.createElement("div"); PK.id = "pk241"; PK.hidden = true; PK.setAttribute("role", "dialog"); document.body.appendChild(PK); PK.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-ok]")) PK.hidden = true }) }
+   const nm = rankName(x.m.tot), nx = nextRank(x.m.tot);
+   PK.setAttribute("aria-label", "Naik pangkat: " + nm);
+   PK.innerHTML = `<div class="rays"></div><div class="in"><p class="ey">🏅 PANGKAT KELUARGA</p><p class="sm">Tahniah, keluarga anda naik pangkat…</p><div class="tr" style="background-image:url(${IMG}pangkat.webp)" role="img" aria-label="Piala emas"></div><h2>${esc(nm)}</h2><p class="sub">${x.m.tot} lencana dikumpul daripada misi harian.${nx ? ` Lagi ${nx[0] - x.m.tot} untuk ${esc(nx[1])}.` : " Pangkat paling tinggi!"}</p><button type="button" class="ok" data-ok>💛 Terima kasih</button></div>`;
+   PK.hidden = false; dia(`Keluarga naik pangkat: ${nm}.`)
+  } catch (e) { fail(e) }
+ };
+ /* the bar under the board */
+ let BAR = null;
+ const bar = () => {
+  try {
+   const now = document.getElementById("now"); if (!now) return; const x = X(); if (x.m.d !== day()) return misNew();
+   if (!BAR || !BAR.isConnected) { BAR = document.createElement("div"); BAR.id = "mb241"; now.parentElement.insertBefore(BAR, now);
+    BAR.addEventListener("click", e => { try { const b = e.target.closest && e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k; if (k === "go") { const q = X().m.list.find(q => !X().m.done[q]); if (q) MIS[q][2](); else hub("harian") } else hub("harian") } catch (x) { fail(x) } }) }
+   const L = x.m.list, nd = L.filter(q => x.m.done[q]).length, q = L.find(q => !x.m.done[q]);
+   const h = `<button type="button" class="ic" data-k="hub" aria-label="Buka Harian">🏡</button><div class="tx"><small>Misi hari ini · ${nd}/${L.length} <span class="dots">${L.map(k => x.m.done[k] ? "●" : "○").join("")}</span></small><b>${q ? MIS[q][0] + " " + esc(MIS[q][1]) : "🌟 Semua misi siap"}</b></div><button type="button" class="go" data-k="go">${q ? "Pergi" : "Lihat"}</button>`;
+   if (BAR.dataset.h !== h) { BAR.dataset.h = h; BAR.innerHTML = h }
+  } catch (e) { fail(e) }
+ };
+
+ /* ================= 8 kotak misteri harian ================= */
+ const kotakReady = () => X().kotak.d !== day();
+ const KOTAK = [
+  ["💵", "Sampul duit raya lama terselit dalam kotak", () => { const v = rnd(8, 45); S.money += v; return rm(v) }],
+  ["🍱", "Sebekas kuih dari jiran tanpa nama", () => { for (const s of home()) N(s, "hunger", 12); return "semua kenyang" }],
+  ["⭐", "Kad ucapan 'Terima kasih kerana jadi jiran yang baik'", () => { lp(20); return "+20 mata hidup" }],
+  ["🪙", "Sekeping emas kecil 0.1 g", () => { try { const E = E239(); E.g = Math.round((E.g + .1) * 10) / 10 } catch (e) { } return "+0.1 g emas simpanan" }],
+  ["🧶", "Tiga gulung benang lembut", () => { const s = pk(grown()) || (S.sims || [])[0]; if (s) { const P = X().kait.p; P[s.id] = Math.min(99, (P[s.id] || 0) + 30) } return "kerja mengait maju 30%" }],
+  ["🌸", "Sejambak bunga kertas", () => { for (const s of home()) N(s, "fun", 6); return "rumah lebih ceria" }],
+  ["☕", "Baucar kopi dua cawan", () => { for (const s of grown().slice(0, 2)) { N(s, "energy", 8); N(s, "fun", 5) } return "dua orang segar" }]
+ ];
+ const kotakOpen = () => {
+  const x = X(); if (!kotakReady()) { say("🎁 Kotak misteri hari ini sudah dibuka. Esok pagi ada lagi."); return false }
+  x.kotak.d = day(); x.kotak.n++; const r = pk(KOTAK); const out = r[2]();
+  pop("kotak", "🎁 Kotak misteri", `Anda buka kotak di depan pintu… <b>${r[0]} ${esc(r[1])}</b>. <span class="ba"><i>📦 Sebelum</i> → <i>${r[0]} Selepas: ${esc(out)}</i></span>`, [], 9000);
+  say(`🎁 Kotak misteri: ${r[1]} (${out}).`); mDone("kotak"); bar(); return true
+ };
+
+ /* ================= 9 Jumaat: selawat, sedekah, Yasin ================= */
+ const jum = () => { const J = X().jum; if (J.d !== day()) { J.d = day(); J.n = 0 } return J };
+ const selawat = n => { const J = jum(); const b = J.n; J.n += n; J.tot += n; if (b < 33 && J.n >= 33) mDone("selawat"); if (b < 100 && J.n >= 100) { say("🤍 100 selawat hari ini. Semoga tenang hati sekeluarga."); for (const s of awake()) N(s, "fun", 3) } refresh() };
+ const sedekah = v => { if (S.money < v) { say("Duit tak cukup."); return } const J = jum(); S.money -= v; J.sed += v; const f = wd() === 4; for (const s of awake()) N(s, "fun", f ? 5 : 3); say(`💝 Sedekah ${rm(v)} ke tabung masjid${f ? " pada hari Jumaat" : ""}. Jumlah sedekah keluarga: ${rm(J.sed)}.`); mDone("sedekah"); refresh() };
+ const malamJumaat = () => (wd() === 3 && hr() >= 19) || (wd() === 4 && hr() < 6);
+ const yasin = () => { const J = jum(); const wk = Math.floor(day() / 7); if (J.yasin === wk) { say("📖 Yasin malam Jumaat minggu ini sudah dibaca bersama."); return } if (!malamJumaat()) { say("📖 Bacaan Yasin bersama dibuka pada malam Jumaat (Khamis lepas Maghrib)."); return } J.yasin = wk; const w = awake(); for (const s of w) { N(s, "social", 8); N(s, "fun", 5) } say(`📖 ${w.map(s => s.name).join(", ") || "Keluarga"} baca Yasin bersama selepas Maghrib. Rumah terasa tenang.`); dia("Baca Yasin bersama keluarga pada malam Jumaat."); refresh() };
+
+ /* ================= 4 barang kemas ================= */
+ const KEMAS = [
+  ["gelangpadu", "Gelang padu ukir bunga", 10, 38, "dewasa", "gelang"], ["gelangberpintal", "Gelang berpintal", 6, 42, "dewasa", "gelang"],
+  ["rantaitangan", "Rantai tangan lipan", 5, 45, "dewasa", "rantai"], ["cincinrotan", "Cincin belah rotan", 3, 30, "dewasa", "cincin"],
+  ["cincindelima", "Cincin batu merah", 3.5, 55, "dewasa", "cincin"], ["subang", "Subang bola emas", 1, 40, "dewasa", "subang"],
+  ["kerongsang", "Kerongsang bunga melur", 5, 48, "dewasa", "kerongsang"], ["loketnama", "Loket nama sendiri", 2.5, 70, "semua", "loket"],
+  ["gelangbayi", "Gelang bayi loceng", 4, 40, "bayi", "gelang"], ["gelangkakibayi", "Gelang kaki bayi", 3, 40, "bayi", "kaki"],
+  ["wafer1", "Wafer emas 999 · 1 g (simpanan)", 1, 12, "simpan", "wafer"]
+ ];
+ const kDef = k => KEMAS.find(q => q[0] === k);
+ const kHarga = d => Math.round(d[2] * (gp() + d[3]));
+ const kJual = it => { const d = kDef(it.k); return Math.round(d[2] * gp() * .95) };
+ const kBuy = (k, who) => {
+  const d = kDef(k); if (!d) return; const c = kHarga(d); if (S.money < c) { say(`Duit tak cukup untuk ${d[1]} (${rm(c)}).`); return }
+  if (who && !wearers(d).some(s => s.id === who)) who = null; S.money -= c; const it = { id: X().kid++, k, who: who || null, shine: day(), d: day(), nm: d[0] === "loketnama" && who ? (simById(who) || {}).name : null };
+  X().kemas.push(it); say(`💍 Beli ${d[1]} ${d[2]} g pada ${rm(c)} (harga emas + upah).${it.nm ? ` Terukir nama "${it.nm}".` : ""}`); dia(`Beli ${d[1]} di kedai emas.`); refresh()
+ };
+ const wearers = d => (S.sims || []).filter(s => s && !s.visitFrom && femS(s) && (d[4] === "bayi" ? isBaby(s) || s.stage === "toddler" : d[4] === "dewasa" ? ["teen", "adult", "elder"].includes(s.stage) : d[4] === "semua")); /* gold is worn by girls and women only */
+ const kWear = id => { const it = X().kemas.find(q => q.id === id); if (!it) return; const d = kDef(it.k), W = wearers(d); if (!W.length) { say("Tiada sesiapa yang sesuai memakainya sekarang."); return } const i = W.findIndex(s => s.id === it.who); const n = i + 1 >= W.length ? null : W[i + 1]; it.who = n ? n.id : null; if (n) { N(n, "fun", 4); say(`💍 ${n.name} memakai ${d[1]}.`) } else say(`💍 ${d[1]} disimpan dalam Peti Emas.`); refresh() };
+ const kKilat = id => { const it = X().kemas.find(q => q.id === id); if (!it) return; if (S.money < 15) { say("Duit tak cukup (RM 15)."); return } S.money -= 15; it.shine = day(); say(`✨ ${kDef(it.k)[1]} dikilatkan di kedai emas (RM 15). Berkilau semula!`); refresh() };
+ const kSell = id => { const x = X(), it = x.kemas.find(q => q.id === id); if (!it) return; const v = kJual(it); S.money += v; x.kemas = x.kemas.filter(q => q !== it); say(`🪙 Jual ${kDef(it.k)[1]}: dapat ${rm(v)} (harga emas 95%, upah tidak dibayar balik).`); refresh() };
+ let mirror = null;
+ const handSVG = s2 => {
+  const its = X().kemas.filter(q => q.who && s2 && q.who === s2.id), ty = new Set(its.map(q => kDef(q.k)[5]));
+  const dull = its.some(q => day() - q.shine > 30);
+  const g = dull ? "#c9a64a" : "#f2c230", g2 = dull ? "#9c7d2c" : "#c8961a";
+  const skin = "#e8b991", sk2 = "#c9946c";
+  return `<svg viewBox="0 0 220 170" class="hand" role="img" aria-label="Cermin tangan">`
+   + `<rect x="0" y="0" width="220" height="170" rx="16" fill="#3b2f3f"/><circle cx="110" cy="80" r="70" fill="#5a4a60" opacity=".55"/>`
+   + `<path d="M70 168 L78 110 Q74 70 80 52 Q86 44 92 52 L96 88 L98 38 Q104 28 110 38 L112 86 L116 34 Q122 24 128 34 L128 88 L134 46 Q140 38 146 48 L142 104 Q150 92 160 96 Q166 102 158 112 L136 148 L134 168 Z" fill="${skin}" stroke="${sk2}" stroke-width="2"/>`
+   + `<rect x="66" y="150" width="78" height="20" rx="4" fill="#d98aa3"/>`
+   + (ty.has("gelang") ? `<rect x="72" y="134" width="66" height="9" rx="4" fill="${g}" stroke="${g2}"/>` : "")
+   + (ty.has("rantai") ? `<path d="M72 128 Q105 138 138 128" stroke="${g}" stroke-width="4" fill="none" stroke-dasharray="4 2"/>` : "")
+   + (ty.has("cincin") ? `<rect x="110" y="66" width="20" height="6" rx="3" fill="${g}" stroke="${g2}"/><circle cx="120" cy="66" r="3" fill="#c0392b"/>` : "")
+   + (ty.has("loket") ? `<circle cx="160" cy="34" r="12" fill="${g}" stroke="${g2}" stroke-width="2"/><path d="M160 6 L160 22" stroke="${g}" stroke-width="2"/>` : "")
+   + (ty.has("kerongsang") ? `<circle cx="38" cy="36" r="10" fill="${g}" stroke="${g2}"/><circle cx="38" cy="36" r="4" fill="#fff8"/>` : "")
+   + (ty.has("subang") ? `<circle cx="30" cy="80" r="6" fill="${g}" stroke="${g2}"/><circle cx="46" cy="90" r="6" fill="${g}" stroke="${g2}"/>` : "")
+   + `</svg>`
+ };
+
+ /* ================= 5 kandang ternakan ================= */
+ try {
+  if (!ACT.perahsusu) ACT.perahsusu = { label: "Perah susu", icon: "🥛", dur: 30, eff: { fun: .25, energy: -.1, hygiene: -.1 }, need: "fun", ages: ["teen", "adult", "elder"] };
+  if (!ACT.ternak) ACT.ternak = { label: "Beri makan ternakan", icon: "🌾", dur: 20, eff: { fun: .4, energy: -.05 }, need: "fun", ages: ["child", "teen", "adult", "elder"] };
+  if (!ITEMS.kandangkambing) ITEMS.kandangkambing = { name: "Kandang kambing (2 ekor)", price: 1600, decor: 1, acts: ["perahsusu", "ternak"], h: .7, note: "Perah susu kambing setiap hari · jual atau minum" };
+  if (!ITEMS.kandanglembu) ITEMS.kandanglembu = { name: "Kandang lembu tenusu", price: 3800, decor: 1, acts: ["perahsusu", "ternak"], h: .9, note: "Lembu tenusu · lebih banyak susu setiap hari" };
+  const c = BCAT.find(c => c[0] === "dobi") || BCAT[BCAT.length - 1]; for (const k of ["kandangkambing", "kandanglembu"]) if (c && !c[2].includes(k)) c[2].push(k);
+  const dq = drawItem;
+  drawItem = function (o2, ts) {
+   if (!(o2 && (o2.type === "kandangkambing" || o2.type === "kandanglembu"))) return dq.apply(this, arguments);
+   try {
+    const i = o2.x, j = o2.y, cow = o2.type === "kandanglembu";
+    box(i + .04, j + .04, i + .96, j + .96, 0, .02, "#b69a64");
+    for (const [a, b] of [[.06, .06], [.9, .06], [.06, .9], [.9, .9], [.48, .06], [.06, .48], [.9, .48], [.48, .9]]) box(i + a, j + b, i + a + .05, j + b + .05, 0, .42, "#7a5532");
+    for (const [y0] of [[.07], [.9]]) { box(i + .06, j + y0, i + .95, j + y0 + .03, .18, .04, "#9a7145"); box(i + .06, j + y0, i + .95, j + y0 + .03, .32, .04, "#9a7145") }
+    box(i + .55, j + .1, i + .9, j + .45, .0, .55, "#8b6a44"); box(i + .52, j + .08, i + .93, j + .48, .55, .05, "#a7a39a");
+    const body = cow ? "#8a4b2a" : "#f1ece2", spot = cow ? "#f3efe6" : "#9a5a30";
+    if (cow) { box(i + .2, j + .4, i + .66, j + .7, .14, .26, body); box(i + .3, j + .45, i + .42, j + .58, .4, .01, spot); box(i + .62, j + .48, i + .78, j + .62, .26, .14, body); for (const [a, b] of [[.22, .42], [.58, .42], [.22, .64], [.58, .64]]) box(i + a, j + b, i + a + .05, j + b + .04, 0, .14, "#4a2a18") }
+    else { for (const [a, b] of [[.18, .45], [.5, .62]]) { box(i + a, j + b, i + a + .26, j + b + .14, .1, .16, body); box(i + a + .22, j + b + .02, i + a + .32, j + b + .1, .2, .1, body); box(i + a + .02, j + b + .03, i + a + .1, j + b + .09, .26, .01, spot) } }
+   } catch (e) { fail(e) }
+  };
+ } catch (e) { fail(e) }
+ const susuHarian = () => { const Z = X().susu; if (Z.d !== day()) { Z.d = day(); Z.today = 0 } return Z };
+ const capSusu = () => (S.objs || []).reduce((a, o) => a + (o.type === "kandanglembu" ? 8 : o.type === "kandangkambing" ? 3 : 0), 0);
+ const perah = s2 => { const Z = susuHarian(), cap = capSusu(); if (!cap) return; if (Z.today >= cap) { say(`🥛 Ternakan sudah diperah hari ini (${Z.today} L). Esok pagi boleh perah lagi.`); return } const add = Math.min(cap - Z.today, (S.objs || []).some(o => o.type === "kandanglembu") ? 4 : 1.5); Z.today += add; Z.l = Math.round((Z.l + add) * 10) / 10; Z.tot += add; skill(s2, "fitness", .1); say(`🥛 ${s2.name} perah ${add} L susu segar. Stok susu: ${Z.l} L.`); mDone("susu") };
+ const susuJual = () => { const Z = X().susu; if (Z.l < 1) { say("Tiada susu untuk dijual."); return } const L = Math.floor(Z.l), v = L * 6; Z.l = Math.round((Z.l - L) * 10) / 10; S.money += v; say(`🥛 Jual ${L} L susu segar kepada jiran: ${rm(v)}.`); refresh() };
+ const susuMinum = () => { const Z = X().susu; if (Z.l < .5) { say("Tiada susu."); return } Z.l = Math.round((Z.l - Math.min(Z.l, home().length * .25)) * 10) / 10; for (const s of home()) { N(s, "hunger", 10); N(s, "energy", 4) } say("🥛 Semua minum segelas susu segar."); refresh() };
+
+ /* ================= 6 KWSP and tabung kecemasan ================= */
+ const wage = s2 => { try { const j = s2.job, C = j && CAREERS[j.career]; if (!C || !C.levels) return 0; const L = C.levels[Math.min(C.levels.length - 1, j.level | 0)]; return Math.round((L.pay || 0) * 8 * 22) } catch (e) { return 0 } };
+ const kwspTick = force => {
+  const K = X().kwsp; if (!force && (day() % 30 !== 0 || day() === 0 || K.last === day())) return 0; K.last = day(); let t = 0;
+  for (const s of (S.sims || [])) { if (!s || s.visitFrom || s.royal) continue; const w = wage(s); if (!w) continue; const c = Math.round(w * .24); K.bal[s.id] = (K.bal[s.id] || 0) + c; t += c }
+  if (t) say(`🏦 Caruman KWSP bulan ini masuk: ${rm(t)} (11% pekerja + 13% majikan). Wang ini untuk hari tua.`); return t
+ };
+ const kwspKeluar = (id, a2) => {
+  const K = X().kwsp, s = simById(id), b = K.bal[id] || 0; if (!s || !b) return;
+  if (!a2) { if (s.stage !== "elder") { say("🏦 KWSP penuh boleh dikeluarkan bila sudah warga emas (bersara)."); return } S.money += b; K.bal[id] = 0; say(`🏦 ${s.name} keluarkan simpanan KWSP: ${rm(b)}. Selamat bersara!`); dia(`${s.name} keluarkan simpanan KWSP ${rm(b)}.`); refresh(); return }
+  if ((K.a2[id] ?? -999) > day() - 360) { say("🏦 Akaun 2 boleh dikeluarkan sekali setahun (untuk rumah atau pendidikan)."); return }
+  const v = Math.round(b * .3); K.bal[id] = b - v; K.a2[id] = day(); S.money += v; say(`🏦 ${s.name} keluarkan Akaun 2 untuk keperluan rumah/pendidikan: ${rm(v)}.`); refresh()
+ };
+ const kecSimpan = v => { if (S.money < v) { say("Duit tak cukup."); return } S.money -= v; X().kec.n += v; say(`🏦 Simpan ${rm(v)} dalam tabung kecemasan. Jumlah: ${rm(X().kec.n)}.`); mDone("tabung"); refresh() };
+ const kecAmbil = () => { const K = X().kec; if (!K.n) return; S.money += K.n; say(`🏦 Keluarkan ${rm(K.n)} dari tabung kecemasan.`); K.n = 0; refresh() };
+ const DARURAT = [["🚗 Tayar kereta pancit dan perlu diganti", 180], ["❄️ Peti sejuk rosak, perlu dibaiki", 350], ["🦷 Sakit gigi, perlu jumpa doktor gigi", 120], ["🔧 Paip bilik air bocor", 220], ["📱 Skrin telefon pecah", 260], ["🛵 Motosikal perlu servis besar", 300]];
+ const darurat = force => {
+  const K = X().kec; if (!force && (day() < 4 || K.last > day() - 8 || Math.random() > 1 / 10)) return false; K.last = day();
+  const [t, c] = pk(DARURAT), from = Math.min(K.n, c); K.n -= from; K.used += from; S.money -= (c - from);
+  if (from >= c) { for (const s of grown()) N(s, "fun", 2); say(`${t} (${rm(c)}). Lega, tabung kecemasan cukup untuk menampungnya.`) }
+  else { for (const s of grown()) N(s, "fun", -8); say(`${t} (${rm(c)}). Tabung kecemasan ${from ? `cuma ada ${rm(from)}` : "kosong"}, baki ${rm(c - from)} dari duit belanja.`) }
+  dia(`Kecemasan: ${t.replace(/^\S+\s/, "")} (${rm(c)}).`); return true
+ };
+
+ /* ================= 7 lelong nombor plat ================= */
+ const LET = "ABCDJKMNPQRTVW";
+ const platNew = force => {
+  const P = X().plat, wk = Math.floor(day() / 7); if (!force && (P.wk === wk || wd() > 4)) return; P.wk = wk; P.res = -1;
+  const nums = [[1, 4200], [7, 2600], [8, 3200], [9, 2400], [88, 1600], [99, 1400], [168, 900], [888, 1800], [2026, 700], [1234, 500], [5, 1500], [313, 450]];
+  P.lots = Array.from({ length: 3 }, () => { const n = pk(nums), p = "HRM".slice(0, 1) + pk(LET.split("")) + pk(LET.split("")) + " " + n[0]; return { p, base: n[1], top: Math.round(n[1] * (1 + Math.random() * .3)), me: 0 } });
+  say("🔢 Lelong nombor plat minggu ini dibuka. Bida sebelum Sabtu jam 8 malam dalam app Harian › Duit.")
+ };
+ const bida = i => { const P = X().plat, L = P.lots[i]; if (!L || P.res === Math.floor(day() / 7)) return; const v = Math.round(Math.max(L.top, L.me, L.base) * 1.1 / 10) * 10; if (S.money < v) { say(`Duit tak cukup untuk bida ${rm(v)}.`); return } L.me = v; L.top = Math.max(L.top, v); say(`🔢 Anda bida ${rm(v)} untuk plat ${L.p}. Keputusan Sabtu 8 malam.`); refresh() };
+ const platTutup = force => {
+  const P = X().plat, wk = Math.floor(day() / 7); if (!force && !(wd() === 5 && hr() === 20)) return; if (P.res === wk || !P.lots.length) return; P.res = wk;
+  for (const L of P.lots) { if (!L.me) continue; const rival = Math.round(L.top * (1 + Math.random() * .18)); if (L.me >= rival * .97 && S.money >= L.me) { S.money -= L.me; P.own.push(L.p); say(`🎉 Anda menang lelong plat ${L.p} pada ${rm(L.me)}!`); dia(`Menang lelong nombor plat ${L.p}.`); try { if (S.car && typeof S.car === "object" && !S.car.plat) S.car.plat = L.p } catch (e) { } } else say(`🔢 Plat ${L.p} jatuh kepada pembida lain (${rm(rival)}).`) }
+ };
+ const pasangPlat = p => { try { if (!S.car || typeof S.car !== "object") { say("🚗 Beli kereta dahulu untuk memasang plat ini."); return } S.car.plat = p; say(`🚗 Plat ${p} dipasang pada kereta keluarga.`); refresh() } catch (e) { fail(e) } };
+
+ /* ================= 10 kucing jalanan ================= */
+ const KNAMA = ["Comot", "Tompok", "Labu", "Kunyit", "Si Belang", "Mochi", "Oren", "Kelabu"];
+ const kucVisit = force => {
+  const x = X(), pets = S.pets || [];
+  if (x.kuc && !x.kuc.done) { if (day() - x.kuc.seen > 3) { say(`🐈 ${x.kuc.name} tidak datang lagi. Mungkin sudah jumpa rumah lain.`); x.kuc.done = true; return false } }
+  else { if (!force && (pets.length >= 5 || Math.random() > .12)) return false; const used = new Set(pets.map(p => p.name)); x.kuc = { name: KNAMA.find(n => !used.has(n)) || "Comel", n: 0, seen: day(), at: day(), done: false, vet: false } }
+  const K = x.kuc; if (!force && K.last === day()) return false; K.last = day();
+  if (!awake().length) return false;
+  pop("kucing", `🐈 Kucing jalanan di pintu`, `Seekor kucing kurus, ${esc(K.name)}, duduk di tangga rumah dan mengiau perlahan.${K.n ? ` Dia sudah ${K.n} kali diberi makan.` : ""}`, [
+   ["🍚 Beri makan (RM 3)", () => kucFeed()], [K.n >= 1 ? "🏠 Ambil jadi kucing kita" : "🙂 Usap kepalanya", () => K.n >= 1 ? kucAdopt() : (K.n += 0, say(`🐈 ${K.name} mendengkur bila diusap.`))]
+  ], 14000); return true
+ };
+ const kucFeed = () => { const K = X().kuc; if (!K || K.done) return; if (S.money < 3) { say("Duit tak cukup."); return } S.money -= 3; K.n++; K.seen = day(); for (const s of kids()) N(s, "fun", 6); say(`🍚 ${K.name} makan dengan lahap. Esok dia mungkin datang lagi.`); refresh() };
+ const kucVet = () => { const K = X().kuc; if (!K || K.done || K.vet) return; if (S.money < 40) { say("Duit tak cukup (RM 40)."); return } S.money -= 40; K.vet = true; K.n += 2; K.seen = day(); say(`🩺 ${K.name} diperiksa di klinik haiwan, divaksin dan dibersihkan (RM 40). Dia sihat dan jinak.`); refresh() };
+ const kucAdopt = () => { const K = X().kuc; if (!K || K.done) return; if (K.n < 1) { say(`🐈 Beri ${K.name} makan dahulu supaya dia percaya.`); return } try { const p = petNew("kucing", K.name); if (p) { p.hu = 60; p.bond = {} } } catch (e) { fail(e); return } K.done = true; for (const s of awake()) N(s, "fun", 10); say(`🏠 ${K.name} kini kucing keluarga! Dia terus cari tempat tidur di serambi.`); dia(`Ambil kucing jalanan, ${K.name}, jadi kucing keluarga.`); refresh() };
+
+ /* ================= 11 permainan budak ================= */
+ const OS = [["batu", "✊"], ["kertas", "✋"], ["gunting", "✌️"]];
+ const osomPair = () => { const K = kids(), G = grown(); const a = K[0] || G[0]; const b = (K.concat(G)).find(s => s !== a); return a && b ? [a, b] : null };
+ const osom = i => {
+  const pr = osomPair(); if (!pr) { say("✊ Perlu dua orang di rumah untuk main osom."); return }
+  const [a, b] = pr, j = rnd(0, 2), O = X().osom; const r = (i - j + 3) % 3; O.s++;
+  const tx = r === 0 ? "Seri! Main lagi." : r === 1 ? `${a.name} menang!` : `${b.name} menang!`; if (r === 1) O.w++; else if (r === 2) O.l++;
+  N(a, "fun", 8); N(b, "fun", 8); N(a, "social", 6); N(b, "social", 6);
+  say(`✊ "Osom!" ${a.name} ${OS[i][1]} ${OS[i][0]} lawan ${b.name} ${OS[j][1]} ${OS[j][0]}. ${tx}`); mDone("osom"); X().osom.last = [i, j, r]; refresh()
+ };
+ const pemadam = () => { const K = kids(); if (K.length < 2) { say("🧽 Perlu dua budak di rumah untuk lawan pemadam."); return } const [a, b] = K.slice(0, 2), w = Math.random() < .5 ? a : b; N(a, "fun", 10); N(b, "fun", 10); N(a, "social", 5); N(b, "social", 5); say(`🧽 ${a.name} dan ${b.name} lawan pemadam di meja. Jentik! ${w.name} berjaya naikkan pemadamnya ke atas pemadam lawan. Menang!`); refresh() };
+ try {
+  ERR.hf_bolajaring = { label: "Main bola jaring dengan kawan", icon: "🏐", dur: 60, cost: 0, ages: ["child", "teen", "adult"], eff: {}, place: "padang", when: (d, h) => h >= 16 && h < 19, whenTxt: "16:00–19:00" };
+  ERR.hf_penalti = { label: "Lawan tendangan penalti", icon: "⚽", dur: 40, cost: 0, ages: ["child", "teen", "adult"], eff: {}, place: "padang", when: (d, h) => h >= 16 && h < 19, whenTxt: "16:00–19:00" };
+  const Pd = PLACES.padang; if (Pd) for (const k of ["hf_bolajaring", "hf_penalti"]) if (!Pd.acts.includes(k)) Pd.acts.push(k);
+  if (!ACT.mengait) ACT.mengait = { label: "Mengait", icon: "🧶", dur: 60, eff: { fun: .45, energy: .05 }, need: "fun", ages: ["teen", "adult", "elder"], skill: ["creativity", .5] };
+  if (!ACT.pemadam) ACT.pemadam = { label: "Lawan pemadam", icon: "🧽", dur: 25, eff: { fun: .7, social: .3 }, need: "fun", ages: ["child", "teen"] };
+  for (const k of ["sofa", "tikar", "luxsofa", "kerusirotan"]) if (ITEMS[k] && !ITEMS[k].acts.includes("mengait")) ITEMS[k].acts.push("mengait");
+  if (ITEMS.mejabelajar && !ITEMS.mejabelajar.acts.includes("pemadam")) ITEMS.mejabelajar.acts.push("pemadam");
+ } catch (e) { fail(e) }
+ const bjDone = s2 => { N(s2, "fun", 18); N(s2, "social", 12); N(s2, "energy", -12); skill(s2, "fitness", .4); const r = pk(["pasukannya menang 12-9", "kalah 8-10 tetapi seronok", "jaringkan 5 gol", "jadi Penjaga Gol yang hebat"]); pop("main", "🏐 Bola jaring", `${esc(s2.name)} main bola jaring di padang dan ${r}.`, [], 7000) };
+ const penDone = s2 => { N(s2, "fun", 16); N(s2, "social", 8); N(s2, "energy", -8); skill(s2, "fitness", .3); const g = rnd(2, 5); pop("main", "⚽ Tendangan penalti", `${esc(s2.name)} ambil 5 tendangan penalti: <b>${g} gol</b>${g === 5 ? ", sempurna!" : "."}`, [], 7000) };
+
+ /* ================= 13 mengait ================= */
+ const KAIT = [["🧣", "Selendang kait", 45], ["🧢", "Topi kait bayi", 25], ["🧸", "Patung beruang kait", 40], ["🍽️", "Alas meja kait", 35], ["👜", "Beg kait kecil", 55], ["🧤", "Sarung tangan kait", 20]];
+ const kaitDone = s2 => {
+  const x = X(), P = x.kait.p, sk = (s2.skills && s2.skills.creativity) || 0; P[s2.id] = (P[s2.id] || 0) + 30 + Math.round(sk * 2); mDone("kait");
+  if (P[s2.id] < 100) { say(`🧶 ${s2.name} mengait: ${Math.min(99, P[s2.id])}% siap.`); return }
+  P[s2.id] = 0; const it = pk(KAIT); x.kait.items.push({ i: it[0], n: it[1], v: it[2] + Math.round(sk * 3), by: s2.name });
+  pop("kait", "🧶 Siap mengait!", `${esc(s2.name)} siap mengait <b>${it[0]} ${esc(it[1])}</b>. <span class="ba"><i>🧶 Gulungan benang</i> → <i>${it[0]} ${esc(it[1])}</i></span> ✨ Kenangan baharu.`, [], 9000);
+  dia(`${s2.name} siap mengait ${it[1].toLowerCase()}.`)
+ };
+ const kaitGift = i => { const x = X(), it = x.kait.items[i]; if (!it) return; const L = nbList(); if (!L.length) { say("Tiada jiran untuk diberi hadiah sekarang."); return } const n = pk(L); relUp(n.id, 8); x.kait.items.splice(i, 1); say(`🎁 ${it.n} dihadiahkan kepada ${nbName(n.id)}. "Cantiknya! Buatan tangan sendiri?"`); refresh() };
+ const kaitSell = i => { const x = X(), it = x.kait.items[i]; if (!it) return; S.money += it.v; x.kait.items.splice(i, 1); say(`🧶 ${it.n} dijual kepada jiran: ${rm(it.v)}.`); refresh() };
+
+ /* ================= 12 Pasar Jiran ================= */
+ const CONDS = [["✨ Baru belum guna", .6], ["🌟 Macam baru", .5], ["👍 Elok", .4], ["🩹 Ada cacat kecil", .3]];
+ const pjCat = k => { try { const c = BCAT.find(c => c[2].includes(k)); return c ? c[0] : "lain" } catch (e) { return "lain" } };
+ const pjNew = force => {
+  const Q = X().pj; if (!force && Q.d === day()) return; Q.d = day();
+  const keys = Object.keys(ITEMS).filter(k => { const v = ITEMS[k]; return v && v.price >= 40 && v.price <= 2600 && !/^pk_|kandang/.test(k) && BCAT.some(c => c[2].includes(k)) });
+  const L = nbList(), names = L.length ? L.map(n => nbName(n.id)) : ["Kak Ros", "Mak Cik Timah", "Abang Joe", "Puan Lim", "Kak Yati"];
+  Q.list = Array.from({ length: 6 }, () => { const k = pk(keys), c = pk(CONDS); return { k, c: c[0], p: Math.max(10, Math.round(ITEMS[k].price * c[1] / 5) * 5), w: pk(names), sold: false } })
+ };
+ const pjBuy = i => {
+  const Q = X().pj, L = Q.list[i]; if (!L || L.sold) return; if (S.money < L.p) { say("Duit tak cukup."); return }
+  let t = null; try { t = freeTile(0) } catch (e) { } if (!t) { say("Tiada ruang kosong di rumah untuk barang ini."); return }
+  S.money -= L.p; L.sold = true; S.objs.push({ id: S.nextId++, type: L.k, x: t[0], y: t[1], f: 0 });
+  say(`♻️ Beli ${ITEMS[L.k].name} terpakai (${L.c.replace(/^\S+\s/, "")}) daripada ${L.w}: ${rm(L.p)}. Barang diletak di tingkat bawah.`); try { renderAll() } catch (e) { } refresh()
+ };
+ const sellable = () => { const busy = new Set((S.sims || []).map(s => s.cur && (s.cur.obj ?? s.cur.o ?? s.cur.oid)).filter(v => v != null)); const pend = new Set(X().pj.sell.map(q => q.oid)); return (S.objs || []).filter(o => o && ITEMS[o.type] && ITEMS[o.type].price >= 40 && !o.wl && !busy.has(o.id) && !pend.has(o.id) && !/fridge|stove|toilet|shower|bath|sink|door|tingkap/i.test(o.type)).sort((a, b) => ITEMS[b.type].price - ITEMS[a.type].price).slice(0, 10) };
+ const pjSell = oid => { const o = (S.objs || []).find(q => q.id === oid); if (!o) return; const v = Math.round(ITEMS[o.type].price * .45 / 5) * 5; X().pj.sell.push({ oid, type: o.type, p: v, d: day() }); say(`🏷️ ${ITEMS[o.type].name} disenaraikan di Pasar Jiran pada ${rm(v)}. Pembeli biasanya datang dalam sehari dua.`); refresh() };
+ const pjTick = () => { const Q = X().pj; for (const q of Q.sell.slice()) { if (q.d === day() && hr() < 16) continue; if (Math.random() > .55) continue; const o = (S.objs || []).find(z => z.id === q.oid); Q.sell = Q.sell.filter(z => z !== q); if (!o) continue; S.objs = S.objs.filter(z => z !== o); S.money += q.p; Q.earn += q.p; const L = nbList(); say(`♻️ ${L.length ? nbName(pk(L).id) : "Seorang jiran"} beli ${ITEMS[q.type].name} terpakai anda: ${rm(q.p)}.`); try { renderAll() } catch (e) { } } };
+ const pjBatal = oid => { X().pj.sell = X().pj.sell.filter(q => q.oid !== oid); refresh() };
+
+ /* ================= 1 lawat anak di asrama ================= */
+ const asrTeens = () => (S.sims || []).filter(s => s && s.asrama && s.stage === "teen" && !s.visitFrom);
+ const lawat = (id, kirim) => {
+  const t = simById(id), x = X(); if (!t) return; if (t.away !== "asrama") { say(`🏫 ${t.name} ada di rumah sekarang.`); return }
+  if (x.asr[id] === day()) { say(`🏫 ${t.name} sudah dilawat atau dikirim bekal hari ini.`); return }
+  const g = grown()[0]; if (!kirim && !g) { say("Perlu seorang dewasa di rumah untuk melawat."); return }
+  const c = kirim ? 25 : 15; if (S.money < c) { say("Duit tak cukup."); return } S.money -= c; x.asr[id] = day();
+  N(t, "social", kirim ? 8 : 20); N(t, "fun", kirim ? 10 : 15); N(t, "hunger", 15);
+  if (kirim) { say(`📦 Bekal kiriman (rendang, maggi, biskut) sampai kepada ${t.name} di asrama (RM 25). Kawan sebilik pun dapat merasa.`); return }
+  N(g, "energy", -10); N(g, "social", 10); pop("asrama", "🏫 Lawat anak di asrama", `${esc(g.name)} melawat ${esc(t.name)} di asrama dan membawa bekal mangkuk tingkat. ${esc(t.name)} bercerita tentang kelas prep, kawan sebilik dan rindu masakan rumah.`, [], 9000); dia(`${g.name} melawat ${t.name} di asrama.`)
+ };
+
+ /* ================= 2 bayi kuning ================= */
+ const kuningMula = b => { const K = X().kuning; K[b.id] = { lv: 3, miss: 0, j: -1, cek: -1, d: day() }; setTimeout(() => pop("kuning", "🌤️ Bayi nampak kekuningan", `Kulit dan mata ${esc(b.name)} sedikit kuning. Ini biasa pada bayi baru lahir. Jemur di cahaya pagi (7 hingga 9 pagi), susukan kerap, dan buat pemeriksaan di klinik.`, [["🌤️ Faham", () => { }, 1]], 12000), 5200) };
+ const jemur = id => { const K = X().kuning[id], b = simById(id); if (!K || !b) return; const h = hr(); if (h < 7 || h >= 9) { say("🌤️ Jemur bayi di cahaya pagi antara 7 dan 9 pagi, bukan matahari tengah hari."); return } if (K.j === day()) { say(`🌤️ ${b.name} sudah dijemur pagi ini.`); return } const g = grown()[0]; if (!g) { say("Perlu seorang dewasa di rumah."); return } K.j = day(); K.lv = Math.max(0, K.lv - 1); K.miss = 0; N(g, "fun", 3); say(`🌤️ ${g.name} jemur ${b.name} 15 minit di tingkap pagi. ${K.lv ? `Kuning berkurang (tahap ${K.lv}).` : ""}`); if (!K.lv) kuningSembuh(id); refresh() };
+ const kuningCek = id => { const K = X().kuning[id], b = simById(id); if (!K || !b) return; if (K.cek === day()) { say("🩺 Sudah diperiksa hari ini."); return } if (S.money < 30) { say("Duit tak cukup (RM 30)."); return } S.money -= 30; K.cek = day(); const lv = K.lv; if (lv >= 4) { K.lv = 1; say(`🩺 Doktor klinik: bacaan bilirubin ${b.name} agak tinggi. ${b.name} dirawat dengan lampu biru (fototerapi) sehari dan kini lebih baik.`) } else { K.lv = Math.max(0, lv - 1); say(`🩺 Doktor klinik: bacaan ${b.name} terkawal. Teruskan susukan kerap dan jemur pagi.`) } if (!K.lv) kuningSembuh(id); refresh() };
+ const kuningSembuh = id => { const b = simById(id); delete X().kuning[id]; if (b) { say(`🌸 Kulit ${b.name} kembali kemerahan. Kuning sudah hilang!`); dia(`Kuning ${b.name} sudah hilang.`) } };
+ const kuningTick = () => { const K = X().kuning; for (const id of Object.keys(K)) { const k = K[id], b = simById(+id); if (!b || !isBaby(b)) { delete K[id]; continue } if (hr() === 7 && awake().length) say(`🌤️ Pagi yang baik untuk jemur ${b.name} di cahaya matahari pagi (Harian › Keluarga).`); if (hr() === 10 && k.j !== day()) { k.miss++; if (k.miss >= 2) { k.miss = 0; k.lv = Math.min(5, k.lv + 1); say(`🌤️ Kuning ${b.name} bertambah (tahap ${k.lv}). Jemur pagi dan bawa ke klinik.`) } } } };
+
+ /* ================= 3 penjaga pantang ================= */
+ const pantangM = () => (S.sims || []).filter(s => s && s.pantang && s.pantang.until > S.t && !s.visitFrom);
+ const upahPantang = id => { const m = simById(id), x = X(); if (!m) return; if (x.pan.hire && x.pan.hire.until >= day()) { say("👵 Mak Teh penjaga pantang masih bertugas."); return } if (S.money < 840) { say("Duit tak cukup (RM 840)."); return } S.money -= 840; x.pan.hire = { mid: id, until: day() + 6 }; pop("pantang", "👵 Penjaga pantang", `Mak Teh, penjaga pantang dari kampung sebelah, datang menjaga ${esc(m.name)} selama 7 hari (RM 840): masak sup ikan haruan, urut, tungku dan jaga bayi waktu malam.`, [], 9000); dia(`Upah Mak Teh menjaga ${m.name} dalam pantang.`); pantangHari(true); refresh() };
+ const supHaruan = (id, auto) => { const m = simById(id), x = X(); if (!m) return; if (!auto) { if (x.pan.sup === day()) { say("🐟 Sup ikan haruan sudah dimasak hari ini."); return } if (S.money < 18) { say("Duit tak cukup (RM 18)."); return } S.money -= 18 } x.pan.sup = day(); N(m, "hunger", 25); N(m, "energy", 10); try { m.pantang.meals = (m.pantang.meals || 0) + 1 } catch (e) { } say(`🐟 ${auto ? "Mak Teh masak" : "Semangkuk"} sup ikan haruan dengan halia untuk ${m.name}. Baik untuk sembuhkan luka bersalin.`); refresh() };
+ const pantangHari = force => { const x = X(), H = x.pan.hire; if (!H) return; if (H.until < day()) { const m = simById(H.mid); say(`👵 Mak Teh tamat tugas menjaga ${m ? m.name : "ibu"} dalam pantang. "Jaga diri baik-baik ya."`); x.pan.hire = null; return } const m = simById(H.mid); if (!m || !(m.pantang && m.pantang.until > S.t)) { x.pan.hire = null; return } if (!force && hr() !== 8) return; N(m, "energy", 15); N(m, "hygiene", 12); try { m.pantang.urut = (m.pantang.urut || 0) + 1 } catch (e) { } const b = m.pantang && simById(m.pantang.baby); if (b) { N(b, "hunger", 15); N(b, "hygiene", 15) } supHaruan(m.id, true) };
+
+ /* ================= 14 suami tolong + kad janji ================= */
+ const JANJI = [["💆", "Urut bahu 10 minit"], ["🍽️", "Basuh pinggan malam ini"], ["🍜", "Belanja makan malam di luar (RM 40)", 40], ["👶", "Jaga anak sepetang, isteri berehat"], ["🌹", "Belikan sejambak bunga (RM 15)", 15], ["🚗", "Bawa jalan-jalan petang"]];
+ const tolong = (k) => {
+  const C = couple()[0]; if (!C) { say("Suami dan isteri perlu ada di rumah dan berjaga."); return } const [h, w] = C, x = X(), key = k + ":" + h.id;
+  if (x.tolong[key] === day()) { say("Sudah dibuat hari ini."); return }
+  if (k === "masak") { if (hr() < 16) { say("👨‍🍳 Masak makan malam selepas jam 4 petang."); return } x.tolong[key] = day(); for (const s of home()) N(s, "hunger", 28); N(w, "energy", 12); N(w, "fun", 8); skill(h, "cooking", .4); pop("suami", "👨‍🍳 Abang masak makan malam", `${esc(h.name)} masak ayam goreng berempah dan sayur campur. ${esc(w.name)} duduk berehat dengan secawan teh. Anak-anak tolong susun pinggan.`, [], 9000) }
+  else { x.tolong[key] = day(); N(w, "fun", 6); N(w, "energy", 6); for (const s of (S.sims || []).filter(s => s.job && !s.away)) N(s, "hygiene", 4); say(`👔 ${h.name} gosok baju kerja dan baju sekolah untuk seminggu. ${w.name} lega.`) }
+  mDone("tolong"); refresh()
+ };
+ const janjiTulis = () => { const C = couple()[0], x = X(), wk = Math.floor(day() / 7); if (!C) { say("Suami dan isteri perlu ada di rumah."); return } if (x.janji.wk === wk) { say("💌 Kad janji minggu ini sudah ditulis."); return } x.janji.wk = wk; const pool = JANJI.slice(); x.janji.cards = []; for (let i = 0; i < 3; i++) { const j = pool.splice(rnd(0, pool.length - 1), 1)[0]; x.janji.cards.push(JANJI.indexOf(j)) } say(`💌 ${C[1].name} tulis 3 kad janji untuk ${C[0].name}: ${x.janji.cards.map(i => JANJI[i][1]).join(", ")}.`); refresh() };
+ const janjiTunai = i => {
+  const C = couple()[0], x = X(); if (!C) { say("Suami dan isteri perlu ada di rumah."); return } if (x.janji.used === day()) { say("💌 Satu kad janji sehari."); return }
+  const ci = x.janji.cards[i]; if (ci == null) return; const J = JANJI[ci]; if (J[2] && S.money < J[2]) { say("Duit tak cukup."); return } if (J[2]) S.money -= J[2];
+  x.janji.cards.splice(i, 1); x.janji.used = day(); const [h, w] = C; N(w, "fun", 14); N(w, "social", 12); N(h, "social", 10); if (ci === 3) N(w, "energy", 15); if (ci === 2) for (const s of home()) N(s, "hunger", 25);
+  say(`💌 ${h.name} tunaikan kad janji: "${J[1]}". ${w.name} tersenyum lebar.`); mDone("janji"); refresh()
+ };
+
+ /* ================= the Harian sheet ================= */
+ let SH = null, tab = "harian", fCat = "semua", pjMode = "cari";
+ const TABS = [["harian", "🏡", "Harian"], ["keluarga", "👪", "Keluarga"], ["jumaat", "🕌", "Jumaat"], ["emas", "💍", "Emas"], ["duit", "🏦", "Duit"], ["pasar", "♻️", "Pasar"], ["main", "🎲", "Main"]];
+ const HDR = { harian: ["kotak", "🏡 Harian", "Misi, kotak misteri dan pangkat keluarga"], keluarga: ["suami", "👪 Keluarga", "Asrama, bayi, pantang dan suami tolong"], jumaat: ["jumaat", "🕌 Kad Jumaat", "Selawat, sedekah dan Yasin"], emas: ["emas", "💍 Peti Emas", "Barang kemas yang dipakai keluarga"], duit: ["duit", "🏦 Duit keluarga", "KWSP, tabung kecemasan, lelong plat"], pasar: ["pasar", "♻️ Pasar Jiran", "Barang terpakai jiran yang ada rekod"], main: ["osom", "🎲 Main & kraf", "Osom, pemadam, padang dan mengait"] };
+ const btn = (k, v, t, pri, dis) => `<button type="button" class="chip${pri ? " pri" : ""}" data-k="${k}" data-v="${v}"${dis ? " disabled" : ""}>${t}</button>`;
+ const tile = (i, b, s) => `<div class="tl"><span>${i}</span><b>${b}</b><small>${s}</small></div>`;
+ const ring = (n, t) => { const p = Math.min(1, n / t), r = 52, c = 2 * Math.PI * r; return `<svg viewBox="0 0 130 130" class="ring" role="img" aria-label="${n} daripada ${t}"><circle cx="65" cy="65" r="${r}" fill="none" stroke="#e7dfcf" stroke-width="11"/><circle cx="65" cy="65" r="${r}" fill="none" stroke="#2f7d4f" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 65 65)"/><text x="65" y="62" text-anchor="middle" font-size="30" font-weight="800" fill="#2f5d3a">${n}</text><text x="65" y="84" text-anchor="middle" font-size="12" fill="#6b5a3a">kali hari ni</text></svg>` };
+ const body = () => {
+  const x = X(); misNew();
+  if (tab === "harian") {
+   const L = x.m.list, nx = nextRank(x.m.tot), base = [0].concat(RANKS.map(r => r[0])).filter(t => t <= x.m.tot).pop() || 0;
+   const Z = susuHarian(), cap = capSusu();
+   return `<div class="sec"><p class="cap">🎯 Misi hari ini</p>${L.map(k => `<div class="row${x.m.done[k] ? " ok" : ""}"><span>${x.m.done[k] ? "✅" : MIS[k][0]}</span><p>${esc(MIS[k][1])}</p>${x.m.done[k] ? "<small>Siap</small>" : btn("mis", k, "Pergi", 1)}</div>`).join("")}<p class="hint">Siapkan ketiga-tiga misi untuk +30 mata hidup. Setiap misi = 1 lencana.</p></div>`
+    + `<div class="sec"><p class="cap">🏅 ${esc(rankName(x.m.tot))}</p><div class="bar"><i style="width:${nx ? Math.round((x.m.tot - base) / (nx[0] - base) * 100) : 100}%"></i></div><p class="hint">${x.m.tot} lencana.${nx ? ` Lagi ${nx[0] - x.m.tot} untuk ${esc(nx[1])}.` : " Pangkat tertinggi!"}</p></div>`
+    + `<div class="sec"><p class="cap">🎁 Kotak misteri</p><p class="hint">${kotakReady() ? "Ada kotak menunggu di depan pintu pagi ini." : "Sudah dibuka. Esok pagi ada lagi."} (${x.kotak.n} kotak dibuka)</p><div class="chips">${btn("kotak", 0, "🎁 Buka kotak", 1, !kotakReady())}</div></div>`
+    + (cap || x.susu.l ? `<div class="sec"><p class="cap">🥛 Susu ternakan</p><div class="tiles">${tile("🥛", x.susu.l + " L", "stok")}${tile("🪣", Z.today + "/" + cap + " L", "diperah hari ni")}${tile("📈", Math.round(x.susu.tot) + " L", "semuanya")}</div><div class="chips">${btn("susujual", 0, `💵 Jual ${Math.floor(x.susu.l)} L · ${rm(Math.floor(x.susu.l) * 6)}`, 1, x.susu.l < 1)}${btn("susuminum", 0, "🥛 Minum bersama", 0, x.susu.l < .5)}</div></div>` : `<div class="sec"><p class="cap">🐐 Ternakan</p><p class="hint">Beli Kandang kambing (RM 1,600) atau Kandang lembu tenusu (RM 3,800) dalam Bina › 🧺 Dobi & laman, kemudian perah susu setiap hari.</p></div>`)
+  }
+  if (tab === "keluarga") {
+   let h = "";
+   const T = asrTeens(); h += `<div class="sec"><p class="cap">🏫 Anak di asrama</p>${T.length ? T.map(t => `<div class="row"><span>🎒</span><p><b>${esc(t.name)}</b><br><small>${t.away === "asrama" ? "Di asrama (Isnin hingga Jumaat)" : "Di rumah hujung minggu"}</small></p>${t.away === "asrama" ? btn("lawat", t.id, "🚗 Lawat · RM 15", 1, x.asr[t.id] === day()) + btn("kirim", t.id, "📦 Bekal · RM 25", 0, x.asr[t.id] === day()) : ""}</div>`).join("") : `<p class="hint">Tiada anak tinggal di asrama sekarang.</p>`}</div>`;
+   const KU = Object.keys(x.kuning); h += KU.length ? `<div class="sec"><p class="cap">🌤️ Bayi kuning</p>${KU.map(id => { const k = x.kuning[id], b = simById(+id); return b ? `<div class="row"><span>👶</span><p><b>${esc(b.name)}</b><br><small>Tahap kuning ${"●".repeat(k.lv)}${"○".repeat(5 - k.lv)}</small></p>${btn("jemur", id, "🌤️ Jemur pagi", 1, k.j === day())}${btn("cek", id, "🩺 Klinik · RM 30", 0, k.cek === day())}</div>` : "" }).join("")}<p class="hint">Jemur di cahaya pagi (7–9 pagi) dan susukan kerap.</p></div>` : "";
+   const PM = pantangM(); h += PM.length ? `<div class="sec"><p class="cap">🤱 Dalam pantang</p>${PM.map(m => `<div class="row"><span>🤱</span><p><b>${esc(m.name)}</b><br><small>Lagi ${Math.max(1, Math.ceil((m.pantang.until - S.t) / 1440))} hari${x.pan.hire && x.pan.hire.mid === m.id && x.pan.hire.until >= day() ? " · Mak Teh menjaga" : ""}</small></p>${btn("upah", m.id, "👵 Penjaga 7 hari · RM 840", 1, !!(x.pan.hire && x.pan.hire.until >= day()))}${btn("sup", m.id, "🐟 Sup haruan · RM 18", 0, x.pan.sup === day())}</div>`).join("")}</div>` : "";
+   const C = couple()[0];
+   h += `<div class="sec"><p class="cap">👨‍🍳 Suami tolong</p>${C ? `<p class="hint">${esc(C[0].name)} boleh bantu ${esc(C[1].name)} hari ini.</p><div class="chips">${btn("tolong", "masak", "👨‍🍳 Masak makan malam", 1, x.tolong["masak:" + C[0].id] === day())}${btn("tolong", "gosok", "👔 Gosok baju seminggu", 0, x.tolong["gosok:" + C[0].id] === day())}</div>` : `<p class="hint">Suami dan isteri perlu berada di rumah dan berjaga.</p>`}`
+    + `<p class="cap" style="margin-top:10px">💌 Kad janji</p>${x.janji.cards.length ? `<div class="cards">${x.janji.cards.map((ci, i) => `<button type="button" class="jc" data-k="tunai" data-v="${i}"${x.janji.used === day() || !C ? " disabled" : ""}><span>${JANJI[ci][0]}</span>${esc(JANJI[ci][1])}<small>Tunaikan</small></button>`).join("")}</div>` : `<p class="hint">Isteri tulis 3 kad janji seminggu untuk suami tunaikan satu sehari.</p>`}<div class="chips">${btn("janji", 0, "✍️ Tulis kad janji minggu ini", 0, !C || x.janji.wk === Math.floor(day() / 7))}</div></div>`;
+   const K = x.kuc; h += K && !K.done ? `<div class="sec"><p class="cap">🐈 Kucing jalanan: ${esc(K.name)}</p><p class="hint">Diberi makan ${K.n} kali${K.vet ? " · sudah diperiksa doktor haiwan" : ""}.</p><div class="chips">${btn("kfeed", 0, "🍚 Beri makan · RM 3", 1)}${btn("kvet", 0, "🩺 Klinik haiwan · RM 40", 0, K.vet)}${btn("kadopt", 0, "🏠 Ambil jadi kucing kita", 0, K.n < 1)}</div></div>` : "";
+   return h
+  }
+  if (tab === "jumaat") {
+   const J = jum(), f = wd() === 4;
+   return `<div class="sec ctr"><p class="cap">🤲 Selawat ${f ? "· Jumaat Mubarak" : ""}</p>${ring(J.n, 100)}<div class="chips cc">${btn("sel", 1, "🤍 Selawat +1", 1)}${btn("sel", 10, "+10", 0)}${btn("sel", 33, "+33", 0)}</div><p class="hint">Sasaran 100 sehari · ${J.tot.toLocaleString()} kali semuanya. Tiada mata, tiada hadiah: untuk ketenangan hati.</p></div>`
+    + `<div class="sec"><p class="cap">💝 Tabung masjid</p><div class="chips">${btn("sed", 5, "RM 5", 1)}${btn("sed", 10, "RM 10", 0)}${btn("sed", 50, "RM 50", 0)}</div><p class="hint">Sedekah keluarga: ${rm(J.sed)}.${f ? " Hari Jumaat: hati lebih gembira." : ""}</p></div>`
+    + `<div class="sec"><p class="cap">📖 Malam Jumaat</p><p class="hint">${malamJumaat() ? "Malam ini malam Jumaat. Jom baca Yasin bersama selepas Maghrib." : "Bacaan Yasin bersama dibuka pada Khamis malam."}</p><div class="chips">${btn("yasin", 0, "📖 Baca Yasin bersama", 1, !malamJumaat() || J.yasin === Math.floor(day() / 7))}</div></div>`
+  }
+  if (tab === "emas") {
+   mDone("emas"); const p = gp(), E = E239(), my = x.kemas;
+   const fam = (S.sims || []).filter(s => s && !s.visitFrom && femS(s)); if (!mirror || !fam.some(s => s.id === mirror)) mirror = (fam.find(s => my.some(q => q.who === s.id)) || fam.find(s => femS(s) && !isBaby(s)) || fam[0] || {}).id;
+   const ms = simById(mirror);
+   return `<div class="sec"><div class="board"><p>● HARGA EMAS HARI INI</p><div><span>916 · 22K</span><b>${rm(p)}/g</b></div><div><span>Jual balik 95%</span><b>${rm(p * .95)}/g</b></div></div><div class="tiles">${tile("💍", my.length, "barang kemas")}${tile("⚖️", (my.reduce((a, q) => a + kDef(q.k)[2], 0) + (E.g || 0)).toFixed(1) + " g", "emas keluarga")}${tile("💰", rm(my.reduce((a, q) => a + kJual(q), 0) + (E.g || 0) * p * .95), "nilai jual balik")}</div></div>`
+    + `<div class="sec"><p class="cap">✋ Cermin tangan: ${ms ? esc(ms.name) : "-"}</p>${handSVG(ms)}<div class="chips">${btn("mir", 0, "🔄 Tukar orang", 0)}</div></div>`
+    + `<div class="sec"><p class="cap">🧰 Peti Emas keluarga</p>${my.length ? my.map(it => { const d = kDef(it.k), w = it.who && simById(it.who); return `<div class="row"><span>${d[5] === "wafer" ? "🪙" : "💍"}</span><p><b>${esc(d[1])}</b>${it.nm ? ` "${esc(it.nm)}"` : ""}<br><small>${d[2]} g · ${w ? "dipakai " + esc(w.name) : "dalam peti"}${day() - it.shine > 30 ? " · kusam" : " · berkilat"}</small></p>${d[5] !== "wafer" ? btn("wear", it.id, w ? "🔄" : "👐 Pakai", 0) : ""}${btn("kilat", it.id, "✨", 0)}${btn("jualk", it.id, rm(kJual(it)), 0)}</div>` }).join("") : `<p class="hint">Peti Emas masih kosong.</p>`}</div>`
+    + `<div class="sec"><p class="cap">🛍️ Kedai emas (harga emas + upah)</p><div class="grid">${KEMAS.map(d => { const W = wearers(d), who = d[0] === "loketnama" ? (W.find(s => isBaby(s) || s.stage === "child") || W[0]) : d[4] === "bayi" ? W[0] : null; return `<button type="button" class="it" data-k="beli" data-v="${d[0]}|${who ? who.id : ""}"${d[4] === "bayi" && !W.length ? " disabled" : ""}><b>${esc(d[1])}</b><small>${d[2]} g · upah ${rm(d[3])}/g</small><i>${rm(kHarga(d))}</i>${d[0] === "loketnama" && who ? `<em>Nama: ${esc(who.name)}</em>` : ""}${d[4] === "bayi" ? `<em>${W.length ? "Untuk " + esc(W[0].name) : "Tiada bayi"}</em>` : ""}</button>` }).join("")}</div><p class="hint">Upah tidak dibayar balik bila jual. Untuk simpanan, pilih upah rendah: wafer dan gelang padu.</p></div>`
+  }
+  if (tab === "duit") {
+   const K = x.kwsp, W = (S.sims || []).filter(s => s && !s.visitFrom && (K.bal[s.id] || wage(s)));
+   const P = x.plat; platNew(false);
+   return `<div class="sec"><p class="cap">🏦 KWSP (simpanan hari tua)</p>${W.length ? W.map(s => `<div class="row"><span>👤</span><p><b>${esc(s.name)}</b><br><small>${rm(K.bal[s.id] || 0)} · caruman ~${rm(wage(s) * .24)}/bulan</small></p>${btn("a2", s.id, "Akaun 2 (30%)", 0, !(K.bal[s.id] > 0))}${btn("kwsp", s.id, "Keluar", 0, !(K.bal[s.id] > 0) || s.stage !== "elder")}</div>`).join("") : `<p class="hint">Belum ada ahli keluarga yang bekerja makan gaji.</p>`}<p class="hint">Caruman masuk setiap 30 hari. Keluar penuh bila warga emas.</p></div>`
+    + `<div class="sec"><p class="cap">🧯 Tabung kecemasan</p><div class="tiles">${tile("🏦", rm(x.kec.n), "dalam tabung")}${tile("🛟", rm(x.kec.used), "pernah menyelamatkan")}</div><div class="chips">${btn("kec", 50, "+ RM 50", 1)}${btn("kec", 100, "+ RM 100", 0)}${btn("kec", 500, "+ RM 500", 0)}${btn("kecx", 0, "Keluarkan semua", 0, !x.kec.n)}</div><p class="hint">Bila kereta rosak atau sakit gigi, tabung ini bayar dahulu supaya duit belanja tidak terganggu.</p></div>`
+    + `<div class="sec"><p class="cap">🔢 Lelong nombor plat</p>${P.lots.length ? P.lots.map((L, i) => `<div class="row"><span class="plat">${esc(L.p)}</span><p><small>Harga asas ${rm(L.base)} · bida tertinggi ${rm(L.top)}${L.me ? ` · bida anda ${rm(L.me)}` : ""}</small></p>${btn("bida", i, "Bida +10%", 1, P.res === Math.floor(day() / 7))}</div>`).join("") : `<p class="hint">Lelong dibuka setiap Isnin.</p>`}<p class="hint">Lelong ditutup Sabtu 8 malam. Bayar hanya jika menang.</p>${P.own.length ? `<p class="cap">Plat milik keluarga</p><div class="chips">${P.own.map(p => btn("pasang", p, `🚗 ${esc(p)}${S.car && S.car.plat === p ? " ✓" : ""}`, 0)).join("")}</div>` : ""}</div>`
+  }
+  if (tab === "pasar") {
+   mDone("pasar"); pjNew(false); const Q = x.pj;
+   if (pjMode === "jual") { const L = sellable(); return `<div class="seg">${btn("pjm", "cari", "🛍️ Cari", 0)}${btn("pjm", "jual", "🏷️ Jualan saya", 1)}</div><div class="sec"><p class="cap">🏷️ Sedang dijual</p>${Q.sell.length ? Q.sell.map(q => `<div class="row"><span>🏷️</span><p><b>${esc(ITEMS[q.type].name)}</b><br><small>${rm(q.p)} · menunggu pembeli</small></p>${btn("pjx", q.oid, "Batal", 0)}</div>`).join("") : `<p class="hint">Belum ada barang disenaraikan.</p>`}<p class="hint">Hasil jualan: ${rm(Q.earn)}.</p></div><div class="sec"><p class="cap">🏠 Barang di rumah (jual 45%)</p>${L.map(o => `<div class="row"><span>📦</span><p><b>${esc(ITEMS[o.type].name)}</b><br><small>Baru ${rm(ITEMS[o.type].price)}</small></p>${btn("pjs", o.id, "Jual " + rm(Math.round(ITEMS[o.type].price * .45 / 5) * 5), 0)}</div>`).join("") || `<p class="hint">Tiada barang yang boleh dijual.</p>`}</div>` }
+   const cats = [["semua", "🛍️ Semua"]].concat(BCAT.map(c => [c[0], c[1]]));
+   const L = Q.list.map((q, i) => [q, i]).filter(([q]) => fCat === "semua" || pjCat(q.k) === fCat);
+   return `<div class="seg">${btn("pjm", "cari", "🛍️ Cari", 1)}${btn("pjm", "jual", "🏷️ Jualan saya", 0)}</div><div class="hero"><b>Barang terpakai jiran yang ada rekod</b><small>Bandingkan dahulu, baru beli. Senarai baharu setiap pagi.</small></div><div class="chips scr">${cats.map(c => `<button type="button" class="chip${fCat === c[0] ? " pri" : ""}" data-k="cat" data-v="${c[0]}">${esc(c[1])}</button>`).join("")}</div><div class="grid">${L.map(([q, i]) => `<button type="button" class="it" data-k="pjb" data-v="${i}"${q.sold ? " disabled" : ""}><span class="cd">${esc(q.c)}</span><b>${esc(ITEMS[q.k].name)}</b><i>${rm(q.p)} <s>${rm(ITEMS[q.k].price)}</s></i><small>👤 ${esc(q.w)}</small>${q.sold ? "<em>TERJUAL</em>" : ""}</button>`).join("") || `<p class="hint">Tiada barang dalam kategori ini hari ini.</p>`}</div>`
+  }
+  /* main */
+  const O = x.osom, pr = osomPair(), last = O.last;
+  return `<div class="sec ctr"><p class="cap">✊ Osom</p><p class="hint">${pr ? `${esc(pr[0].name)} lawan ${esc(pr[1].name)}. Pilih tangan ${esc(pr[0].name)}:` : "Perlu dua orang di rumah."}</p><div class="chips cc">${OS.map((o, i) => btn("osom", i, o[1] + " " + o[0], 1, !pr)).join("")}</div>${last ? `<p class="big">${OS[last[0]][1]} vs ${OS[last[1]][1]}</p>` : ""}<p class="hint">Menang ${O.w} · kalah ${O.l} · ${O.s} kali main</p></div>`
+   + `<div class="sec"><p class="cap">🧽 Lawan pemadam</p><p class="hint">Dua budak jentik pemadam di meja. Juga ada pada Meja belajar.</p><div class="chips">${btn("pemadam", 0, "🧽 Main sekarang", 1, kids().length < 2)}</div></div>`
+   + `<div class="sec"><p class="cap">🏐 Padang kampung (4–7 petang)</p><p class="hint">Hantar anak ke Padang kampung melalui peta: Main bola jaring dengan kawan, atau Lawan tendangan penalti.</p></div>`
+   + `<div class="sec"><p class="cap">🧶 Hasil kait</p>${Object.entries(x.kait.p).filter(([, v]) => v > 0).map(([id, v]) => { const s = simById(+id); return s ? `<p class="hint">${esc(s.name)} sedang mengait: ${v}%</p>` : "" }).join("")}${x.kait.items.length ? x.kait.items.map((it, i) => `<div class="row"><span>${it.i}</span><p><b>${esc(it.n)}</b><br><small>oleh ${esc(it.by)}</small></p>${btn("kg", i, "🎁 Hadiah jiran", 0)}${btn("ks", i, "Jual " + rm(it.v), 0)}</div>`).join("") : `<p class="hint">Ketik sofa atau tikar dan pilih Mengait. Tiga sesi = satu hasil kait.</p>`}</div>`
+ };
+ const sheet = () => { const H = HDR[tab]; return `<div class="pn"><div class="hd" style="background-image:url(${IMG}${H[0]}.webp)"><button class="x" type="button" data-k="x" aria-label="Tutup">✕</button><div class="tt"><b style="color:#fff!important">${H[1]}</b><small style="color:#fff!important">${H[2]}</small></div></div><div class="tabs" role="tablist">${TABS.map(t => `<button type="button" role="tab" aria-selected="${t[0] === tab}" class="tb${t[0] === tab ? " on" : ""}" data-k="tab" data-v="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join("")}</div><div class="bd">${body()}</div></div>` };
+ const refresh = () => { try { if (SH && !SH.hidden) { const sc = SH.querySelector(".bd"), y = sc ? sc.scrollTop : 0; SH.innerHTML = sheet(); const s2 = SH.querySelector(".bd"); if (s2) s2.scrollTop = y } bar(); put() } catch (e) { fail(e) } };
+ const act = (k, v) => {
+  const n = +v;
+  switch (k) {
+   case "tab": tab = v; SH.innerHTML = sheet(); return;
+   case "mis": { const f = MIS[v]; if (f) f[2](); return }
+   case "kotak": kotakOpen(); break; case "susujual": susuJual(); break; case "susuminum": susuMinum(); break;
+   case "lawat": lawat(n, false); break; case "kirim": lawat(n, true); break; case "jemur": jemur(n); break; case "cek": kuningCek(n); break;
+   case "upah": upahPantang(n); break; case "sup": supHaruan(n, false); break; case "tolong": tolong(v); break; case "janji": janjiTulis(); break; case "tunai": janjiTunai(n); break;
+   case "kfeed": kucFeed(); break; case "kvet": kucVet(); break; case "kadopt": kucAdopt(); break;
+   case "sel": selawat(n); return; case "sed": sedekah(n); break; case "yasin": yasin(); break;
+   case "mir": { const fam = (S.sims || []).filter(s => s && !s.visitFrom && femS(s)); const i = fam.findIndex(s => s.id === mirror); mirror = (fam[(i + 1) % fam.length] || {}).id; break }
+   case "wear": kWear(n); break; case "kilat": kKilat(n); break; case "jualk": kSell(n); break; case "beli": { const [a, b] = String(v).split("|"); kBuy(a, b ? +b : null); break }
+   case "a2": kwspKeluar(n, true); break; case "kwsp": kwspKeluar(n, false); break; case "kec": kecSimpan(n); break; case "kecx": kecAmbil(); break; case "bida": bida(n); break; case "pasang": pasangPlat(v); break;
+   case "pjm": pjMode = v; break; case "cat": fCat = v; break; case "pjb": pjBuy(n); break; case "pjs": pjSell(n); break; case "pjx": pjBatal(n); break;
+   case "osom": osom(n); break; case "pemadam": pemadam(); break; case "kg": kaitGift(n); break; case "ks": kaitSell(n); break;
+  }
+  try { renderAll() } catch (e) { } refresh()
+ };
+ const hub = t => { try { if (t) tab = t; if (!SH) { SH = document.createElement("div"); SH.id = "sh241"; SH.hidden = true; SH.setAttribute("role", "dialog"); SH.setAttribute("aria-label", "Harian"); document.body.appendChild(SH); SH.addEventListener("click", e => { try { if (e.target === SH || (e.target.closest && e.target.closest("[data-k=x]"))) { SH.hidden = true; return } const b = e.target.closest && e.target.closest("[data-k]"); if (!b || b.disabled) return; act(b.dataset.k, b.dataset.v) } catch (x) { fail(x) } }) } SH.innerHTML = sheet(); SH.hidden = false } catch (e) { fail(e) } };
+ try { if (!APPS.some(a => a[0] === "harian241")) APPS.push(["harian241", "🏡", "Harian", 1]) } catch (e) { fail(e) }
+ { const oa = openApp; openApp = function (k) { if (k === "harian241") { hub("harian"); return } return oa.apply(this, arguments) } }
+ document.addEventListener("click", e => { try { const b = e.target && e.target.closest && e.target.closest('[data-v="app:harian241"],[data-app="harian241"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); hub("harian") } catch (x) { fail(x) } }, true);
+ /* the small card in Keluarga */
+ const card = () => { const x = X(); return `<div class="card hb241"><div class="ban" style="background-image:url(${IMG}suami.webp)" role="img" aria-label="Suami masak makan malam"></div><p class="cap">🏡 Harian keluarga · ${esc(rankName(x.m.tot))}</p><div class="chips">${TABS.slice(1).map(t => `<button type="button" class="chip hb241b" data-v="${t[0]}">${t[1]} ${t[2]}</button>`).join("")}</div></div>` };
+ const put = () => { try { const el = document.getElementById("p-family"); if (!el) return; const h = card(), old = el.querySelector(":scope>.hb241"); if (old) { if (old.dataset.h !== h) { const d = document.createElement("div"); d.innerHTML = h; const n = d.firstElementChild; n.dataset.h = h; old.replaceWith(n) } return } const d = document.createElement("div"); d.innerHTML = h; const n = d.firstElementChild; n.dataset.h = h; const a = el.querySelector(":scope>.sb239c") || el.querySelector(":scope>.lhr238") || el.querySelector(":scope>.hf212-sub"); el.insertBefore(n, a ? a.nextSibling : el.firstChild) } catch (e) { fail(e) } };
+ if (typeof renderFamily === "function") { const rf = renderFamily; renderFamily = function () { const r = rf.apply(this, arguments); put(); return r } }
+ document.addEventListener("click", e => { try { const t = e.target && e.target.closest && e.target.closest(".hb241b"); if (t) hub(t.dataset.v) } catch (x) { fail(x) } });
+ /* errands and acts */
+ { const em0 = emit; emit = function (s2, ev, data) {
+   const r = em0.apply(this, arguments);
+   try {
+    if (s2 && S.sims.includes(s2) && !s2.visitFrom && data && data.act) {
+     if (ev === "errand") { if (data.act === "hf_bolajaring") bjDone(s2); else if (data.act === "hf_penalti") penDone(s2) }
+     else if (ev === "a") { if (data.act === "mengait") kaitDone(s2); else if (data.act === "perahsusu") perah(s2); else if (data.act === "ternak") { for (const k of kids()) N(k, "fun", 3); say(`🌾 ${s2.name} beri makan ternakan. Kambing mengembek gembira.`) } else if (data.act === "pemadam") { const o = kids().filter(k => k !== s2); if (o.length) { const w = pk(o); N(w, "fun", 8); say(`🧽 ${s2.name} lawan pemadam dengan ${w.name}. ${pk([s2.name, w.name])} menang!`) } } }
+    }
+   } catch (e) { fail(e) }
+   return r
+  } }
+ /* births: jaundice and a gold bracelet gift */
+ { const bi = birth; birth = function () {
+   const n0 = S.sims.length, r = bi.apply(this, arguments);
+   try { const b = S.sims[S.sims.length - 1]; if (S.sims.length > n0 && b && isBaby(b)) { if (Math.random() < .4) kuningMula(b); if (femS(b)) setTimeout(() => { try { const d = kDef("gelangbayi"); pop("emas", "💍 Hadiah emas untuk si kecil", `Mahu hadiahkan ${esc(b.name)} gelang bayi loceng emas 916 (${d[2]} g, ${rm(kHarga(d))})? Boleh dipakai dan disimpan sebagai kenangan.`, [["💍 Hadiahkan", () => kBuy("gelangbayi", b.id)], ["Nanti dulu", () => { }, 1]], 15000) } catch (e) { fail(e) } }, 9000) } } catch (e) { fail(e) }
+   return r
+  } }
+ /* the hour */
+ HOURX.push(() => {
+  try {
+   const h = hr();
+   if (h === 6) { misNew(); pjNew(false) }
+   if (h === 7 && kotakReady() && awake().length) say("🎁 Ada kotak misteri di depan pintu pagi ini. Buka dalam bar Misi hari ini.");
+   if (h === 8) { kucVisit(false); pantangHari(false) }
+   if (h === 2) kwspTick(false);
+   if (h === 10) darurat(false);
+   if (h === 9) platNew(false);
+   if (h === 20) { platTutup(false); if (wd() === 3) say("🤍 Malam Jumaat: jom baca Yasin bersama keluarga (Harian › Jumaat).") }
+   if (h === 11 || h === 16) pjTick();
+   kuningTick(); bar()
+  } catch (e) { fail(e) }
+ });
+ setTimeout(() => { try { misNew(); bar() } catch (e) { fail(e) } }, 2500);
+ HF.suri241 = { X, hub, bar, misNew, mDone, pangkat, kotakOpen, selawat, sedekah, yasin, kBuy, kWear, kKilat, kSell, perah, susuJual, kwspTick, kecSimpan, darurat, platNew, bida, platTutup, kucVisit, kucFeed, kucVet, kucAdopt, osom, pemadam, bjDone, penDone, kaitDone, kaitGift, kaitSell, pjNew, pjBuy, pjSell, pjTick, lawat, kuningMula, jemur, kuningCek, upahPantang, supHaruan, pantangHari, tolong, janjiTulis, janjiTunai, card, put, refresh, setTab: t => { tab = t }, setPj: m => { pjMode = m } };
+ const css = document.createElement("style"); css.id = "rk-suri241";
+ css.textContent = `#mb241{display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:8px 10px;background:#fffdf7;border:1px solid #e3d9c4;border-radius:18px;box-shadow:0 3px 10px rgba(60,40,10,.08)}
+#mb241 .ic{width:40px;height:40px;border-radius:12px;border:0;background:#eaf4ec;font-size:1.25rem;cursor:pointer;flex:none}
+#mb241 .tx{flex:1;min-width:0;display:flex;flex-direction:column}#mb241 .tx small{font:700 .7rem Figtree,system-ui,sans-serif;color:#6b7a62;letter-spacing:.02em}#mb241 .dots{color:#2f7d4f;letter-spacing:2px}
+#mb241 .tx b{font:800 .92rem Figtree,system-ui,sans-serif;color:#2f3a2a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mb241 .go{flex:none;border:0;border-radius:14px;padding:10px 16px;background:#2f7d4f;color:#fff;font:800 .86rem Figtree,system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 0 #1f5a37}
+#sh241{position:fixed;inset:0;z-index:120;background:rgba(20,16,10,.42);display:flex;align-items:center;justify-content:center;padding:10px}#sh241[hidden]{display:none}
+#sh241 .pn{width:min(460px,100%);max-height:min(760px,95vh);display:flex;flex-direction:column;background:#fbf7ee;border-radius:22px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+#sh241 .hd{position:relative;height:138px;background:center 45%/cover no-repeat;flex:none}#sh241 .hd .tt{position:absolute;left:0;right:0;bottom:0;padding:10px 14px 9px;background-color:rgba(28,40,20,.6);background-image:linear-gradient(rgba(28,40,20,0),rgba(28,40,20,.45));color:#fff;display:flex;flex-direction:column;font-family:Figtree,system-ui,sans-serif}#sh241 .hd .tt b,#sh241 .hd .tt small{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.6)}#sh241 .hd .tt b{font-size:1.05rem}
+#sh241 .hd .tt small{opacity:.92;font-size:.74rem}#sh241 .x{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:1rem;cursor:pointer}
+#sh241 .tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:#f3ecdd;flex:none;scrollbar-width:none}#sh241 .tabs::-webkit-scrollbar{display:none}
+#sh241 .tb{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:58px;padding:6px 8px;border-radius:14px;border:1.5px solid #ddd2bb;background:#fffdf7;font:700 .7rem Figtree,system-ui,sans-serif;color:#4a3f2e;cursor:pointer}
+#sh241 .tb span{font-size:1.1rem}#sh241 .tb.on{background:#2f7d4f;border-color:#2f7d4f;color:#fff}
+#sh241 .bd{overflow:auto;padding:8px 12px 14px;font-family:Figtree,system-ui,sans-serif}
+#sh241 .sec{background:#fffdf7;border:1px solid #ece2cf;border-radius:16px;padding:10px 12px;margin:8px 0}#sh241 .sec.ctr{text-align:center}
+#sh241 .cap{margin:0 0 6px;font:800 .9rem Figtree,system-ui,sans-serif;color:#2f5d3a}#sh241 .hint{margin:4px 0;font:500 .78rem/1.35 Figtree,system-ui,sans-serif;color:#6b5a3a}
+#sh241 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#sh241 .chips.cc{justify-content:center}#sh241 .chips.scr{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#sh241 .chip{flex:none;border-radius:999px;padding:7px 11px;font:700 .78rem/1.2 Figtree,system-ui,sans-serif;background:#fff;border:1.5px solid #d9d2c3;color:#3a3226;cursor:pointer}
+#sh241 .chip.pri{background:#2f7d4f;border-color:#2f7d4f;color:#fff}#sh241 .chip:disabled,#sh241 .it:disabled,#sh241 .jc:disabled{opacity:.45;cursor:default}
+#sh241 .row{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px dashed #eadfca}#sh241 .row:first-of-type{border-top:0}#sh241 .row>span{font-size:1.2rem;flex:none}#sh241 .row p{flex:1;margin:0;font-size:.82rem;color:#3a3226}#sh241 .row small{color:#7a6a4a}#sh241 .row.ok p{text-decoration:line-through;opacity:.6}
+#sh241 .bar{height:10px;border-radius:9px;background:#ece2cf;overflow:hidden}#sh241 .bar i{display:block;height:100%;background:linear-gradient(90deg,#e0b84a,#2f7d4f)}
+#sh241 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin:6px 0}#sh241 .tl{background:#fff8e6;border:1.5px solid #eddcae;border-radius:14px;padding:8px;display:flex;flex-direction:column}#sh241 .tl span{font-size:1.1rem}#sh241 .tl b{font-size:1rem;color:#3a3226}#sh241 .tl small{font-size:.68rem;color:#7a6a4a}
+#sh241 .board{background:#2b2116;border:2px solid #d9a730;border-radius:14px;padding:8px 12px;color:#ffe9a8;font-family:ui-monospace,Menlo,monospace}#sh241 .board p{margin:0 0 4px;font:800 .72rem Figtree,system-ui,sans-serif;color:#f3c64a}#sh241 .board div{display:flex;justify-content:space-between;border-top:1px dashed #5a4630;padding:4px 0}#sh241 .board b{color:#ffd76a}
+#sh241 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0}#sh241 .it{position:relative;text-align:left;display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:14px;border:1.5px solid #e3d6bb;background:#fff;cursor:pointer;font-family:Figtree,system-ui,sans-serif}
+#sh241 .it b{font-size:.8rem;color:#3a3226}#sh241 .it small{font-size:.68rem;color:#7a6a4a}#sh241 .it i{font-style:normal;font-weight:800;color:#2f7d4f;font-size:.86rem}#sh241 .it s{color:#a99;font-weight:500;font-size:.7rem}#sh241 .it em{font-style:normal;font-size:.66rem;color:#a0522d;font-weight:700}
+#sh241 .cd{align-self:flex-start;font-size:.64rem;font-weight:800;padding:2px 7px;border-radius:999px;background:#fff4cf;color:#7a5a10}
+#sh241 .seg{display:flex;gap:6px;margin:6px 0}#sh241 .seg .chip{flex:1}#sh241 .hero{background:linear-gradient(120deg,#2f7d4f,#3f9a63);color:#fff;border-radius:16px;padding:10px 12px;margin:6px 0;display:flex;flex-direction:column}#sh241 .hero small{opacity:.9;font-size:.74rem}
+#sh241 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#sh241 .jc{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;border-radius:14px;border:1.5px dashed #e0a3b2;background:#fff3f6;font:700 .7rem/1.25 Figtree,system-ui,sans-serif;color:#7a2f45;cursor:pointer;text-align:center}#sh241 .jc span{font-size:1.3rem}#sh241 .jc small{color:#2f7d4f}
+#sh241 .ring{width:150px;height:150px;display:block;margin:0 auto}#sh241 .big{font-size:2rem;margin:4px 0}#sh241 .hand{width:100%;max-width:260px;display:block;margin:0 auto;border-radius:16px}
+#sh241 .plat{font:800 .78rem ui-monospace,Menlo,monospace!important;background:#111;color:#fff;border-radius:6px;padding:4px 7px;letter-spacing:.06em}
+#sb239 .ba{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}#sb239 .ba i{font-style:normal;background:#f3ecdd;border-radius:10px;padding:4px 8px;font-size:.76rem}
+.hb241 .ban{height:96px;border-radius:12px;background:center 40%/cover no-repeat;margin:-2px 0 8px}.hb241 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.hb241 .chip{border-radius:999px;padding:7px 11px;font:700 .78rem Figtree,system-ui,sans-serif;background:#fff;border:1.5px solid #d9d2c3;color:#3a3226;cursor:pointer}
+#pk241{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;background:#1e4a35;overflow:hidden;font-family:Figtree,system-ui,sans-serif}#pk241[hidden]{display:none}
+#pk241 .rays{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.07) 0 10deg,transparent 10deg 20deg);animation:pk241r 30s linear infinite}@keyframes pk241r{to{transform:rotate(360deg)}}
+#pk241 .in{position:relative;text-align:center;padding:20px;max-width:380px;color:#fff;animation:sb239in .45s ease-out}#pk241 .ey{margin:0;font-weight:800;letter-spacing:.14em;color:#f5d77a;font-size:.8rem}#pk241 .sm{margin:6px 0 0;opacity:.85;font-size:.85rem}
+#pk241 .tr{width:260px;height:174px;margin:10px auto;border-radius:20px;background:center/cover no-repeat;box-shadow:0 10px 30px rgba(0,0,0,.35)}#pk241 h2{margin:6px 0;font-size:1.7rem;color:#ffd96a;text-shadow:0 2px 0 #7a5a10}#pk241 .sub{margin:0 0 14px;opacity:.92;font-size:.9rem}
+#pk241 .ok{border:0;border-radius:18px;padding:13px 26px;background:#fffdf7;color:#2f5d3a;font:800 1rem Figtree,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 0 #c9b98f}
+.ic[data-app="harian241"] .ico,[data-v="app:harian241"] .ico{background:url(${IMG}kotak.webp) 50% 60%/240% no-repeat;color:transparent!important}`;
+ document.head.appendChild(css)
+} catch (e) { try { window.RKHF.err++; console.warn("RKHF §1192", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
