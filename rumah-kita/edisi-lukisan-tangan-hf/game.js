@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf248", "25 Dis 2026", ["Jerebu kini menutup seluruh peta, bukan separuh sahaja"]],
    ["hf247", "25 Dis 2026", ["Bila gambar rumah tiba-tiba kosong (telefon kehabisan memori), game kini melukisnya semula sendiri dalam beberapa saat"]],
    ["hf246", "25 Dis 2026", ["Peta Dunia Harmoni kini laju bila diseret ke tepi atau ke bawah: tekstur kertas peta kini gambar siap, tidak dilukis semula", "Bila kad drama atau pilihan dibuka, laci tab di bawah turun sendiri supaya pilihan boleh ditekan"]],
    ["hf245", "25 Dis 2026", ["Betulkan skrin berkelip: tab Kerjaya, Matlamat, Keluarga dan Keperluan tidak lagi berkelip bila game sedang berjalan"]],
@@ -65239,6 +65240,10 @@ try {
  const bwRecover = why => { try { const c = document.getElementById("cv"); if (!c) return; BW.rec++; BW.last = why; const w = c.width; c.width = w; try { resize() } catch (e) { } try { if (typeof draw === "function") draw(performance.now()) } catch (e) { } const t = performance.now(); BW.recT = BW.recT.filter(x => t - x < 60000).concat(t); if (BW.recT.length === 3) try { toast("🏠 Gambar rumah dilukis semula. Jika masih kosong, tutup dan buka semula game.") } catch (e) { } } catch (e) { } };
  BW.check = () => { try { if (HF.warmQuiet || HF.spaOn || HF.skOn) { BW.n = 0; return } const v = bwVisible(); if (!v) { BW.n = 0; return } if (bwFlat(v)) { BW.n++; if (BW.n >= 3) { BW.n = 0; bwRecover("flat") } } else BW.n = 0 } catch (e) { } };
  BW.recover = bwRecover;
+ /* hf248 (owner 25 Dis 22:49: "Jerebu separuh je nampak dekat peta"): the haze shade on the town map was drawn for a 2000 x 1200 map
+    starting at the top edge, but the map now runs from y -540 to 1400, so the top part and a strip at the bottom stayed clear.
+    The shade and its label now cover the map's whole box and sit on top of every place, including places added to the map later. */
+ try { const ws248 = worldMapSVG; worldMapSVG = function () { let s2 = ws248.apply(this, arguments); try { if (s2.indexOf('fill="rgb(178,160,126)"') < 0) return s2; const m = s2.match(/viewBox="(-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+)"/); if (!m) return s2; const [x0, y0, w, h] = m.slice(1).map(Number); s2 = s2.replace(/<rect x="0" y="0" width="\d+" height="\d+" fill="rgb\(178,160,126\)"/, `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="rgb(178,160,126)"`).replace(/<text x="24" y="60" font-size="34"/, `<text x="${x0 + 24}" y="${y0 + 60}" font-size="34"`); const hz = s2.match(/<rect x="-?[\d.]+" y="-?[\d.]+" width="[\d.]+" height="[\d.]+" fill="rgb\(178,160,126\)"[^>]*\/><text[^>]*>🌫️ Jerebu[^<]*<\/text>/); if (hz) s2 = s2.replace(hz[0], "").replace(/<\/svg>\s*$/, hz[0] + "</svg>") } catch (e) { } return s2 } } catch (e) { }
  setInterval(BW.check, 2000);
  try { const hookC = () => { const c = document.getElementById("cv"); if (!c || c._bw247) return; c._bw247 = 1; c.addEventListener("contextlost", e => { try { e.preventDefault() } catch (x) { } BW.last = "lost" }); c.addEventListener("contextrestored", () => bwRecover("restored")) }; hookC(); setInterval(hookC, 3000) } catch (e) { }
  document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => { try { const v = bwVisible(); if (v && bwFlat(v)) bwRecover("visible") } catch (e) { } }, 400) });
