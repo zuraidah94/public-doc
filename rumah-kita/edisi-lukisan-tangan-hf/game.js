@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf245", "25 Dis 2026", ["Betulkan skrin berkelip: tab Kerjaya, Matlamat, Keluarga dan Keperluan tidak lagi berkelip bila game sedang berjalan"]],
    ["hf244", "25 Dis 2026", ["Tiada lagi app Harian yang berasingan: semuanya kini dalam tab utama di bawah", "Tab Matlamat: Misi & jadual (Hari ini, Minggu ini, Bulan ini) di bahagian atas", "Tab Keluarga: asrama, bayi, pantang, suami tolong, kucing, osom dan permainan", "Tab baharu 💰 Duit & barang selepas Keluarga: emas, KWSP, tabung, lelong plat dan Pasar Jiran", "Tab Keperluan: 🧺 Keperluan keluarga (siapa lapar, letih atau bosan) dan 🔎 Semua aktiviti dengan carian di bahagian bawah"]],
    ["hf243", "25 Dis 2026", ["Tab Misi & jadual kini dikumpul ikut masa: ☀️ Hari ini, 📆 Minggu ini dan 🗓️ Bulan ini", "Hari ini: misi, keperluan keluarga (siapa lapar, letih atau bosan), acara hari ini, kotak misteri, selawat dan sedekah", "Minggu ini: acara 7 hari dan malam Jumaat", "Bulan ini: acara 30 hari, KWSP dan tabung kecemasan"]],
    ["hf242", "25 Dis 2026", ["🗂️ App Harian disusun semula: hanya 4 tab (Hari ini, Keluarga, Duit & barang, Semua aktiviti)", "📂 Setiap bahagian boleh dibuka dan ditutup, jadi skrin lebih kemas", "🗓️ Jadual acara minggu ini: perayaan, Jumaat, bil, KWSP, lelong plat, anak asrama, pantang dan lain-lain", "🔎 Semua aktiviti: cari apa sahaja yang boleh dibuat, di mana, pukul berapa dan berapa kosnya"]],
@@ -62285,7 +62286,11 @@ ${P} #setpop #ujibtn,${P} #setpop #senybtn,${P} #setpop #ujistat{display:none!im
     for (const b of document.querySelectorAll("#p-family .relgrid .nb button[data-kolnpc]")) if (b.textContent.trim() !== "👗") { b.textContent = "👗"; b.title = "Pakaian"; b.setAttribute("aria-label", "Pakaian") }
    } catch (e) { try { console.warn("RKHF §1160", e) } catch (e2) { } }
   };
-  const later = () => { if (!busy) { busy = true; requestAnimationFrame(tidy) } };
+  /* hf245: owner 25 Dis "berkelip2": a panel rebuilt inside the game frame (Kerjaya every 1.5 s) painted once with every sub-tab showing
+     before tidy ran on the next frame. Now tidy runs in a microtask, before that paint; a second call within 50 ms still waits a frame. */
+  let lastSync = 0;
+  try { (window.RKHF = window.RKHF || {}).tidy212 = () => tidy() } catch (e) { }
+  const later = () => { if (!busy) { busy = true; const t0 = performance.now(); if (t0 - lastSync > 50) { lastSync = t0; queueMicrotask(tidy) } else requestAnimationFrame(tidy) } };
   const hook = (n = 0) => {
    const d = document.querySelector(".drawer"), f = document.querySelector(".famstrip");
    if (!d || !f) { if (n < 40) setTimeout(() => hook(n + 1), 300); return }
@@ -65098,9 +65103,10 @@ try {
  const mtBody = t => { const o = tab; tab = t; try { let h = body(); if (t === "aktiviti") h = kpSec() + h.replace('<div class="sec">', '<div class="sec"><p class="cap">🔎 Semua aktiviti</p>'); return h } finally { tab = o } };
  const foldIn = (bd, t) => { let first = true; for (const sec of bd.querySelectorAll(":scope>.sec")) { const cap = sec.querySelector(":scope>.cap"); if (!cap) continue; const key = t + ":" + cap.textContent.trim(); sec.classList.add("fold"); cap.setAttribute("role", "button"); cap.tabIndex = 0; sec.classList.toggle("open", OPEN.has(key) || (first && OPEN.has(t + ":"))); first = false; cap.dataset.key = key } };
  const mtEl = t => { let e = MTEL[t]; if (!e) { e = MTEL[t] = document.createElement("div"); e.className = "mt244"; e.dataset.t = t; e.innerHTML = '<div class="bd"></div>' } return e };
- const mtFill = (t, force) => { try { const e = mtEl(t), bd = e.firstElementChild, a = document.activeElement; if (!force && a && a.tagName === "INPUT" && e.contains(a)) return; const h = (MT[t][1] ? `<p class="mt244h">${MT[t][1]}</p>` : "") + mtBody(t); if (force || MTH[t] !== h) { MTH[t] = h; bd.innerHTML = h } foldIn(bd, t) } catch (x) { fail(x) } };
+ const mtSet = (bd, h) => { const T = document.createElement("div"); T.innerHTML = h; const nw = [...T.children], ol = [...bd.children]; if (nw.length !== ol.length) { bd.innerHTML = ""; for (const n of nw) { n._h = n.outerHTML; bd.appendChild(n) } return } nw.forEach((n, i) => { const sH = n.outerHTML; if (ol[i]._h !== sH) { n._h = sH; ol[i].replaceWith(n) } }) };
+ const mtFill = (t, force) => { try { const e = mtEl(t), bd = e.firstElementChild, a = document.activeElement; if (!force && a && a.tagName === "INPUT" && e.contains(a)) return; const h = (MT[t][1] ? `<p class="mt244h">${MT[t][1]}</p>` : "") + mtBody(t); if (force || MTH[t] !== h) { MTH[t] = h; mtSet(bd, h) } foldIn(bd, t) } catch (x) { fail(x) } };
  const mtTab = () => { try { if (document.getElementById("p-harta")) return; const fp = document.getElementById("p-family"), tb = document.querySelector('.tabs [data-tab="family"]'); if (!fp || !tb) return; const p = document.createElement("div"); p.className = "panel"; p.id = "p-harta"; p.hidden = true; fp.insertAdjacentElement("afterend", p); const b = document.createElement("button"); b.setAttribute("role", "tab"); b.dataset.tab = "harta"; b.setAttribute("aria-selected", "false"); b.textContent = "Duit & barang"; b.addEventListener("pointerdown", e => { try { if (e.button > 0) return; setTab("harta") } catch (x) { fail(x) } }); b.onclick = () => setTab("harta"); tb.insertAdjacentElement("afterend", b) } catch (x) { fail(x) } };
- const mtPlace = () => { try { mtTab(); for (const t of Object.keys(MT)) { const p = document.getElementById(MT[t][0]); if (!p) continue; const e = mtEl(t); if (t === "hariini") { if (p.firstElementChild !== e) p.insertBefore(e, p.firstChild) } else if (t === "keluarga") { const a = p.querySelector(":scope>.sb239c") || p.querySelector(":scope>.lhr238") || p.querySelector(":scope>.hf212-sub"); if (a ? a.nextElementSibling !== e : p.firstElementChild !== e) p.insertBefore(e, a ? a.nextSibling : p.firstChild) } else if (e.parentNode !== p || p.lastElementChild !== e) p.appendChild(e); if (MTH[t] == null) mtFill(t) } const o = document.querySelector("#p-family>.hb241"); if (o) o.remove() } catch (x) { fail(x) } };
+ const mtPlace = () => { try { mtTab(); for (const t of Object.keys(MT)) { const p = document.getElementById(MT[t][0]); if (!p) continue; const e = mtEl(t); if (t === "hariini") { const bar = p.querySelector(":scope>.hf212-sub"); if (e.parentNode !== p || (bar ? e.previousElementSibling !== bar : p.firstElementChild !== e)) p.insertBefore(e, bar ? bar.nextSibling : p.firstChild) } else if (t === "keluarga") { if (e.parentNode !== p) { const a = p.querySelector(":scope>.sb239c") || p.querySelector(":scope>.lhr238") || p.querySelector(":scope>.hf212-sub"); p.insertBefore(e, a ? a.nextSibling : p.firstChild) } } else if (e.parentNode !== p) p.appendChild(e); if (MTH[t] == null) mtFill(t) } const o = document.querySelector("#p-family>.hb241"); if (o) o.remove() } catch (x) { fail(x) } };
  const put = mtPlace;
  const mainRender = () => { for (const t of Object.keys(MT)) if (MTEL[t] && MTEL[t].isConnected) mtFill(t) };
  const hub = t => { try { let k = t, want = null; if (t && OLDT[t]) { k = OLDT[t][0]; want = OLDT[t][1] || null } if (!MT[k]) k = "hariini"; if (!want) want = { hariini: "☀️", aktiviti: "🔎" }[k] || null; if (SH) SH.hidden = true; setTab(MT[k][2]); mtPlace(); mtFill(k, true); const R = MTEL[k]; let c = null; if (want) { c = [...R.querySelectorAll(".bd>.sec>.cap")].find(c => c.textContent.trim().startsWith(want)); if (c && !c.parentElement.classList.contains("open")) { capOpen(c.dataset.key, R); foldIn(R.firstElementChild, k) } } const go = c || R; setTimeout(() => { try { go.scrollIntoView({ block: "start" }) } catch (e) { } }, 80) } catch (e) { fail(e) } };
@@ -65195,5 +65201,18 @@ try {
 body.lt-hud .tabs button[data-tab="harta"]::before{background-image:url(img/ui244/duit-tab.png)!important}
 .tabs:has(>[data-tab="harta"]){grid-template-columns:repeat(7,minmax(0,1fr))!important}.tabs>[data-tab="harta"]{white-space:normal!important;line-height:1.05!important}.mt244,.mt244 .sec{scroll-margin-top:64px}`; document.head.appendChild(c2) } catch (e) { fail(e) }
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1192", e) } catch (x) { } }
+
+/* ---------- §1195 hf245 (owner 25 Dis 2026: "Berkelip2 game rumah kita"): a panel the game rebuilds while it is open (Kerjaya every
+   1.5 s, Matlamat, Keluarga, Keperluan, Bina) was painted once with every sub-tab's cards showing, because the sub-tab sorter (§1160)
+   only ran on the next frame. Each render now ends with that sorter, so the panel is sorted before it is painted. Placed last, so it
+   runs after every other wrapper has added its cards. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const sort = () => { try { if (HF.tidy212) HF.tidy212() } catch (e) { } };
+ const wrap = (get, set) => { try { const f0 = get(); if (typeof f0 !== "function") return; set(function () { const r = f0.apply(this, arguments); sort(); return r }) } catch (e) { } };
+ wrap(() => renderCareer, f => { renderCareer = f }); wrap(() => renderGoals, f => { renderGoals = f }); wrap(() => renderFamily, f => { renderFamily = f });
+ wrap(() => renderNeeds, f => { renderNeeds = f }); wrap(() => renderBuy, f => { renderBuy = f });
+ HF.flick245 = true;
+} catch (e) { try { window.RKHF.err++; console.warn("RKHF §1195", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
