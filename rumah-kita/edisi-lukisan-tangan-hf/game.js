@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf247", "25 Dis 2026", ["Bila gambar rumah tiba-tiba kosong (telefon kehabisan memori), game kini melukisnya semula sendiri dalam beberapa saat"]],
    ["hf246", "25 Dis 2026", ["Peta Dunia Harmoni kini laju bila diseret ke tepi atau ke bawah: tekstur kertas peta kini gambar siap, tidak dilukis semula", "Bila kad drama atau pilihan dibuka, laci tab di bawah turun sendiri supaya pilihan boleh ditekan"]],
    ["hf245", "25 Dis 2026", ["Betulkan skrin berkelip: tab Kerjaya, Matlamat, Keluarga dan Keperluan tidak lagi berkelip bila game sedang berjalan"]],
    ["hf244", "25 Dis 2026", ["Tiada lagi app Harian yang berasingan: semuanya kini dalam tab utama di bawah", "Tab Matlamat: Misi & jadual (Hari ini, Minggu ini, Bulan ini) di bahagian atas", "Tab Keluarga: asrama, bayi, pantang, suami tolong, kucing, osom dan permainan", "Tab baharu 💰 Duit & barang selepas Keluarga: emas, KWSP, tabung, lelong plat dan Pasar Jiran", "Tab Keperluan: 🧺 Keperluan keluarga (siapa lapar, letih atau bosan) dan 🔎 Semua aktiviti dengan carian di bahagian bawah"]],
@@ -65228,6 +65229,19 @@ try {
  try { const obs = new MutationObserver(dlgSync); const hook = () => { for (const id of ["choice", "drama"]) { const e = document.getElementById(id); if (e && !e._hf245) { e._hf245 = 1; obs.observe(e, { attributes: true, attributeFilter: ["hidden", "style", "class"] }) } } }; hook(); setInterval(() => { hook(); dlgSync() }, 400) } catch (e) { }
  document.head.insertAdjacentHTML("beforeend", '<style id="rk-hf245">#kmap rect[filter="url(#ltwmg)"],#kmap rect[filter="url(#ltwmp)"]{display:none!important}body.hfmm.hf245dlg aside.drawer{display:none!important}</style>');
  HF.map245 = { mapFix, dlgSync };
+ /* hf247 (owner 25 Dis 20:57: "Berkelip2 and blank and lagging", a recording with the house picture blank and still): on a phone the
+    browser can drop a canvas's picture when memory runs short, and the house then stays blank. Every 2 s, while the house picture is
+    on screen and nothing covers it, five small patches spread over what is visible are read; when all are one same flat colour three times
+    running, the canvas is cleared and drawn again. The canvas's own "context lost / restored" events do the same at once. */
+ const BW = HF.blank246 = { n: 0, rec: 0, recT: [], last: "" };
+ const bwVisible = () => { try { if (document.hidden) return null; const c = document.getElementById("cv"); if (!c || !c.width || !c.height) return null; const r = c.getBoundingClientRect(); const x0 = Math.max(0, r.left), y0 = Math.max(0, r.top), x1 = Math.min(innerWidth, r.right), y1 = Math.min(innerHeight, r.bottom); if (x1 - x0 < 60 || y1 - y0 < 60) return null; const pts = []; for (const [fx, fy] of [[.5, .5], [.25, .25], [.75, .25], [.25, .75], [.75, .75]]) { const cx = x0 + (x1 - x0) * fx, cy = y0 + (y1 - y0) * fy, top = document.elementFromPoint(cx, cy); if (!top || !(top === c || (top.closest && top.closest("#cvwrap")))) return null; pts.push([(cx - r.left) * c.width / r.width, (cy - r.top) * c.height / r.height]) } return { c, pts } } catch (e) { return null } };
+ const bwFlat = v => { try { const g = v.c.getContext("2d"); let lo = Infinity, hi = -Infinity; for (const [px, py] of v.pts) { const d = g.getImageData(Math.max(0, Math.round(px) - 8), Math.max(0, Math.round(py) - 8), 16, 16).data; for (let i = 0; i < d.length; i += 4) { const t = d[i] + d[i + 1] + d[i + 2] + (d[i + 3] ? 0 : -999); if (t < lo) lo = t; if (t > hi) hi = t } if (hi - lo >= 4) return false } return true } catch (e) { return false } };
+ const bwRecover = why => { try { const c = document.getElementById("cv"); if (!c) return; BW.rec++; BW.last = why; const w = c.width; c.width = w; try { resize() } catch (e) { } try { if (typeof draw === "function") draw(performance.now()) } catch (e) { } const t = performance.now(); BW.recT = BW.recT.filter(x => t - x < 60000).concat(t); if (BW.recT.length === 3) try { toast("🏠 Gambar rumah dilukis semula. Jika masih kosong, tutup dan buka semula game.") } catch (e) { } } catch (e) { } };
+ BW.check = () => { try { if (HF.warmQuiet || HF.spaOn || HF.skOn) { BW.n = 0; return } const v = bwVisible(); if (!v) { BW.n = 0; return } if (bwFlat(v)) { BW.n++; if (BW.n >= 3) { BW.n = 0; bwRecover("flat") } } else BW.n = 0 } catch (e) { } };
+ BW.recover = bwRecover;
+ setInterval(BW.check, 2000);
+ try { const hookC = () => { const c = document.getElementById("cv"); if (!c || c._bw247) return; c._bw247 = 1; c.addEventListener("contextlost", e => { try { e.preventDefault() } catch (x) { } BW.last = "lost" }); c.addEventListener("contextrestored", () => bwRecover("restored")) }; hookC(); setInterval(hookC, 3000) } catch (e) { }
+ document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => { try { const v = bwVisible(); if (v && bwFlat(v)) bwRecover("visible") } catch (e) { } }, 400) });
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1195", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
