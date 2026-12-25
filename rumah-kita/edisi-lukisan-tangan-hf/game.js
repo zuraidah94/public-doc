@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf243", "25 Dis 2026", ["Tab Misi & jadual kini dikumpul ikut masa: ☀️ Hari ini, 📆 Minggu ini dan 🗓️ Bulan ini", "Hari ini: misi, keperluan keluarga (siapa lapar, letih atau bosan), acara hari ini, kotak misteri, selawat dan sedekah", "Minggu ini: acara 7 hari dan malam Jumaat", "Bulan ini: acara 30 hari, KWSP dan tabung kecemasan"]],
    ["hf242", "25 Dis 2026", ["🗂️ App Harian disusun semula: hanya 4 tab (Hari ini, Keluarga, Duit & barang, Semua aktiviti)", "📂 Setiap bahagian boleh dibuka dan ditutup, jadi skrin lebih kemas", "🗓️ Jadual acara minggu ini: perayaan, Jumaat, bil, KWSP, lelong plat, anak asrama, pantang dan lain-lain", "🔎 Semua aktiviti: cari apa sahaja yang boleh dibuat, di mana, pukul berapa dan berapa kosnya"]],
    ["hf241", "25 Dis 2026", ["🎯 Bar Misi hari ini di bawah rumah: tiga misi kecil setiap pagi, butang Pergi, dan pangkat keluarga (lencana) dengan skrin Naik Pangkat", "🏡 App Harian: tab Keluarga, Jumaat, Emas, Duit, Pasar dan Main", "🏫 Lawat anak di asrama atau kirim bekal; 🌤️ bayi kuning: jemur pagi dan klinik; 👵 penjaga pantang dan sup ikan haruan", "💍 Peti Emas: beli dan pakai barang kemas, cermin tangan, loket nama, gelang bayi, kilatkan; 🐐 kandang kambing dan lembu, perah susu", "🏦 KWSP dan tabung kecemasan; 🔢 lelong nombor plat; 🎁 kotak misteri harian; 🕌 kira selawat, sedekah dan Yasin malam Jumaat", "🐈 Kucing jalanan cari rumah; ✊ osom, 🧽 lawan pemadam, 🏐 bola jaring dan ⚽ penalti di padang; ♻️ Pasar Jiran barang terpakai; 🧶 mengait; 👨‍🍳 suami masak, gosok baju dan kad janji"]],
    ["hf240", "25 Dis 2026", ["🧳 Anak ikut berpindah: bila ibu atau bapa berpindah rumah (contohnya Permaisuri ikut suami ke Istana), bayi, kanak-kanak dan remaja mereka ikut sekali", "🏡 Anak yang tertinggal tanpa ibu bapa sebelum ini dibawa tinggal bersama ibu atau bapa mereka"]],
@@ -64933,10 +64934,10 @@ try {
  };
 
  /* ================= the Harian sheet ================= */
- let HUBOPEN = null; let SH = null, tab = "hariini", fCat = "semua", pjMode = "cari", akCat = "semua", akQ = "", akN = 60; const OPEN = new Set(["hariini:🎯 Misi hari ini", "hariini:🗓️ Jadual acara", "keluarga:", "harta:💍 Harga emas hari ini"]);
- const TABS = [["hariini", "📅", "Hari ini"], ["keluarga", "👪", "Keluarga"], ["harta", "💰", "Duit & barang"], ["aktiviti", "🔎", "Semua aktiviti"]];
- const OLDT = { harian: ["hariini"], jumaat: ["hariini", "🤲"], main: ["keluarga", "✊"], emas: ["harta", "💍"], duit: ["harta", "🏦"], pasar: ["harta", "♻️"] };
- const HDR = { hariini: ["kotak", "📅 Hari ini", "Misi, jadual acara, kotak misteri dan Jumaat"], harta: ["emas", "💰 Duit & barang", "Emas, KWSP, tabung, lelong plat dan Pasar Jiran"], aktiviti: ["main", "🔎 Semua aktiviti", "Apa boleh dibuat, di mana dan bila"], harian: ["kotak", "🏡 Harian", "Misi, kotak misteri dan pangkat keluarga"], keluarga: ["suami", "👪 Keluarga", "Asrama, bayi, pantang dan suami tolong"], jumaat: ["jumaat", "🕌 Kad Jumaat", "Selawat, sedekah dan Yasin"], emas: ["emas", "💍 Peti Emas", "Barang kemas yang dipakai keluarga"], duit: ["duit", "🏦 Duit keluarga", "KWSP, tabung kecemasan, lelong plat"], pasar: ["pasar", "♻️ Pasar Jiran", "Barang terpakai jiran yang ada rekod"], main: ["osom", "🎲 Main & kraf", "Osom, pemadam, padang dan mengait"] };
+ let HUBOPEN = null; let SH = null, tab = "hariini", fCat = "semua", pjMode = "cari", akCat = "semua", akQ = "", akN = 60; const OPEN = new Set(["hariini:☀️ Hari ini", "keluarga:", "harta:💍 Harga emas hari ini"]);
+ const TABS = [["hariini", "📅", "Misi & jadual"], ["keluarga", "👪", "Keluarga"], ["harta", "💰", "Duit & barang"], ["aktiviti", "🔎", "Semua aktiviti"]];
+ const OLDT = { harian: ["hariini"], jumaat: ["hariini", "☀️"], main: ["keluarga", "✊"], emas: ["harta", "💍"], duit: ["harta", "🏦"], pasar: ["harta", "♻️"] };
+ const HDR = { hariini: ["kotak", "📅 Misi & jadual", "Misi dan keperluan: hari ini, minggu ini, bulan ini"], harta: ["emas", "💰 Duit & barang", "Emas, KWSP, tabung, lelong plat dan Pasar Jiran"], aktiviti: ["main", "🔎 Semua aktiviti", "Apa boleh dibuat, di mana dan bila"], harian: ["kotak", "🏡 Harian", "Misi, kotak misteri dan pangkat keluarga"], keluarga: ["suami", "👪 Keluarga", "Asrama, bayi, pantang dan suami tolong"], jumaat: ["jumaat", "🕌 Kad Jumaat", "Selawat, sedekah dan Yasin"], emas: ["emas", "💍 Peti Emas", "Barang kemas yang dipakai keluarga"], duit: ["duit", "🏦 Duit keluarga", "KWSP, tabung kecemasan, lelong plat"], pasar: ["pasar", "♻️ Pasar Jiran", "Barang terpakai jiran yang ada rekod"], main: ["osom", "🎲 Main & kraf", "Osom, pemadam, padang dan mengait"] };
  const btn = (k, v, t, pri, dis) => `<button type="button" class="chip${pri ? " pri" : ""}" data-k="${k}" data-v="${v}"${dis ? " disabled" : ""}>${t}</button>`;
  const tile = (i, b, s) => `<div class="tl"><span>${i}</span><b>${b}</b><small>${s}</small></div>`;
  const ring = (n, t) => { const p = Math.min(1, n / t), r = 52, c = 2 * Math.PI * r; return `<svg viewBox="0 0 130 130" class="ring" role="img" aria-label="${n} daripada ${t}"><circle cx="65" cy="65" r="${r}" fill="none" stroke="#e7dfcf" stroke-width="11"/><circle cx="65" cy="65" r="${r}" fill="none" stroke="#2f7d4f" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 65 65)"/><text x="65" y="62" text-anchor="middle" font-size="30" font-weight="800" fill="#2f5d3a">${n}</text><text x="65" y="84" text-anchor="middle" font-size="12" fill="#6b5a3a">kali hari ni</text></svg>` };
@@ -64999,12 +65000,13 @@ try {
  };
  /* ---- hf242: Jadual acara (events for the coming week) ---- */
  const HN = ["Isn", "Sel", "Rab", "Kha", "Jum", "Sab", "Ahd"];
- const dLbl = d => d === day() ? "Hari ini" : d === day() + 1 ? "Esok" : HN[d % 7];
- const jadual = () => {
-  const x = X(), d0 = day(), L = [];
-  const add = (d, i, t) => { if (d >= d0 && d <= d0 + 7) L.push([d, i, t]) };
-  try { for (let k = 0; k <= 7; k++) { const f = festOn(d0 + k); if (f && f.name) add(d0 + k, f.icon || "🎉", f.name) } } catch (e) { }
-  for (let k = 0; k <= 7; k++) { const d = d0 + k, w = d % 7; if (w === 4) add(d, "🕌", "Hari Jumaat: solat Jumaat, selawat dan sedekah"); if (w === 3) add(d, "📖", "Malam Jumaat: Yasin bersama selepas Maghrib"); if (w === 0 && d > 0) add(d, "🧾", "Bil mingguan dibayar"); if (d > 0 && d % 30 === 0) add(d, "🏦", "Caruman KWSP masuk") }
+ const dLbl = d => d === day() ? "Hari ini" : d === day() + 1 ? "Esok" : d <= day() + 6 ? HN[d % 7] : `${d - day()} hari lagi`;
+ const evts = n => {
+  const x = X(), d0 = day(), L = [], seen = new Set();
+  const add = (d, i, t) => { if (d >= d0 && d <= d0 + n) L.push([d, i, t]) };
+  try { for (let k = 0; k <= n; k++) { const f = festOn(d0 + k); if (f && f.name && !seen.has(f.name)) { seen.add(f.name); add(d0 + k, f.icon || "🎉", f.name) } } } catch (e) { }
+  for (let k = 0; k <= Math.min(n, 7); k++) { const d = d0 + k, w = d % 7; if (w === 4) add(d, "🕌", "Hari Jumaat: solat Jumaat, selawat dan sedekah"); if (w === 3) add(d, "📖", "Malam Jumaat: Yasin bersama selepas Maghrib"); if (w === 0 && d > 0) add(d, "🧾", "Bil mingguan dibayar") }
+  for (let k = 0; k <= n; k++) { const d = d0 + k; if (d > 0 && d % 30 === 0) add(d, "🏦", "Caruman KWSP masuk") }
   if (kotakReady()) add(d0, "🎁", "Kotak misteri menunggu di pintu");
   const P = x.plat; if (P.lots.length && P.res !== Math.floor(d0 / 7)) { const ds = d0 + ((5 - d0 % 7) + 7) % 7; add(ds, "🔢", `Lelong nombor plat ditutup 8 malam (${P.lots.map(q => q.p).join(", ")})`) }
   for (const t of asrTeens()) { const fri = d0 + ((4 - d0 % 7) + 7) % 7, sun = d0 + ((6 - d0 % 7) + 7) % 7; add(fri, "🎒", `${t.name} balik dari asrama (3 petang)`); add(sun, "🏫", `${t.name} kembali ke asrama (5 petang)`) }
@@ -65014,8 +65016,24 @@ try {
   if (x.kuc && !x.kuc.done) add(d0, "🐈", `${x.kuc.name}, kucing jalanan, mungkin datang lagi`);
   if (x.pj.sell.length) add(d0, "🏷️", `${x.pj.sell.length} barang anda di Pasar Jiran menunggu pembeli`);
   try { const I = S.invite; if (I && typeof I === "object") add(d0, "💌", "Ada jemputan majlis: lihat notis") } catch (e) { }
-  L.sort((a, b) => a[0] - b[0]);
-  return `<div class="sec"><p class="cap">🗓️ Jadual acara</p>${L.length ? L.map(([d, i, t]) => `<div class="row"><span>${i}</span><p>${esc(t)}</p><small class="dl">${dLbl(d)}</small></div>`).join("") : `<p class="hint">Tiada acara minggu ini.</p>`}</div>`
+  return L.sort((a, b) => a[0] - b[0])
+ };
+ /* ---- hf243: missions and needs grouped by day, week and month ---- */
+ const NL = { hunger: ["🍛", "Lapar", "makan snek atau masak"], energy: ["😴", "Tenaga", "tidur atau tidur sekejap"], hygiene: ["🚿", "Kebersihan", "mandi"], fun: ["🎈", "Seronok", "main atau tonton TV"], social: ["💬", "Sosial", "berbual dengan keluarga"] };
+ const keperluan = () => { const R = []; for (const s of (S.sims || [])) { if (!s || s.visitFrom || s.away || !s.needs || isBaby(s)) continue; let lo = null; for (const k of Object.keys(NL)) { const v = s.needs[k]; if (v != null && v < 40 && (!lo || v < lo[1])) lo = [k, v] } if (lo) R.push([s, lo]) } return R.sort((a, b) => a[1][1] - b[1][1]).slice(0, 5) };
+ const subOf = html => { const T = document.createElement("div"); T.innerHTML = html; return [...T.children].map(sec => { const cap = sec.querySelector(":scope>.cap"); const t = cap ? cap.textContent.trim() : ""; if (cap) cap.remove(); return [t, sec.innerHTML, sec.classList.contains("ctr")] }) };
+ const sub = (t, h, c) => `<div class="sub241${c ? " ctr" : ""}"><p class="sbt">${esc(t)}</p>${h}</div>`;
+ const evRows = L => L.map(([d, i, t]) => `<div class="row"><span>${i}</span><p>${esc(t)}</p><small class="dl">${dLbl(d)}</small></div>`).join("");
+ const hariIni = () => {
+  const x = X(), d0 = day(), E = evts(30), H = [], M = [];
+  for (const [t, h, c] of subOf(oldBody("harian") + oldBody("jumaat"))) (/^📖/.test(t) ? M : H).push(sub(t, h, c));
+  const mis = H.shift(), kp = keperluan(), eT = E.filter(e => e[0] === d0), eW = E.filter(e => e[0] > d0 && e[0] <= d0 + 7), eM = E.filter(e => e[0] > d0 + 7);
+  const kpH = kp.length ? kp.map(([s, [k, v]]) => `<div class="row"><span>${NL[k][0]}</span><p><b>${esc(s.name)}</b> · ${NL[k][1]} ${Math.round(v)}%<br><small>Cadangan: ${NL[k][2]}</small></p>${btn("selsim", s.id, "Pilih", 1)}</div>`).join("") : `<p class="hint">Semua keperluan keluarga dalam keadaan baik.</p>`;
+  const nk = 30 - d0 % 30;
+  const hari = [mis, sub("🧺 Keperluan keluarga", kpH), eT.length ? sub("📌 Acara hari ini", evRows(eT)) : ""].concat(H).join("");
+  const minggu = sub("🗓️ Acara 7 hari akan datang", eW.length ? evRows(eW) : `<p class="hint">Tiada acara minggu ini.</p>`) + M.join("");
+  const bulan = sub("📆 Acara 30 hari akan datang", eM.length ? evRows(eM) : `<p class="hint">Tiada acara lain bulan ini.</p>`) + sub("🏦 Duit bulanan", `<p class="hint">KWSP keluarga: ${rm(Math.round(Object.values(x.kwsp.bal || {}).reduce((a, b) => a + (+b || 0), 0)))}. Caruman seterusnya masuk ${nk === 30 ? "hari ini" : `dalam ${nk} hari`}. Tabung kecemasan: ${rm(Math.round(x.kec.n || 0))}.</p>`);
+  return `<p class="hint">${HN[d0 % 7]} · hari ${d0 + 1}. Tekan tajuk untuk buka atau tutup.</p><div class="sec"><p class="cap">☀️ Hari ini</p>${hari}</div><div class="sec"><p class="cap">📆 Minggu ini</p>${minggu}</div><div class="sec"><p class="cap">🗓️ Bulan ini</p>${bulan}</div>`
  };
  /* ---- hf242: Semua aktiviti (one searchable list of everything the family can do) ---- */
  const STG = { baby: "bayi", toddler: "bertatih", child: "kanak-kanak", teen: "remaja", adult: "dewasa", elder: "warga emas" };
@@ -65035,7 +65053,7 @@ try {
  };
  const aktiviti = () => `<div class="sec"><input class="ak241q" type="search" placeholder="Cari: masak, bola, masjid, pantai…" value="${esc(akQ)}" aria-label="Cari aktiviti"><div class="chips scr">${AKC.map(c => `<button type="button" class="chip${akCat === c[0] ? " pri" : ""}" data-k="akc" data-v="${c[0]}">${c[1]}</button>`).join("")}</div><div id="ak241list">${akRows()}</div></div>`;
  const body = () => {
-  if (tab === "hariini") return oldBody("harian").replace(/(<div class="sec"><p class="cap">🏅)/, jadual() + "$1") + oldBody("jumaat");
+  if (tab === "hariini") return hariIni();
   if (tab === "keluarga") return oldBody("keluarga") + oldBody("main");
   if (tab === "harta") return oldBody("emas") + oldBody("duit") + `<div class="sec"><p class="cap">♻️ Pasar Jiran</p>${oldBody("pasar")}</div>`;
   return aktiviti()
@@ -65049,6 +65067,7 @@ try {
   const n = +v;
   switch (k) {
    case "tab": tab = v; SH.innerHTML = sheet(); fold(); return;
+   case "selsim": SH.hidden = true; try { selectSim(n) } catch (e) { } return;
    case "akc": akCat = v; akN = 60; break; case "akmore": akN += 60; break;
    case "mis": { const f = MIS[v]; if (f) f[2](); return }
    case "kotak": kotakOpen(); break; case "susujual": susuJual(); break; case "susuminum": susuMinum(); break;
@@ -65138,7 +65157,7 @@ try {
 #sh241 .ring{width:150px;height:150px;display:block;margin:0 auto}#sh241 .big{font-size:2rem;margin:4px 0}#sh241 .hand{width:100%;max-width:260px;display:block;margin:0 auto;border-radius:16px}
 #sh241 .plat{font:800 .78rem ui-monospace,Menlo,monospace!important;background:#111;color:#fff;border-radius:6px;padding:4px 7px;letter-spacing:.06em}
 #sb239 .ba{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}#sb239 .ba i{font-style:normal;background:#f3ecdd;border-radius:10px;padding:4px 8px;font-size:.76rem}
-#sh241 .sec.fold>.cap{cursor:pointer;display:flex;align-items:center;gap:6px;margin:0}#sh241 .sec.fold>.cap::after{content:"▸";margin-left:auto;color:#9a8a6a;transition:transform .2s}#sh241 .sec.fold.open>.cap::after{transform:rotate(90deg)}#sh241 .sec.fold.open>.cap{margin-bottom:6px}#sh241 .sec.fold:not(.open)>:not(:first-child){display:none!important}#sh241 .dl{flex:none;font:800 .7rem Figtree,system-ui,sans-serif;color:#2f7d4f;background:#eaf4ec;border-radius:999px;padding:3px 8px}#sh241 .ak241q{width:100%;box-sizing:border-box;border:1.5px solid #d9d2c3;border-radius:14px;padding:10px 12px;font:600 .9rem Figtree,system-ui,sans-serif;background:#fff;color:#3a3226}#sh241 .row.ak p b{font-size:.84rem}
+#sh241 .sec.fold>.cap{cursor:pointer;display:flex;align-items:center;gap:6px;margin:0}#sh241 .sec.fold>.cap::after{content:"▸";margin-left:auto;color:#9a8a6a;transition:transform .2s}#sh241 .sec.fold.open>.cap::after{transform:rotate(90deg)}#sh241 .sec.fold.open>.cap{margin-bottom:6px}#sh241 .sec.fold:not(.open)>:not(:first-child){display:none!important}#sh241 .dl{flex:none;font:800 .7rem Figtree,system-ui,sans-serif;color:#2f7d4f;background:#eaf4ec;border-radius:999px;padding:3px 8px}#sh241 .ak241q{width:100%;box-sizing:border-box;border:1.5px solid #d9d2c3;border-radius:14px;padding:10px 12px;font:600 .9rem Figtree,system-ui,sans-serif;background:#fff;color:#3a3226}#sh241 .row.ak p b{font-size:.84rem}#sh241 .sub241{margin-top:10px;padding-top:9px;border-top:1.5px dashed #e6dfcf}#sh241 .sec>.cap+.sub241{margin-top:0;padding-top:0;border-top:0}#sh241 .sub241.ctr{text-align:center}#sh241 .sbt{margin:0 0 6px;font:800 .78rem Figtree,system-ui,sans-serif;color:#2f7d4f;letter-spacing:.02em}
 .hb241 .ban{height:96px;border-radius:12px;background:center 40%/cover no-repeat;margin:-2px 0 8px}.hb241 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.hb241 .chip{border-radius:999px;padding:7px 11px;font:700 .78rem Figtree,system-ui,sans-serif;background:#fff;border:1.5px solid #d9d2c3;color:#3a3226;cursor:pointer}
 #pk241{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;background:#1e4a35;overflow:hidden;font-family:Figtree,system-ui,sans-serif}#pk241[hidden]{display:none}
 #pk241 .rays{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.07) 0 10deg,transparent 10deg 20deg);animation:pk241r 30s linear infinite}@keyframes pk241r{to{transform:rotate(360deg)}}
