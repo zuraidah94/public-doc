@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf246", "25 Dis 2026", ["Peta Dunia Harmoni kini laju bila diseret ke tepi atau ke bawah: tekstur kertas peta kini gambar siap, tidak dilukis semula", "Bila kad drama atau pilihan dibuka, laci tab di bawah turun sendiri supaya pilihan boleh ditekan"]],
    ["hf245", "25 Dis 2026", ["Betulkan skrin berkelip: tab Kerjaya, Matlamat, Keluarga dan Keperluan tidak lagi berkelip bila game sedang berjalan"]],
    ["hf244", "25 Dis 2026", ["Tiada lagi app Harian yang berasingan: semuanya kini dalam tab utama di bawah", "Tab Matlamat: Misi & jadual (Hari ini, Minggu ini, Bulan ini) di bahagian atas", "Tab Keluarga: asrama, bayi, pantang, suami tolong, kucing, osom dan permainan", "Tab baharu 💰 Duit & barang selepas Keluarga: emas, KWSP, tabung, lelong plat dan Pasar Jiran", "Tab Keperluan: 🧺 Keperluan keluarga (siapa lapar, letih atau bosan) dan 🔎 Semua aktiviti dengan carian di bahagian bawah"]],
    ["hf243", "25 Dis 2026", ["Tab Misi & jadual kini dikumpul ikut masa: ☀️ Hari ini, 📆 Minggu ini dan 🗓️ Bulan ini", "Hari ini: misi, keperluan keluarga (siapa lapar, letih atau bosan), acara hari ini, kotak misteri, selawat dan sedekah", "Minggu ini: acara 7 hari dan malam Jumaat", "Bulan ini: acara 30 hari, KWSP dan tabung kecemasan"]],
@@ -65213,6 +65214,20 @@ try {
  wrap(() => renderCareer, f => { renderCareer = f }); wrap(() => renderGoals, f => { renderGoals = f }); wrap(() => renderFamily, f => { renderFamily = f });
  wrap(() => renderNeeds, f => { renderNeeds = f }); wrap(() => renderBuy, f => { renderBuy = f });
  HF.flick245 = true;
+ /* the world map (owner 25 Dis: "Bila scroll peta ke tepi ke bawah, slow keluar blank"): the paper grain over the whole map was two
+    live SVG noise filters (feTurbulence) the size of the map, redrawn for every new piece the phone scrolls to, so the map showed
+    blank for seconds. The same grain is now two ready pictures (img/peta/kertas-tompok.webp and a small kertas-butir.webp tile). */
+ const KT = "img/peta/";
+ const mapFix = () => { try { const k = document.getElementById("kmap"); if (!k || k.hidden) return; for (const svg of k.querySelectorAll("svg.wmsvg")) { if (svg.querySelector(".kt245")) continue; const g = svg.querySelector('rect[filter="url(#ltwmg)"]'); if (!g) continue; const x = g.getAttribute("x") || 0, y = g.getAttribute("y") || 0, w = g.getAttribute("width"), h = g.getAttribute("height"); const NS = "http://www.w3.org/2000/svg", frag = document.createElementNS(NS, "g"); frag.setAttribute("class", "kt245"); frag.setAttribute("pointer-events", "none"); frag.innerHTML = `<defs><pattern id="kt245p" width="240" height="240" patternUnits="userSpaceOnUse"><image href="${KT}kertas-butir.webp" width="240" height="240"/></pattern></defs><image href="${KT}kertas-tompok.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#kt245p)" opacity=".6"/>`; g.parentNode.insertBefore(frag, g) } } catch (e) { } };
+ try { const rm = renderMap; if (typeof rm === "function") renderMap = function () { const r = rm.apply(this, arguments); mapFix(); return r } } catch (e) { }
+ try { let q = false; new MutationObserver(() => { if (!q) { q = true; queueMicrotask(() => { q = false; mapFix() }) } }).observe(document.body, { childList: true, subtree: false }); const k0 = () => { const k = document.getElementById("kmap"); if (k && !k._kt245) { k._kt245 = 1; new MutationObserver(() => { if (!q) { q = true; queueMicrotask(() => { q = false; mapFix() }) } }).observe(k, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] }) } }; k0(); setInterval(k0, 2000) } catch (e) { }
+ /* a story or choice card (owner 25 Dis: "Tab ke atas tak boleh ke bawah, nak tekan drama pilihan pon tak boleh"): on a phone the
+    bottom drawer could stay up over the card's choices. While such a card is open, the drawer folds away; it comes back when the card closes. */
+ const dlgOn = () => { for (const id of ["choice", "drama"]) { const e = document.getElementById(id); if (e && !e.hidden && e.offsetHeight > 0) return true } return false };
+ const dlgSync = () => { try { const on = dlgOn(), b = document.body; if (b.classList.contains("hf245dlg") !== on) b.classList.toggle("hf245dlg", on); if (on && HF.modMain && HF.modMain.open && HF.modMain.setOpen) HF.modMain.setOpen(false) } catch (e) { } };
+ try { const obs = new MutationObserver(dlgSync); const hook = () => { for (const id of ["choice", "drama"]) { const e = document.getElementById(id); if (e && !e._hf245) { e._hf245 = 1; obs.observe(e, { attributes: true, attributeFilter: ["hidden", "style", "class"] }) } } }; hook(); setInterval(() => { hook(); dlgSync() }, 400) } catch (e) { }
+ document.head.insertAdjacentHTML("beforeend", '<style id="rk-hf245">#kmap rect[filter="url(#ltwmg)"],#kmap rect[filter="url(#ltwmp)"]{display:none!important}body.hfmm.hf245dlg aside.drawer{display:none!important}</style>');
+ HF.map245 = { mapFix, dlgSync };
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1195", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
