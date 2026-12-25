@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf249", "26 Dis 2026", ["Skrin rumah tidak lagi berkelip kosong dan bergoyang setiap setengah saat bila dizum dekat"]],
    ["hf248", "25 Dis 2026", ["Jerebu kini menutup seluruh peta, bukan separuh sahaja"]],
    ["hf247", "25 Dis 2026", ["Bila gambar rumah tiba-tiba kosong (telefon kehabisan memori), game kini melukisnya semula sendiri dalam beberapa saat"]],
    ["hf246", "25 Dis 2026", ["Peta Dunia Harmoni kini laju bila diseret ke tepi atau ke bawah: tekstur kertas peta kini gambar siap, tidak dilukis semula", "Bila kad drama atau pilihan dibuka, laci tab di bawah turun sendiri supaya pilihan boleh ditekan"]],
@@ -65237,9 +65238,41 @@ try {
  const BW = HF.blank246 = { n: 0, rec: 0, recT: [], last: "" };
  const bwVisible = () => { try { if (document.hidden) return null; const c = document.getElementById("cv"); if (!c || !c.width || !c.height) return null; const r = c.getBoundingClientRect(); const x0 = Math.max(0, r.left), y0 = Math.max(0, r.top), x1 = Math.min(innerWidth, r.right), y1 = Math.min(innerHeight, r.bottom); if (x1 - x0 < 60 || y1 - y0 < 60) return null; const pts = []; for (const [fx, fy] of [[.5, .5], [.25, .25], [.75, .25], [.25, .75], [.75, .75]]) { const cx = x0 + (x1 - x0) * fx, cy = y0 + (y1 - y0) * fy, top = document.elementFromPoint(cx, cy); if (!top || !(top === c || (top.closest && top.closest("#cvwrap")))) return null; pts.push([(cx - r.left) * c.width / r.width, (cy - r.top) * c.height / r.height]) } return { c, pts } } catch (e) { return null } };
  const bwFlat = v => { try { const g = v.c.getContext("2d"); let lo = Infinity, hi = -Infinity; for (const [px, py] of v.pts) { const d = g.getImageData(Math.max(0, Math.round(px) - 8), Math.max(0, Math.round(py) - 8), 16, 16).data; for (let i = 0; i < d.length; i += 4) { const t = d[i] + d[i + 1] + d[i + 2] + (d[i + 3] ? 0 : -999); if (t < lo) lo = t; if (t > hi) hi = t } if (hi - lo >= 4) return false } return true } catch (e) { return false } };
- const bwRecover = why => { try { const c = document.getElementById("cv"); if (!c) return; BW.rec++; BW.last = why; const w = c.width; c.width = w; try { resize() } catch (e) { } try { if (typeof draw === "function") draw(performance.now()) } catch (e) { } const t = performance.now(); BW.recT = BW.recT.filter(x => t - x < 60000).concat(t); if (BW.recT.length === 3) try { toast("🏠 Gambar rumah dilukis semula. Jika masih kosong, tutup dan buka semula game.") } catch (e) { } } catch (e) { } };
+ const bwRecover = why => { try { const c = document.getElementById("cv"); if (!c) return; BW.rec++; BW.last = why; const w = c.width; HF.cvForce249 = 1; try { c.width = w } finally { HF.cvForce249 = 0 } try { resize() } catch (e) { } try { if (typeof draw === "function") draw(performance.now()) } catch (e) { } const t = performance.now(); BW.recT = BW.recT.filter(x => t - x < 60000).concat(t); if (BW.recT.length === 3) try { toast("🏠 Gambar rumah dilukis semula. Jika masih kosong, tutup dan buka semula game.") } catch (e) { } } catch (e) { } };
  BW.check = () => { try { if (HF.warmQuiet || HF.spaOn || HF.skOn) { BW.n = 0; return } const v = bwVisible(); if (!v) { BW.n = 0; return } if (bwFlat(v)) { BW.n++; if (BW.n >= 3) { BW.n = 0; bwRecover("flat") } } else BW.n = 0 } catch (e) { } };
  BW.recover = bwRecover;
+ /* hf249 (owner 26 Dis 00:47: "Tak tau kenapa berkelip2 dan goyang skrin game", a recording at zoom 3x with the camera on Qayyum):
+    every half second the house picture went blank for about a tenth of a second and came back shifted. Setting a canvas's
+    width or height wipes it, even to the same number, and the game re-sets both whenever the house box is measured again
+    (the box's height is kept in step with the room on the screen every half second, and each change of the box's height
+    also re-measures the picture). The big zoomed picture then stays blank until the phone has painted it again.
+    1. The house canvas now ignores a width or height set to the number it already has, and while the picture is re-measured
+       (several steps each set their own size) only the last size is applied, so a re-measure that ends at the same size wipes nothing.
+    2. The box watcher re-measures the picture only when the box's width changes; its height alone never changes the picture.
+    3. When the picture really is re-measured, it is painted again at once, before the screen shows it. */
+ try {
+  const cvE = document.getElementById("cv"), PD = HTMLCanvasElement.prototype; HF.cvPend249 = null;
+  for (const k of ["width", "height"]) { const d = Object.getOwnPropertyDescriptor(PD, k); if (cvE && d && d.set && !Object.getOwnPropertyDescriptor(cvE, k)) Object.defineProperty(cvE, k, { configurable: true, enumerable: true, get() { const pd = HF.cvPend249; return pd && pd[k] != null ? pd[k] : d.get.call(this) }, set(v) { v = Math.max(0, Math.round(+v) || 0); if (HF.cvPend249 && !HF.cvForce249) { HF.cvPend249[k] = v; return } if (!HF.cvForce249 && v === d.get.call(this)) { HF.cvKept249 = (HF.cvKept249 || 0) + 1; return } d.set.call(this, v) } }); HF["cvD249" + k] = d }
+ } catch (e) { }
+ try {
+  const RO0 = window.ResizeObserver;
+  if (RO0 && !RO0._hf249) {
+   const RO1 = function (cb) { const last = new WeakMap(); return new RO0((ents, obs) => { try { const keep = ents.filter(en => { const t = en.target; if (!t || t.id !== "cvwrap") return true; const w = Math.round(en.contentRect.width), p = last.get(t); last.set(t, w); return p === undefined || p !== w }); if (!keep.length) { HF.roSkip249 = (HF.roSkip249 || 0) + 1; return } cb(keep, obs) } catch (e) { cb(ents, obs) } }) };
+   RO1._hf249 = 1; RO1.prototype = RO0.prototype; window.ResizeObserver = RO1;
+  }
+ } catch (e) { }
+ try { const rz249 = resize; resize = function () {
+   /* the sizes set while the picture is being re-measured (several steps each set their own) are held, and only the last ones are applied */
+   if (HF.cvPend249) return rz249.apply(this, arguments);
+   const c = document.getElementById("cv"), dW = HF.cvD249width, dH = HF.cvD249height; if (!c || !dW || !dH) return rz249.apply(this, arguments);
+   const w0 = dW.get.call(c), h0 = dH.get.call(c); HF.cvPend249 = {}; let r;
+   try { r = rz249.apply(this, arguments) } finally {
+    const pd = HF.cvPend249; HF.cvPend249 = null;
+    try { const w1 = pd.width != null ? pd.width : w0, h1 = pd.height != null ? pd.height : h0;
+     if (w1 !== w0 || h1 !== h0) { HF.cvForce249 = 1; try { dW.set.call(c, w1); dH.set.call(c, h1) } finally { HF.cvForce249 = 0 } try { const dp = gfxDpr(); c.getContext("2d").setTransform(dp, 0, 0, dp, 0, 0) } catch (e) { } try { if (typeof draw === "function") draw(performance.now()) } catch (e) { } }
+     else if (pd.width != null || pd.height != null) HF.cvKept249 = (HF.cvKept249 || 0) + 1 } catch (e) { }
+   }
+   return r } } catch (e) { }
  /* hf248 (owner 25 Dis 22:49: "Jerebu separuh je nampak dekat peta"): the haze shade on the town map was drawn for a 2000 x 1200 map
     starting at the top edge, but the map now runs from y -540 to 1400, so the top part and a strip at the bottom stayed clear.
     The shade and its label now cover the map's whole box and sit on top of every place, including places added to the map later. */
