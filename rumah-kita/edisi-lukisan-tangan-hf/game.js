@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf242", "25 Dis 2026", ["🗂️ App Harian disusun semula: hanya 4 tab (Hari ini, Keluarga, Duit & barang, Semua aktiviti)", "📂 Setiap bahagian boleh dibuka dan ditutup, jadi skrin lebih kemas", "🗓️ Jadual acara minggu ini: perayaan, Jumaat, bil, KWSP, lelong plat, anak asrama, pantang dan lain-lain", "🔎 Semua aktiviti: cari apa sahaja yang boleh dibuat, di mana, pukul berapa dan berapa kosnya"]],
    ["hf241", "25 Dis 2026", ["🎯 Bar Misi hari ini di bawah rumah: tiga misi kecil setiap pagi, butang Pergi, dan pangkat keluarga (lencana) dengan skrin Naik Pangkat", "🏡 App Harian: tab Keluarga, Jumaat, Emas, Duit, Pasar dan Main", "🏫 Lawat anak di asrama atau kirim bekal; 🌤️ bayi kuning: jemur pagi dan klinik; 👵 penjaga pantang dan sup ikan haruan", "💍 Peti Emas: beli dan pakai barang kemas, cermin tangan, loket nama, gelang bayi, kilatkan; 🐐 kandang kambing dan lembu, perah susu", "🏦 KWSP dan tabung kecemasan; 🔢 lelong nombor plat; 🎁 kotak misteri harian; 🕌 kira selawat, sedekah dan Yasin malam Jumaat", "🐈 Kucing jalanan cari rumah; ✊ osom, 🧽 lawan pemadam, 🏐 bola jaring dan ⚽ penalti di padang; ♻️ Pasar Jiran barang terpakai; 🧶 mengait; 👨‍🍳 suami masak, gosok baju dan kad janji"]],
    ["hf240", "25 Dis 2026", ["🧳 Anak ikut berpindah: bila ibu atau bapa berpindah rumah (contohnya Permaisuri ikut suami ke Istana), bayi, kanak-kanak dan remaja mereka ikut sekali", "🏡 Anak yang tertinggal tanpa ibu bapa sebelum ini dibawa tinggal bersama ibu atau bapa mereka"]],
    ["hf239", "24 Dis 2026", ["💬 Sembang Pagar: jiran datang ke pagar pinjam gula, telur atau tangga; beri dan mereka balas dengan masakan", "☕ Kopi gantung di kafe: belanja secawan kopi untuk orang yang memerlukan", "🏠 Dah balik kerja: salam dan hidang air di pintu bila pasangan pulang", "💡 Lampu dan bil elektrik: padam lampu bilik kosong untuk jimat setiap minggu", "🏓 Meja ping pong dalam Beli › Rehat; 🥒 pickleball dan 🏎️ go-kart di Taman Rekreasi", "📢 Papan iklan bandar untuk niaga dari rumah dan 🪙 Kedai Emas 916 dalam telefon"]],
@@ -64679,7 +64680,7 @@ try {
   try {
    const now = document.getElementById("now"); if (!now) return; const x = X(); if (x.m.d !== day()) return misNew();
    if (!BAR || !BAR.isConnected) { BAR = document.createElement("div"); BAR.id = "mb241"; now.parentElement.insertBefore(BAR, now);
-    BAR.addEventListener("click", e => { try { const b = e.target.closest && e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k; if (k === "go") { const q = X().m.list.find(q => !X().m.done[q]); if (q) MIS[q][2](); else hub("harian") } else hub("harian") } catch (x) { fail(x) } }) }
+    BAR.addEventListener("click", e => { try { const b = e.target.closest && e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k; if (k === "go") { const q = X().m.list.find(q => !X().m.done[q]); if (q) MIS[q][2](); else hub("hariini") } else hub("hariini") } catch (x) { fail(x) } }) }
    const L = x.m.list, nd = L.filter(q => x.m.done[q]).length, q = L.find(q => !x.m.done[q]);
    const h = `<button type="button" class="ic" data-k="hub" aria-label="Buka Harian">🏡</button><div class="tx"><small>Misi hari ini · ${nd}/${L.length} <span class="dots">${L.map(k => x.m.done[k] ? "●" : "○").join("")}</span></small><b>${q ? MIS[q][0] + " " + esc(MIS[q][1]) : "🌟 Semua misi siap"}</b></div><button type="button" class="go" data-k="go">${q ? "Pergi" : "Lihat"}</button>`;
    if (BAR.dataset.h !== h) { BAR.dataset.h = h; BAR.innerHTML = h }
@@ -64932,13 +64933,14 @@ try {
  };
 
  /* ================= the Harian sheet ================= */
- let SH = null, tab = "harian", fCat = "semua", pjMode = "cari";
- const TABS = [["harian", "🏡", "Harian"], ["keluarga", "👪", "Keluarga"], ["jumaat", "🕌", "Jumaat"], ["emas", "💍", "Emas"], ["duit", "🏦", "Duit"], ["pasar", "♻️", "Pasar"], ["main", "🎲", "Main"]];
- const HDR = { harian: ["kotak", "🏡 Harian", "Misi, kotak misteri dan pangkat keluarga"], keluarga: ["suami", "👪 Keluarga", "Asrama, bayi, pantang dan suami tolong"], jumaat: ["jumaat", "🕌 Kad Jumaat", "Selawat, sedekah dan Yasin"], emas: ["emas", "💍 Peti Emas", "Barang kemas yang dipakai keluarga"], duit: ["duit", "🏦 Duit keluarga", "KWSP, tabung kecemasan, lelong plat"], pasar: ["pasar", "♻️ Pasar Jiran", "Barang terpakai jiran yang ada rekod"], main: ["osom", "🎲 Main & kraf", "Osom, pemadam, padang dan mengait"] };
+ let HUBOPEN = null; let SH = null, tab = "hariini", fCat = "semua", pjMode = "cari", akCat = "semua", akQ = "", akN = 60; const OPEN = new Set(["hariini:🎯 Misi hari ini", "hariini:🗓️ Jadual acara", "keluarga:", "harta:💍 Harga emas hari ini"]);
+ const TABS = [["hariini", "📅", "Hari ini"], ["keluarga", "👪", "Keluarga"], ["harta", "💰", "Duit & barang"], ["aktiviti", "🔎", "Semua aktiviti"]];
+ const OLDT = { harian: ["hariini"], jumaat: ["hariini", "🤲"], main: ["keluarga", "✊"], emas: ["harta", "💍"], duit: ["harta", "🏦"], pasar: ["harta", "♻️"] };
+ const HDR = { hariini: ["kotak", "📅 Hari ini", "Misi, jadual acara, kotak misteri dan Jumaat"], harta: ["emas", "💰 Duit & barang", "Emas, KWSP, tabung, lelong plat dan Pasar Jiran"], aktiviti: ["main", "🔎 Semua aktiviti", "Apa boleh dibuat, di mana dan bila"], harian: ["kotak", "🏡 Harian", "Misi, kotak misteri dan pangkat keluarga"], keluarga: ["suami", "👪 Keluarga", "Asrama, bayi, pantang dan suami tolong"], jumaat: ["jumaat", "🕌 Kad Jumaat", "Selawat, sedekah dan Yasin"], emas: ["emas", "💍 Peti Emas", "Barang kemas yang dipakai keluarga"], duit: ["duit", "🏦 Duit keluarga", "KWSP, tabung kecemasan, lelong plat"], pasar: ["pasar", "♻️ Pasar Jiran", "Barang terpakai jiran yang ada rekod"], main: ["osom", "🎲 Main & kraf", "Osom, pemadam, padang dan mengait"] };
  const btn = (k, v, t, pri, dis) => `<button type="button" class="chip${pri ? " pri" : ""}" data-k="${k}" data-v="${v}"${dis ? " disabled" : ""}>${t}</button>`;
  const tile = (i, b, s) => `<div class="tl"><span>${i}</span><b>${b}</b><small>${s}</small></div>`;
  const ring = (n, t) => { const p = Math.min(1, n / t), r = 52, c = 2 * Math.PI * r; return `<svg viewBox="0 0 130 130" class="ring" role="img" aria-label="${n} daripada ${t}"><circle cx="65" cy="65" r="${r}" fill="none" stroke="#e7dfcf" stroke-width="11"/><circle cx="65" cy="65" r="${r}" fill="none" stroke="#2f7d4f" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 65 65)"/><text x="65" y="62" text-anchor="middle" font-size="30" font-weight="800" fill="#2f5d3a">${n}</text><text x="65" y="84" text-anchor="middle" font-size="12" fill="#6b5a3a">kali hari ni</text></svg>` };
- const body = () => {
+ const oldBody = tab => {
   const x = X(); misNew();
   if (tab === "harian") {
    const L = x.m.list, nx = nextRank(x.m.tot), base = [0].concat(RANKS.map(r => r[0])).filter(t => t <= x.m.tot).pop() || 0;
@@ -64966,10 +64968,10 @@ try {
     + `<div class="sec"><p class="cap">📖 Malam Jumaat</p><p class="hint">${malamJumaat() ? "Malam ini malam Jumaat. Jom baca Yasin bersama selepas Maghrib." : "Bacaan Yasin bersama dibuka pada Khamis malam."}</p><div class="chips">${btn("yasin", 0, "📖 Baca Yasin bersama", 1, !malamJumaat() || J.yasin === Math.floor(day() / 7))}</div></div>`
   }
   if (tab === "emas") {
-   mDone("emas"); const p = gp(), E = E239(), my = x.kemas;
+   const p = gp(), E = E239(), my = x.kemas;
    const fam = (S.sims || []).filter(s => s && !s.visitFrom && femS(s)); if (!mirror || !fam.some(s => s.id === mirror)) mirror = (fam.find(s => my.some(q => q.who === s.id)) || fam.find(s => femS(s) && !isBaby(s)) || fam[0] || {}).id;
    const ms = simById(mirror);
-   return `<div class="sec"><div class="board"><p>● HARGA EMAS HARI INI</p><div><span>916 · 22K</span><b>${rm(p)}/g</b></div><div><span>Jual balik 95%</span><b>${rm(p * .95)}/g</b></div></div><div class="tiles">${tile("💍", my.length, "barang kemas")}${tile("⚖️", (my.reduce((a, q) => a + kDef(q.k)[2], 0) + (E.g || 0)).toFixed(1) + " g", "emas keluarga")}${tile("💰", rm(my.reduce((a, q) => a + kJual(q), 0) + (E.g || 0) * p * .95), "nilai jual balik")}</div></div>`
+   return `<div class="sec"><p class="cap">💍 Harga emas hari ini</p><div class="board"><p>● HARGA EMAS HARI INI</p><div><span>916 · 22K</span><b>${rm(p)}/g</b></div><div><span>Jual balik 95%</span><b>${rm(p * .95)}/g</b></div></div><div class="tiles">${tile("💍", my.length, "barang kemas")}${tile("⚖️", (my.reduce((a, q) => a + kDef(q.k)[2], 0) + (E.g || 0)).toFixed(1) + " g", "emas keluarga")}${tile("💰", rm(my.reduce((a, q) => a + kJual(q), 0) + (E.g || 0) * p * .95), "nilai jual balik")}</div></div>`
     + `<div class="sec"><p class="cap">✋ Cermin tangan: ${ms ? esc(ms.name) : "-"}</p>${handSVG(ms)}<div class="chips">${btn("mir", 0, "🔄 Tukar orang", 0)}</div></div>`
     + `<div class="sec"><p class="cap">🧰 Peti Emas keluarga</p>${my.length ? my.map(it => { const d = kDef(it.k), w = it.who && simById(it.who); return `<div class="row"><span>${d[5] === "wafer" ? "🪙" : "💍"}</span><p><b>${esc(d[1])}</b>${it.nm ? ` "${esc(it.nm)}"` : ""}<br><small>${d[2]} g · ${w ? "dipakai " + esc(w.name) : "dalam peti"}${day() - it.shine > 30 ? " · kusam" : " · berkilat"}</small></p>${d[5] !== "wafer" ? btn("wear", it.id, w ? "🔄" : "👐 Pakai", 0) : ""}${btn("kilat", it.id, "✨", 0)}${btn("jualk", it.id, rm(kJual(it)), 0)}</div>` }).join("") : `<p class="hint">Peti Emas masih kosong.</p>`}</div>`
     + `<div class="sec"><p class="cap">🛍️ Kedai emas (harga emas + upah)</p><div class="grid">${KEMAS.map(d => { const W = wearers(d), who = d[0] === "loketnama" ? (W.find(s => isBaby(s) || s.stage === "child") || W[0]) : d[4] === "bayi" ? W[0] : null; return `<button type="button" class="it" data-k="beli" data-v="${d[0]}|${who ? who.id : ""}"${d[4] === "bayi" && !W.length ? " disabled" : ""}><b>${esc(d[1])}</b><small>${d[2]} g · upah ${rm(d[3])}/g</small><i>${rm(kHarga(d))}</i>${d[0] === "loketnama" && who ? `<em>Nama: ${esc(who.name)}</em>` : ""}${d[4] === "bayi" ? `<em>${W.length ? "Untuk " + esc(W[0].name) : "Tiada bayi"}</em>` : ""}</button>` }).join("")}</div><p class="hint">Upah tidak dibayar balik bila jual. Untuk simpanan, pilih upah rendah: wafer dan gelang padu.</p></div>`
@@ -64982,7 +64984,7 @@ try {
     + `<div class="sec"><p class="cap">🔢 Lelong nombor plat</p>${P.lots.length ? P.lots.map((L, i) => `<div class="row"><span class="plat">${esc(L.p)}</span><p><small>Harga asas ${rm(L.base)} · bida tertinggi ${rm(L.top)}${L.me ? ` · bida anda ${rm(L.me)}` : ""}</small></p>${btn("bida", i, "Bida +10%", 1, P.res === Math.floor(day() / 7))}</div>`).join("") : `<p class="hint">Lelong dibuka setiap Isnin.</p>`}<p class="hint">Lelong ditutup Sabtu 8 malam. Bayar hanya jika menang.</p>${P.own.length ? `<p class="cap">Plat milik keluarga</p><div class="chips">${P.own.map(p => btn("pasang", p, `🚗 ${esc(p)}${S.car && S.car.plat === p ? " ✓" : ""}`, 0)).join("")}</div>` : ""}</div>`
   }
   if (tab === "pasar") {
-   mDone("pasar"); pjNew(false); const Q = x.pj;
+   pjNew(false); const Q = x.pj;
    if (pjMode === "jual") { const L = sellable(); return `<div class="seg">${btn("pjm", "cari", "🛍️ Cari", 0)}${btn("pjm", "jual", "🏷️ Jualan saya", 1)}</div><div class="sec"><p class="cap">🏷️ Sedang dijual</p>${Q.sell.length ? Q.sell.map(q => `<div class="row"><span>🏷️</span><p><b>${esc(ITEMS[q.type].name)}</b><br><small>${rm(q.p)} · menunggu pembeli</small></p>${btn("pjx", q.oid, "Batal", 0)}</div>`).join("") : `<p class="hint">Belum ada barang disenaraikan.</p>`}<p class="hint">Hasil jualan: ${rm(Q.earn)}.</p></div><div class="sec"><p class="cap">🏠 Barang di rumah (jual 45%)</p>${L.map(o => `<div class="row"><span>📦</span><p><b>${esc(ITEMS[o.type].name)}</b><br><small>Baru ${rm(ITEMS[o.type].price)}</small></p>${btn("pjs", o.id, "Jual " + rm(Math.round(ITEMS[o.type].price * .45 / 5) * 5), 0)}</div>`).join("") || `<p class="hint">Tiada barang yang boleh dijual.</p>`}</div>` }
    const cats = [["semua", "🛍️ Semua"]].concat(BCAT.map(c => [c[0], c[1]]));
    const L = Q.list.map((q, i) => [q, i]).filter(([q]) => fCat === "semua" || pjCat(q.k) === fCat);
@@ -64995,12 +64997,59 @@ try {
    + `<div class="sec"><p class="cap">🏐 Padang kampung (4–7 petang)</p><p class="hint">Hantar anak ke Padang kampung melalui peta: Main bola jaring dengan kawan, atau Lawan tendangan penalti.</p></div>`
    + `<div class="sec"><p class="cap">🧶 Hasil kait</p>${Object.entries(x.kait.p).filter(([, v]) => v > 0).map(([id, v]) => { const s = simById(+id); return s ? `<p class="hint">${esc(s.name)} sedang mengait: ${v}%</p>` : "" }).join("")}${x.kait.items.length ? x.kait.items.map((it, i) => `<div class="row"><span>${it.i}</span><p><b>${esc(it.n)}</b><br><small>oleh ${esc(it.by)}</small></p>${btn("kg", i, "🎁 Hadiah jiran", 0)}${btn("ks", i, "Jual " + rm(it.v), 0)}</div>`).join("") : `<p class="hint">Ketik sofa atau tikar dan pilih Mengait. Tiga sesi = satu hasil kait.</p>`}</div>`
  };
+ /* ---- hf242: Jadual acara (events for the coming week) ---- */
+ const HN = ["Isn", "Sel", "Rab", "Kha", "Jum", "Sab", "Ahd"];
+ const dLbl = d => d === day() ? "Hari ini" : d === day() + 1 ? "Esok" : HN[d % 7];
+ const jadual = () => {
+  const x = X(), d0 = day(), L = [];
+  const add = (d, i, t) => { if (d >= d0 && d <= d0 + 7) L.push([d, i, t]) };
+  try { for (let k = 0; k <= 7; k++) { const f = festOn(d0 + k); if (f && f.name) add(d0 + k, f.icon || "🎉", f.name) } } catch (e) { }
+  for (let k = 0; k <= 7; k++) { const d = d0 + k, w = d % 7; if (w === 4) add(d, "🕌", "Hari Jumaat: solat Jumaat, selawat dan sedekah"); if (w === 3) add(d, "📖", "Malam Jumaat: Yasin bersama selepas Maghrib"); if (w === 0 && d > 0) add(d, "🧾", "Bil mingguan dibayar"); if (d > 0 && d % 30 === 0) add(d, "🏦", "Caruman KWSP masuk") }
+  if (kotakReady()) add(d0, "🎁", "Kotak misteri menunggu di pintu");
+  const P = x.plat; if (P.lots.length && P.res !== Math.floor(d0 / 7)) { const ds = d0 + ((5 - d0 % 7) + 7) % 7; add(ds, "🔢", `Lelong nombor plat ditutup 8 malam (${P.lots.map(q => q.p).join(", ")})`) }
+  for (const t of asrTeens()) { const fri = d0 + ((4 - d0 % 7) + 7) % 7, sun = d0 + ((6 - d0 % 7) + 7) % 7; add(fri, "🎒", `${t.name} balik dari asrama (3 petang)`); add(sun, "🏫", `${t.name} kembali ke asrama (5 petang)`) }
+  for (const m of pantangM()) add(d0 + Math.max(0, Math.ceil((m.pantang.until - S.t) / 1440) - 1), "🤱", `${m.name} habis pantang`);
+  if (x.pan.hire && x.pan.hire.until >= d0) add(x.pan.hire.until, "👵", "Hari terakhir Mak Teh menjaga pantang");
+  for (const id of Object.keys(x.kuning)) { const b = simById(+id); if (b) add(d0, "🌤️", `Jemur ${b.name} di cahaya pagi (7–9 pagi)`) }
+  if (x.kuc && !x.kuc.done) add(d0, "🐈", `${x.kuc.name}, kucing jalanan, mungkin datang lagi`);
+  if (x.pj.sell.length) add(d0, "🏷️", `${x.pj.sell.length} barang anda di Pasar Jiran menunggu pembeli`);
+  try { const I = S.invite; if (I && typeof I === "object") add(d0, "💌", "Ada jemputan majlis: lihat notis") } catch (e) { }
+  L.sort((a, b) => a[0] - b[0]);
+  return `<div class="sec"><p class="cap">🗓️ Jadual acara</p>${L.length ? L.map(([d, i, t]) => `<div class="row"><span>${i}</span><p>${esc(t)}</p><small class="dl">${dLbl(d)}</small></div>`).join("") : `<p class="hint">Tiada acara minggu ini.</p>`}</div>`
+ };
+ /* ---- hf242: Semua aktiviti (one searchable list of everything the family can do) ---- */
+ const STG = { baby: "bayi", toddler: "bertatih", child: "kanak-kanak", teen: "remaja", adult: "dewasa", elder: "warga emas" };
+ const AKC = [["semua", "Semua"], ["rumah", "🏠 Di rumah"], ["luar", "🏙️ Di luar"], ["ibadah", "🕌 Ibadah"], ["sukan", "⚽ Sukan & main"], ["ilmu", "📚 Belajar & kerja"], ["makan", "🍛 Makan & beli"], ["jalan", "🚗 Jalan-jalan"]];
+ const RX = { ibadah: /solat|masjid|surau|mengaji|quran|ibadah|doa|tahlil|zakat|yasin|selawat|umrah|kubur|ceramah|terawih|sedekah/i, sukan: /main|sukan|bola|badminton|lari|jog|gim|gym|renang|berenang|basikal|futsal|ping pong|pickle|kart|wau|congkak|guli|galah|takraw|memanah|senam|yoga|lumba|bowling|pancing|memancing/i, ilmu: /belajar|kelas|kerja|homework|kuliah|baca|buku|tuisyen|kursus|ilmu|study|kod|latih|perpustakaan|exam|peperiksaan/i, makan: /makan|masak|beli|kedai|pasar|minum|kopi|mart|bazar|belanja|restoran|roti|sarapan|kuih|bakeri|gerai/i, jalan: /lawat|jalan-jalan|bersiar|pantai|zoo|percutian|trip|bercuti|tasik|muzium|pulau|tanah tinggi|melancong|piknik/i };
+ let AKL = null;
+ const akList = () => {
+  if (AKL) return AKL; const out = [], seen = new Set();
+  try { for (const [k, a] of Object.entries(ACT)) { if (!a || !a.label || seen.has(a.label)) continue; const it = Object.values(ITEMS).filter(v => v && (v.acts || []).includes(k) && v.price > 0).map(v => v.name); if (!it.length) continue; seen.add(a.label); out.push({ i: a.icon || "•", l: a.label, w: "🏠 " + it.slice(0, 2).join(" / ") + (it.length > 2 ? ` +${it.length - 2}` : ""), h: "", c: 0, g: a.ages || [], home: 1 }) } } catch (e) { fail(e) }
+  try { for (const [k, e] of Object.entries(ERR)) { if (!e || !e.label || seen.has(e.label)) continue; const P = e.place && PLACES[e.place]; if (e.place && !P) continue; seen.add(e.label); out.push({ i: e.icon || "•", l: e.label, w: "📍 " + (P ? P.name : "Keluar rumah"), h: e.whenTxt || "", c: e.cost || 0, g: e.ages || [], home: 0 }) } } catch (e) { fail(e) }
+  for (const o of out) { const t = o.l + " " + o.w; o.k = Object.keys(RX).filter(r => RX[r].test(t)) }
+  return (AKL = out)
+ };
+ const akRows = () => {
+  const q = akQ.trim().toLowerCase(), L = akList().filter(o => (akCat === "semua" || (akCat === "rumah" ? o.home : akCat === "luar" ? !o.home : o.k.includes(akCat))) && (!q || (o.l + " " + o.w).toLowerCase().includes(q)));
+  return `<p class="hint">${L.length} aktiviti${q ? ` untuk "${esc(akQ)}"` : ""}.</p>` + L.slice(0, akN).map(o => `<div class="row ak"><span>${o.i}</span><p><b>${esc(o.l)}</b><br><small>${esc(o.w)}${o.h ? " · 🕒 " + esc(o.h) : ""}${o.c ? " · " + rm(o.c) : ""}${o.g.length && o.g.length < 4 ? " · " + o.g.map(g => STG[g] || g).join(", ") : ""}</small></p></div>`).join("") + (L.length > akN ? `<div class="chips cc">${btn("akmore", 0, `Tunjuk lagi (${L.length - akN})`, 0)}</div>` : "")
+ };
+ const aktiviti = () => `<div class="sec"><input class="ak241q" type="search" placeholder="Cari: masak, bola, masjid, pantai…" value="${esc(akQ)}" aria-label="Cari aktiviti"><div class="chips scr">${AKC.map(c => `<button type="button" class="chip${akCat === c[0] ? " pri" : ""}" data-k="akc" data-v="${c[0]}">${c[1]}</button>`).join("")}</div><div id="ak241list">${akRows()}</div></div>`;
+ const body = () => {
+  if (tab === "hariini") return oldBody("harian").replace(/(<div class="sec"><p class="cap">🏅)/, jadual() + "$1") + oldBody("jumaat");
+  if (tab === "keluarga") return oldBody("keluarga") + oldBody("main");
+  if (tab === "harta") return oldBody("emas") + oldBody("duit") + `<div class="sec"><p class="cap">♻️ Pasar Jiran</p>${oldBody("pasar")}</div>`;
+  return aktiviti()
+ };
+ /* fold every section but the open ones (tap a header to open or close it) */
+ const fold = () => { try { const bd = SH && SH.querySelector(".bd"); if (!bd || tab === "aktiviti") return; let first = true; for (const sec of bd.querySelectorAll(":scope>.sec")) { const cap = sec.querySelector(":scope>.cap"); if (!cap) continue; const key = tab + ":" + cap.textContent.trim(); sec.classList.add("fold"); cap.setAttribute("role", "button"); cap.tabIndex = 0; sec.classList.toggle("open", OPEN.has(key) || (first && OPEN.has(tab + ":"))); first = false; cap.dataset.key = key } } catch (e) { fail(e) } };
+ const capOpen = key => { if (!key) return; const k0 = key.split(":")[0] + ":"; if (OPEN.has(k0)) { OPEN.delete(k0); const bd = SH && SH.querySelector(".bd>.sec>.cap"); if (bd && bd.dataset.key !== key) OPEN.add(bd.dataset.key) } if (OPEN.has(key)) OPEN.delete(key); else { OPEN.add(key); if (/emas/i.test(key)) mDone("emas"); if (/Pasar Jiran/.test(key)) { mDone("pasar"); pjNew(false) } } };
  const sheet = () => { const H = HDR[tab]; return `<div class="pn"><div class="hd" style="background-image:url(${IMG}${H[0]}.webp)"><button class="x" type="button" data-k="x" aria-label="Tutup">✕</button><div class="tt"><b style="color:#fff!important">${H[1]}</b><small style="color:#fff!important">${H[2]}</small></div></div><div class="tabs" role="tablist">${TABS.map(t => `<button type="button" role="tab" aria-selected="${t[0] === tab}" class="tb${t[0] === tab ? " on" : ""}" data-k="tab" data-v="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join("")}</div><div class="bd">${body()}</div></div>` };
- const refresh = () => { try { if (SH && !SH.hidden) { const sc = SH.querySelector(".bd"), y = sc ? sc.scrollTop : 0; SH.innerHTML = sheet(); const s2 = SH.querySelector(".bd"); if (s2) s2.scrollTop = y } bar(); put() } catch (e) { fail(e) } };
+ const refresh = () => { try { if (SH && !SH.hidden) { const sc = SH.querySelector(".bd"), y = sc ? sc.scrollTop : 0; SH.innerHTML = sheet(); fold(); const s2 = SH.querySelector(".bd"); if (s2) s2.scrollTop = y } bar(); put() } catch (e) { fail(e) } };
  const act = (k, v) => {
   const n = +v;
   switch (k) {
-   case "tab": tab = v; SH.innerHTML = sheet(); return;
+   case "tab": tab = v; SH.innerHTML = sheet(); fold(); return;
+   case "akc": akCat = v; akN = 60; break; case "akmore": akN += 60; break;
    case "mis": { const f = MIS[v]; if (f) f[2](); return }
    case "kotak": kotakOpen(); break; case "susujual": susuJual(); break; case "susuminum": susuMinum(); break;
    case "lawat": lawat(n, false); break; case "kirim": lawat(n, true); break; case "jemur": jemur(n); break; case "cek": kuningCek(n); break;
@@ -65015,12 +65064,12 @@ try {
   }
   try { renderAll() } catch (e) { } refresh()
  };
- const hub = t => { try { if (t) tab = t; if (!SH) { SH = document.createElement("div"); SH.id = "sh241"; SH.hidden = true; SH.setAttribute("role", "dialog"); SH.setAttribute("aria-label", "Harian"); document.body.appendChild(SH); SH.addEventListener("click", e => { try { if (e.target === SH || (e.target.closest && e.target.closest("[data-k=x]"))) { SH.hidden = true; return } const b = e.target.closest && e.target.closest("[data-k]"); if (!b || b.disabled) return; act(b.dataset.k, b.dataset.v) } catch (x) { fail(x) } }) } SH.innerHTML = sheet(); SH.hidden = false } catch (e) { fail(e) } };
+ const hub = t => { try { if (t && OLDT[t]) { tab = OLDT[t][0]; HUBOPEN = OLDT[t][1] || null } else if (t) tab = t; if (!SH) { SH = document.createElement("div"); SH.id = "sh241"; SH.hidden = true; SH.setAttribute("role", "dialog"); SH.setAttribute("aria-label", "Harian"); document.body.appendChild(SH); SH.addEventListener("click", e => { try { const cp = e.target.closest && e.target.closest(".bd>.sec.fold>.cap"); if (cp && !e.target.closest("button")) { capOpen(cp.dataset.key); refresh(); return } if (e.target === SH || (e.target.closest && e.target.closest("[data-k=x]"))) { SH.hidden = true; return } const b = e.target.closest && e.target.closest("[data-k]"); if (!b || b.disabled) return; act(b.dataset.k, b.dataset.v) } catch (x) { fail(x) } }); SH.addEventListener("input", e => { try { const q = e.target.closest && e.target.closest(".ak241q"); if (!q) return; akQ = q.value; akN = 60; const L = SH.querySelector("#ak241list"); if (L) L.innerHTML = akRows() } catch (x) { fail(x) } }) } SH.innerHTML = sheet(); fold(); if (HUBOPEN) { const want = HUBOPEN; HUBOPEN = null; const f = () => [...SH.querySelectorAll(".bd>.sec>.cap")].find(c => c.textContent.trim().startsWith(want)); const c = f(); if (c && !c.parentElement.classList.contains("open")) { capOpen(c.dataset.key); SH.innerHTML = sheet(); fold() } const c2 = f(); if (c2) setTimeout(() => { try { c2.scrollIntoView({ block: "start" }) } catch (e) { } }, 30) } SH.hidden = false } catch (e) { fail(e) } };
  try { if (!APPS.some(a => a[0] === "harian241")) APPS.push(["harian241", "🏡", "Harian", 1]) } catch (e) { fail(e) }
- { const oa = openApp; openApp = function (k) { if (k === "harian241") { hub("harian"); return } return oa.apply(this, arguments) } }
- document.addEventListener("click", e => { try { const b = e.target && e.target.closest && e.target.closest('[data-v="app:harian241"],[data-app="harian241"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); hub("harian") } catch (x) { fail(x) } }, true);
+ { const oa = openApp; openApp = function (k) { if (k === "harian241") { hub("hariini"); return } return oa.apply(this, arguments) } }
+ document.addEventListener("click", e => { try { const b = e.target && e.target.closest && e.target.closest('[data-v="app:harian241"],[data-app="harian241"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); hub("hariini") } catch (x) { fail(x) } }, true);
  /* the small card in Keluarga */
- const card = () => { const x = X(); return `<div class="card hb241"><div class="ban" style="background-image:url(${IMG}suami.webp)" role="img" aria-label="Suami masak makan malam"></div><p class="cap">🏡 Harian keluarga · ${esc(rankName(x.m.tot))}</p><div class="chips">${TABS.slice(1).map(t => `<button type="button" class="chip hb241b" data-v="${t[0]}">${t[1]} ${t[2]}</button>`).join("")}</div></div>` };
+ const card = () => { const x = X(); return `<div class="card hb241"><div class="ban" style="background-image:url(${IMG}suami.webp)" role="img" aria-label="Suami masak makan malam"></div><p class="cap">🏡 Harian keluarga · ${esc(rankName(x.m.tot))}</p><div class="chips">${TABS.map(t => `<button type="button" class="chip hb241b" data-v="${t[0]}">${t[1]} ${t[2]}</button>`).join("")}</div></div>` };
  const put = () => { try { const el = document.getElementById("p-family"); if (!el) return; const h = card(), old = el.querySelector(":scope>.hb241"); if (old) { if (old.dataset.h !== h) { const d = document.createElement("div"); d.innerHTML = h; const n = d.firstElementChild; n.dataset.h = h; old.replaceWith(n) } return } const d = document.createElement("div"); d.innerHTML = h; const n = d.firstElementChild; n.dataset.h = h; const a = el.querySelector(":scope>.sb239c") || el.querySelector(":scope>.lhr238") || el.querySelector(":scope>.hf212-sub"); el.insertBefore(n, a ? a.nextSibling : el.firstChild) } catch (e) { fail(e) } };
  if (typeof renderFamily === "function") { const rf = renderFamily; renderFamily = function () { const r = rf.apply(this, arguments); put(); return r } }
  document.addEventListener("click", e => { try { const t = e.target && e.target.closest && e.target.closest(".hb241b"); if (t) hub(t.dataset.v) } catch (x) { fail(x) } });
@@ -65089,6 +65138,7 @@ try {
 #sh241 .ring{width:150px;height:150px;display:block;margin:0 auto}#sh241 .big{font-size:2rem;margin:4px 0}#sh241 .hand{width:100%;max-width:260px;display:block;margin:0 auto;border-radius:16px}
 #sh241 .plat{font:800 .78rem ui-monospace,Menlo,monospace!important;background:#111;color:#fff;border-radius:6px;padding:4px 7px;letter-spacing:.06em}
 #sb239 .ba{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}#sb239 .ba i{font-style:normal;background:#f3ecdd;border-radius:10px;padding:4px 8px;font-size:.76rem}
+#sh241 .sec.fold>.cap{cursor:pointer;display:flex;align-items:center;gap:6px;margin:0}#sh241 .sec.fold>.cap::after{content:"▸";margin-left:auto;color:#9a8a6a;transition:transform .2s}#sh241 .sec.fold.open>.cap::after{transform:rotate(90deg)}#sh241 .sec.fold.open>.cap{margin-bottom:6px}#sh241 .sec.fold:not(.open)>:not(:first-child){display:none!important}#sh241 .dl{flex:none;font:800 .7rem Figtree,system-ui,sans-serif;color:#2f7d4f;background:#eaf4ec;border-radius:999px;padding:3px 8px}#sh241 .ak241q{width:100%;box-sizing:border-box;border:1.5px solid #d9d2c3;border-radius:14px;padding:10px 12px;font:600 .9rem Figtree,system-ui,sans-serif;background:#fff;color:#3a3226}#sh241 .row.ak p b{font-size:.84rem}
 .hb241 .ban{height:96px;border-radius:12px;background:center 40%/cover no-repeat;margin:-2px 0 8px}.hb241 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.hb241 .chip{border-radius:999px;padding:7px 11px;font:700 .78rem Figtree,system-ui,sans-serif;background:#fff;border:1.5px solid #d9d2c3;color:#3a3226;cursor:pointer}
 #pk241{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;background:#1e4a35;overflow:hidden;font-family:Figtree,system-ui,sans-serif}#pk241[hidden]{display:none}
 #pk241 .rays{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.07) 0 10deg,transparent 10deg 20deg);animation:pk241r 30s linear infinite}@keyframes pk241r{to{transform:rotate(360deg)}}
