@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf255", "27 Dis 2026", ["🧶 Hasil kait kini di menu orang; dibuang dari tab Keluarga"]],
    ["hf254", "27 Dis 2026", ["💡 Suis lampu kini di setiap bilik rumah: ketik 💡 di bilik untuk buka atau padam; lampu laman ada suis sendiri", "🧾 Bil elektrik kini dikira ikut bilik yang menyala tanpa orang; kad Lampu & bil elektrik dibuang dari Keluarga", "🏫 Hantar anak ke asrama kini di tab Kerjaya (Belajar & asrama)", "👨‍🍳 Suami tolong, ✊ Osom dan 🧽 Lawan pemadam kini di menu orang; Padang kampung dibuang dari Keluarga", "💡 Butang 💡 pada bar zum untuk tunjuk atau sembunyikan suis lampu bilik"]],
    ["hf253", "27 Dis 2026", ["🚗 Peta lebih besar ke utara: Jalan Automotif dan lot baharu Kedai Kereta Harmoni", "🏪 Kedai Kereta: diorama lukisan, beli atau tukar kereta, pandu uji, gilap kereta, tanya jurujual dan kopi percuma", "🔢 Lelong nombor plat kini di Kedai Kereta; baris Duit & barang dibuang dari menu orang"]],
    ["hf252", "27 Dis 2026", ["🪙 Lot baharu Kedai Emas Harmoni di peta: harga emas, Cermin tangan, Peti Emas dan beli emas, dengan lukisan kedai", "🏦 Lot baharu Pejabat KWSP Harmoni di peta dan app KWSP di telefon", "♻️ Pasar Jiran kini di Pasar Malam dan Bazar", "💰 Menu orang kini hanya ada Lelong nombor plat; Tabung kecemasan dibuang dari menu"]],
@@ -65073,12 +65074,12 @@ try {
  /* hf254 (owner 27 Dis 21:21): "Anak di asrama tu letak dekat tab kerjaya n belajar - hantar anak pergi asrama - buang di tab lama /
     Suami tolong, osom, main pemadam letak di menu orang / Buang padang kampung" */
  const secsOnly = (h, keep) => { const T = document.createElement("div"); T.innerHTML = h; return [...T.children].filter(e => { const c = e.querySelector(":scope>.cap"); return keep(c ? c.textContent.trim().split(" ")[0] : "") }).map(e => e.outerHTML).join("") };
- const ORANG254 = ["👨‍🍳", "✊", "🧽"]; let org254 = null;
+ const ORANG254 = ["👨‍🍳", "✊", "🧽", "🧶"];   /* hf255 (owner 27 Dis 21:59): "Buang hasil kait di tab keluarga dan letak di menu orang" */ let org254 = null;
  const body = () => {
   if (tab === "hariini") return hariIni();
   if (tab === "belajar") return secsOnly(oldBody("keluarga"), ic => ic === "🏫").replace("🏫 Anak di asrama", "🏫 Hantar anak ke asrama");
   if (tab === "orang") return secsOnly(oldBody("keluarga") + oldBody("main"), ic => org254 ? ic === org254 : ORANG254.includes(ic));
-  if (tab === "keluarga") return secsOnly(oldBody("keluarga") + oldBody("main"), ic => ic !== "🏫" && ic !== "🏐" && !ORANG254.includes(ic));
+  if (tab === "keluarga") return secsOnly(oldBody("keluarga") + oldBody("main"), ic => ic !== "🏫" && ic !== "🏐" && !ORANG254.includes(ic)) || `<div class="sec"><p class="hint">Tiada hal keluarga buat masa ini. Osom, Hasil kait dan Suami tolong ada di menu orang (ketik watak).</p></div>`;
   if (tab === "harta") return oldBody("emas") + oldBody("duit") + `<div class="sec"><p class="cap">♻️ Pasar Jiran</p>${oldBody("pasar")}</div>`;
   return aktiviti()
  };
@@ -65162,7 +65163,7 @@ try {
    if (c) { for (const k of [...OPEN]) if (k.startsWith("harta:") && k !== c.dataset.key) OPEN.delete(k); if (!c.parentElement.classList.contains("open")) capOpen(c.dataset.key, R); foldIn(R.firstElementChild, "harta"); HF.hartaOnly251(R.firstElementChild) }
    d.hidden = false; d.querySelector(".sc").scrollTop = 0;
   } catch (e) { fail(e) } };
- const BOT254 = new Set(["💰 Duit & barang", "👨‍🍳 Suami tolong", "✊ Osom", "🧽 Lawan pemadam"]);
+ const BOT254 = new Set(["💰 Duit & barang", "👨‍🍳 Suami tolong", "✊ Osom", "🧽 Lawan pemadam", "🧶 Hasil kait"]);
  try { const sb = sgBuild; sgBuild = function () { const B = sb.apply(this, arguments); try { for (const k of Object.keys(B.G || {})) { const L = B.G[k], i = L.findIndex(x => x && BOT254.has(x.label)); if (i >= 0) { const [x] = L.splice(i, 1); B.bot.unshift(x); if (!L.length) delete B.G[k] } } } catch (e) { fail(e) } return B } } catch (e) { fail(e) }   /* its own row above 🪞 Tukar penampilan, not inside a group */
  /* hf253: the person menu row is gone too: its last part (🔢 Lelong nombor plat) moved to the Kedai Kereta lot */
  /* the two lots on the Peta, between the Bandar Diraja stalls and Jalan Pekan; drawn in code like the other lots (§300) */
@@ -65336,6 +65337,7 @@ try {
    if (!me || isBaby(me) || me.visitFrom) return;
    if (me.partner && ["adult", "elder"].includes(me.stage)) it.push({ label: "👨‍🍳 Suami tolong", sub: "Bantu isteri: masak, gosok baju, kad janji", fn: () => HF.orang254("👨‍🍳", "👨‍🍳 Suami tolong") });
    it.push({ label: "✊ Osom", sub: "Batu, kertas, gunting", fn: () => HF.orang254("✊", "✊ Osom") });
+   it.push({ label: "🧶 Hasil kait", sub: "Kait, hadiahkan atau jual hasil kait", fn: () => HF.orang254("🧶", "🧶 Hasil kait") });
    if (["child", "teen"].includes(me.stage)) it.push({ label: "🧽 Lawan pemadam", sub: "Jentik pemadam di meja", fn: () => HF.orang254("🧽", "🧽 Lawan pemadam") });
   } catch (e) { fail(e) } }) } catch (e) { fail(e) }
  { const cs = document.createElement("style"); cs.textContent = `#hforg254{position:fixed;inset:0;z-index:80;background:rgba(40,30,20,.35);display:flex;align-items:flex-end;justify-content:center}#hforg254[hidden]{display:none}
