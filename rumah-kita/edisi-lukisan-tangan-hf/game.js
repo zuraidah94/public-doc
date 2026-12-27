@@ -22974,7 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
-   ["hf255", "27 Dis 2026", ["🧶 Hasil kait dan Mengait dibuang terus dari game"]],
+   ["hf255", "27 Dis 2026", ["🧶 Senarai Hasil kait dibuang", "🪡 Mengait di sofa atau tikar kini diorama lukisan: pilih benang, ketik untuk mengait, kemudian hadiahkan kepada jiran atau jual"]],
    ["hf254", "27 Dis 2026", ["💡 Suis lampu kini di setiap bilik rumah: ketik 💡 di bilik untuk buka atau padam; lampu laman ada suis sendiri", "🧾 Bil elektrik kini dikira ikut bilik yang menyala tanpa orang; kad Lampu & bil elektrik dibuang dari Keluarga", "🏫 Hantar anak ke asrama kini di tab Kerjaya (Belajar & asrama)", "👨‍🍳 Suami tolong, ✊ Osom dan 🧽 Lawan pemadam kini di menu orang; Padang kampung dibuang dari Keluarga", "💡 Butang 💡 pada bar zum untuk tunjuk atau sembunyikan suis lampu bilik"]],
    ["hf253", "27 Dis 2026", ["🚗 Peta lebih besar ke utara: Jalan Automotif dan lot baharu Kedai Kereta Harmoni", "🏪 Kedai Kereta: diorama lukisan, beli atau tukar kereta, pandu uji, gilap kereta, tanya jurujual dan kopi percuma", "🔢 Lelong nombor plat kini di Kedai Kereta; baris Duit & barang dibuang dari menu orang"]],
    ["hf252", "27 Dis 2026", ["🪙 Lot baharu Kedai Emas Harmoni di peta: harga emas, Cermin tangan, Peti Emas dan beli emas, dengan lukisan kedai", "🏦 Lot baharu Pejabat KWSP Harmoni di peta dan app KWSP di telefon", "♻️ Pasar Jiran kini di Pasar Malam dan Bazar", "💰 Menu orang kini hanya ada Lelong nombor plat; Tabung kecemasan dibuang dari menu"]],
@@ -64871,7 +64871,7 @@ try {
   const Pd = PLACES.padang; if (Pd) for (const k of ["hf_bolajaring", "hf_penalti"]) if (!Pd.acts.includes(k)) Pd.acts.push(k);
   if (!ACT.mengait) ACT.mengait = { label: "Mengait", icon: "🧶", dur: 60, eff: { fun: .45, energy: .05 }, need: "fun", ages: ["teen", "adult", "elder"], skill: ["creativity", .5] };
   if (!ACT.pemadam) ACT.pemadam = { label: "Lawan pemadam", icon: "🧽", dur: 25, eff: { fun: .7, social: .3 }, need: "fun", ages: ["child", "teen"] };
-  /* hf255 (owner 27 Dis 22:09: "Buang terus hasil kait"): Mengait is no longer offered on the sofa or tikar (ACT.mengait stays so an old queued one ends cleanly) */
+  for (const k of ["sofa", "tikar", "luxsofa", "kerusirotan"]) if (ITEMS[k] && !ITEMS[k].acts.includes("mengait")) ITEMS[k].acts.push("mengait");   /* hf255: kept on the sofa and tikar (owner 22:17), now with the painted diorama below */
   if (ITEMS.mejabelajar && !ITEMS.mejabelajar.acts.includes("pemadam")) ITEMS.mejabelajar.acts.push("pemadam");
  } catch (e) { fail(e) }
  const bjDone = s2 => { N(s2, "fun", 18); N(s2, "social", 12); N(s2, "energy", -12); skill(s2, "fitness", .4); const r = pk(["pasukannya menang 12-9", "kalah 8-10 tetapi seronok", "jaringkan 5 gol", "jadi Penjaga Gol yang hebat"]); pop("main", "🏐 Bola jaring", `${esc(s2.name)} main bola jaring di padang dan ${r}.`, [], 7000) };
@@ -64880,6 +64880,7 @@ try {
  /* ================= 13 mengait ================= */
  const KAIT = [["🧣", "Selendang kait", 45], ["🧢", "Topi kait bayi", 25], ["🧸", "Patung beruang kait", 40], ["🍽️", "Alas meja kait", 35], ["👜", "Beg kait kecil", 55], ["🧤", "Sarung tangan kait", 20]];
  const kaitDone = s2 => {
+  return;   /* hf255: the work is done in the Mengait diorama (HF.kait255); the action itself only gives its mood */
   const x = X(), P = x.kait.p, sk = (s2.skills && s2.skills.creativity) || 0; P[s2.id] = (P[s2.id] || 0) + 30 + Math.round(sk * 2); mDone("kait");
   if (P[s2.id] < 100) { say(`🧶 ${s2.name} mengait: ${Math.min(99, P[s2.id])}% siap.`); return }
   P[s2.id] = 0; const it = pk(KAIT); x.kait.items.push({ i: it[0], n: it[1], v: it[2] + Math.round(sk * 3), by: s2.name });
@@ -64888,6 +64889,63 @@ try {
  };
  const kaitGift = i => { const x = X(), it = x.kait.items[i]; if (!it) return; const L = nbList(); if (!L.length) { say("Tiada jiran untuk diberi hadiah sekarang."); return } const n = pk(L); relUp(n.id, 8); x.kait.items.splice(i, 1); say(`🎁 ${it.n} dihadiahkan kepada ${nbName(n.id)}. "Cantiknya! Buatan tangan sendiri?"`); refresh() };
  const kaitSell = i => { const x = X(), it = x.kait.items[i]; if (!it) return; S.money += it.v; x.kait.items.splice(i, 1); say(`🧶 ${it.n} dijual kepada jiran: ${rm(it.v)}.`); refresh() };
+
+ /* ---- hf255 (owner 27 Dis 22:09 "Buang terus hasil kait", then 22:17 "Pilihan mengait pada sofa dan tikar ada - guna diorama dan hugging face"):
+    the Hasil kait list is gone; Mengait on the sofa or tikar opens a painted diorama (img/kait255/diorama.webp, Hugging Face). Pick a yarn
+    from the basket, tap the knitting to make stitches (10 a row, 6 rows a piece; the work waits per person), then give the finished piece
+    to a neighbour or sell it at once. ---- */
+ const YARN = [["Merah jambu", "#e48aa6"], ["Biru", "#6f9fd8"], ["Kuning", "#e9c35a"], ["Hijau", "#7fb77e"], ["Ungu", "#a88bd0"]];
+ const ROW = 10, ROWS = 6;
+ const KX = () => { const x = X(); x.kait.st = x.kait.st || {}; x.kait.col = x.kait.col || {}; return x.kait };
+ let kSim = null, kDone = null;
+ const kEl = () => {
+  let d = document.getElementById("hfkait255"); if (d) return d;
+  d = document.createElement("div"); d.id = "hfkait255"; d.hidden = true; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Mengait");
+  d.innerHTML = `<div class="pn"><div class="hd"><b>🧶 Mengait</b><button type="button" class="x" aria-label="Tutup">✕</button></div><div class="sc"><div class="dio"><img alt="Diorama ruang tamu: wanita bertudung mengait di sofa rotan, bakul benang dan kucing tidur di atas tikar" src="img/kait255/diorama.webp?v=1"><button type="button" class="sp" data-k255="yarn" style="left:35%;top:69%"><span>🧺</span><i>Pilih benang</i></button><button type="button" class="sp big" data-k255="kait" style="left:56%;top:52%"><span>🪡</span><i>Ketik untuk mengait</i></button><button type="button" class="sp" data-k255="teh" style="left:23%;top:53%"><span>🍵</span><i>Minum teh</i></button><button type="button" class="sp" data-k255="kucing" style="left:49%;top:86%"><span>🐈</span><i>Usap kucing</i></button></div><div class="st"></div></div></div>`;
+  document.body.appendChild(d);
+  d.addEventListener("click", ev => { try { if (ev.target === d || ev.target.closest(".x")) { d.hidden = true; return } const b = ev.target.closest("[data-k255]"); if (b && !b.disabled) kAct(b.dataset.k255, b.dataset.v) } catch (e) { fail(e) } });
+  return d
+ };
+ const kDraw = () => {
+  const d = kEl(), s2 = kSim, K = KX(); if (!s2) return;
+  const n = K.st[s2.id] || 0, c = YARN[K.col[s2.id] || 0], rows = Math.floor(n / ROW), inrow = n % ROW;
+  d.querySelector(".hd b").textContent = `🧶 ${s2.name} mengait`;
+  const st = d.querySelector(".st");
+  if (kDone) { const it = kDone; st.innerHTML = `<div class="done"><p class="big">${it[0]}</p><p><b>${esc(c[0])} · ${esc(it[1])}</b> siap dikait oleh ${esc(s2.name)}!</p><div class="chips"><button type="button" class="chip pri" data-k255="hadiah">🎁 Hadiahkan kepada jiran</button><button type="button" class="chip" data-k255="jual">💵 Jual · ${rm(it[2])}</button></div></div>`; return }
+  st.innerHTML = `<p class="cap">${esc(c[0])} · baris ${Math.min(rows + 1, ROWS)} daripada ${ROWS}</p><div class="kain" style="--y:${c[1]}">${Array.from({ length: ROWS }, (_, r) => `<div class="rw">${Array.from({ length: ROW }, (_, i) => `<i class="${r < rows || (r === rows && i < inrow) ? "on" : ""}"></i>`).join("")}</div>`).join("")}</div>`
+   + `<div class="chips">${YARN.map((y, i) => `<button type="button" class="chip yc${i === (K.col[s2.id] || 0) ? " on" : ""}" data-k255="col" data-v="${i}" style="--y:${y[1]}"${n > 0 && n % (ROW * ROWS) ? " disabled" : ""}><span></span>${esc(y[0])}</button>`).join("")}</div>`
+   + `<p class="hint">Ketik 🪡 pada kain di pangkuan untuk mengait. ${ROW} jahitan satu baris, ${ROWS} baris satu hasil. Kerja disimpan jika ditutup.</p>`
+ };
+ const kAct = (k, v) => {
+  const s2 = kSim, K = KX(); if (!s2) return;
+  if (k === "yarn") { if ((K.st[s2.id] || 0) % (ROW * ROWS)) { say("🧶 Habiskan kait ini dahulu sebelum tukar benang."); return } K.col[s2.id] = ((K.col[s2.id] || 0) + 1) % YARN.length }
+  else if (k === "col") K.col[s2.id] = +v;
+  else if (k === "kait") {
+   const n = (K.st[s2.id] || 0) + 1; K.st[s2.id] = n;
+   const sp = kEl().querySelector('[data-k255="kait"] span'); if (sp) { sp.classList.remove("bob"); void sp.offsetWidth; sp.classList.add("bob") }
+   if (n >= ROW * ROWS) { K.st[s2.id] = 0; const sk = (s2.skills && s2.skills.creativity) || 0, it = pk(KAIT); kDone = [it[0], it[1], it[2] + Math.round(sk * 3)]; try { N(s2, "fun", 8) } catch (e) { } try { skillGain(s2, "creativity", 30) } catch (e) { } dia(`${s2.name} siap mengait ${it[1].toLowerCase()}.`) }
+  }
+  else if (k === "teh") { if (K.teh === day() + ":" + s2.id) { say("🍵 Teh sudah diminum. Sambung mengait."); return } K.teh = day() + ":" + s2.id; try { N(s2, "energy", 6) } catch (e) { } say(`🍵 ${s2.name} hirup teh panas. Tenaga +6.`) }
+  else if (k === "kucing") { try { N(s2, "fun", 4) } catch (e) { } say("🐈 Kucing mengiau manja. Seronok +4.") }
+  else if (k === "hadiah" && kDone) { const L = nbList(); if (!L.length) { say("Tiada jiran untuk diberi hadiah sekarang. Jual dahulu, atau cuba lagi esok."); return } const n2 = pk(L); relUp(n2.id, 8); say(`🎁 ${kDone[1]} dihadiahkan kepada ${nbName(n2.id)}. "Cantiknya! Buatan tangan sendiri?"`); kDone = null }
+  else if (k === "jual" && kDone) { S.money += kDone[2]; say(`🧶 ${kDone[1]} dijual kepada jiran: ${rm(kDone[2])}.`); kDone = null; try { renderTop() } catch (e) { } }
+  kDraw()
+ };
+ HF.kait255 = { open: s2 => { try { s2 = s2 || (typeof simById === "function" && simById(S.active)); if (!s2 || isBaby(s2)) return false; kSim = s2; kDone = null; kDraw(); kEl().hidden = false; return true } catch (e) { fail(e); return false } }, act: kAct, YARN, ROW, ROWS };
+ { const om = openMenu; openMenu = function (sx, sy, title, sub, items) { try { if (Array.isArray(items)) for (const it of items) if (it && typeof it.fn === "function" && !it.__k255 && /Mengait/.test(String(it.label || ""))) { const f0 = it.fn; it.__k255 = 1; it.fn = function () { const r = f0.apply(this, arguments); try { setTimeout(() => HF.kait255.open(), 60) } catch (e) { } return r } } } catch (e) { fail(e) } return om.apply(this, arguments) } }
+ { const cs = document.createElement("style"); cs.textContent = `#hfkait255{position:fixed;inset:0;z-index:80;background:rgba(40,30,20,.4);display:flex;align-items:flex-end;justify-content:center}#hfkait255[hidden]{display:none}
+#hfkait255 .pn{width:min(100%,640px);max-height:92%;background:#fffaf0;border-radius:22px 22px 0 0;display:flex;flex-direction:column;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+#hfkait255 .hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;font:800 1.05rem system-ui;color:#3b2a20}#hfkait255 .x{width:44px;height:44px;border-radius:50%;border:2px solid #d9cdb4;background:#fff;font-size:1.1rem}
+#hfkait255 .sc{overflow:auto;padding:0 12px 16px}#hfkait255 .dio{position:relative;border-radius:16px;overflow:hidden}#hfkait255 .dio img{display:block;width:100%;height:auto}
+#hfkait255 .sp{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:0;min-width:44px;min-height:44px}
+#hfkait255 .sp span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fffdf6;border:2.5px solid #c8941e;box-shadow:0 2px 6px rgba(0,0,0,.25);font-size:1rem}#hfkait255 .sp.big span{width:46px;height:46px;font-size:1.3rem;border-color:#c2643a}
+#hfkait255 .sp span.bob{animation:k255 .25s ease-out}@keyframes k255{50%{transform:scale(1.25) rotate(-12deg)}}
+#hfkait255 .sp i{font:800 .62rem system-ui;font-style:normal;color:#3b2a20;background:rgba(255,250,236,.92);padding:1px 6px;border-radius:8px;white-space:nowrap}
+#hfkait255 .st .cap{margin:10px 2px 6px;font:800 .82rem system-ui;color:#2f5d3a}#hfkait255 .kain{display:grid;gap:3px;padding:8px;border-radius:12px;background:#f3ead8}
+#hfkait255 .rw{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}#hfkait255 .rw i{height:14px;border-radius:7px;border:1.5px dashed #cbbd9f}#hfkait255 .rw i.on{border:0;background:var(--y);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15),inset 3px 0 0 rgba(255,255,255,.25)}
+#hfkait255 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#hfkait255 .chip{min-height:40px;border-radius:999px;padding:6px 12px;font:700 .8rem system-ui;background:#fff;border:1.5px solid #d9d2c3;color:#3a3226}#hfkait255 .chip.pri{background:#2f7d4f;border-color:#2f7d4f;color:#fff}
+#hfkait255 .chip.yc span{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--y);margin-right:6px;vertical-align:-1px}#hfkait255 .chip.yc.on{border-color:#c2643a;background:#fff4e6}#hfkait255 .chip:disabled{opacity:.45}
+#hfkait255 .hint{font:600 .78rem/1.35 system-ui;color:#6a5a48;margin:4px 2px}#hfkait255 .done{text-align:center;padding:12px;border-radius:16px;background:#fff3d6;border:2px solid #e8c77a;margin-top:10px}#hfkait255 .done .big{font-size:2.4rem;margin:0}#hfkait255 .done .chips{justify-content:center}`; document.head.appendChild(cs) }
 
  /* ================= 12 Pasar Jiran ================= */
  const CONDS = [["✨ Baru belum guna", .6], ["🌟 Macam baru", .5], ["👍 Elok", .4], ["🩹 Ada cacat kecil", .3]];
