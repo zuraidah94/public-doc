@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf250", "27 Dis 2026", ["📜 Sultan boleh memilih wanita Lagenda Nusantara sebagai Che Puan baharu", "💄 Gincu dan mata dilukis tepat pada muka dalam pakaian baharu (Seri Anggerik, Nadia, Ratu Cantik, Kavitha, Sasha, Aisyah): tiada lagi mulut berganda"]],
    ["hf249", "26 Dis 2026", ["Skrin rumah tidak lagi berkelip kosong dan bergoyang setiap setengah saat bila dizum dekat"]],
    ["hf248", "25 Dis 2026", ["Jerebu kini menutup seluruh peta, bukan separuh sahaja"]],
    ["hf247", "25 Dis 2026", ["Bila gambar rumah tiba-tiba kosong (telefon kehabisan memori), game kini melukisnya semula sendiri dalam beberapa saat"]],
@@ -65241,6 +65242,48 @@ try {
  const bwRecover = why => { try { const c = document.getElementById("cv"); if (!c) return; BW.rec++; BW.last = why; const w = c.width; HF.cvForce249 = 1; try { c.width = w } finally { HF.cvForce249 = 0 } try { resize() } catch (e) { } try { if (typeof draw === "function") draw(performance.now()) } catch (e) { } const t = performance.now(); BW.recT = BW.recT.filter(x => t - x < 60000).concat(t); if (BW.recT.length === 3) try { toast("🏠 Gambar rumah dilukis semula. Jika masih kosong, tutup dan buka semula game.") } catch (e) { } } catch (e) { } };
  BW.check = () => { try { if (HF.warmQuiet || HF.spaOn || HF.skOn) { BW.n = 0; return } const v = bwVisible(); if (!v) { BW.n = 0; return } if (bwFlat(v)) { BW.n++; if (BW.n >= 3) { BW.n = 0; bwRecover("flat") } } else BW.n = 0 } catch (e) { } };
  BW.recover = bwRecover;
+ /* hf250 (owner 27 Dis 15:09: "Ambil che puan baru boleh ambil lagenda juga"): the Sultan's list of a new Che Puan now also
+    offers the women of the Lagenda Nusantara (DZ_LEG with f: 1) who are not married, below the usual candidates (who must
+    leave a family behind and so never included a legend living alone). A legend is made a person of the town when picked
+    (DZ_legend, then her own home), then wed as any Che Puan is (sultanWed: her own istana, RM 50,000). */
+ try {
+  const legSim = id => { try { for (const [x] of allSimsEv()) if (x.nbId === id && !x.visitFrom) return x } catch (e) { } return null };
+  const legFree = (k, H2) => {
+   const id = "lg_" + k, n2 = (S.nb || []).find(x => x.id === id), np = S.npcs && S.npcs[id];
+   if (n2 && n2.status !== "neighbour") return false;
+   if (np && (np.spouse || np.royal)) return false;
+   const x = legSim(id);
+   if (x) { if (x === H2 || x.partner || x.royal || x.consort || x.stage !== "adult" || x.exConsort === H2.id || (x.wives && x.wives.length)) return false; try { if (bloodKin(H2.id, x.id)) return false } catch (e) { } try { if (typeof inIddah === "function" && inIddah(x)) return false } catch (e) { } }
+   return true
+  };
+  const legList = H2 => Object.keys(DZ_LEG).filter(k => DZ_LEG[k] && DZ_LEG[k].f && legFree(k, H2));
+  const legWed = (H2, k) => {
+   try {
+    if (wivesOf(H2).length >= 4) { toast("Baginda sudah mempunyai empat isteri."); return }
+    const id = DZ_legend(k); let x = legSim(id);
+    if (!x) { ensureNbHome(id); const L = nbSimFind(id); x = L && L.x }
+    if (!x) { toast(`${DZ_LEG[k].n} belum dapat ditemui sekarang. Cuba lagi nanti.`); return }
+    if (x.stage !== "adult") x.stage = "adult";
+    sultanWed(H2, x)
+   } catch (e) { fail(e) }
+  };
+  HF.leg250 = { legList, legWed };
+  SELFX.push((me, it, mx, my) => {
+   try {
+    if (me.rrole !== "sultan" || !AD.includes(me.stage)) return;
+    const row = it.find(r => r && /^💍 Ambil Che Puan baharu/.test(r.label || "")); if (!row) return;
+    const n2 = wivesOf(me).length;
+    row.fn = () => {
+     if (n2 >= 4) { toast("Baginda sudah mempunyai empat isteri."); return }
+     const C = sultanWifeCands(me), L = legList(me);
+     if (!C.length && !L.length) { toast("Tiada calon yang sesuai buat masa ini."); return }
+     const items = C.map(x => ({ label: `${x.name}`, sub: `kawan ${pairGet(me, x).rel} · ${homeName((findSimLoc(x.id) || {}).key)}`, fn: () => sultanWed(me, x) }))
+      .concat(L.map(k => ({ label: `📜 ${DZ_LEG[k].n}`, sub: `Lagenda Nusantara · ${DZ_LEG[k].tip || ""}`, fn: () => legWed(me, k) })));
+     openMenu(mx, my, "💍 Pilih Che Puan baharu", `${me.name} · ${n2}/4 isteri`, items)
+    };
+   } catch (e) { fail(e) }
+  });
+ } catch (e) { fail(e) }
  /* hf249 (owner 26 Dis 00:47: "Tak tau kenapa berkelip2 dan goyang skrin game", a recording at zoom 3x with the camera on Qayyum):
     every half second the house picture went blank for about a tenth of a second and came back shifted. Setting a canvas's
     width or height wipes it, even to the same number, and the game re-sets both whenever the house box is measured again
