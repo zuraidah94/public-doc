@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf256", "27 Dis 2026", ["🎨 Enam diorama baharu di menu orang, dilukis dengan Hugging Face", "👨‍🍳 Suami tolong: masak nasi goreng ikut resepi, kacau, jangan hangus", "✊ Osom: siapa dapat 3 dahulu, baca tabiat lawan, kombo", "🧽 Lawan pemadam: jentik dan naik atas pemadam lawan", "☕ Bancuh teh tarik, 🖍️ Mewarna dengan anak, 🐈 Mandikan kucing: baris baharu di menu orang"]],
    ["hf255", "27 Dis 2026", ["🧶 Senarai Hasil kait dibuang", "🪡 Mengait di sofa atau tikar kini diorama lukisan: pilih benang, ketik untuk mengait, kemudian hadiahkan kepada jiran atau jual"]],
    ["hf254", "27 Dis 2026", ["💡 Suis lampu kini di setiap bilik rumah: ketik 💡 di bilik untuk buka atau padam; lampu laman ada suis sendiri", "🧾 Bil elektrik kini dikira ikut bilik yang menyala tanpa orang; kad Lampu & bil elektrik dibuang dari Keluarga", "🏫 Hantar anak ke asrama kini di tab Kerjaya (Belajar & asrama)", "👨‍🍳 Suami tolong, ✊ Osom dan 🧽 Lawan pemadam kini di menu orang; Padang kampung dibuang dari Keluarga", "💡 Butang 💡 pada bar zum untuk tunjuk atau sembunyikan suis lampu bilik"]],
    ["hf253", "27 Dis 2026", ["🚗 Peta lebih besar ke utara: Jalan Automotif dan lot baharu Kedai Kereta Harmoni", "🏪 Kedai Kereta: diorama lukisan, beli atau tukar kereta, pandu uji, gilap kereta, tanya jurujual dan kopi percuma", "🔢 Lelong nombor plat kini di Kedai Kereta; baris Duit & barang dibuang dari menu orang"]],
@@ -65749,5 +65750,609 @@ try {
 #lmp254 .sw.lm{left:12px;top:84px;transform:none;width:auto;border-radius:16px;padding:0 10px 0 6px;gap:5px;grid-auto-flow:column;height:32px}#lmp254 .sw.lm b{font:800 .72rem system-ui;color:#3b2a20}`;
  document.head.appendChild(cs);
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1198", e) } catch (x) { } }
+
+/* ---------- §1199. Enam diorama orang (hf256): Suami tolong, Osom, Lawan pemadam, Bancuh teh tarik, Mewarna dengan anak, Mandikan kucing — painted on Hugging Face, on the kit of §119 (HD.make) and the painter of §182 (HF.g1)
+   (owner 27 Dis 2026: "Buat lagi diorama macam ni dekat menu orang" → "Semua tapi diorama nak power sikit dan menarik guna hugging face dan diorama skill / Bagi nampak menarik dan jangan bosan").
+   The pictures: one atlas per diorama (img/diorama/g6-<dio>.webp: props painted on white or on a green screen and cut, tools/hf/orang256.py) and one backdrop (img/diorama/latar-<x>256.webp); the Sims are the house's own painted Sims (HF.g2.sim).
+   Each one is a short game with a clock, a score, a goal and a twist:
+   - 👨‍🍳 Suami tolong (sm256): the husband cooks nasi goreng for his wife. Put the things in the kuali in the order of the recipe, stir (drag round in the kuali) until each is cooked; a big flame cooks fast and burns fast.
+   - ✊ Osom (os256): first to 3 against a member of the family (or Amin from the kampung). Pick before "OSOM!"; the other side has a habit, a hint shows from round 3; wins in a row give a combo. The winner drinks the sirap bandung.
+   - 🧽 Lawan pemadam (pm256): flick (drag back and let go) your red eraser; hit the blue one hard and yours climbs on top (a point); off the desk is a point to the other side. Turn by turn against the other child (or Amin); first to 3.
+   - ☕ Bancuh teh tarik (tt256): for each of up to three in the family: pour the susu to their taste (hold), then "tarik": hold to lift the mug and follow the swaying mug below with the stream to make foam without spilling, then serve.
+   - 🖍️ Mewarna dengan anak (mw256): a line picture on the paper; pick a crayon and tap a part to colour it. The child asks for colours one by one (with a short clock); the rest is free. Colour the whole picture.
+   - 🐈 Mandikan kucing (kc256): soap the dirty patches (🧽), rinse the foam off (🚿), dry with the towel (🧺); the cat's calm goes down as you work: stroke it (✋) or it jumps out of the tub.
+   In the person menu (Suami tolong, Osom and Lawan pemadam now open their dioramas; Teh tarik, Mewarna and Mandikan kucing are new rows), each with the kit's mood reward and once a day its own small extras.
+   Save: S.hfHarian.<id> (the kit). Tests: HF.d256 (open, g, solve). ---------- */
+{ const HF = window.RKHF || (window.RKHF = { err: 0 }), fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF", e) } catch (e2) { } };
+try {
+ const HD = HF.harian, G1 = HF.g1, G2 = HF.g2, DIO = HF.Diorama; if (!HD || !G1 || !G2 || !DIO) throw new Error("§1199: kit tiada");
+ const { setup, bg, spr, shadow, pop, pt, step, fx, arrow, ring, toD, once, stars, blob } = G1, { cl, lerp } = DIO, { esc } = HD, V6 = "1";
+ G1.TAB.sm256 = /*G6:sm256*/ {"kuali":[0,0,240,120],"bawang":[242,0,65,52],"telur":[309,0,37,46],"nasi":[0,122,79,62],"kicap":[81,122,32,84],"bg":[0,0,520,624]} /*END:g6sm256*/; G1.BGN.sm256 = "latar-dapur256";
+ G1.TAB.os256 = /*G6:os256*/ {"batu":[0,0,81,60],"kertas":[83,0,67,84],"gunting":[152,0,46,90],"sirap":[200,0,47,84],"bg":[0,0,520,624]} /*END:g6os256*/; G1.BGN.os256 = "latar-anjung256";
+ G1.TAB.pm256 = /*G6:pm256*/ {"merah":[0,0,36,72],"biru":[38,0,36,72],"pensel":[76,0,20,110],"pengasah":[98,0,31,46],"bg":[0,0,520,624]} /*END:g6pm256*/; G1.BGN.pm256 = "latar-meja256";
+ G1.TAB.tt256 = /*G6:tt256*/ {"mug":[0,0,85,84],"mugpenuh":[87,0,61,84],"gelas":[150,0,55,104],"teko":[207,0,83,80],"susu":[292,0,41,54],"bg":[0,0,520,624]} /*END:g6tt256*/; G1.BGN.tt256 = "latar-teh256";
+ G1.TAB.mw256 = /*G6:mw256*/ {"merah":[0,0,38,84],"oren":[40,0,32,84],"kuning":[74,0,27,84],"hijau":[103,0,28,84],"biru":[133,0,34,84],"ungu":[169,0,39,84],"bg":[0,0,520,624]} /*END:g6mw256*/; G1.BGN.mw256 = "latar-warna256";
+ G1.TAB.kc256 = /*G6:kc256*/ {"kucing":[0,0,91,150],"sabun":[93,0,80,46],"tuala":[175,0,79,52],"span":[256,0,73,46],"bg":[0,0,520,624]} /*END:g6kc256*/; G1.BGN.kc256 = "latar-mandi256";
+ Object.assign(G1.EMO, { kuali: "🍳", telur: "🥚", nasi: "🍚", kicap: "🧴", batu: "✊", kertas: "✋", gunting: "✌️", sirap: "🥤", merah: "🟥", biru: "🟦", pensel: "✏️", pengasah: "⚙️", mug: "🥛", mugpenuh: "🥛", gelas: "🥤", teko: "🫖", susu: "🥫", oren: "🟧", kuning: "🟨", hijau: "🟩", ungu: "🟪", kucing: "🐈", sabun: "🧼", tuala: "🧺" });
+ const load = (dn, redraw) => {
+  const I = G1.imOf(dn); if (!G1.have(dn) || I.bad) return;
+  const mk = src => { const im = new Image(); im.decoding = "async"; im.onload = () => { try { redraw && redraw() } catch (e) { } }; im.onerror = () => { I.bad = true; try { redraw && redraw() } catch (e) { } }; im.src = src; return im };
+  if (!I.a) I.a = mk(`img/diorama/g6-${dn}.webp?v=${V6}`); if (!I.b) I.b = mk(`img/diorama/${G1.BGN[dn]}.webp?v=${V6}`)
+ };
+ /* the household and small helpers */
+ const fam = () => { try { return (S.sims || []).filter(x => x && !x.visitFrom && !x.away && !isBaby(x) && x.stage !== "toddler") } catch (e) { return [] } };
+ const femOf = s => { try { const ap = s && s.ap || {}; return ap.gender ? ap.gender === "f" : typeof isFemAp === "function" ? !!isFemAp(ap) : false } catch (e) { return false } };
+ const N6 = (s, k, v) => { try { s.needs[k] = clamp(s.needs[k] + v, 0, 100) } catch (e) { } };
+ const pair = (a, b, v) => { try { if (a && b && a !== b && typeof pairAdd === "function") { pairAdd(a, b, v, 0); pairAdd(b, a, v, 0) } } catch (e) { } };
+ const sg = (s, k, v) => { try { if (s && typeof skillGain === "function") skillGain(s, k, v) } catch (e) { } };
+ const nm = s => s ? String(s.name || "") : "Amin";
+ const rnd = (a, b) => a + Math.random() * (b - a);
+ const txt = (F, s, x, y, sz, col, al, wt) => { const g = F.g; g.save(); g.font = `${wt || 800} ${sz}px system-ui`; g.textAlign = al || "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = Math.max(2, sz * .28); g.strokeStyle = "rgba(255,250,236,.95)"; g.strokeText(s, x, y); g.fillStyle = col || "#4a3524"; g.fillText(s, x, y); g.restore() };
+ const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath() };
+ const panel = (F, x, y, w, h) => { const g = F.g; g.save(); rr(g, x, y, w, h, 6); g.fillStyle = "rgba(255,250,236,.93)"; g.fill(); g.lineWidth = 1.2; g.strokeStyle = "#b89868"; g.stroke(); g.restore() };
+ const bar = (F, x, y, w, h, k, col, zone) => { const g = F.g; g.save(); rr(g, x, y, w, h, h / 2); g.fillStyle = "#e9dcc2"; g.fill(); if (zone) { g.fillStyle = "rgba(90,168,96,.45)"; g.fillRect(x + w * zone[0], y, w * (zone[1] - zone[0]), h) } if (k > 0) { rr(g, x, y, Math.max(h, w * cl(k, 0, 1)), h, h / 2); g.fillStyle = col || "#5aa860"; g.fill() } rr(g, x, y, w, h, h / 2); g.lineWidth = .8; g.strokeStyle = "#8a6a48"; g.stroke(); g.restore() };
+ const sim = (F, s, di, st, fi, x, y, h, flip) => { if (s) G2.sim(F, s, di, st, fi, x, y, h, flip); else G2.kid(F, "amin", st === "talk" ? "sorak" : "sedia", x, y, h * .8, flip) };
+ const chips = (key, list) => `<div class="chips" data-${key}="1">${list.map(([v, l]) => `<button type="button" data-${key}v="${v}">${l}</button>`).join("")}</div>`;
+ const chipHud = (G, b, key, cur, show) => { const ch = b.querySelector(`[data-${key}]`); if (!ch) return; ch.hidden = !show; for (const e of ch.querySelectorAll(`[data-${key}v]`)) e.classList.toggle("ok", e.getAttribute(`data-${key}v`) === String(cur)) };
+ const sparkle = (G, x, y, n, cols) => { for (let k = 0; k < (n || 10); k++) pt(G, { x, y, vx: rnd(-40, 40), vy: rnd(-55, -15), g: 70, life: rnd(.5, .9), r: rnd(.9, 1.6), c: (cols || ["#ffd60a", "#fff", "#ffb3c7"])[k % (cols || [1, 2, 3]).length] }) };
+ const D6 = HF.d256 = {};
+
+ /* ================= 1. Suami tolong: nasi goreng untuk isteri ================= */
+ {
+  const SM = { WOK: [125, 270], TRAY: { bawang: [48, 214, 24], telur: [92, 214, 21], nasi: [146, 216, 27], kicap: [196, 218, 40] }, ORDER: ["bawang", "telur", "nasi", "kicap"], LB: { bawang: "Tumis bawang", telur: "Pecah telur", nasi: "Masuk nasi", kicap: "Kicap & gaul" }, HUS: [26, 298], WIFE: [228, 298] }, LEN = 75;
+  const make = () => ({ stage: 0, inn: [0, 0, 0, 0], prog: 0, burn: 0, burns: 0, wrong: 0, fire: 0, stirV: 0, path: 0, drag: false, P: { x: 125, y: 255 }, L: null, fly: [], q: [1, 1, 1, 1], rot: 0, served: 0, wife: { st: "idle", tt: 0 }, cur: { x: 125, y: 255 } });
+  const inWok = p => Math.hypot((p.x - SM.WOK[0]) / 62, (p.y - (SM.WOK[1] - 18)) / 26) < 1;
+  const tap = (G, A, p) => {
+   for (const k of SM.ORDER) { const t = SM.TRAY[k]; if (Math.abs(p.x - t[0]) < 20 && p.y > t[1] - t[2] - 6 && p.y < t[1] + 6) { add(G, A, k); return true } }
+   return false
+  };
+  const add = (G, A, k) => {
+   if (G.phase !== "play" || G.stage > 3) return; const want = SM.ORDER[G.stage];
+   if (G.inn[G.stage]) { pop(G, SM.WOK[0], SM.WOK[1] - 50, "Kacau dulu!", "#b43c2a"); A.say("🥄 Kacau sampai masak dahulu, baru masuk bahan seterusnya."); return }
+   if (k !== want) { G.wrong++; A.snd("bad"); pop(G, SM.TRAY[k][0], SM.TRAY[k][1] - 30, "Belum lagi!", "#b43c2a"); G.wife.st = "talk"; G.wife.tt = 1.2; A.say(`👩 "Abang, ${SM.LB[want].toLowerCase()} dulu…"`); return }
+   const t = SM.TRAY[k]; G.fly.push({ k, x0: t[0], y0: t[1] - 10, t: 0, i: G.stage }); A.snd("tick")
+  };
+  const upd = (G, dt, A) => {
+   step(G, dt); if (G.wife.tt > 0) { G.wife.tt -= dt; if (G.wife.tt <= 0) G.wife.st = "idle" }
+   if (G.phase !== "play") return;
+   for (const f of G.fly) { f.t += dt; if (f.t >= .45 && !f.done) { f.done = true; G.inn[f.i] = 1; G.prog = 0; A.snd("sizzle", .9); for (let k = 0; k < 10; k++) pt(G, { x: SM.WOK[0] + rnd(-20, 20), y: SM.WOK[1] - 22, vx: rnd(-25, 25), vy: rnd(-40, -15), g: 60, life: .5, r: 1.2, c: "#ffcf6a" }) } }
+   G.fly = G.fly.filter(f => !f.done);
+   G.stirV = lerp(G.stirV, G.path / Math.max(dt, .001), Math.min(1, dt * 6)); G.path = 0; G.rot += G.stirV * dt * .02;
+   const st = G.stage; if (st > 3 || !G.inn[st]) { G.burn = Math.max(0, G.burn - dt * .1); return }
+   const big = G.fire === 1, stir = G.stirV > 45;
+   if (stir) { G.prog += dt * (big ? .5 : .28); G.burn = Math.max(0, G.burn - dt * .35); if (Math.random() < dt * 3) A.snd("sizzle", .5) }
+   else G.burn += dt * (big ? .42 : .16);
+   if (Math.random() < dt * (3 + G.burn * 10)) pt(G, { x: SM.WOK[0] + rnd(-28, 28), y: SM.WOK[1] - 26, vx: rnd(-4, 4), vy: rnd(-22, -12), g: -4, life: 1.1, r: rnd(2, 3.5), c: G.burn > .6 ? "rgba(70,60,55,.45)" : "rgba(255,255,255,.6)" });
+   if (G.burn >= 1) { G.burns++; G.q[st] = Math.max(.2, G.q[st] - .35); G.burn = .3; A.snd("bad"); pop(G, SM.WOK[0], SM.WOK[1] - 54, "Hangus! 💨", "#5a4636"); G.wife.st = "talk"; G.wife.tt = 1.4; A.say("👩 \"Bau hangus! Kacau cepat, abang!\"") }
+   if (G.prog >= 1) {
+    G.stage++; G.prog = 0; G.burn *= .4; A.snd("ding"); pop(G, SM.WOK[0], SM.WOK[1] - 54, G.stage > 3 ? "Siap! 🍳" : "Masak! ✔", "#2f6a4e"); sparkle(G, SM.WOK[0], SM.WOK[1] - 30, 8);
+    if (G.stage > 3) { G.served = 1; G.wife.st = "talk"; G.wife.tt = 3; A.say(`👩 "Sedapnya! Terima kasih, abang 💛"`) }
+    else A.say(`✔ ${SM.LB[SM.ORDER[G.stage - 1]]}. Seterusnya: ${SM.LB[SM.ORDER[G.stage]]}.`)
+   }
+  };
+  const end = G => {
+   const done = Math.min(4, G.stage), avg = G.q.slice(0, Math.max(1, done)).reduce((a, b) => a + b, 0) / Math.max(1, done);
+   const q = cl(Math.round(done * 17 + avg * 32 - G.wrong * 3 + (done === 4 ? Math.max(0, LEN - G.t) * .3 : 0)), 10, 100), s = stars(q);
+   return { score: q, share: q / 100, big: "⭐".repeat(s), unit: `${q} mata`, why: "masak untuk isteri", h3: done === 4 ? (G.burns ? "Nasi goreng siap! 🍳" : "Nasi goreng sempurna! 🍳✨") : "Belum siap… 🍳", done,
+    lines: [`🍳 Langkah siap: ${done}/4`, `💨 Hangus: ${G.burns}`, `❌ Salah susunan: ${G.wrong}`], diary: `${nm(G.s)} masak nasi goreng untuk ${nm(G.w)}: ${"⭐".repeat(s)}.` }
+  };
+  const paint = (G, D, A) => {
+   const F = setup(G, D, A, "sm256"); if (!F) return; F.G = G; const g = F.g, [wx, wy] = SM.WOK;
+   bg(F, (g2, W, H) => { g2.fillStyle = "#efe3c9"; g2.fillRect(0, 0, W, H) });
+   /* the counter at the front: a wooden board for the tray and the stove */
+   g.save(); const gr = g.createLinearGradient(0, 196, 0, 300); gr.addColorStop(0, "rgba(196,150,96,.0)"); gr.addColorStop(.12, "rgba(196,150,96,.92)"); gr.addColorStop(1, "rgba(150,104,62,.96)"); g.fillStyle = gr; rr(g, 6, 196, 238, 110, 10); g.fill(); g.restore();
+   sim(F, G.s, 0, G.drag ? "talk" : "idle", 0, SM.HUS[0], SM.HUS[1], 74, false);
+   sim(F, G.w, 0, G.wife.st, 0, SM.WIFE[0], SM.WIFE[1], 70, true);
+   /* the tray */
+   for (const k of SM.ORDER) { const t = SM.TRAY[k], used = G.inn[SM.ORDER.indexOf(k)] || G.fly.some(f => f.k === k); if (used) continue; shadow(F, t[0], t[1], 12, .25); spr(F, k, t[0], t[1], t[2]) }
+   /* the flame and the kuali */
+   const fh = G.fire ? 1 : .55; g.save(); for (let i = -3; i <= 3; i++) { const fl = (7 + Math.sin(G.time * 18 + i * 2) * 2) * fh; g.beginPath(); g.moveTo(wx + i * 9 - 4, wy + 2); g.quadraticCurveTo(wx + i * 9, wy - fl * 2, wx + i * 9 + 4, wy + 2); g.fillStyle = G.fire ? "rgba(255,150,40,.85)" : "rgba(70,130,255,.8)"; g.fill() } g.restore();
+   spr(F, "kuali", wx, wy + 6, 62);
+   /* what is in the kuali */
+   g.save(); g.beginPath(); g.ellipse(wx, wy - 22, 50, 14, 0, 0, 6.2832); g.clip();
+   const cook = st => st < G.stage ? 1 : st === G.stage ? G.prog : 0;
+   if (G.inn[2]) { for (let i = 0; i < 150; i++) { const a = i * 2.4 + G.rot, r = 3 + (i % 13) * 3.3; blob(g, wx + Math.cos(a) * r, wy - 22 + Math.sin(a) * r * .28, 2, 1.2, G.inn[3] ? `rgb(${lerp(246, 210, cook(3))},${lerp(240, 150, cook(3)) - (i % 3) * 8},${lerp(226, 86, cook(3))})` : i % 4 ? "#f8f3e6" : "#e9e1cc") } }
+   if (G.inn[0]) for (let i = 0; i < 16; i++) { const a = i * 1.9 + G.rot * 1.3, r = 6 + (i % 5) * 7; blob(g, wx + Math.cos(a) * r, wy - 22 + Math.sin(a) * r * .28, 2.4, 1.3, `rgb(${lerp(170, 150, cook(0))},${lerp(80, 90, cook(0))},${lerp(140, 60, cook(0))})`) }
+   if (G.inn[1]) for (let i = 0; i < 9; i++) { const a = i * 2.7 + G.rot * .8, r = 8 + (i % 4) * 8; blob(g, wx + Math.cos(a) * r, wy - 22 + Math.sin(a) * r * .28, 4, 2.2, "#ffd84a") }
+   if (G.burn > .05) { g.fillStyle = `rgba(40,30,25,${Math.min(.5, G.burn * .5)})`; g.fillRect(wx - 55, wy - 40, 110, 40) }
+   g.restore();
+   /* flying ingredients */
+   for (const f of G.fly) { const k = Math.min(1, f.t / .45), x = lerp(f.x0, wx, k), y = lerp(f.y0, wy - 26, k) - Math.sin(k * Math.PI) * 40; spr(F, f.k, x, y, SM.TRAY[f.k][2] * .9, { ay: .5, rot: k * 2 }) }
+   /* the spatula */
+   const p = G.kbd ? G.cur : G.P; if (G.phase === "play" && (G.drag || G.kbd)) { g.save(); g.translate(p.x, p.y); g.rotate(-.5 + Math.sin(G.time * 10) * (G.stirV > 45 ? .25 : 0)); g.fillStyle = "#8a5a32"; g.fillRect(-1.5, -34, 3, 30); g.fillStyle = "#c8ccd0"; rr(g, -7, -6, 14, 10, 2); g.fill(); g.strokeStyle = "#5a5e62"; g.lineWidth = .8; g.stroke(); g.restore() }
+   fx(F);
+   /* the recipe card and the meters */
+   panel(F, 6, 6, 98, 70); txt(F, "📜 Resepi nasi goreng", 55, 15, 7.2, "#7a3e1c");
+   SM.ORDER.forEach((k, i) => { const y = 27 + i * 12, dn = i < G.stage, cu = i === G.stage; if (cu) { G.g6c = G.g6c || 0; F.g.fillStyle = "rgba(255,214,10,.35)"; F.g.fillRect(9, y - 5.5, 92, 11) } txt(F, `${dn ? "✅" : cu ? "👉" : "▫️"} ${i + 1}. ${SM.LB[k]}`, 12, y, 7, dn ? "#2f6a4e" : "#4a3524", "left", 700) });
+   panel(F, 150, 6, 94, 44); txt(F, G.fire ? "🔥🔥 Api besar" : "🔥 Api kecil", 197, 15, 7, G.fire ? "#b4501e" : "#3a5ab0");
+   txt(F, "Masak", 166, 27, 6.4, "#4a3524"); bar(F, 182, 24, 56, 6, G.prog, "#5aa860");
+   txt(F, "Hangus", 166, 39, 6.4, "#4a3524"); bar(F, 182, 36, 56, 6, G.burn, G.burn > .6 ? "#d0603a" : "#c8941e");
+   if (G.phase === "play") {
+    const st = G.stage; if (st <= 3) { if (!G.inn[st] && !G.fly.length) { const t = SM.TRAY[SM.ORDER[st]]; arrow(F, t[0], t[1] - t[2] - 2, G.time) } else if (G.inn[st] && G.stirV < 45 && G.t < 20) txt(F, "Seret bulat-bulat dalam kuali 🥄", wx, wy - 52, 7.5, "#7a3e1c") }
+    if (G.kbd) ring(F, G.cur.x, G.cur.y, 6)
+   }
+   if (G.served) txt(F, "💛", SM.WIFE[0], SM.WIFE[1] - 82 + Math.sin(G.time * 4) * 2, 14)
+  };
+  const CD = HD.make({
+   id: "sm256", title: "👨‍🍳 Suami Tolong Masak", aria: "Dapur: suami masak nasi goreng untuk isteri, ikut resepi, kacau dan jangan bagi hangus", len: LEN, overT: 2.6, child: false, sky: " ",
+   dopt: { w: 250, h: 300, gs: 19, oy: 150, portrait: 1.0, wide: 1.0, cy: 0, people: 1 }, scene: { sm: () => { } },
+   bot: chips("smf", [["0", "🔥 Api kecil"], ["1", "🔥🔥 Api besar"]]),
+   init: s2 => { load("sm256", () => CD.redraw && CD.redraw()); const w = simById(s2.partner); return Object.assign(make(), { t0: performance.now(), w: w && (S.sims || []).includes(w) ? w : null }) },
+   intro: G => `<h3>👨‍🍳 Nasi goreng untuk ${esc(nm(G.w) || "isteri")}</h3><p>${esc(nm(G.s))} ambil alih dapur malam ini.</p><ul><li>📜 Ketik bahan <b>ikut resepi</b>: bawang, telur, nasi, kicap.</li><li>🥄 <b>Seret bulat-bulat</b> dalam kuali untuk kacau sampai masak.</li><li>🔥🔥 Api besar cepat masak tetapi cepat <b>hangus</b>!</li></ul><button type="button" class="n2" data-sm256x="1">Kerja lain: gosok baju, kad janji</button>`,
+   keys: "1 api kecil · 2 api besar · B T N K bahan · anak panah kacau",
+   tip: G => G.phase === "play" ? (G.stage > 3 ? "Siap! Hidang kepada isteri" : G.inn[G.stage] ? "Kacau dalam kuali sampai masak" : `Ketik: ${SM.LB[SM.ORDER[G.stage]]}`) : "",
+   score: G => `🍳 ${Math.min(4, G.stage)}/4 · 💨 ${G.burns} · ⏱ ${Math.max(0, Math.ceil(LEN - G.t))}`,
+   begin: (G, A) => A.say("📜 Mula dengan bawang. Ketik bahan, kemudian kacau!"),
+   progress: G => G.stage > 0 || G.inn[0],
+   done: G => G.stage > 3 && G.served && G.t > 0,
+   update: upd, end, paint,
+   hud: (G, b) => chipHud(G, b, "smf", G.fire, G.phase === "play"),
+   down: (G, p, ev, A) => { if (G.phase !== "play") return false; const d = toD(G, p); G.P.x = d.x; G.P.y = d.y; G.kbd = false; if (tap(G, A, d)) return true; G.drag = true; G.L = { x: d.x, y: d.y }; return true },
+   move: (G, p) => { if (!G.drag) return; const d = toD(G, p); if (G.L && inWok(d)) G.path += Math.hypot(d.x - G.L.x, d.y - G.L.y); G.L = { x: d.x, y: d.y }; G.P.x = d.x; G.P.y = d.y },
+   up: G => { G.drag = false; G.L = null },
+   click: (G, t, A) => { const b = t.closest("[data-smfv]"); if (b) { G.fire = +b.getAttribute("data-smfv"); A.snd("tick") } },
+   key: (G, ev, down, A) => {
+    const k = ev.key.toLowerCase(); if (!down) return false;
+    if (k === "1" || k === "2") { G.fire = k === "2" ? 1 : 0; return true }
+    const m = { b: "bawang", t: "telur", n: "nasi", k: "kicap" }[k]; if (m) { add(G, A, m); return true }
+    if (G1.kbMove(G, ev.key, 250, 300, 9)) { G.path += 22; G.cur.x = cl(G.cur.x, 80, 170); G.cur.y = cl(G.cur.y, 236, 262); return true }
+    return false
+   },
+   reward: (G, O, s2, R, Q, d) => {
+    if (O.done < 4 || !once(Q, d)) return; for (const s of fam()) N6(s, "hunger", 22); if (G.w) { N6(G.w, "fun", 10); N6(G.w, "energy", 8); pair(s2, G.w, 6) } sg(s2, "cooking", 40);
+    R.push(`🍽️ Keluarga kenyang (lapar +22)${G.w ? ` · 💛 ${esc(nm(G.w))} gembira, rapat +6` : ""} · 🍳 Masakan +`)
+   },
+   state: G => ({ stage: G.stage, inn: G.inn.slice(), prog: Math.round(G.prog * 100) / 100, burn: Math.round(G.burn * 100) / 100, burns: G.burns, wrong: G.wrong, fire: G.fire })
+  });
+  D6.sm = CD;
+  CD.solve = () => { const G = CD.g(); if (!G) return; const A = { say: () => { }, snd: () => { } }; for (let i = 0; i < 4; i++) { add(G, A, SM.ORDER[G.stage]); for (let t = 0; t < 1.2; t += .05) { G.path = 3; upd(G, .05, A) } for (let t = 0; t < 4 && G.stage === i; t += .05) { G.path = 4; upd(G, .05, A) } } };
+  CD.add = k => { const G = CD.g(); if (G) add(G, { say: () => { }, snd: () => { } }, k) };
+  document.addEventListener("click", ev => { try { const b = ev.target.closest && ev.target.closest("[data-sm256x]"); if (!b) return; ev.stopPropagation(); const x = b.closest(".hfdio"); const n = x && x.querySelector("[data-hno]"); if (n) n.click(); setTimeout(() => { try { HF.orang254 && HF.orang254("👨‍🍳", "👨‍🍳 Suami tolong") } catch (e) { fail(e) } }, 120) } catch (e) { fail(e) } }, true);
+ }
+
+ /* ================= 2. Osom: batu, kertas, gunting — first to 3 ================= */
+ {
+  const OS = ["batu", "kertas", "gunting"], OI = { batu: "✊", kertas: "✋", gunting: "✌️" }, ME = [60, 248], OP = [194, 230], LEN = 150, CH = 2.4;
+  const HAB = [["suka", s => `${s} suka pilih batu ✊`], ["ulang", s => `${s} ulang pilihan bila menang, tukar bila kalah`], ["kitar", s => `${s} ikut giliran: batu → kertas → gunting`]];
+  const beats = (a, b) => (a - b + 3) % 3 === 1;   /* kertas(1) > batu(0), gunting(2) > kertas(1), batu(0) > gunting(2) */
+  const oppOf = me => { const F2 = fam().filter(x => x !== me); return F2.find(x => ["child", "teen"].includes(x.stage)) || F2[0] || null };
+  const make = (s2) => ({ me: 0, op: 0, rnd: 0, rp: "chant", rt: 0, pick: null, opick: null, res: null, combo: 0, best: 0, late: 0, hab: Math.floor(Math.random() * 3), last: null, olast: null, kit: Math.floor(Math.random() * 3), opp: oppOf(s2), hint: false, cur: 1 });
+  const aiPick = G => {
+   const r = Math.random();
+   if (G.hab === 0) return r < .58 ? 0 : r < .79 ? 1 : 2;
+   if (G.hab === 1) { if (G.olast == null || r < .15) return Math.floor(Math.random() * 3); return G.lastRes === "op" ? G.olast : (G.last + 1) % 3 }
+   G.kit = (G.kit + 1) % 3; return r < .85 ? G.kit : Math.floor(Math.random() * 3)
+  };
+  const choose = (G, A, i) => { if (G.phase !== "play" || G.rp !== "chant" || G.pick != null) return; G.pick = i; A.snd("tick") };
+  const upd = (G, dt, A) => {
+   step(G, dt); if (G.phase !== "play") return; G.rt += dt;
+   if (G.rp === "chant") {
+    const ph = Math.floor(G.rt / .8); if (ph !== G.ph) { G.ph = ph; if (ph < 3) A.snd("pop") }
+    if (G.rt >= CH) {
+     G.rp = "show"; G.rt = 0; G.opick = aiPick(G); G.rnd++; A.snd("clunk");
+     if (G.pick == null) { G.res = "late"; G.late++; G.op++; G.combo = 0; pop(G, ME[0], ME[1] - 90, "Lambat!", "#b43c2a"); A.say("⏰ Pilih sebelum \"OSOM!\"") }
+     else if (G.pick === G.opick) { G.res = "seri"; pop(G, 125, 120, "Seri!", "#6a5a48"); A.say("🤝 Seri! Sekali lagi.") }
+     else if (beats(G.pick, G.opick)) { G.res = "me"; G.me++; G.combo++; G.best = Math.max(G.best, G.combo); A.snd("ding"); sparkle(G, 98, 165, 12); pop(G, ME[0], ME[1] - 90, G.combo > 1 ? `Menang! Kombo x${G.combo}` : "Menang!", "#2f6a4e"); A.say(`🎉 ${OI[OS[G.pick]]} ${OS[G.pick]} kalahkan ${OS[G.opick]}!`) }
+     else { G.res = "op"; G.op++; G.combo = 0; A.snd("bad"); pop(G, OP[0], OP[1] - 86, "Dia menang!", "#b43c2a"); A.say(`😅 ${OS[G.opick]} kalahkan ${OS[G.pick]}.`) }
+     G.lastRes = G.res; G.olast = G.opick; if (G.pick != null) G.last = G.pick;
+     if (G.rnd >= 2 && !G.hint) { G.hint = true; setTimeout(() => { try { A.say(`🔍 Petua: ${HAB[G.hab][1](nm(G.opp))}`) } catch (e) { } }, 1500) }
+    }
+   } else if (G.rp === "show") {
+    if (G.rt > 1.7 && G.me < 3 && G.op < 3) { G.rp = "chant"; G.rt = 0; G.pick = null; G.opick = null; G.res = null; G.ph = -1 }
+   }
+  };
+  const end = G => {
+   const won = G.me >= 3, q = cl(Math.round(G.me * 24 + G.best * 6 + (won ? 16 : 0) - G.late * 6), 10, 100), s = stars(q);
+   return { score: q, share: q / 100, big: "⭐".repeat(s), unit: `${G.me} – ${G.op}`, why: won ? "menang osom" : "main osom bersama", h3: won ? "Juara osom! 🏆" : G.op >= 3 ? `${esc(nm(G.opp))} menang kali ini ✊` : "Seri masa! ✊", won,
+    lines: [`✊ Skor: ${G.me} – ${G.op} (${G.rnd} pusingan)`, `🔥 Kombo terbaik: ${G.best}`, `🔍 Tabiat lawan: ${HAB[G.hab][1](esc(nm(G.opp)))}`], diary: `${nm(G.s)} main osom dengan ${nm(G.opp)} di anjung: ${G.me}–${G.op}.` }
+  };
+  const hand = (F, k, x, y, h, rot, flip) => spr(F, k, x, y, h, { ay: .5, rot, flip });
+  const paint = (G, D, A) => {
+   const F = setup(G, D, A, "os256"); if (!F) return; F.G = G; const g = F.g;
+   bg(F, (g2, W, H) => { g2.fillStyle = "#dfe9cf"; g2.fillRect(0, 0, W, H) });
+   /* the sirap on the table (the prize) */
+   const win = G.phase === "over" ? (G.me >= 3 ? ME : G.op >= 3 ? OP : null) : null;
+   if (win) { shadow(F, win[0] + 18, win[1] - 2, 8, .3); spr(F, "sirap", win[0] + 18, win[1] - 6 - Math.max(0, Math.sin(G.overT * 3)) * 4, 26) } else { shadow(F, 146, 186, 8, .3); spr(F, "sirap", 146, 184, 26) }
+   sim(F, G.opp, 2, G.res === "op" ? "talk" : "idle", 0, OP[0], OP[1], 64, true);
+   sim(F, G.s, 2, G.res === "me" ? "talk" : "idle", 0, ME[0], ME[1], 70, false);
+   /* the hands above the heads */
+   const chant = G.phase === "play" && G.rp === "chant", bob = chant ? Math.abs(Math.sin(G.rt / .8 * Math.PI)) * 12 : 0;
+   const mk = chant ? "batu" : G.pick != null ? OS[G.pick] : "batu", ok = chant ? "batu" : G.opick != null ? OS[G.opick] : "batu";
+   const sc = G.rp === "show" ? 1 + Math.max(0, .35 - G.rt) : 1;
+   hand(F, mk, 100, 168 - bob, 30 * sc, chant ? -.3 : 0, false); hand(F, ok, 160, 158 - bob, 28 * sc, chant ? .3 : 0, true);
+   if (G.rp === "show" && G.rt < .3 && G.res !== "late") sparkle(G, 130, 162, 3, ["#fff", "#ffd60a"]);
+   /* the chant */
+   if (chant) { const w = ["Batu…", "Kertas…", "Gunting…"][Math.min(2, Math.floor(G.rt / .8))]; txt(F, w, 125, 104, 15 + (G.rt % .8) * 6, "#7a3e1c") }
+   else if (G.phase === "play" && G.rp === "show" && G.rt < .9) txt(F, "OSOM!", 125, 104, 22, "#c2643a");
+   if (G.phase === "play" && G.rp === "show" && G.res) txt(F, G.res === "me" ? "✔ Menang" : G.res === "op" ? "✖ Kalah" : G.res === "late" ? "⏰ Lambat" : "= Seri", 125, 130, 10, G.res === "me" ? "#2f6a4e" : "#6a5a48");
+   /* the score board */
+   panel(F, 70, 6, 110, 34); txt(F, `${nm(G.s)}  ${G.me} – ${G.op}  ${nm(G.opp)}`, 125, 16, 8.5, "#4a3524");
+   for (let i = 0; i < 3; i++) { txt(F, i < G.me ? "●" : "○", 92 + i * 9, 30, 8, "#2f6a4e"); txt(F, i < G.op ? "●" : "○", 140 + i * 9, 30, 8, "#b43c2a") }
+   if (G.combo > 1) txt(F, `🔥 Kombo x${G.combo}`, 125, 50, 9, "#c2643a");
+   if (G.hint && G.phase === "play") { panel(F, 8, 56, 234, 16); txt(F, `🔍 ${HAB[G.hab][1](nm(G.opp))}`, 125, 64, 6.8, "#3a5a2a", "center", 700) }
+   /* the three choices at the bottom */
+   for (let i = 0; i < 3; i++) { const x = 70 + i * 55, y = 290, on = G.pick === i; g.save(); rr(g, x - 22, y - 34, 44, 38, 9); g.fillStyle = on ? "rgba(255,214,10,.9)" : "rgba(255,250,236,.92)"; g.fill(); g.lineWidth = 1.4; g.strokeStyle = on ? "#c2643a" : "#b89868"; g.stroke(); g.restore(); spr(F, OS[i], x, y - 15, 26, { ay: .5 }); if (G.kbd && G.cur === i) ring(F, x, y - 15, 21) }
+   fx(F);
+   if (G.phase === "play" && chant && G.pick == null && G.rnd === 0) arrow(F, 125, 250, G.time)
+  };
+  const CD = HD.make({
+   id: "os256", title: "✊ Osom di Anjung", aria: "Anjung rumah: osom batu, kertas, gunting, siapa dapat 3 dahulu menang", len: LEN, overT: 2.6, child: true, sky: " ",
+   dopt: { w: 250, h: 300, gs: 19, oy: 150, portrait: 1.0, wide: 1.0, cy: 0, people: 1 }, scene: { os: () => { } },
+   init: s2 => { load("os256", () => CD.redraw && CD.redraw()); return Object.assign(make(s2), { t0: performance.now() }) },
+   intro: G => `<h3>✊ Osom dengan ${esc(nm(G.opp))}</h3><p>Siapa dapat <b>3 kemenangan</b> dahulu, dia minum sirap bandung!</p><ul><li>Pilih ✊ batu, ✋ kertas atau ✌️ gunting <b>sebelum "OSOM!"</b>.</li><li>🔍 Lawan ada tabiat. Perhati, petua keluar selepas pusingan 2.</li><li>🔥 Menang berturut-turut dapat kombo.</li></ul>`,
+   keys: "1 batu · 2 kertas · 3 gunting (atau ← → dan Space)",
+   tip: G => G.phase === "play" ? (G.rp === "chant" ? (G.pick == null ? "Pilih cepat!" : `Anda pilih ${OI[OS[G.pick]]}`) : "Pusingan seterusnya…") : "",
+   score: G => `✊ ${G.me} – ${G.op} · pusingan ${G.rnd + (G.rp === "chant" ? 1 : 0)}`,
+   begin: (G, A) => A.say(`✊ Lawan ${nm(G.opp)}. Pilih sebelum "OSOM!"`),
+   progress: G => G.rnd > 0, done: G => (G.me >= 3 || G.op >= 3) && G.rp === "show" && G.rt > 1.2,
+   update: upd, end, paint,
+   down: (G, p, ev, A) => { if (G.phase !== "play") return false; const d = toD(G, p); G.kbd = false; if (d.y > 250) { const i = Math.round((d.x - 70) / 55); if (i >= 0 && i < 3 && Math.abs(d.x - (70 + i * 55)) < 24) { choose(G, A, i); return true } } return false },
+   key: (G, ev, down, A) => { if (!down) return false; const k = ev.key; if ("123".includes(k) && k.length === 1) { choose(G, A, +k - 1); return true } if (k === "ArrowLeft" || k === "ArrowRight") { G.kbd = true; G.cur = cl(G.cur + (k === "ArrowLeft" ? -1 : 1), 0, 2); return true } if ((k === " " || k === "Enter") && G.kbd) { choose(G, A, G.cur); return true } return false },
+   reward: (G, O, s2, R, Q, d) => { if (!once(Q, d)) return; N6(s2, "social", 6); if (G.opp) { N6(G.opp, "fun", 8); N6(G.opp, "social", 6); pair(s2, G.opp, 4) } R.push(`🤝 Sosial +6${G.opp ? ` · ${esc(nm(G.opp))} seronok, rapat +4` : ""}`) },
+   state: G => ({ me: G.me, op: G.op, rnd: G.rnd, rp: G.rp, pick: G.pick, opick: G.opick, hab: G.hab, combo: G.combo })
+  });
+  D6.os = CD; CD.pick = i => { const G = CD.g(); if (G) choose(G, { snd: () => { } }, i) };
+ }
+
+ /* ================= 3. Lawan pemadam: flick and climb on top ================= */
+ {
+  const B = { x0: 20, x1: 230, y0: 50, y1: 280 }, FR = 2.6, LEN = 150, PEN = { x: 62, y: 150, a: .5, L: 48 }, SH = { x: 192, y: 118, r: 8 };
+  const make = s2 => { const K = fam().filter(x => x !== s2 && ["child", "teen"].includes(x.stage)); return { me: 0, op: 0, turn: "me", moving: false, aim: null, P: er(125, 236), O: er(125, 104), opp: K[0] || null, ai: 0, turns: 0, falls: 0, msg: 0, last: null } };
+  const er = (x, y) => ({ x, y, vx: 0, vy: 0, a: rnd(-.3, .3), va: 0, z: 0, hop: 0, gone: 0 });
+  const reset = G => { G.P = er(125 + rnd(-30, 30), 236); G.O = er(125 + rnd(-30, 30), 104); G.moving = false };
+  const segD = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, t = cl(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy), 0, 1); return [Math.hypot(px - ax - t * dx, py - ay - t * dy), ax + t * dx, ay + t * dy] };
+  const flick = (G, A, who, vx, vy) => { const e = who === "me" ? G.P : G.O; e.vx = vx; e.vy = vy; e.va = rnd(-6, 6); G.moving = true; G.mover = who; G.hit = false; A.snd("clunk") };
+  const settle = (G, A) => {
+   const m = G.mover === "me" ? G.P : G.O, o = G.mover === "me" ? G.O : G.P, mine = G.mover === "me"; G.moving = false; G.turns++;
+   if (m.gone) { if (mine) G.op++; else G.me++; G.falls++; A.snd("bad"); pop(G, 125, 150, mine ? "Jatuh meja! 😱" : "Pemadamnya jatuh! 🎉", mine ? "#b43c2a" : "#2f6a4e"); A.say(mine ? "😱 Pemadam anda jatuh dari meja — satu mata untuk lawan." : `🎉 Pemadam ${nm(G.opp)} jatuh — satu mata untuk anda!`); G.ai = 1.4; reset(G); G.turn = mine ? "ai" : "me"; return }
+   if (Math.hypot(m.x - o.x, m.y - o.y) < 13) { if (mine) G.me++; else G.op++; A.snd(mine ? "coin" : "bad"); sparkle(G, o.x, o.y - 6, 14); pop(G, o.x, o.y - 22, mine ? "Naik atas! +1" : "Dia naik atas!", mine ? "#2f6a4e" : "#b43c2a"); A.say(mine ? "🎉 Pemadam anda naik atas pemadam lawan!" : `😅 ${nm(G.opp)} naik atas pemadam anda.`); G.on = { e: m, t: 1.2 }; G.ai = 1.6; setTimeout(() => { try { if (G.phase === "play") reset(G) } catch (e) { } }, 1100); G.turn = mine ? "ai" : "me"; return }
+   G.turn = mine ? "ai" : "me"; G.ai = 1.1
+  };
+  const phys = (G, dt, A) => {
+   for (const e of [G.P, G.O]) {
+    if (e.gone) { e.gone += dt; continue }
+    const k = Math.exp(-FR * dt); e.vx *= k; e.vy *= k; e.va *= k; e.x += e.vx * dt; e.y += e.vy * dt; e.a += e.va * dt; if (e.hop > 0) { e.hop -= dt; e.z = Math.sin(Math.max(0, e.hop) / .32 * Math.PI) * 8 } else e.z = 0;
+    const [dp, cx, cy] = segD(e.x, e.y, PEN.x - Math.cos(PEN.a) * PEN.L / 2, PEN.y - Math.sin(PEN.a) * PEN.L / 2, PEN.x + Math.cos(PEN.a) * PEN.L / 2, PEN.y + Math.sin(PEN.a) * PEN.L / 2);
+    for (const [d, px, py, r] of [[dp, cx, cy, 12], [Math.hypot(e.x - SH.x, e.y - SH.y), SH.x, SH.y, SH.r + 8]]) if (d < r && e.z < 2) { const nx = (e.x - px) / (d || 1), ny = (e.y - py) / (d || 1), vn = e.vx * nx + e.vy * ny; if (vn < 0) { e.vx -= 1.7 * vn * nx; e.vy -= 1.7 * vn * ny; A.snd("tick") } e.x = px + nx * r; e.y = py + ny * r }
+    if (e.x < B.x0 || e.x > B.x1 || e.y < B.y0 || e.y > B.y1) { e.gone = .001; e.vx = e.vy = 0 }
+   }
+   const a = G.P, b = G.O, d = Math.hypot(a.x - b.x, a.y - b.y);
+   if (!a.gone && !b.gone && d < 16 && a.hop <= 0 && b.hop <= 0 && !G.hit) {
+    const m = G.mover === "me" ? a : b, o = m === a ? b : a, sp = Math.hypot(m.vx, m.vy);
+    G.hit = true;
+    if (sp > 95) { m.hop = .32; A.snd("pop"); m.vx *= .55; m.vy *= .55 }
+    else { const nx = (o.x - m.x) / (d || 1), ny = (o.y - m.y) / (d || 1), vn = m.vx * nx + m.vy * ny; if (vn > 0) { o.vx += nx * vn * .7; o.vy += ny * vn * .7; m.vx -= nx * vn * .7; m.vy -= ny * vn * .7 } A.snd("clunk") }
+   }
+   if (G.moving && [a, b].every(e => e.gone || (Math.hypot(e.vx, e.vy) < 5 && e.hop <= 0))) settle(G, A)
+  };
+  const aiShot = (G, A) => {
+   const o = G.O, t = G.P, dx = t.x - o.x, dy = t.y - o.y, d = Math.hypot(dx, dy), vi = rnd(80, 175), v0 = (vi + FR * d) * rnd(.86, 1.1), an = Math.atan2(dy, dx) + rnd(-.13, .13);
+   flick(G, A, "op", Math.cos(an) * v0, Math.sin(an) * v0)
+  };
+  const upd = (G, dt, A) => {
+   step(G, dt); if (G.on) { G.on.t -= dt; if (G.on.t <= 0) G.on = null } if (G.phase !== "play") return;
+   phys(G, dt, A);
+   if (!G.moving && G.turn === "ai" && G.me < 3 && G.op < 3) { G.ai -= dt; if (G.ai <= 0) aiShot(G, A) }
+  };
+  const end = G => {
+   const won = G.me >= 3, q = cl(Math.round(G.me * 25 + (won ? 20 : 0) - G.op * 4), 10, 100), s = stars(q);
+   return { score: q, share: q / 100, big: "⭐".repeat(s), unit: `${G.me} – ${G.op}`, why: won ? "menang lawan pemadam" : "main pemadam bersama", h3: won ? "Raja pemadam! 🏆" : G.op >= 3 ? `${esc(nm(G.opp))} menang kali ini 🧽` : "Masa tamat! 🧽", won,
+    lines: [`🧽 Skor: ${G.me} – ${G.op}`, `🎯 Jentikan: ${G.turns}`, `😱 Jatuh meja: ${G.falls}`], diary: `${nm(G.s)} lawan pemadam dengan ${nm(G.opp)}: ${G.me}–${G.op}.` }
+  };
+  const drawE = (F, e, k, top) => { if (e.gone > .5) return; const a = e.gone ? 1 - e.gone * 2 : 1, s = e.gone ? 1 - e.gone : 1; shadow(F, e.x, e.y + 8, 10 + e.z * .3, .28 * a); spr(F, k, e.x, e.y - e.z - (top ? 4 : 0), 32 * s, { ay: .5, rot: e.a, a }) };
+  const paint = (G, D, A) => {
+   const F = setup(G, D, A, "pm256"); if (!F) return; F.G = G; const g = F.g;
+   bg(F, (g2, W, H) => { g2.fillStyle = "#e9c994"; g2.fillRect(0, 0, W, H) });
+   g.save(); g.setLineDash([3, 4]); g.strokeStyle = "rgba(160,60,40,.35)"; g.lineWidth = 1; g.strokeRect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0); g.restore();
+   shadow(F, PEN.x, PEN.y + 4, 22, .22); spr(F, "pensel", PEN.x, PEN.y, 50, { ay: .5, rot: PEN.a + Math.PI / 2 });
+   shadow(F, SH.x, SH.y + 6, 9, .25); spr(F, "pengasah", SH.x, SH.y, 18, { ay: .5 });
+   const topP = G.on && G.on.e === G.P, topO = G.on && G.on.e === G.O;
+   if (topP) { drawE(F, G.O, "biru"); drawE(F, G.P, "merah", true) } else { drawE(F, G.P, "merah"); drawE(F, G.O, "biru", topO) }
+   /* the aim */
+   if (G.aim && G.phase === "play") { const p = G.P, dx = p.x - G.aim.x, dy = p.y - G.aim.y, pw = Math.min(1, Math.hypot(dx, dy) / 70), an = Math.atan2(dy, dx); g.save(); g.setLineDash([4, 4]); g.lineWidth = 2; g.strokeStyle = pw > .8 ? "#c2643a" : "#2f6a4e"; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x + Math.cos(an) * (30 + pw * 90), p.y + Math.sin(an) * (30 + pw * 90)); g.stroke(); g.setLineDash([]); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(G.aim.x, G.aim.y); g.strokeStyle = "rgba(90,60,40,.6)"; g.lineWidth = 1.2; g.stroke(); g.restore(); bar(F, p.x - 20, p.y + 20, 40, 5, pw, pw > .8 ? "#c2643a" : "#5aa860") }
+   fx(F);
+   panel(F, 58, 4, 134, 30); txt(F, `🟥 ${nm(G.s)} ${G.me} – ${G.op} ${nm(G.opp)} 🟦`, 125, 13, 7.6, "#4a3524"); txt(F, G.moving ? "…" : G.turn === "me" ? "Giliran anda: tarik ke belakang, lepas!" : `Giliran ${nm(G.opp)}…`, 125, 26, 6.6, G.turn === "me" ? "#2f6a4e" : "#6a5a48", "center", 700);
+   if (G.phase === "play" && G.turn === "me" && !G.moving && !G.aim && G.turns < 2) arrow(F, G.P.x, G.P.y - 16, G.time);
+   if (G.phase === "play" && G.turn === "ai" && !G.moving) { const o = G.O, an = Math.atan2(G.P.y - o.y, G.P.x - o.x) + Math.sin(G.time * 5) * .15; g.save(); g.setLineDash([2, 4]); g.strokeStyle = "rgba(40,80,170,.5)"; g.lineWidth = 1.4; g.beginPath(); g.moveTo(o.x, o.y); g.lineTo(o.x + Math.cos(an) * 40, o.y + Math.sin(an) * 40); g.stroke(); g.restore() }
+   if (G.opp) G2.sim(F, G.opp, 0, "idle", 0, 228, 74, 46, true); else G2.kid(F, "amin", "sedia", 228, 74, 40, true);
+   sim(F, G.s, 4, "idle", 0, 26, 300, 50, false)
+  };
+  const CD = HD.make({
+   id: "pm256", title: "🧽 Lawan Pemadam", aria: "Meja belajar: jentik pemadam, naik atas pemadam lawan untuk dapat mata", len: LEN, overT: 2.4, child: true, sky: " ",
+   dopt: { w: 250, h: 300, gs: 19, oy: 150, portrait: 1.0, wide: 1.0, cy: 0, people: 1 }, scene: { pm: () => { } },
+   init: s2 => { load("pm256", () => CD.redraw && CD.redraw()); return Object.assign(make(s2), { t0: performance.now() }) },
+   intro: G => `<h3>🧽 Lawan pemadam dengan ${esc(nm(G.opp))}</h3><p>Pemadam merah anda, biru dia. Siapa dapat <b>3 mata</b> dahulu menang.</p><ul><li>🎯 <b>Tarik ke belakang</b> dari pemadam merah, kemudian lepas untuk jentik.</li><li>⬆️ Langgar <b>laju</b> dan pemadam anda naik atas = 1 mata.</li><li>😱 Jatuh dari meja = 1 mata untuk lawan. Pensel dan pengasah menghalang.</li></ul>`,
+   keys: "anak panah halakan · Space jentik",
+   tip: G => G.phase === "play" ? (G.turn === "me" && !G.moving ? "Tarik dari pemadam merah dan lepas" : "Tunggu…") : "",
+   score: G => `🧽 ${G.me} – ${G.op} · ⏱ ${Math.max(0, Math.ceil(LEN - G.t))}`,
+   begin: (G, A) => A.say("🎯 Tarik dari pemadam merah ke belakang, lepas untuk jentik!"),
+   progress: G => G.turns > 0, done: G => (G.me >= 3 || G.op >= 3) && !G.moving && !G.on,
+   update: upd, end, paint,
+   down: (G, p, ev, A) => { if (G.phase !== "play" || G.turn !== "me" || G.moving) return false; const d = toD(G, p); if (Math.hypot(d.x - G.P.x, d.y - G.P.y) > 34) return false; G.aim = { x: d.x, y: d.y }; return true },
+   move: (G, p) => { if (G.aim) { const d = toD(G, p); G.aim.x = d.x; G.aim.y = d.y } },
+   up: (G, ev, A) => { if (!G.aim) return; const p = G.P, dx = p.x - G.aim.x, dy = p.y - G.aim.y, l = Math.hypot(dx, dy); G.aim = null; if (l < 6 || G.phase !== "play") return; const pw = Math.min(1, l / 70); flick(G, A, "me", dx / l * pw * 330, dy / l * pw * 330) },
+   key: (G, ev, down, A) => {
+    if (!down || G.turn !== "me" || G.moving) return false; G.kan = G.kan == null ? -Math.PI / 2 : G.kan; G.kpw = G.kpw || .6; const k = ev.key;
+    if (k === "ArrowLeft" || k === "ArrowRight") { G.kan += k === "ArrowLeft" ? -.12 : .12 } else if (k === "ArrowUp" || k === "ArrowDown") { G.kpw = cl(G.kpw + (k === "ArrowUp" ? .1 : -.1), .2, 1) } else if (k === " " || k === "Enter") { flick(G, A, "me", Math.cos(G.kan) * G.kpw * 330, Math.sin(G.kan) * G.kpw * 330); G.aim = null; return true } else return false;
+    G.aim = { x: G.P.x - Math.cos(G.kan) * G.kpw * 70, y: G.P.y - Math.sin(G.kan) * G.kpw * 70 }; return true
+   },
+   reward: (G, O, s2, R, Q, d) => { if (!once(Q, d)) return; N6(s2, "social", 5); if (G.opp) { N6(G.opp, "fun", 8); pair(s2, G.opp, 4) } R.push(`🤝 Sosial +5${G.opp ? ` · ${esc(nm(G.opp))} rapat +4` : ""}`) },
+   state: G => ({ me: G.me, op: G.op, turn: G.turn, moving: G.moving, P: { x: Math.round(G.P.x), y: Math.round(G.P.y) }, O: { x: Math.round(G.O.x), y: Math.round(G.O.y) } })
+  });
+  D6.pm = CD; CD.flick = (vx, vy) => { const G = CD.g(); if (G && G.turn === "me" && !G.moving) flick(G, { snd: () => { }, say: () => { } }, "me", vx, vy) };
+ }
+
+ /* ================= 4. Bancuh teh tarik ================= */
+ {
+  const TT = { CT: 186, TIN: [44, 186], GL: [176, 186], TEKO: [214, 182], BX: 104, ME: [22, 300] }, LEN = 100, ORD = [[.3, "kurang manis"], [.55, "manis"], [.8, "manis lebih"]];
+  const make = s2 => { const F2 = fam(), C = (F2.filter(x => x !== s2).concat([s2])).slice(0, 3); return { cups: C.map(c => ({ s: c, o: ORD[Math.floor(Math.random() * 3)], sw: 0, foam: 0, tea: 1, sc: 0, done: false })), i: 0, ph: "susu", hold: false, lift: 0, px: TT.BX, sway: 0, spill: 0, pt2: 0, serveT: 0, msgT: 0 } };
+  const cup = G => G.cups[G.i];
+  const bx = G => TT.BX + Math.sin(G.sway) * (10 + G.i * 6) + Math.sin(G.sway * 2.3) * 4;
+  const upd = (G, dt, A) => {
+   step(G, dt); if (G.phase !== "play") return; const c = cup(G); if (!c) return;
+   if (G.ph === "susu") { if (G.hold) { c.sw = Math.min(1.2, c.sw + dt * .42); if (Math.random() < dt * 20) pt(G, { x: TT.BX + rnd(-2, 2), y: TT.CT - 44, vx: 0, vy: 40, g: 80, life: .3, r: 1.3, c: "#f4ead0" }) } }
+   else if (G.ph === "tarik") {
+    G.sway += dt * (1.1 + G.i * .25);
+    if (G.hold) { G.lift = Math.min(1, G.lift + dt * 1.3) } else G.lift = Math.max(0, G.lift - dt * 2);
+    if (G.hold && G.lift > .08) {
+     const off = Math.abs(G.px - bx(G));
+     if (off < 9) { c.foam = Math.min(1, c.foam + dt * (.05 + G.lift * .2)); if (Math.random() < dt * 4) A.snd("water") }
+     else { c.tea = Math.max(0, c.tea - dt * .25); G.spill++; if (Math.random() < dt * 14) pt(G, { x: G.px + rnd(-3, 3), y: TT.CT - 2, vx: rnd(-30, 30), vy: rnd(-30, -10), g: 120, life: .5, r: 1.4, c: "#b57a48" }); if (G.msgT <= 0) { G.msgT = 2; pop(G, G.px, TT.CT - 30, "Tumpah!", "#b43c2a"); A.snd("bad") } }
+    }
+    G.msgT -= dt;
+    if (c.foam >= 1) { G.ph = "hidang"; G.hold = false; G.lift = 0; A.snd("ding"); pop(G, bx(G), TT.CT - 56, "Berbuih! ✨", "#2f6a4e"); A.say("✨ Cantik buihnya! Ketik gelas untuk hidang.") }
+   } else if (G.ph === "serve") {
+    G.serveT += dt; if (G.serveT > 1.6) { G.i++; G.serveT = 0; G.ph = "susu"; G.lift = 0; G.sway = 0; if (cup(G)) A.say(`🥛 Seterusnya untuk ${nm(cup(G).s)}: ${cup(G).o[1]}. Tekan lama untuk tuang susu.`) }
+   }
+  };
+  const susuUp = (G, A) => {
+   const c = cup(G); if (!c || G.ph !== "susu" || c.sw <= .02) return; const e = Math.abs(c.sw - c.o[0]);
+   pop(G, TT.BX, TT.CT - 50, e < .08 ? "Tepat! 👌" : c.sw > c.o[0] ? "Manis sangat…" : "Kurang manis…", e < .08 ? "#2f6a4e" : "#b4501e"); A.snd(e < .08 ? "ding" : "tick");
+   G.ph = "tarik"; A.say("☕ Tarik! Tekan lama untuk angkat mug, ikut mug di bawah supaya tak tumpah.")
+  };
+  const serve = (G, A) => {
+   const c = cup(G); if (!c || G.ph !== "hidang") return; c.done = true; const sw = cl(1 - Math.abs(c.sw - c.o[0]) * 2.6, 0, 1); c.sc = Math.round((sw * .45 + c.foam * .3 + c.tea * .25) * 100);
+   G.ph = "serve"; G.serveT = 0; A.snd("coin"); sparkle(G, TT.GL[0], TT.CT - 40, 12);
+   const t = c.sc >= 85 ? "Fuh, kaw! Macam kedai mamak 😋" : c.sc >= 65 ? "Sedap! Terima kasih ☕" : sw < .5 ? (c.sw > c.o[0] ? "Manis sangat ni 😅" : "Kurang manis sikit…") : "Boleh la 🙂"; pop(G, 200, 200, t, "#4a3524"); A.say(`☕ ${nm(c.s)}: "${t}"`)
+  };
+  const end = G => {
+   const D2 = G.cups.filter(c => c.done), avg = D2.length ? D2.reduce((a, c) => a + c.sc, 0) / D2.length : 0, q = cl(Math.round(avg * (D2.length / G.cups.length) * .9 + (D2.length === G.cups.length ? 10 : 0)), 10, 100), s = stars(q);
+   return { score: q, share: q / 100, big: "⭐".repeat(s), unit: `${q} mata`, why: "teh tarik untuk keluarga", h3: D2.length === G.cups.length ? (q >= 85 ? "Teh tarik juara! ☕🏆" : "Semua dapat teh! ☕") : "Belum semua dapat… ☕", n: D2.length,
+    lines: G.cups.map(c => `${c.done ? "☕" : "⏳"} ${esc(nm(c.s))} (${c.o[1]}): ${c.done ? c.sc + " mata" : "belum"}`), diary: `${nm(G.s)} bancuh teh tarik untuk keluarga: ${"⭐".repeat(s)}.` }
+  };
+  const paint = (G, D, A) => {
+   const F = setup(G, D, A, "tt256"); if (!F) return; F.G = G; const g = F.g, c = cup(G);
+   bg(F, (g2, W, H) => { g2.fillStyle = "#e9ecd8"; g2.fillRect(0, 0, W, H) });
+   spr(F, "teko", TT.TEKO[0], TT.TEKO[1], 26);
+   /* the customers in front */
+   G.cups.forEach((k, i) => { const me = k.s === G.s, x = me ? TT.ME[0] + 14 : 152 + i * 34, act = i === G.i && G.phase === "play"; if (!me) sim(F, k.s, 0, act || (k.done && G.ph === "serve" && i === G.i) ? "talk" : "idle", 0, x, 300, 58, true); if (act && c && G.ph !== "serve") G2.bubble(F, x, 300 - 62 * DIO.scOf(k.s), k.o[0] < .4 ? "🍵" : k.o[0] < .7 ? "☕" : "🍯", null); if (k.done) txt(F, "☕", x + 10, 300 - 30, 9) });
+   sim(F, G.s, 0, G.hold ? "talk" : "idle", 0, TT.ME[0], TT.ME[1], 66, false);
+   /* the tin of susu */
+   const tilt = G.ph === "susu" && G.hold; if (tilt) { spr(F, "susu", TT.BX + 8, TT.CT - 46, 20, { ay: .5, rot: -1.9 }); g.save(); g.strokeStyle = "#f4ead0"; g.lineWidth = 2.4; g.beginPath(); g.moveTo(TT.BX + 1, TT.CT - 46); g.lineTo(TT.BX + 1, TT.CT - 26); g.stroke(); g.restore() } else spr(F, "susu", TT.TIN[0], TT.TIN[1], 20);
+   /* the mugs and the stream */
+   if (c && G.ph !== "serve") {
+    const by = TT.CT, x0 = G.ph === "tarik" ? bx(G) : TT.BX; shadow(F, x0, by, 12, .28); spr(F, "mugpenuh", x0, by, 30);
+    if (G.ph === "tarik") {
+     const ty = by - 44 - G.lift * 86, tx = G.px; spr(F, "mug", tx + 10, ty, 26, { ay: .5, rot: G.hold && G.lift > .08 ? -.9 : -.2, flip: true });
+     if (G.hold && G.lift > .08) { g.save(); const gr = g.createLinearGradient(0, ty, 0, by - 26); gr.addColorStop(0, "rgba(181,122,72,.95)"); gr.addColorStop(1, "rgba(214,170,120,.9)"); g.strokeStyle = gr; g.lineWidth = 3; g.beginPath(); g.moveTo(tx, ty + 6); g.quadraticCurveTo(tx + Math.sin(G.time * 9) * 1.5, (ty + by) / 2, tx, by - 26); g.stroke(); g.restore() }
+     if (c.foam > .05) for (let i = 0; i < 8; i++) blob(g, x0 - 9 + i * 2.6, by - 28 - Math.sin(i * 1.7 + G.time * 3) * 1.2 * c.foam, 2.4 * c.foam + 1, 1.6 * c.foam + .6, "#fbf3e2");
+    }
+   }
+   /* the glass */
+   shadow(F, TT.GL[0], TT.CT, 10, .25); spr(F, "gelas", TT.GL[0], TT.CT, 34, { a: G.ph === "hidang" || G.ph === "serve" ? 1 : .55 });
+   if (G.ph === "hidang") arrow(F, TT.GL[0], TT.CT - 36, G.time);
+   fx(F);
+   /* the meters */
+   if (c && G.phase === "play") {
+    panel(F, 6, 6, 238, 40); txt(F, `☕ Cawan ${Math.min(G.cups.length, G.i + 1)}/${G.cups.length} · untuk ${nm(c.s)}: ${c.o[1]}`, 125, 15, 7.4, "#4a3524");
+    txt(F, "🥛 Susu", 30, 28, 6.6, "#4a3524", "center", 700); bar(F, 50, 25, 70, 6, c.sw / 1.2, c.sw > c.o[0] + .1 ? "#d0603a" : "#c8941e", [(c.o[0] - .08) / 1.2, (c.o[0] + .08) / 1.2]);
+    txt(F, "✨ Buih", 148, 28, 6.6, "#4a3524", "center", 700); bar(F, 168, 25, 70, 6, c.foam, "#5aa860");
+    txt(F, "🫖 Teh", 30, 39, 6.6, "#4a3524", "center", 700); bar(F, 50, 36, 70, 6, c.tea, c.tea < .6 ? "#d0603a" : "#a8743e");
+    txt(F, G.ph === "susu" ? "Tekan lama, lepas dalam zon hijau" : G.ph === "tarik" ? "Tekan lama & ikut mug bawah" : G.ph === "hidang" ? "Ketik gelas untuk hidang" : "", 196, 39, 6.2, "#2f6a4e", "center", 700)
+   }
+  };
+  const CD = HD.make({
+   id: "tt256", title: "☕ Bancuh Teh Tarik", aria: "Dapur: bancuh teh tarik, tuang susu ikut citarasa, tarik sampai berbuih tanpa tumpah, hidang kepada keluarga", len: LEN, overT: 2.4, child: false, sky: " ",
+   dopt: { w: 250, h: 300, gs: 19, oy: 150, portrait: 1.0, wide: 1.0, cy: 0, people: 1 }, scene: { tt: () => { } },
+   init: s2 => { load("tt256", () => CD.redraw && CD.redraw()); return Object.assign(make(s2), { t0: performance.now() }) },
+   intro: G => `<h3>☕ Teh tarik untuk keluarga</h3><p>${G.cups.length} cawan: ${G.cups.map(c => `${esc(nm(c.s))} (${c.o[1]})`).join(", ")}.</p><ul><li>🥛 <b>Tekan lama</b> untuk tuang susu, lepas dalam zon hijau.</li><li>☕ <b>Tarik</b>: tekan lama untuk angkat mug, gerak kiri-kanan ikut mug yang bergoyang di bawah.</li><li>✨ Cukup buih, <b>ketik gelas</b> untuk hidang.</li></ul>`,
+   keys: "Space tekan lama · ← → gerak mug · Enter hidang",
+   tip: G => G.phase === "play" ? ({ susu: "Tekan lama untuk tuang susu", tarik: "Tekan lama, ikut mug bawah", hidang: "Ketik gelas", serve: "" })[G.ph] : "",
+   score: G => `☕ ${G.cups.filter(c => c.done).length}/${G.cups.length} · ⏱ ${Math.max(0, Math.ceil(LEN - G.t))}`,
+   begin: (G, A) => A.say(`🥛 Cawan pertama untuk ${nm(cup(G).s)}: ${cup(G).o[1]}. Tekan lama untuk tuang susu.`),
+   progress: G => G.cups.some(c => c.sw > 0), done: G => G.i >= G.cups.length,
+   update: upd, end, paint,
+   down: (G, p, ev, A) => { if (G.phase !== "play") return false; const d = toD(G, p); G.kbd = false; if (G.ph === "hidang") { if (Math.abs(d.x - TT.GL[0]) < 26 && d.y > TT.CT - 60 && d.y < TT.CT + 20) serve(G, A); return true } if (G.ph === "susu" || G.ph === "tarik") { G.hold = true; G.px = cl(d.x, 40, 170); return true } return false },
+   move: (G, p) => { if (G.hold && G.ph === "tarik") { const d = toD(G, p); G.px = cl(d.x, 40, 170) } },
+   up: (G, ev, A) => { if (!G.hold) return; G.hold = false; if (G.ph === "susu") susuUp(G, A) },
+   key: (G, ev, down, A) => {
+    const k = ev.key; if (k === " ") { if (down && !ev.repeat) { G.hold = true } return true }
+    if (k === "ArrowLeft" || k === "ArrowRight") { if (down) G.px = cl(G.px + (k === "ArrowLeft" ? -6 : 6), 40, 170); return true }
+    if (k === "Enter" && down) { serve(G, A); return true } return false
+   },
+   reward: (G, O, s2, R, Q, d) => { if (O.n < 1 || !once(Q, d)) return; for (const c of G.cups) if (c.done) { N6(c.s, "fun", 5); N6(c.s, "energy", 6); if (c.s !== s2) pair(s2, c.s, 3) } sg(s2, "cooking", 20); R.push("☕ Yang minum: tenaga +6, seronok +5 · 🍳 Masakan +") },
+   state: G => ({ i: G.i, ph: G.ph, cups: G.cups.map(c => ({ sw: Math.round(c.sw * 100) / 100, foam: Math.round(c.foam * 100) / 100, tea: Math.round(c.tea * 100) / 100, done: c.done, sc: c.sc })) })
+  });
+  { const ku = document.addEventListener.bind(document); ku("keyup", ev => { try { if (ev.key === " ") { const G = CD.g(); if (G && G.hold) { G.hold = false; if (G.ph === "susu") susuUp(G, { snd: () => { }, say: () => { } }) } } } catch (e) { fail(e) } }, true) }
+  D6.tt = CD;
+  CD.solve = () => { const G = CD.g(); if (!G) return; const A = { say: () => { }, snd: () => { } }; while (G.i < G.cups.length) { const c = cup(G); c.sw = c.o[0]; G.ph = "susu"; susuUp(G, A); G.hold = true; for (let t = 0; t < 8 && G.ph === "tarik"; t += .05) { G.px = bx(G); upd(G, .05, A) } G.hold = false; serve(G, A); G.serveT = 2; upd(G, .05, A) } };
+ }
+
+ /* ================= 5. Mewarna dengan anak ================= */
+ {
+  const COL = { merah: "#d9443a", oren: "#f08a2c", kuning: "#f5cf2f", hijau: "#4fa84a", biru: "#3f7fd6", ungu: "#8e5cc2" }, CK = Object.keys(COL), LEN = 120;
+  const RG = [   /* name, shown name, path in design units (on the paper), what the child may ask for */
+   ["langit", "langit", p => p.rect(48, 72, 154, 98), ["biru"]],
+   ["tanah", "rumput", p => p.rect(48, 170, 154, 68), ["hijau"]],
+   ["jalan", "jalan", p => { p.moveTo(100, 180); p.lineTo(116, 180); p.lineTo(132, 238); p.lineTo(92, 238); p.closePath() }, ["oren", "kuning"]],
+   ["matahari", "matahari", p => p.arc(178, 94, 13, 0, 6.2832), ["kuning", "oren"]],
+   ["awan", "awan", p => { p.arc(74, 96, 9, 0, 6.2832); p.moveTo(94, 92); p.arc(86, 92, 11, 0, 6.2832); p.moveTo(108, 97); p.arc(100, 97, 8, 0, 6.2832) }, ["biru"]],
+   ["bumbung", "bumbung", p => { p.moveTo(68, 142); p.lineTo(109, 110); p.lineTo(150, 142); p.closePath() }, ["merah", "oren"]],
+   ["dinding", "dinding rumah", p => p.rect(76, 142, 66, 38), ["kuning", "oren"]],
+   ["pintu", "pintu", p => p.rect(102, 152, 14, 28), ["merah", "ungu"]],
+   ["tingkap", "tingkap", p => p.rect(84, 150, 13, 12), ["biru"]],
+   ["batang", "batang pokok", p => p.rect(164, 150, 9, 32), ["oren"]],
+   ["daun", "daun pokok", p => { p.arc(168, 140, 18, 0, 6.2832) }, ["hijau"]],
+   ["bunga", "bunga", p => { for (let i = 0; i < 5; i++) { const a = i * 1.2566; p.moveTo(64 + Math.cos(a) * 6 + 4, 204 + Math.sin(a) * 6); p.arc(64 + Math.cos(a) * 6, 204 + Math.sin(a) * 6, 4, 0, 6.2832) } }, ["merah", "ungu", "kuning"]],
+   ["kucing", "kucing", p => { p.ellipse(176, 216, 15, 8, 0, 0, 6.2832); p.moveTo(170, 205); p.arc(163, 205, 7, 0, 6.2832); p.moveTo(158, 199); p.lineTo(160, 192); p.lineTo(164, 198); p.moveTo(164, 198); p.lineTo(167, 192); p.lineTo(169, 199) }, ["oren"]]
+  ];
+  const P2 = {}; const pathOf = n => { if (!P2[n]) { const r = RG.find(x => x[0] === n), p = new Path2D(); r[2](p); P2[n] = p } return P2[n] };
+  const childOf = me => { const F2 = fam(); if (me && me.stage === "child") return F2.find(x => x !== me && ["adult", "elder", "teen"].includes(x.stage)) || null; return F2.find(x => x !== me && x.stage === "child") || null };
+  const make = s2 => { const reqs = []; const pool = RG.filter(r => ["matahari", "daun", "langit", "bumbung", "kucing", "bunga", "pintu", "tanah"].includes(r[0])).sort(() => Math.random() - .5).slice(0, 5); for (const r of pool) reqs.push({ r: r[0], c: r[3][Math.floor(Math.random() * r[3].length)] }); return { col: "merah", fill: {}, k: {}, reqs, ri: 0, rt: 0, cool: 1.2, got: 0, miss: 0, wrong: 0, kid: childOf(s2), kst: "idle", ktt: 0, cur: { x: 125, y: 150 } } };
+  const req = G => G.cool <= 0 && G.ri < G.reqs.length ? G.reqs[G.ri] : null;
+  const hit = (G, F, d) => { const c = document.createElement("canvas").getContext("2d"); for (let i = RG.length - 1; i >= 0; i--) if (c.isPointInPath(pathOf(RG[i][0]), d.x, d.y)) return RG[i][0]; return null };
+  const colour = (G, A, n) => {
+   if (!n || G.phase !== "play") return; G.fill[n] = G.col; G.k[n] = 0; A.snd("rustle");
+   const r = req(G); if (r && r.r === n) { if (r.c === G.col) { G.got++; G.ri++; G.cool = 1.3; A.snd("ding"); sparkle(G, 125, 150, 12); G.kst = "talk"; G.ktt = 1.4; pop(G, 125, 60, "Cantik! ⭐", "#2f6a4e"); A.say(`🧒 "Yeay! ${RG.find(x => x[0] === n)[1]} ${r.c}!"`) } else { G.wrong++; G.kst = "talk"; G.ktt = 1.2; A.snd("bad"); A.say(`🧒 "Eh, saya nak ${r.c} lah…"`) } }
+  };
+  const upd = (G, dt, A) => {
+   step(G, dt); if (G.ktt > 0) { G.ktt -= dt; if (G.ktt <= 0) G.kst = "idle" } for (const n in G.k) G.k[n] = Math.min(1, G.k[n] + dt * 2.4);
+   if (G.phase !== "play") return;
+   if (G.cool > 0) { G.cool -= dt; if (G.cool <= 0 && G.ri < G.reqs.length) { G.rt = 10; const r = G.reqs[G.ri]; G.kst = "talk"; G.ktt = 1; A.say(`🧒 "${RG.find(x => x[0] === r.r)[1][0].toUpperCase() + RG.find(x => x[0] === r.r)[1].slice(1)} warna ${r.c}!"`); A.snd("chirp") } }
+   else if (G.ri < G.reqs.length) { G.rt -= dt; if (G.rt <= 0) { G.miss++; G.ri++; G.cool = 1.2; A.say("🧒 \"Tak apa, warna ikut suka la.\"") } }
+  };
+  const doneN = G => RG.filter(r => G.fill[r[0]]).length;
+  const end = G => {
+   const n = doneN(G), q = cl(Math.round(n / RG.length * 55 + G.got * 9 - G.wrong * 3), 10, 100), s = stars(q);
+   return { score: q, share: q / 100, big: "⭐".repeat(s), unit: `${q} mata`, why: "mewarna dengan anak", h3: n === RG.length ? "Gambar siap! 🖼️ Lekat di peti sejuk" : "Hampir siap… 🖍️", n,
+    lines: [`🖍️ Bahagian berwarna: ${n}/${RG.length}`, `🧒 Permintaan anak dipenuhi: ${G.got}/${G.reqs.length}`, `⏱ ${Math.round(G.t)} s`], diary: `${nm(G.s)} mewarna gambar rumah kampung bersama ${nm(G.kid)}: ${"⭐".repeat(s)}.` }
+  };
+  const paint = (G, D, A) => {
+   const F = setup(G, D, A, "mw256"); if (!F) return; F.G = G; const g = F.g;
+   bg(F, (g2, W, H) => { g2.fillStyle = "#c79a68"; g2.fillRect(0, 0, W, H); g2.fillStyle = "#fffdf6"; g2.fillRect(42, 64, 166, 182) });
+   /* the colours: crayon strokes clipped to each part */
+   for (const r of RG) { const n = r[0], c = G.fill[n]; if (!c) continue; const p = pathOf(n), k = G.k[n] || 1; g.save(); g.clip(p); g.fillStyle = "#fffdf6"; g.fill(p); g.globalAlpha = .9; g.strokeStyle = COL[c]; g.lineWidth = 2.6; g.lineCap = "round"; const n2 = Math.ceil(150 * k); g.beginPath(); for (let i = 0; i < n2; i++) { const o = i * 3.2 - 250; g.moveTo(40 + o, 250); g.lineTo(40 + o + 210 + Math.sin(i) * 3, 60) } g.stroke(); g.globalAlpha = .35; g.fillStyle = COL[c]; g.fill(p); g.restore() }
+   /* the lines */
+   g.save(); g.strokeStyle = "#3b2a20"; g.lineWidth = 1.3; g.lineJoin = "round"; for (const r of RG) if (r[0] !== "langit" && r[0] !== "tanah") g.stroke(pathOf(r[0])); g.beginPath(); g.moveTo(48, 170); g.lineTo(202, 170); g.stroke(); g.beginPath(); g.moveTo(96, 166); g.lineTo(96, 180); g.moveTo(122, 166); g.lineTo(122, 180); g.stroke(); g.restore();
+   /* the child's request */
+   const r = req(G);
+   if (r) { const p = pathOf(r.r), pul = .5 + Math.sin(G.time * 6) * .5; g.save(); g.lineWidth = 2.4 + pul * 1.5; g.strokeStyle = `rgba(255,190,20,${.5 + pul * .4})`; g.stroke(p); g.restore() }
+   if (G.kid) G2.sim(F, G.kid, 0, G.kst, 0, 232, 296, 54, true); else G2.kid(F, "amin", G.kst === "talk" ? "sorak" : "sedia", 232, 296, 44, true);
+   if (r && G.phase === "play") { G2.bubble(F, 228, 296 - 58 * (G.kid ? DIO.scOf(G.kid) : .8), "🖍️", G.rt / 10, COL[r.c]); panel(F, 44, 4, 162, 18); g.save(); g.fillStyle = COL[r.c]; g.beginPath(); g.arc(55, 13, 5, 0, 6.2832); g.fill(); g.restore(); txt(F, `${nm(G.kid)}: "${RG.find(x => x[0] === r.r)[1]} warna ${r.c}!"`, 128, 13, 7, "#4a3524") }
+   /* the crayons */
+   CK.forEach((k, i) => { const x = 34 + i * 31, on = G.col === k; spr(F, k, x, 296 - (on ? 10 : 0), 38, { rot: .5 }); if (on) ring(F, x + 6, 278, 16, COL[k]) });
+   fx(F);
+   txt(F, `🖍️ ${doneN(G)}/${RG.length}`, 225, 12, 8, "#4a3524");
+   if (G.phase === "play" && G.kbd) ring(F, G.cur.x, G.cur.y, 5);
+   if (G.phase === "play" && G.t < 4 && !Object.keys(G.fill).length) arrow(F, 125, 120, G.time)
+  };
+  const CD = HD.make({
+   id: "mw256", title: "🖍️ Mewarna dengan Anak", aria: "Meja ruang tamu: mewarna gambar rumah kampung bersama anak, ikut warna yang anak minta", len: LEN, overT: 2.6, child: true, sky: " ",
+   dopt: { w: 250, h: 300, gs: 19, oy: 150, portrait: 1.0, wide: 1.0, cy: 0, people: 1 }, scene: { mw: () => { } },
+   init: s2 => { load("mw256", () => CD.redraw && CD.redraw()); return Object.assign(make(s2), { t0: performance.now() }) },
+   intro: G => `<h3>🖍️ Mewarna dengan ${esc(nm(G.kid))}</h3><p>Gambar rumah kampung menunggu warna!</p><ul><li>🖍️ Pilih krayon di bawah, kemudian <b>ketik bahagian</b> gambar.</li><li>🧒 ${esc(nm(G.kid))} akan minta warna tertentu: ikut sebelum masa tamat.</li><li>Bahagian lain warna ikut suka. Siapkan semua!</li></ul>`,
+   keys: "1–6 krayon · anak panah gerak · Space warna",
+   tip: G => G.phase === "play" ? (req(G) ? `${nm(G.kid)} minta: ${RG.find(x => x[0] === req(G).r)[1]} warna ${req(G).c}` : "Warna ikut suka") : "",
+   score: G => `🖍️ ${doneN(G)}/${RG.length} · ⭐ ${G.got} · ⏱ ${Math.max(0, Math.ceil(LEN - G.t))}`,
+   begin: (G, A) => A.say("🖍️ Pilih krayon, kemudian ketik bahagian gambar."),
+   progress: G => doneN(G) > 0, done: G => doneN(G) === RG.length && G.ri >= G.reqs.length,
+   update: upd, end, paint,
+   down: (G, p, ev, A) => {
+    if (G.phase !== "play") return false; const d = toD(G, p); G.kbd = false;
+    if (d.y > 262) { const i = Math.round((d.x - 40) / 31); if (i >= 0 && i < CK.length) { G.col = CK[i]; A.snd("tick"); return true } }
+    const n = hit(G, null, d); if (n) { colour(G, A, n); return true } return false
+   },
+   key: (G, ev, down, A) => { if (!down) return false; const k = ev.key; if (/^[1-6]$/.test(k)) { G.col = CK[+k - 1]; return true } if (G1.kbMove(G, k, 250, 300, 8)) return true; if ((k === " " || k === "Enter") && G.kbd) { colour(G, A, hit(G, null, G.cur)); return true } return false },
+   reward: (G, O, s2, R, Q, d) => { if (O.n < 6 || !once(Q, d)) return; sg(s2, "craft", 25); if (G.kid) { N6(G.kid, "fun", 12); pair(s2, G.kid, 6) } R.push(`🖼️ Gambar dilekat di peti sejuk · 🎨 Kraf +${G.kid ? ` · ${esc(nm(G.kid))} gembira, rapat +6` : ""}`) },
+   state: G => ({ col: G.col, fill: Object.assign({}, G.fill), ri: G.ri, got: G.got, req: req(G) })
+  });
+  D6.mw = CD; CD.fillAll = () => { const G = CD.g(); if (!G) return; const A = { say: () => { }, snd: () => { } }; for (const r of G.reqs) { G.cool = 0; G.col = r.c; colour(G, A, r.r) } for (const r of RG) if (!G.fill[r[0]]) { G.col = CK[Math.floor(Math.random() * 6)]; colour(G, A, r[0]) } }; CD.RG = RG;
+ }
+
+ /* ================= 6. Mandikan kucing ================= */
+ {
+  const CAT = [125, 214], CH = 80, LEN = 80, SPOTS = [[-12, -58], [10, -48], [-14, -30], [14, -24], [0, -40], [-4, -12]];
+  const catOf = () => { try { return (S.pets || []).find(p => p && p.kind === "kucing" && p.missing == null) || null } catch (e) { return null } };
+  const make = () => ({ tool: "span", sp: SPOTS.map((o, i) => ({ id: i, x: CAT[0] + o[0], y: CAT[1] + o[1], r: 7, dirt: 1, foam: 0, clean: false, seed: Math.random() * 9 })), wet: 0, dry: 0, calm: 1, jumps: 0, out: 0, drag: false, P: { x: 125, y: 180 }, cur: { x: 125, y: 180 }, kact: 0, sh: 0, msgT: 0, purr: 0, pet: catOf() });
+  const cx = G => G.out > 0 ? lerp(CAT[0], 214, Math.min(1, G.out * 3)) : CAT[0] + (G.calm < .3 ? Math.sin(G.time * 30) * 3 : 0);
+  const work = (G, dt, A, p) => {
+   if (G.phase !== "play" || G.out > 0) return; const head = Math.hypot(p.x - cx(G), p.y - (CAT[1] - 62)) < 14;
+   if (G.tool === "usap") { if (Math.hypot(p.x - cx(G), p.y - (CAT[1] - 40)) < 30) { G.calm = Math.min(1, G.calm + dt * (head ? .5 : .3)); G.purr += dt; if (Math.random() < dt * 3) pt(G, { x: cx(G) + rnd(-10, 10), y: CAT[1] - 70, vx: rnd(-6, 6), vy: -16, g: 0, life: .9, r: 1.6, c: "#ff8fb0" }) } return }
+   let touched = false;
+   for (const q of G.sp) { if (q.clean) continue; const d = Math.hypot(q.x - p.x, q.y - p.y); if (d > q.r + 7) continue; touched = true;
+    if (G.tool === "span") { q.foam = Math.min(1, q.foam + dt * 1.4); if (q.foam > .2) q.dirt = Math.max(0, q.dirt - dt * .55); if (Math.random() < dt * 10) pt(G, { x: q.x + rnd(-5, 5), y: q.y + rnd(-4, 4), vx: rnd(-10, 10), vy: rnd(-16, -6), g: 16, life: .6, r: rnd(.9, 1.8), c: "rgba(255,255,255,.95)" }) }
+    else if (G.tool === "bilas") { q.foam = Math.max(0, q.foam - dt * 2); if (q.foam <= 0 && q.dirt <= .05) { q.clean = true; A.snd("ding"); pop(G, q.x, q.y - 10, "Bersih!", "#2f6a4e") } else if (q.foam <= 0 && q.dirt > .05 && G.msgT <= 0) { G.msgT = 2; pop(G, q.x, q.y - 10, "Sabun dulu!", "#b43c2a") } }
+   }
+   if (G.tool === "bilas") { G.wet = Math.min(1, G.wet + dt * .5); if (Math.random() < dt * 14) pt(G, { x: p.x + rnd(-6, 6), y: p.y - 4, vx: rnd(-10, 10), vy: rnd(10, 30), g: 90, life: .45, r: 1.1, c: "rgba(150,205,245,.95)" }); if (Math.random() < dt * 4) A.snd("water") }
+   if (G.tool === "lap" && Math.abs(p.x - cx(G)) < 26 && p.y > CAT[1] - 75 && p.y < CAT[1]) { const was = G.wet; G.wet = Math.max(0, G.wet - dt * .45); if (was > 0) touched = true }
+   if (touched || G.tool === "bilas") G.calm = Math.max(0, G.calm - dt * (G.tool === "bilas" ? .16 : G.tool === "span" ? .09 : .04))
+  };
+  const upd = (G, dt, A) => {
+   step(G, dt); G.msgT -= dt; if (G.phase !== "play") return;
+   if (G.out > 0) { G.out += dt; if (G.out > .4 && Math.random() < dt * 6) pt(G, { x: 214 + rnd(-8, 8), y: CAT[1] + 20, vx: rnd(-30, 30), vy: rnd(-30, -10), g: 90, life: .5, r: 1.3, c: "rgba(150,205,245,.95)" }); return }
+   if (G.kact > 0) { G.kact -= dt; work(G, dt, A, G.cur) } else if (G.drag) work(G, dt, A, G.P);
+   if (G.calm < .3 && Math.random() < dt * 1.2) { A.snd("chirp"); pop(G, cx(G), CAT[1] - 82, "Meow!", "#b4501e"); if (G.msgT <= 0) { G.msgT = 2.5; A.say(`🐈 ${G.pet ? G.pet.name : "Kucing"} gelisah! Pilih ✋ Usap untuk tenangkan.`) } }
+   if (G.calm <= 0) { G.out = .001; G.jumps++; G.calm = .5; G.drag = false; A.snd("bad"); pop(G, 200, CAT[1] - 50, "Melompat keluar! 💦", "#b43c2a"); A.say("💦 Kucing melompat keluar! Ketik kucing untuk pujuk masuk semula.") }
+  };
+  const allClean = G => G.sp.every(q => q.clean);
+  const end = G => {
+   const n = G.sp.filter(q => q.clean).length, dry = allClean(G) ? 1 - G.wet : 0, q = cl(Math.round(n / G.sp.length * 60 + dry * 25 + (G.jumps ? 0 : 15) - G.jumps * 10), 10, 100), s = stars(q), nm2 = G.pet ? G.pet.name : "Kucing";
+   return { score: q, share: q / 100, big: "⭐".repeat(s), unit: `${q} mata`, why: "kucing wangi", h3: n === G.sp.length && G.wet < .15 ? `${esc(nm2)} bersih dan wangi! 🐈✨` : "Hampir siap… 🐈", clean: n,
+    lines: [`🧼 Tompok bersih: ${n}/${G.sp.length}`, `🧺 Kering: ${Math.round((1 - G.wet) * 100)}%`, `💦 Melompat keluar: ${G.jumps}`], diary: `${nm(G.s)} mandikan ${nm2}: ${"⭐".repeat(s)}.` }
+  };
+  const paint = (G, D, A) => {
+   const F = setup(G, D, A, "kc256"); if (!F) return; F.G = G; const g = F.g, x = cx(G);
+   bg(F, (g2, W, H) => { g2.fillStyle = "#dfeaf2"; g2.fillRect(0, 0, W, H) });
+   const y = G.out > 0 ? lerp(CAT[1], CAT[1] + 40, Math.min(1, G.out * 3)) - Math.sin(Math.min(1, G.out * 3) * Math.PI) * 50 : CAT[1];
+   shadow(F, x, y, 20, .2); spr(F, "kucing", x, y, CH, { sy: G.wet > .4 ? .94 : 1 });
+   if (G.out <= 0) for (const q of G.sp) { if (q.clean) continue; const a = Math.min(.75, .15 + q.dirt * .6); for (let k = 0; k < 4; k++) blob(g, q.x + Math.cos(k * 1.9 + q.seed) * 3, q.y + Math.sin(k * 1.9 + q.seed) * 2.4, 4 + k % 2, 3, `rgba(110,84,58,${a})`); if (q.foam > 0) for (let k = 0; k < 6; k++) blob(g, q.x + Math.cos(k + q.seed) * 5, q.y + Math.sin(k * 1.3 + q.seed) * 4, 3 * q.foam + 1, 3 * q.foam + 1, "rgba(255,255,255,.95)") }
+   if (G.wet > .05 && G.out <= 0) { g.save(); g.globalAlpha = G.wet * .9; for (let i = 0; i < 6; i++) { const yy = (G.time * 30 + i * 13) % 50; blob(g, x - 15 + i * 6, y - 60 + yy, 1, 1.6, "rgba(150,205,245,.95)") } g.restore() }
+   if (G.out <= 0) { g.save(); g.globalAlpha = .42; blob(g, CAT[0], CAT[1] - 10, 44, 8, "#a9d6ee"); g.restore() }
+   /* the tool in the hand */
+   const p = G.kact > 0 ? G.cur : G.P; if (G.phase === "play" && (G.drag || G.kbd)) { if (G.tool === "span") spr(F, "span", p.x, p.y, 13, { ay: .5, rot: -.3 }); else if (G.tool === "bilas") { g.save(); g.fillStyle = "#d9443a"; rr(g, p.x - 6, p.y - 14, 12, 9, 2); g.fill(); g.restore() } else if (G.tool === "lap") spr(F, "tuala", p.x, p.y, 16, { ay: .5 }); else txt(F, "✋", p.x, p.y, 14) }
+   if (G.purr > 0 && G.tool === "usap" && G.drag) txt(F, "prrr…", x + 26, y - 74, 7, "#b4507a");
+   fx(F);
+   spr(F, "sabun", 50, 252, 14); spr(F, "tuala", 38, 186, 14);
+   panel(F, 6, 6, 120, 30); txt(F, `😌 Tenang`, 26, 15, 6.6, "#4a3524", "center", 700); bar(F, 46, 12, 74, 6, G.calm, G.calm < .3 ? "#d0603a" : "#5aa860"); txt(F, `🧼 ${G.sp.filter(q => q.clean).length}/${G.sp.length} · 💧 ${Math.round(G.wet * 100)}%`, 66, 28, 6.6, "#4a3524", "center", 700);
+   if (G.phase === "play" && G.out <= 0) { const q = G.sp.find(s => !s.clean); if (G.t < 6 && q && !G.drag) arrow(F, q.x, q.y - 6, G.time); if (allClean(G) && G.wet > .15 && G.tool !== "lap") txt(F, "Pilih 🧺 Lap untuk keringkan", 125, 60, 8, "#2f6a4e") }
+   if (G.out > .3 && G.phase === "play") arrow(F, 214, CAT[1] - 40, G.time);
+   if (G.kbd && G.phase === "play") ring(F, G.cur.x, G.cur.y, 6)
+  };
+  const CD = HD.make({
+   id: "kc256", title: "🐈 Mandikan Kucing", aria: "Bilik air: sabun, bilas dan lap kucing, usap supaya dia kekal tenang", len: LEN, overT: 2.4, child: true, sky: " ",
+   dopt: { w: 250, h: 300, gs: 19, oy: 150, portrait: 1.0, wide: 1.0, cy: 0, people: 1 }, scene: { kc: () => { } },
+   bot: chips("kct", [["span", "🧽 Sabun"], ["bilas", "🚿 Bilas"], ["lap", "🧺 Lap"], ["usap", "✋ Usap"]]),
+   init: () => { load("kc256", () => CD.redraw && CD.redraw()); return Object.assign(make(), { t0: performance.now() }) },
+   intro: G => `<h3>🐈 Mandikan ${esc(G.pet ? G.pet.name : "kucing")}</h3><ul><li>🧽 <b>Sabun</b>: seret span atas tompok kotor sampai berbuih.</li><li>🚿 <b>Bilas</b> buih, kemudian 🧺 <b>Lap</b> sampai kering.</li><li>😌 Kucing makin gelisah bila dimandikan. Pilih ✋ <b>Usap</b> kepalanya, kalau tidak dia melompat keluar!</li></ul>`,
+   keys: "1 sabun · 2 bilas · 3 lap · 4 usap · anak panah gerak",
+   tip: G => G.phase === "play" ? (G.out > 0 ? "Ketik kucing untuk pujuk" : G.calm < .3 ? "Gelisah! Usap kepalanya" : { span: "Seret span atas tompok kotor", bilas: "Seret untuk bilas buih", lap: "Seret tuala atas kucing", usap: "Seret atas kucing untuk usap" }[G.tool]) : "",
+   score: G => `🧼 ${G.sp.filter(q => q.clean).length}/${G.sp.length} · 😌 ${Math.round(G.calm * 100)}% · ⏱ ${Math.max(0, Math.ceil(LEN - G.t))}`,
+   begin: (G, A) => A.say("🧽 Sabun tompok kotor dahulu. Jangan lupa usap supaya kucing tenang!"),
+   progress: G => G.sp.some(q => q.foam > 0 || q.clean), done: G => allClean(G) && G.wet < .1 && G.out <= 0,
+   update: upd, end, paint,
+   hud: (G, b) => chipHud(G, b, "kct", G.tool, G.phase === "play"),
+   down: (G, p, ev, A) => { if (G.phase !== "play") return false; const d = toD(G, p); G.kbd = false; if (G.out > .3) { if (Math.hypot(d.x - 214, d.y - (CAT[1] - 30)) < 40) { G.out = 0; G.calm = .55; A.snd("ding"); A.say("🐈 Kucing masuk semula ke dalam besen. Perlahan-lahan…") } return true } G.P.x = d.x; G.P.y = d.y; G.drag = true; return true },
+   move: (G, p) => { if (G.drag) { const d = toD(G, p); G.P.x = d.x; G.P.y = d.y } },
+   up: G => { G.drag = false },
+   click: (G, t, A) => { const b = t.closest("[data-kctv]"); if (b) { G.tool = b.getAttribute("data-kctv"); A.snd("tick") } },
+   key: (G, ev, down, A) => { if (!down) return false; const k = ev.key, m = { 1: "span", 2: "bilas", 3: "lap", 4: "usap" }[k]; if (m) { G.tool = m; return true } if (G1.kbMove(G, k, 250, 300, 7)) { G.kact = .3; return true } if (k === " " && G.out > .3) { G.out = 0; G.calm = .55; return true } return false },
+   reward: (G, O, s2, R, Q, d) => { if (O.clean < 4 || !once(Q, d)) return; const p = G.pet || catOf(); if (p) { try { p.cl = 100 } catch (e) { } try { if (typeof petBond === "function") petBond(p, s2, 8) } catch (e) { } } N6(s2, "hygiene", -4); R.push(`🐈 ${esc(p ? p.name : "Kucing")} bersih (kebersihan 100) · 💞 Ikatan +8 · 💦 Kebersihan anda -4 (basah)`) },
+   state: G => ({ tool: G.tool, calm: Math.round(G.calm * 100) / 100, wet: Math.round(G.wet * 100) / 100, jumps: G.jumps, out: G.out, clean: G.sp.filter(q => q.clean).length })
+  });
+  D6.kc = CD; D6.catOf = catOf;
+  CD.solve = () => { const G = CD.g(); if (!G) return; const A = { say: () => { }, snd: () => { } }; for (const q of G.sp) { G.tool = "span"; for (let t = 0; t < 2; t += .05) work(G, .05, A, q); G.tool = "bilas"; for (let t = 0; t < 1; t += .05) work(G, .05, A, q); G.calm = 1 } G.tool = "lap"; for (let t = 0; t < 3; t += .05) work(G, .05, A, { x: CAT[0], y: CAT[1] - 40 }) };
+ }
+
+ /* ================= the person menu ================= */
+ const tryOpen = (CD, s2, why) => { try { if (!CD.open(s2)) { try { toast(why || "Tidak boleh buka sekarang. Cuba sebentar lagi.") } catch (e) { } } } catch (e) { fail(e) } };
+ D6.open = (k, s2) => { const CD = D6[k]; if (!CD) return false; return CD.open(s2) };
+ const LBL = new Set(["☕ Bancuh teh tarik", "🖍️ Mewarna dengan anak", "🐈 Mandikan kucing"]);
+ try { SELFX.push((me, it) => { try {
+   if (!me || isBaby(me) || me.visitFrom || me.stage === "toddler") return;
+   /* hf256: the three rows of hf254 open their dioramas now */
+   for (const x of it) {
+    if (!x || x.__d256) continue;
+    if (x.label === "👨‍🍳 Suami tolong") { x.__d256 = 1; x.sub = "Masak nasi goreng untuk isteri · diorama"; x.fn = () => { const h = femOf(me) ? simById(me.partner) : me; if (!h || h.away || !(S.sims || []).includes(h)) { try { toast("👨‍🍳 Suami perlu ada di rumah.") } catch (e) { } return } tryOpen(D6.sm, h) } }
+    else if (x.label === "✊ Osom") { x.__d256 = 1; x.sub = "Batu, kertas, gunting · diorama"; x.fn = () => tryOpen(D6.os, me) }
+    else if (x.label === "🧽 Lawan pemadam") { x.__d256 = 1; x.sub = "Jentik pemadam di meja · diorama"; x.fn = () => tryOpen(D6.pm, me) }
+   }
+   if (["teen", "adult", "elder"].includes(me.stage)) it.push({ label: "☕ Bancuh teh tarik", sub: "Tarik sampai berbuih untuk keluarga · diorama", fn: () => tryOpen(D6.tt, me) });
+   if (fam().some(x => x !== me && x.stage === "child") || (me.stage === "child" && fam().some(x => x !== me && ["teen", "adult", "elder"].includes(x.stage)))) it.push({ label: "🖍️ Mewarna dengan anak", sub: "Ikut warna yang anak minta · diorama", fn: () => tryOpen(D6.mw, me) });
+   const cat = catOf2(); if (cat) it.push({ label: "🐈 Mandikan kucing", sub: `Sabun, bilas dan lap ${cat.name} · diorama`, fn: () => tryOpen(D6.kc, me) });
+  } catch (e) { fail(e) } }) } catch (e) { fail(e) }
+ function catOf2() { try { return D6.catOf() } catch (e) { return null } }
+ try { const sb = sgBuild; sgBuild = function () { const B = sb.apply(this, arguments); try { for (const k of Object.keys(B.G || {})) { const L = B.G[k]; for (let i = L.length - 1; i >= 0; i--) if (L[i] && LBL.has(L[i].label)) { const [x] = L.splice(i, 1); B.bot.unshift(x) } if (!L.length) delete B.G[k] } } catch (e) { fail(e) } return B } } catch (e) { fail(e) }
+} catch (e) { fail(e) }
+}
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
