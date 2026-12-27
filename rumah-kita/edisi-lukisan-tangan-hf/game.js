@@ -22974,7 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
-   ["hf255", "27 Dis 2026", ["🧶 Hasil kait kini di menu orang; dibuang dari tab Keluarga"]],
+   ["hf255", "27 Dis 2026", ["🧶 Hasil kait dan Mengait dibuang terus dari game"]],
    ["hf254", "27 Dis 2026", ["💡 Suis lampu kini di setiap bilik rumah: ketik 💡 di bilik untuk buka atau padam; lampu laman ada suis sendiri", "🧾 Bil elektrik kini dikira ikut bilik yang menyala tanpa orang; kad Lampu & bil elektrik dibuang dari Keluarga", "🏫 Hantar anak ke asrama kini di tab Kerjaya (Belajar & asrama)", "👨‍🍳 Suami tolong, ✊ Osom dan 🧽 Lawan pemadam kini di menu orang; Padang kampung dibuang dari Keluarga", "💡 Butang 💡 pada bar zum untuk tunjuk atau sembunyikan suis lampu bilik"]],
    ["hf253", "27 Dis 2026", ["🚗 Peta lebih besar ke utara: Jalan Automotif dan lot baharu Kedai Kereta Harmoni", "🏪 Kedai Kereta: diorama lukisan, beli atau tukar kereta, pandu uji, gilap kereta, tanya jurujual dan kopi percuma", "🔢 Lelong nombor plat kini di Kedai Kereta; baris Duit & barang dibuang dari menu orang"]],
    ["hf252", "27 Dis 2026", ["🪙 Lot baharu Kedai Emas Harmoni di peta: harga emas, Cermin tangan, Peti Emas dan beli emas, dengan lukisan kedai", "🏦 Lot baharu Pejabat KWSP Harmoni di peta dan app KWSP di telefon", "♻️ Pasar Jiran kini di Pasar Malam dan Bazar", "💰 Menu orang kini hanya ada Lelong nombor plat; Tabung kecemasan dibuang dari menu"]],
@@ -64664,7 +64664,7 @@ try {
  const hasKandang = () => (S.objs || []).some(o => o && /^kandang(kambing|lembu)$/.test(o.type));
  const misNew = () => {
   const x = X(), d = day(); if (x.m.d === d) return;
-  let pool = ["kotak", "selawat", "sedekah", "osom", "pasar", "tabung", "emas", "kait"];
+  let pool = ["kotak", "selawat", "sedekah", "osom", "pasar", "tabung", "emas"];   /* hf255: no kait (owner: "Buang terus hasil kait") */
   if (hasKandang()) pool.push("susu", "susu");
   if (couple().length || (S.sims || []).some(s => s.partner && !femS(s))) pool.push("janji", "tolong");
   const L = []; while (L.length < 3 && pool.length) { const k = pk(pool); pool = pool.filter(q => q !== k); L.push(k) }
@@ -64714,7 +64714,6 @@ try {
   ["🍱", "Sebekas kuih dari jiran tanpa nama", () => { for (const s of home()) N(s, "hunger", 12); return "semua kenyang" }],
   ["⭐", "Kad ucapan 'Terima kasih kerana jadi jiran yang baik'", () => { lp(20); return "+20 mata hidup" }],
   ["🪙", "Sekeping emas kecil 0.1 g", () => { try { const E = E239(); E.g = Math.round((E.g + .1) * 10) / 10 } catch (e) { } return "+0.1 g emas simpanan" }],
-  ["🧶", "Tiga gulung benang lembut", () => { const s = pk(grown()) || (S.sims || [])[0]; if (s) { const P = X().kait.p; P[s.id] = Math.min(99, (P[s.id] || 0) + 30) } return "kerja mengait maju 30%" }],
   ["🌸", "Sejambak bunga kertas", () => { for (const s of home()) N(s, "fun", 6); return "rumah lebih ceria" }],
   ["☕", "Baucar kopi dua cawan", () => { for (const s of grown().slice(0, 2)) { N(s, "energy", 8); N(s, "fun", 5) } return "dua orang segar" }]
  ];
@@ -64872,7 +64871,7 @@ try {
   const Pd = PLACES.padang; if (Pd) for (const k of ["hf_bolajaring", "hf_penalti"]) if (!Pd.acts.includes(k)) Pd.acts.push(k);
   if (!ACT.mengait) ACT.mengait = { label: "Mengait", icon: "🧶", dur: 60, eff: { fun: .45, energy: .05 }, need: "fun", ages: ["teen", "adult", "elder"], skill: ["creativity", .5] };
   if (!ACT.pemadam) ACT.pemadam = { label: "Lawan pemadam", icon: "🧽", dur: 25, eff: { fun: .7, social: .3 }, need: "fun", ages: ["child", "teen"] };
-  for (const k of ["sofa", "tikar", "luxsofa", "kerusirotan"]) if (ITEMS[k] && !ITEMS[k].acts.includes("mengait")) ITEMS[k].acts.push("mengait");
+  /* hf255 (owner 27 Dis 22:09: "Buang terus hasil kait"): Mengait is no longer offered on the sofa or tikar (ACT.mengait stays so an old queued one ends cleanly) */
   if (ITEMS.mejabelajar && !ITEMS.mejabelajar.acts.includes("pemadam")) ITEMS.mejabelajar.acts.push("pemadam");
  } catch (e) { fail(e) }
  const bjDone = s2 => { N(s2, "fun", 18); N(s2, "social", 12); N(s2, "energy", -12); skill(s2, "fitness", .4); const r = pk(["pasukannya menang 12-9", "kalah 8-10 tetapi seronok", "jaringkan 5 gol", "jadi Penjaga Gol yang hebat"]); pop("main", "🏐 Bola jaring", `${esc(s2.name)} main bola jaring di padang dan ${r}.`, [], 7000) };
@@ -65074,12 +65073,12 @@ try {
  /* hf254 (owner 27 Dis 21:21): "Anak di asrama tu letak dekat tab kerjaya n belajar - hantar anak pergi asrama - buang di tab lama /
     Suami tolong, osom, main pemadam letak di menu orang / Buang padang kampung" */
  const secsOnly = (h, keep) => { const T = document.createElement("div"); T.innerHTML = h; return [...T.children].filter(e => { const c = e.querySelector(":scope>.cap"); return keep(c ? c.textContent.trim().split(" ")[0] : "") }).map(e => e.outerHTML).join("") };
- const ORANG254 = ["👨‍🍳", "✊", "🧽", "🧶"];   /* hf255 (owner 27 Dis 21:59): "Buang hasil kait di tab keluarga dan letak di menu orang" */ let org254 = null;
+ const ORANG254 = ["👨‍🍳", "✊", "🧽"];   /* hf255 (owner 27 Dis 21:59): "Buang hasil kait di tab keluarga dan letak di menu orang" */ let org254 = null;
  const body = () => {
   if (tab === "hariini") return hariIni();
   if (tab === "belajar") return secsOnly(oldBody("keluarga"), ic => ic === "🏫").replace("🏫 Anak di asrama", "🏫 Hantar anak ke asrama");
   if (tab === "orang") return secsOnly(oldBody("keluarga") + oldBody("main"), ic => org254 ? ic === org254 : ORANG254.includes(ic));
-  if (tab === "keluarga") return secsOnly(oldBody("keluarga") + oldBody("main"), ic => ic !== "🏫" && ic !== "🏐" && !ORANG254.includes(ic)) || `<div class="sec"><p class="hint">Tiada hal keluarga buat masa ini. Osom, Hasil kait dan Suami tolong ada di menu orang (ketik watak).</p></div>`;
+  if (tab === "keluarga") return secsOnly(oldBody("keluarga") + oldBody("main"), ic => ic !== "🏫" && ic !== "🏐" && ic !== "🧶" && !ORANG254.includes(ic)) || `<div class="sec"><p class="hint">Tiada hal keluarga buat masa ini. Osom dan Suami tolong ada di menu orang (ketik watak).</p></div>`;
   if (tab === "harta") return oldBody("emas") + oldBody("duit") + `<div class="sec"><p class="cap">♻️ Pasar Jiran</p>${oldBody("pasar")}</div>`;
   return aktiviti()
  };
@@ -65337,7 +65336,6 @@ try {
    if (!me || isBaby(me) || me.visitFrom) return;
    if (me.partner && ["adult", "elder"].includes(me.stage)) it.push({ label: "👨‍🍳 Suami tolong", sub: "Bantu isteri: masak, gosok baju, kad janji", fn: () => HF.orang254("👨‍🍳", "👨‍🍳 Suami tolong") });
    it.push({ label: "✊ Osom", sub: "Batu, kertas, gunting", fn: () => HF.orang254("✊", "✊ Osom") });
-   it.push({ label: "🧶 Hasil kait", sub: "Kait, hadiahkan atau jual hasil kait", fn: () => HF.orang254("🧶", "🧶 Hasil kait") });
    if (["child", "teen"].includes(me.stage)) it.push({ label: "🧽 Lawan pemadam", sub: "Jentik pemadam di meja", fn: () => HF.orang254("🧽", "🧽 Lawan pemadam") });
   } catch (e) { fail(e) } }) } catch (e) { fail(e) }
  { const cs = document.createElement("style"); cs.textContent = `#hforg254{position:fixed;inset:0;z-index:80;background:rgba(40,30,20,.35);display:flex;align-items:flex-end;justify-content:center}#hforg254[hidden]{display:none}
