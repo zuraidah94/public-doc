@@ -22974,7 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
-   ["hf254", "27 Dis 2026", ["💡 Suis lampu kini di setiap bilik rumah: ketik 💡 di bilik untuk buka atau padam; lampu laman ada suis sendiri", "🧾 Bil elektrik kini dikira ikut bilik yang menyala tanpa orang; kad Lampu & bil elektrik dibuang dari Keluarga", "🏫 Hantar anak ke asrama kini di tab Kerjaya (Belajar & asrama)", "👨‍🍳 Suami tolong, ✊ Osom dan 🧽 Lawan pemadam kini di menu orang; Padang kampung dibuang dari Keluarga"]],
+   ["hf254", "27 Dis 2026", ["💡 Suis lampu kini di setiap bilik rumah: ketik 💡 di bilik untuk buka atau padam; lampu laman ada suis sendiri", "🧾 Bil elektrik kini dikira ikut bilik yang menyala tanpa orang; kad Lampu & bil elektrik dibuang dari Keluarga", "🏫 Hantar anak ke asrama kini di tab Kerjaya (Belajar & asrama)", "👨‍🍳 Suami tolong, ✊ Osom dan 🧽 Lawan pemadam kini di menu orang; Padang kampung dibuang dari Keluarga", "💡 Butang 💡 pada bar zum untuk tunjuk atau sembunyikan suis lampu bilik"]],
    ["hf253", "27 Dis 2026", ["🚗 Peta lebih besar ke utara: Jalan Automotif dan lot baharu Kedai Kereta Harmoni", "🏪 Kedai Kereta: diorama lukisan, beli atau tukar kereta, pandu uji, gilap kereta, tanya jurujual dan kopi percuma", "🔢 Lelong nombor plat kini di Kedai Kereta; baris Duit & barang dibuang dari menu orang"]],
    ["hf252", "27 Dis 2026", ["🪙 Lot baharu Kedai Emas Harmoni di peta: harga emas, Cermin tangan, Peti Emas dan beli emas, dengan lukisan kedai", "🏦 Lot baharu Pejabat KWSP Harmoni di peta dan app KWSP di telefon", "♻️ Pasar Jiran kini di Pasar Malam dan Bazar", "💰 Menu orang kini hanya ada Lelong nombor plat; Tabung kecemasan dibuang dari menu"]],
    ["hf251", "27 Dis 2026", ["💰 Item Duit & barang (emas, Cermin tangan, KWSP, tabung, lelong plat, Pasar Jiran) kini dalam menu orang; tab Duit & barang dibuang"]],
@@ -65655,9 +65655,18 @@ try {
  const flip = k => { const L = L0(); if (!L) return; L.on[k] = !L.on[k]; const r = allRooms().find(x => x.k === k); try { toast(`💡 Lampu ${k === "laman" ? "laman" : r ? r.n.replace(/^\S+ /, "") : "bilik"} ${L.on[k] ? "dibuka" : "dipadam"}.`) } catch (e) { } draw(true) };
  /* the switches on the house */
  let box = null, last = "";
- const shown = () => { try { if (typeof mode !== "undefined" && mode === "buy") return false } catch (e) { } return !S.visiting && (S.view === 0 || S.view === 1) && levels().includes(S.view) && !document.hidden };
+ /* owner 27 Dis 21:37: "Boleh filter ada lampu tunjuk atau tidak": a 💡 button on the zoom bar shows or hides the switches (kept on this device) */
+ let vis = (() => { try { return localStorage.getItem("rkhf_lampu254") !== "0" } catch (e) { return true } })();
+ const tgl = () => {
+  const zc = document.getElementById("zoomctl"); if (!zc) return;
+  let b = zc.querySelector(".hfl254");
+  if (!b) { zc.insertAdjacentHTML("afterbegin", `<button class="hfb hfl254" type="button">💡</button>`); b = zc.querySelector(".hfl254"); b.addEventListener("click", e => { e.stopPropagation(); vis = !vis; try { localStorage.setItem("rkhf_lampu254", vis ? "1" : "0") } catch (x) { } tgl(); draw(true); try { toast(vis ? "💡 Suis lampu bilik ditunjukkan." : "💡 Suis lampu bilik disembunyikan. Ketik 💡 untuk tunjuk semula.") } catch (x) { } }) }
+  b.setAttribute("aria-pressed", vis ? "true" : "false"); b.setAttribute("aria-label", vis ? "Sembunyikan suis lampu" : "Tunjuk suis lampu"); b.title = vis ? "Sembunyikan suis lampu bilik" : "Tunjuk suis lampu bilik"; b.style.opacity = vis ? "1" : ".55"
+ };
+ const shown = () => { if (!vis) return false; try { if (typeof mode !== "undefined" && mode === "buy") return false } catch (e) { } return !S.visiting && (S.view === 0 || S.view === 1) && levels().includes(S.view) && !document.hidden };
  const draw = force => {
   try {
+   tgl();
    const cv = document.getElementById("cv"); if (!cv || !cv.parentElement) return;
    if (!box || !box.isConnected) { box = document.createElement("div"); box.id = "lmp254"; cv.parentElement.appendChild(box); box.addEventListener("click", e => { const b = e.target.closest("[data-l254]"); if (!b) return; e.stopPropagation(); flip(b.dataset.l254) }) }
    if (!shown()) { if (!box.hidden) box.hidden = true; return }
@@ -65665,10 +65674,11 @@ try {
    box.style.left = cv.offsetLeft + "px"; box.style.top = cv.offsetTop + "px"; box.style.width = cv.offsetWidth + "px"; box.style.height = cv.offsetHeight + "px";
    const L = L0() || { on: {} }, f = S.view, W = cv.offsetWidth, H = cv.offsetHeight;
    const items = rooms(f).map(r => { const p = P(r.cx, r.cy, 1.1); return [r.k, r.n, p[0], p[1]] }).filter(([, , x, y]) => x > 8 && y > 8 && x < W - 8 && y < H - 8);
-   const sig = items.map(i => i[0] + (L.on[i[0]] ? 1 : 0) + Math.round(i[2]) + "," + Math.round(i[3])).join("|") + (L.on.laman ? "L" : "") + (f === 0 ? "y" : "");
+   const cr = cv.getBoundingClientRect(), pr = cv.parentElement.getBoundingClientRect(), lx = Math.round(Math.max(12, pr.left - cr.left + 12, -cr.left + 12)), ly = Math.round(Math.max(84, Math.min(cr.bottom, pr.bottom, innerHeight) - cr.top - 116));   /* the yard switch stays in the part of the canvas that shows */
+   const sig = items.map(i => i[0] + (L.on[i[0]] ? 1 : 0) + Math.round(i[2]) + "," + Math.round(i[3])).join("|") + (L.on.laman ? "L" : "") + (f === 0 ? "y" + lx + "," + ly : "");
    if (!force && sig === last) return; last = sig;
    box.innerHTML = items.map(([k, n, x, y]) => `<button type="button" class="sw${L.on[k] ? " on" : ""}" data-l254="${k}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px" aria-label="Suis lampu ${esc(n.replace(/^\S+ /, ""))}: ${L.on[k] ? "menyala" : "padam"}" title="${esc(n)}">${L.on[k] ? "💡" : "<i></i>"}</button>`).join("")
-    + (f === 0 ? `<button type="button" class="sw lm${L.on.laman ? " on" : ""}" data-l254="laman" aria-label="Suis lampu laman: ${L.on.laman ? "menyala" : "padam"}">${L.on.laman ? "💡" : "<i></i>"}<b>Laman</b></button>` : "")
+    + (f === 0 ? `<button type="button" class="sw lm${L.on.laman ? " on" : ""}" data-l254="laman" style="left:${lx}px;top:${ly}px" aria-label="Suis lampu laman: ${L.on.laman ? "menyala" : "padam"}">${L.on.laman ? "💡" : "<i></i>"}<b>Laman</b></button>` : "")
   } catch (e) { fail(e) }
  };
  setInterval(() => draw(false), 300);
