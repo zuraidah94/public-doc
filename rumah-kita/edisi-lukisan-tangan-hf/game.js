@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf257", "28 Dis 2026", ["🎮 Diorama Suami tolong, Osom, Lawan pemadam, Teh tarik dan Mewarna kini tanpa watak orang: animasi permainan sahaja"]],
    ["hf256", "27 Dis 2026", ["🎨 Enam diorama baharu di menu orang, dilukis dengan Hugging Face", "👨‍🍳 Suami tolong: masak nasi goreng ikut resepi, kacau, jangan hangus", "✊ Osom: siapa dapat 3 dahulu, baca tabiat lawan, kombo", "🧽 Lawan pemadam: jentik dan naik atas pemadam lawan", "☕ Bancuh teh tarik, 🖍️ Mewarna dengan anak, 🐈 Mandikan kucing: baris baharu di menu orang"]],
    ["hf255", "27 Dis 2026", ["🧶 Senarai Hasil kait dibuang", "🪡 Mengait di sofa atau tikar kini diorama lukisan: pilih benang, ketik untuk mengait, kemudian hadiahkan kepada jiran atau jual"]],
    ["hf254", "27 Dis 2026", ["💡 Suis lampu kini di setiap bilik rumah: ketik 💡 di bilik untuk buka atau padam; lampu laman ada suis sendiri", "🧾 Bil elektrik kini dikira ikut bilik yang menyala tanpa orang; kad Lampu & bil elektrik dibuang dari Keluarga", "🏫 Hantar anak ke asrama kini di tab Kerjaya (Belajar & asrama)", "👨‍🍳 Suami tolong, ✊ Osom dan 🧽 Lawan pemadam kini di menu orang; Padang kampung dibuang dari Keluarga", "💡 Butang 💡 pada bar zum untuk tunjuk atau sembunyikan suis lampu bilik"]],
@@ -65791,7 +65792,7 @@ try {
  const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath() };
  const panel = (F, x, y, w, h) => { const g = F.g; g.save(); rr(g, x, y, w, h, 6); g.fillStyle = "rgba(255,250,236,.93)"; g.fill(); g.lineWidth = 1.2; g.strokeStyle = "#b89868"; g.stroke(); g.restore() };
  const bar = (F, x, y, w, h, k, col, zone) => { const g = F.g; g.save(); rr(g, x, y, w, h, h / 2); g.fillStyle = "#e9dcc2"; g.fill(); if (zone) { g.fillStyle = "rgba(90,168,96,.45)"; g.fillRect(x + w * zone[0], y, w * (zone[1] - zone[0]), h) } if (k > 0) { rr(g, x, y, Math.max(h, w * cl(k, 0, 1)), h, h / 2); g.fillStyle = col || "#5aa860"; g.fill() } rr(g, x, y, w, h, h / 2); g.lineWidth = .8; g.strokeStyle = "#8a6a48"; g.stroke(); g.restore() };
- const sim = (F, s, di, st, fi, x, y, h, flip) => { if (s) G2.sim(F, s, di, st, fi, x, y, h, flip); else G2.kid(F, "amin", st === "talk" ? "sorak" : "sedia", x, y, h * .8, flip) };
+ const sim = () => { };   /* hf257 (owner 27 Dis 22:31, "No 1-5 buang orang- just animasi game je"): no Sims or children drawn in dioramas 1 to 5 */
  const chips = (key, list) => `<div class="chips" data-${key}="1">${list.map(([v, l]) => `<button type="button" data-${key}v="${v}">${l}</button>`).join("")}</div>`;
  const chipHud = (G, b, key, cur, show) => { const ch = b.querySelector(`[data-${key}]`); if (!ch) return; ch.hidden = !show; for (const e of ch.querySelectorAll(`[data-${key}v]`)) e.classList.toggle("ok", e.getAttribute(`data-${key}v`) === String(cur)) };
  const sparkle = (G, x, y, n, cols) => { for (let k = 0; k < (n || 10); k++) pt(G, { x, y, vx: rnd(-40, 40), vy: rnd(-55, -15), g: 70, life: rnd(.5, .9), r: rnd(.9, 1.6), c: (cols || ["#ffd60a", "#fff", "#ffb3c7"])[k % (cols || [1, 2, 3]).length] }) };
@@ -65871,7 +65872,7 @@ try {
     const st = G.stage; if (st <= 3) { if (!G.inn[st] && !G.fly.length) { const t = SM.TRAY[SM.ORDER[st]]; arrow(F, t[0], t[1] - t[2] - 2, G.time) } else if (G.inn[st] && G.stirV < 45 && G.t < 20) txt(F, "Seret bulat-bulat dalam kuali 🥄", wx, wy - 52, 7.5, "#7a3e1c") }
     if (G.kbd) ring(F, G.cur.x, G.cur.y, 6)
    }
-   if (G.served) txt(F, "💛", SM.WIFE[0], SM.WIFE[1] - 82 + Math.sin(G.time * 4) * 2, 14)
+   if (G.served) txt(F, "💛", SM.WOK[0], SM.WOK[1] - 70 + Math.sin(G.time * 4) * 2, 14)
   };
   const CD = HD.make({
    id: "sm256", title: "👨‍🍳 Suami Tolong Masak", aria: "Dapur: suami masak nasi goreng untuk isteri, ikut resepi, kacau dan jangan bagi hangus", len: LEN, overT: 2.6, child: false, sky: " ",
@@ -65959,7 +65960,7 @@ try {
    const chant = G.phase === "play" && G.rp === "chant", bob = chant ? Math.abs(Math.sin(G.rt / .8 * Math.PI)) * 12 : 0;
    const mk = chant ? "batu" : G.pick != null ? OS[G.pick] : "batu", ok = chant ? "batu" : G.opick != null ? OS[G.opick] : "batu";
    const sc = G.rp === "show" ? 1 + Math.max(0, .35 - G.rt) : 1;
-   hand(F, mk, 100, 168 - bob, 30 * sc, chant ? -.3 : 0, false); hand(F, ok, 160, 158 - bob, 28 * sc, chant ? .3 : 0, true);
+   hand(F, mk, 100, 168 - bob, 30 * sc, chant ? -.3 : 0, false); hand(F, ok, 160, 158 - bob, 28 * sc, chant ? .3 : 0, true); txt(F, nm(G.s), 100, 192, 7.5, "#2f6a4e"); txt(F, nm(G.opp), 160, 182, 7.5, "#b43c2a");
    if (G.rp === "show" && G.rt < .3 && G.res !== "late") sparkle(G, 130, 162, 3, ["#fff", "#ffd60a"]);
    /* the chant */
    if (chant) { const w = ["Batu…", "Kertas…", "Gunting…"][Math.min(2, Math.floor(G.rt / .8))]; txt(F, w, 125, 104, 15 + (G.rt % .8) * 6, "#7a3e1c") }
@@ -66054,7 +66055,7 @@ try {
    panel(F, 58, 4, 134, 30); txt(F, `🟥 ${nm(G.s)} ${G.me} – ${G.op} ${nm(G.opp)} 🟦`, 125, 13, 7.6, "#4a3524"); txt(F, G.moving ? "…" : G.turn === "me" ? "Giliran anda: tarik ke belakang, lepas!" : `Giliran ${nm(G.opp)}…`, 125, 26, 6.6, G.turn === "me" ? "#2f6a4e" : "#6a5a48", "center", 700);
    if (G.phase === "play" && G.turn === "me" && !G.moving && !G.aim && G.turns < 2) arrow(F, G.P.x, G.P.y - 16, G.time);
    if (G.phase === "play" && G.turn === "ai" && !G.moving) { const o = G.O, an = Math.atan2(G.P.y - o.y, G.P.x - o.x) + Math.sin(G.time * 5) * .15; g.save(); g.setLineDash([2, 4]); g.strokeStyle = "rgba(40,80,170,.5)"; g.lineWidth = 1.4; g.beginPath(); g.moveTo(o.x, o.y); g.lineTo(o.x + Math.cos(an) * 40, o.y + Math.sin(an) * 40); g.stroke(); g.restore() }
-   if (G.opp) G2.sim(F, G.opp, 0, "idle", 0, 228, 74, 46, true); else G2.kid(F, "amin", "sedia", 228, 74, 40, true);
+   
    sim(F, G.s, 4, "idle", 0, 26, 300, 50, false)
   };
   const CD = HD.make({
@@ -66125,7 +66126,6 @@ try {
    bg(F, (g2, W, H) => { g2.fillStyle = "#e9ecd8"; g2.fillRect(0, 0, W, H) });
    spr(F, "teko", TT.TEKO[0], TT.TEKO[1], 26);
    /* the customers in front */
-   G.cups.forEach((k, i) => { const me = k.s === G.s, x = me ? TT.ME[0] + 14 : 152 + i * 34, act = i === G.i && G.phase === "play"; if (!me) sim(F, k.s, 0, act || (k.done && G.ph === "serve" && i === G.i) ? "talk" : "idle", 0, x, 300, 58, true); if (act && c && G.ph !== "serve") G2.bubble(F, x, 300 - 62 * DIO.scOf(k.s), k.o[0] < .4 ? "🍵" : k.o[0] < .7 ? "☕" : "🍯", null); if (k.done) txt(F, "☕", x + 10, 300 - 30, 9) });
    sim(F, G.s, 0, G.hold ? "talk" : "idle", 0, TT.ME[0], TT.ME[1], 66, false);
    /* the tin of susu */
    const tilt = G.ph === "susu" && G.hold; if (tilt) { spr(F, "susu", TT.BX + 8, TT.CT - 46, 20, { ay: .5, rot: -1.9 }); g.save(); g.strokeStyle = "#f4ead0"; g.lineWidth = 2.4; g.beginPath(); g.moveTo(TT.BX + 1, TT.CT - 46); g.lineTo(TT.BX + 1, TT.CT - 26); g.stroke(); g.restore() } else spr(F, "susu", TT.TIN[0], TT.TIN[1], 20);
@@ -66227,8 +66227,8 @@ try {
    /* the child's request */
    const r = req(G);
    if (r) { const p = pathOf(r.r), pul = .5 + Math.sin(G.time * 6) * .5; g.save(); g.lineWidth = 2.4 + pul * 1.5; g.strokeStyle = `rgba(255,190,20,${.5 + pul * .4})`; g.stroke(p); g.restore() }
-   if (G.kid) G2.sim(F, G.kid, 0, G.kst, 0, 232, 296, 54, true); else G2.kid(F, "amin", G.kst === "talk" ? "sorak" : "sedia", 232, 296, 44, true);
-   if (r && G.phase === "play") { G2.bubble(F, 228, 296 - 58 * (G.kid ? DIO.scOf(G.kid) : .8), "🖍️", G.rt / 10, COL[r.c]); panel(F, 44, 4, 162, 18); g.save(); g.fillStyle = COL[r.c]; g.beginPath(); g.arc(55, 13, 5, 0, 6.2832); g.fill(); g.restore(); txt(F, `${nm(G.kid)}: "${RG.find(x => x[0] === r.r)[1]} warna ${r.c}!"`, 128, 13, 7, "#4a3524") }
+   
+   if (r && G.phase === "play") { panel(F, 44, 4, 162, 24); bar(F, 52, 20, 146, 4, G.rt / 10, COL[r.c]); g.save(); g.fillStyle = COL[r.c]; g.beginPath(); g.arc(55, 13, 5, 0, 6.2832); g.fill(); g.restore(); txt(F, `${nm(G.kid)}: "${RG.find(x => x[0] === r.r)[1]} warna ${r.c}!"`, 128, 13, 7, "#4a3524") }
    /* the crayons */
    CK.forEach((k, i) => { const x = 34 + i * 31, on = G.col === k; spr(F, k, x, 296 - (on ? 10 : 0), 38, { rot: .5 }); if (on) ring(F, x + 6, 278, 16, COL[k]) });
    fx(F);
