@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf254", "27 Dis 2026", ["💡 Suis lampu kini di setiap bilik rumah: ketik 💡 di bilik untuk buka atau padam; lampu laman ada suis sendiri", "🧾 Bil elektrik kini dikira ikut bilik yang menyala tanpa orang; kad Lampu & bil elektrik dibuang dari Keluarga", "🏫 Hantar anak ke asrama kini di tab Kerjaya (Belajar & asrama)", "👨‍🍳 Suami tolong, ✊ Osom dan 🧽 Lawan pemadam kini di menu orang; Padang kampung dibuang dari Keluarga", "💡 Butang 💡 pada bar zum untuk tunjuk atau sembunyikan suis lampu bilik"]],
    ["hf253", "27 Dis 2026", ["🚗 Peta lebih besar ke utara: Jalan Automotif dan lot baharu Kedai Kereta Harmoni", "🏪 Kedai Kereta: diorama lukisan, beli atau tukar kereta, pandu uji, gilap kereta, tanya jurujual dan kopi percuma", "🔢 Lelong nombor plat kini di Kedai Kereta; baris Duit & barang dibuang dari menu orang"]],
    ["hf252", "27 Dis 2026", ["🪙 Lot baharu Kedai Emas Harmoni di peta: harga emas, Cermin tangan, Peti Emas dan beli emas, dengan lukisan kedai", "🏦 Lot baharu Pejabat KWSP Harmoni di peta dan app KWSP di telefon", "♻️ Pasar Jiran kini di Pasar Malam dan Bazar", "💰 Menu orang kini hanya ada Lelong nombor plat; Tabung kecemasan dibuang dari menu"]],
    ["hf251", "27 Dis 2026", ["💰 Item Duit & barang (emas, Cermin tangan, KWSP, tabung, lelong plat, Pasar Jiran) kini dalam menu orang; tab Duit & barang dibuang"]],
@@ -64345,6 +64346,7 @@ try {
  const flName = f => { try { return floorName(f) } catch (e) { return f ? "Tingkat " + f : "Tingkat bawah" } };
  const night = h => h >= 19 || h < 6;
  const lampTick = () => {
+  if (HF.lampu254 && HF.lampu254.tick) { try { if (HF.lampu254.tick(h => h)) return } catch (e) { fail(e) } }
   const x = X(), L = x.lampu, h = hr();
   if (h === 19) { for (const f of floors()) if (home().some(s => s.f === f)) L.on[f] = true; L.on.laman = true }
   if (night(h)) {
@@ -64472,7 +64474,9 @@ try {
    + `<p class="hint">${night(h) ? "Waktu malam: lampu menyala bila ada orang." : "Siang: lampu tak perlu dibuka."} Minggu ini <b>${L.waste}</b> unit membazir${L.waste > 3 ? ` (bil naik ~${rm(est)})` : " (jimat RM 15 jika kekal 3 unit atau kurang)"}.</p>`
    + `<div class="chips"><button type="button" class="chip sb239b pri" data-k="padam">🔌 Padam lampu bilik kosong</button></div></div>`
  };
- const put = () => { try { const el = document.getElementById("p-family"); if (!el) return; const h = card(), old = el.querySelector(":scope>.sb239c"); if (old) { if (old.dataset.h !== h) { const d = document.createElement("div"); d.innerHTML = h; const n = d.firstElementChild; n.dataset.h = h; old.replaceWith(n) } return } const d = document.createElement("div"); d.innerHTML = h; const n = d.firstElementChild; n.dataset.h = h; const a = el.querySelector(":scope>.lhr238") || el.querySelector(":scope>.hf212-sub"); el.insertBefore(n, a ? a.nextSibling : el.firstChild) } catch (e) { fail(e) } };
+ /* hf254 (owner 27 Dis 21:17): "Padam lampu ni letak di lot rumah setiap bilik bukan di tab menu ini": the card left Keluarga; each room has its own switch on the house (§1198) */
+ const put = () => { try { const el = document.getElementById("p-family"); const o = el && el.querySelector(":scope>.sb239c"); if (o) o.remove() } catch (e) { fail(e) } };
+ const put239 = () => { try { const el = document.getElementById("p-family"); if (!el) return; const h = card(), old = el.querySelector(":scope>.sb239c"); if (old) { if (old.dataset.h !== h) { const d = document.createElement("div"); d.innerHTML = h; const n = d.firstElementChild; n.dataset.h = h; old.replaceWith(n) } return } const d = document.createElement("div"); d.innerHTML = h; const n = d.firstElementChild; n.dataset.h = h; const a = el.querySelector(":scope>.lhr238") || el.querySelector(":scope>.hf212-sub"); el.insertBefore(n, a ? a.nextSibling : el.firstChild) } catch (e) { fail(e) } };
  if (typeof renderFamily === "function") { const rf = renderFamily; renderFamily = function () { const r = rf.apply(this, arguments); put(); return r } }
  document.addEventListener("click", e => { try { const t = e.target && e.target.closest && e.target.closest(".sb239b"); if (!t) return; if (t.dataset.k === "padam") padam(); else if (t.dataset.k === "tg") toggle(t.dataset.v); put() } catch (x) { fail(x) } });
  /* ---- the hour ---- */
@@ -65066,9 +65070,15 @@ try {
   return `<p class="hint">${L.length} aktiviti${q ? ` untuk "${esc(akQ)}"` : ""}.</p>` + L.slice(0, akN).map(o => `<div class="row ak"><span>${o.i}</span><p><b>${esc(o.l)}</b><br><small>${esc(o.w)}${o.h ? " · 🕒 " + esc(o.h) : ""}${o.c ? " · " + rm(o.c) : ""}${o.g.length && o.g.length < 4 ? " · " + o.g.map(g => STG[g] || g).join(", ") : ""}</small></p></div>`).join("") + (L.length > akN ? `<div class="chips cc">${btn("akmore", 0, `Tunjuk lagi (${L.length - akN})`, 0)}</div>` : "")
  };
  const aktiviti = () => `<div class="sec"><input class="ak241q" type="search" placeholder="Cari: masak, bola, masjid, pantai…" value="${esc(akQ)}" aria-label="Cari aktiviti"><div class="chips scr">${AKC.map(c => `<button type="button" class="chip${akCat === c[0] ? " pri" : ""}" data-k="akc" data-v="${c[0]}">${c[1]}</button>`).join("")}</div><div id="ak241list">${akRows()}</div></div>`;
+ /* hf254 (owner 27 Dis 21:21): "Anak di asrama tu letak dekat tab kerjaya n belajar - hantar anak pergi asrama - buang di tab lama /
+    Suami tolong, osom, main pemadam letak di menu orang / Buang padang kampung" */
+ const secsOnly = (h, keep) => { const T = document.createElement("div"); T.innerHTML = h; return [...T.children].filter(e => { const c = e.querySelector(":scope>.cap"); return keep(c ? c.textContent.trim().split(" ")[0] : "") }).map(e => e.outerHTML).join("") };
+ const ORANG254 = ["👨‍🍳", "✊", "🧽"]; let org254 = null;
  const body = () => {
   if (tab === "hariini") return hariIni();
-  if (tab === "keluarga") return oldBody("keluarga") + oldBody("main");
+  if (tab === "belajar") return secsOnly(oldBody("keluarga"), ic => ic === "🏫").replace("🏫 Anak di asrama", "🏫 Hantar anak ke asrama");
+  if (tab === "orang") return secsOnly(oldBody("keluarga") + oldBody("main"), ic => org254 ? ic === org254 : ORANG254.includes(ic));
+  if (tab === "keluarga") return secsOnly(oldBody("keluarga") + oldBody("main"), ic => ic !== "🏫" && ic !== "🏐" && !ORANG254.includes(ic));
   if (tab === "harta") return oldBody("emas") + oldBody("duit") + `<div class="sec"><p class="cap">♻️ Pasar Jiran</p>${oldBody("pasar")}</div>`;
   return aktiviti()
  };
@@ -65105,8 +65115,8 @@ try {
     dari tab matlamat. Keluarga masuk dalam tab keluarga di main tab. Duit & barang letak after tab keluarga di main tab. Semua
     aktiviti masuk dalam tab keperluan." Each part is one lasting element (.mt244) put back into its game panel after every render,
     so a fold or a search box keeps its state; its content is rebuilt only when it changed and never while its search box is typed in. ---- */
- const MT = { hariini: ["p-goals", "📅 Misi & jadual", "goals"], keluarga: ["p-family", "👪 Hal keluarga", "family"], harta: ["p-harta", "💰 Duit & barang", "harta"], aktiviti: ["p-needs", "", "needs"] };
- const MT_OF = { goals: "hariini", family: "keluarga", harta: "harta", needs: "aktiviti" };
+ const MT = { hariini: ["p-goals", "📅 Misi & jadual", "goals"], keluarga: ["p-family", "👪 Hal keluarga", "family"], harta: ["p-harta", "💰 Duit & barang", "harta"], aktiviti: ["p-needs", "", "needs"], belajar: ["p-career", "🎓 Belajar & asrama", "career"], orang: ["hforg254-none", "", ""] };
+ const MT_OF = { goals: "hariini", family: "keluarga", harta: "harta", needs: "aktiviti", career: "belajar" };
  const MTEL = {}, MTH = {};
  const mtBody = t => { const o = tab; tab = t; try { let h = body(); if (t === "aktiviti") h = kpSec() + h.replace('<div class="sec">', '<div class="sec"><p class="cap">🔎 Semua aktiviti</p>'); return h } finally { tab = o } };
  const foldIn = (bd, t) => { let first = true; for (const sec of bd.querySelectorAll(":scope>.sec")) { const cap = sec.querySelector(":scope>.cap"); if (!cap) continue; const key = t + ":" + cap.textContent.trim(); sec.classList.add("fold"); cap.setAttribute("role", "button"); cap.tabIndex = 0; sec.classList.toggle("open", OPEN.has(key) || (first && OPEN.has(t + ":"))); first = false; cap.dataset.key = key } };
@@ -65118,11 +65128,12 @@ try {
  const put = mtPlace;
  const mainRender = () => { for (const t of Object.keys(MT)) if (MTEL[t] && MTEL[t].isConnected) mtFill(t) };
  const hub = t => { try { let k = t, want = null; if (t && OLDT[t]) { k = OLDT[t][0]; want = OLDT[t][1] || null } if (!MT[k]) k = "hariini"; if (!want) want = { hariini: "☀️", aktiviti: "🔎" }[k] || null; if (SH) SH.hidden = true; if (k === "harta" && HF.duit251) { HF.duit251(want); return } setTab(MT[k][2]); mtPlace(); mtFill(k, true); const R = MTEL[k]; let c = null; if (want) { c = [...R.querySelectorAll(".bd>.sec>.cap")].find(c => c.textContent.trim().startsWith(want)); if (c && !c.parentElement.classList.contains("open")) { capOpen(c.dataset.key, R); foldIn(R.firstElementChild, k) } } const go = c || R; setTimeout(() => { try { go.scrollIntoView({ block: "start" }) } catch (e) { } }, 80) } catch (e) { fail(e) } };
+ try { if (typeof renderCareer === "function") { const rc = renderCareer; renderCareer = function () { const r = rc.apply(this, arguments); try { mtPlace() } catch (e) { fail(e) } return r } } } catch (e) { fail(e) }
  for (const nm of ["renderGoals", "renderNeeds"]) try { const f0 = nm === "renderGoals" ? renderGoals : renderNeeds, w = function () { const r = f0.apply(this, arguments); mtPlace(); return r }; if (nm === "renderGoals") renderGoals = w; else renderNeeds = w } catch (e) { fail(e) }
  { const st = setTab; setTab = function (t) { const r = st.apply(this, arguments); try { const p = document.getElementById("p-harta"); if (p) p.hidden = t !== "harta"; mtPlace(); if (MT_OF[t]) mtFill(MT_OF[t]) } catch (x) { fail(x) } return r } }
  document.addEventListener("click", e => { try { const R = e.target.closest && e.target.closest(".mt244"); if (!R) return; const t = R.dataset.t, cp = e.target.closest(".bd>.sec.fold>.cap"); if (cp && !e.target.closest("button")) { capOpen(cp.dataset.key, R); foldIn(R.firstElementChild, t); return } const b = e.target.closest("[data-k]"); if (!b || b.disabled) return; e.stopPropagation(); const o = tab; tab = t; try { act(b.dataset.k, b.dataset.v) } finally { tab = o } mtFill(t) } catch (x) { fail(x) } });
  document.addEventListener("input", e => { try { const q = e.target.closest && e.target.closest(".mt244 .ak241q"); if (!q) return; akQ = q.value; akN = 60; const L = q.closest(".mt244").querySelector("#ak241list"); if (L) L.innerHTML = akRows() } catch (x) { fail(x) } });
- setInterval(() => { try { if (!S || !S.sims || !S.sims.length) return; for (const t of ["hariini", "keluarga", "harta", "aktiviti"]) { const e = MTEL[t], p = document.getElementById(MT[t][0]); if (e && e.isConnected && ((p && !p.hidden) || (t === "harta" && e.closest("#hfduit251:not([hidden])")))) mtFill(t) } } catch (x) { fail(x) } }, 2500);
+ setInterval(() => { try { if (!S || !S.sims || !S.sims.length) return; for (const t of ["hariini", "keluarga", "harta", "aktiviti", "belajar"]) { const e = MTEL[t], p = document.getElementById(MT[t][0]); if (e && e.isConnected && ((p && !p.hidden) || (t === "harta" && e.closest("#hfduit251:not([hidden])")))) mtFill(t) } } catch (x) { fail(x) } }, 2500);
  setTimeout(() => { try { mtPlace() } catch (x) { fail(x) } }, 0);
  HF.mt244 = { MT, MTEL, mtFill, mtPlace };
  /* hf251 (owner 27 Dis 15:46: "Letak item perkara di duit dan barang dekat menu orang", then "Buang item dekat duit dan barang"):
@@ -65151,7 +65162,8 @@ try {
    if (c) { for (const k of [...OPEN]) if (k.startsWith("harta:") && k !== c.dataset.key) OPEN.delete(k); if (!c.parentElement.classList.contains("open")) capOpen(c.dataset.key, R); foldIn(R.firstElementChild, "harta"); HF.hartaOnly251(R.firstElementChild) }
    d.hidden = false; d.querySelector(".sc").scrollTop = 0;
   } catch (e) { fail(e) } };
- try { const sb = sgBuild; sgBuild = function () { const B = sb.apply(this, arguments); try { for (const k of Object.keys(B.G || {})) { const L = B.G[k], i = L.findIndex(x => x && x.label === "💰 Duit & barang"); if (i >= 0) { const [x] = L.splice(i, 1); B.bot.unshift(x); if (!L.length) delete B.G[k] } } } catch (e) { fail(e) } return B } } catch (e) { fail(e) }   /* its own row above 🪞 Tukar penampilan, not inside a group */
+ const BOT254 = new Set(["💰 Duit & barang", "👨‍🍳 Suami tolong", "✊ Osom", "🧽 Lawan pemadam"]);
+ try { const sb = sgBuild; sgBuild = function () { const B = sb.apply(this, arguments); try { for (const k of Object.keys(B.G || {})) { const L = B.G[k], i = L.findIndex(x => x && BOT254.has(x.label)); if (i >= 0) { const [x] = L.splice(i, 1); B.bot.unshift(x); if (!L.length) delete B.G[k] } } } catch (e) { fail(e) } return B } } catch (e) { fail(e) }   /* its own row above 🪞 Tukar penampilan, not inside a group */
  /* hf253: the person menu row is gone too: its last part (🔢 Lelong nombor plat) moved to the Kedai Kereta lot */
  /* the two lots on the Peta, between the Bandar Diraja stalls and Jalan Pekan; drawn in code like the other lots (§300) */
  const LOT252 = {
@@ -65306,6 +65318,30 @@ try {
    show(`<div class="pd"><img alt="Pandu uji di jalan kampung" src="img/lot253/pandu.webp?v=1"></div><p>🛞 ${esc(me.name)} pandu uji <b>${esc(C.n)}</b> keliling pekan bersama jurujual. Lancar dan selesa!</p><p class="r">Seronok +15 · Sosial +5 · Harga ${rmK(C.price)}</p>`); subs(); return
   }
  };
+ /* hf254: Suami tolong, Osom and Lawan pemadam in the person menu; each opens its own small sheet (the same parts as before) */
+ const oSheet = () => {
+  let d = document.getElementById("hforg254"); if (d) return d;
+  d = document.createElement("div"); d.id = "hforg254"; d.hidden = true; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Menu orang");
+  d.innerHTML = '<div class="pn"><div class="hd"><b></b><button type="button" class="x" aria-label="Tutup">✕</button></div><div class="sc"></div></div>';
+  document.body.appendChild(d);
+  d.addEventListener("click", ev => { if (ev.target === d || ev.target.closest(".x")) { d.hidden = true; org254 = null } });
+  return d
+ };
+ HF.orang254 = (ic, title) => { try {
+   org254 = ic; const d = oSheet(); d.querySelector(".hd b").textContent = title; const R = mtEl("orang"); d.querySelector(".sc").appendChild(R); mtFill("orang", true);
+   const c = R.querySelector(".bd>.sec>.cap"); if (c && !c.parentElement.classList.contains("open")) { capOpen(c.dataset.key, R); foldIn(R.firstElementChild, "orang") }
+   d.hidden = false
+  } catch (e) { fail(e) } };
+ try { SELFX.push((me, it) => { try {
+   if (!me || isBaby(me) || me.visitFrom) return;
+   if (me.partner && ["adult", "elder"].includes(me.stage)) it.push({ label: "👨‍🍳 Suami tolong", sub: "Bantu isteri: masak, gosok baju, kad janji", fn: () => HF.orang254("👨‍🍳", "👨‍🍳 Suami tolong") });
+   it.push({ label: "✊ Osom", sub: "Batu, kertas, gunting", fn: () => HF.orang254("✊", "✊ Osom") });
+   if (["child", "teen"].includes(me.stage)) it.push({ label: "🧽 Lawan pemadam", sub: "Jentik pemadam di meja", fn: () => HF.orang254("🧽", "🧽 Lawan pemadam") });
+  } catch (e) { fail(e) } }) } catch (e) { fail(e) }
+ { const cs = document.createElement("style"); cs.textContent = `#hforg254{position:fixed;inset:0;z-index:80;background:rgba(40,30,20,.35);display:flex;align-items:flex-end;justify-content:center}#hforg254[hidden]{display:none}
+#hforg254 .pn{width:min(100%,560px);max-height:80%;background:#fffaf0;border-radius:22px 22px 0 0;display:flex;flex-direction:column;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+#hforg254 .hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;font:800 1.05rem system-ui;color:#3b2a20}#hforg254 .x{width:44px;height:44px;border-radius:50%;border:2px solid #d9cdb4;background:#fff;font-size:1.1rem}
+#hforg254 .sc{overflow:auto;padding:0 12px 16px}`; document.head.appendChild(cs) }
  HF.kereta253 = { open: () => { try { const d = kSheet(); subs(); d.hidden = false; d.querySelector(".sc").scrollTop = 0; return true } catch (e) { fail(e); return false } }, close, act: act253, spots: SPOT253 };
  { const cs = document.createElement("style"); cs.textContent = `#hfkrt253{position:fixed;inset:0;z-index:80;background:rgba(30,24,16,.45);display:flex;align-items:flex-end;justify-content:center}#hfkrt253[hidden]{display:none}
 #hfkrt253 .pn{width:min(100%,640px);max-height:92%;background:#fffaf0;border-radius:22px 22px 0 0;display:flex;flex-direction:column;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
@@ -65529,5 +65565,131 @@ try {
  try { const hookC = () => { const c = document.getElementById("cv"); if (!c || c._bw247) return; c._bw247 = 1; c.addEventListener("contextlost", e => { try { e.preventDefault() } catch (x) { } BW.last = "lost" }); c.addEventListener("contextrestored", () => bwRecover("restored")) }; hookC(); setInterval(hookC, 3000) } catch (e) { }
  document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => { try { const v = bwVisible(); if (v && bwFlat(v)) bwRecover("visible") } catch (e) { } }, 400) });
 } catch (e) { try { window.RKHF.err++; console.warn("RKHF §1195", e) } catch (x) { } }
+
+/* ---------- §1198 hf254: a light switch in every room of the house (owner 27 Dis 21:17, screenshot of the Keluarga card "Lampu & bil
+   elektrik": "Padam lampu ni letak di lot rumah setiap bilik bukan di tab menu ini"). The lights of §1190 (hf239) were one per floor and
+   were switched from a card in Keluarga; now each room is a light of its own and its switch sits on the house itself, at the room's middle
+   (💡 lit, a plain switch when off; tap to switch). The rooms are found from the floor's walls (a one-tile gap in a wall line is a door, so
+   it closes the room) and named from their furniture (bilik tidur, bilik air, dapur, ruang tamu...). A room lights itself when someone awake
+   comes in at night; a lit room with nobody awake in it adds a unit to the week's bill, as before; the yard light keeps its own switch.
+   Save: S.hfSuri239.lampu.on keys "r<floor>:<x>,<y>" (rooms) and "laman"; the old floor keys are dropped. ---------- */
+try {
+ const HF = window.RKHF || (window.RKHF = { err: 0 });
+ const fail = e => { HF.err = (HF.err || 0) + 1; try { console.warn("RKHF §1198", e) } catch (x) { } };
+ const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+ const hr = () => Math.floor(((S.t % 1440) + 1440) % 1440 / 60);
+ const night = h => h >= 19 || h < 6;
+ const L0 = () => { const x = HF.suri239 && HF.suri239.X ? HF.suri239.X() : null; return x ? x.lampu : null };
+ const levels = () => { let n = 1; try { n = Math.max(1, nLevels()) } catch (e) { } return Array.from({ length: Math.min(n, 2) }, (_, i) => i) };
+ const KIND = [["air", "🚿 Bilik air", a => a.includes("shower")], ["bayi", "🍼 Bilik bayi", a => a.includes("feed")], ["tidur", "🛏️ Bilik tidur", a => a.includes("sleep")], ["dapur", "🍳 Dapur", a => a.includes("cook") || a.includes("snack")], ["solat", "🕌 Bilik solat", a => a.includes("pray")], ["tamu", "🛋️ Ruang tamu", a => a.includes("tv") || a.includes("relax")], ["belajar", "📚 Bilik belajar", a => a.includes("study") || a.includes("homework")]];
+ const CACHE = {};
+ /* the rooms of floor f: [{ k, n, e, cx, cy, tiles:Set }] */
+ const rooms = f => {
+  const n0 = N, ws = (() => { try { return wallSet(f) } catch (e) { return new Set() } })();
+  const objs = (S.objs || []).filter(o => o.f === f);
+  const sig = [S.home, n0, ws.size, [...ws].sort().join(";").length, objs.length, objs.map(o => o.type + o.x + "," + o.y).join("|").length].join("/");
+  if (CACHE[f] && CACHE[f].sig === sig) return CACHE[f].R;
+  const has = e => ws.has(e);
+  /* a one-tile gap between two wall pieces in line (or a wall piece and the edge) is a door: shut it for the flood */
+  const shut = (e) => {
+   if (has(e)) return true;
+   const [t, a, b] = e.split(","), x = +a, y = +b;
+   if (t === "v") { const up = y === 0 || has(`v,${x},${y - 1}`), dn = y === n0 - 1 || has(`v,${x},${y + 1}`); return up && dn && (has(`v,${x},${y - 1}`) || has(`v,${x},${y + 1}`)) }
+   const lf = x === 0 || has(`h,${x - 1},${y}`), rt = x === n0 - 1 || has(`h,${x + 1},${y}`); return lf && rt && (has(`h,${x - 1},${y}`) || has(`h,${x + 1},${y}`))
+  };
+  const id = {}, R = [];
+  for (let y = 0; y < n0; y++) for (let x = 0; x < n0; x++) {
+   if (id[x + "," + y] != null) continue;
+   const r = { tiles: new Set(), x0: x, y0: y }, q = [[x, y]]; id[x + "," + y] = R.length;
+   while (q.length) {
+    const [i, j] = q.pop(); r.tiles.add(i + "," + j);
+    for (const [di, dj, e] of [[1, 0, `v,${i + 1},${j}`], [-1, 0, `v,${i},${j}`], [0, 1, `h,${i},${j + 1}`], [0, -1, `h,${i},${j}`]]) {
+     const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= n0 || b >= n0 || id[a + "," + b] != null || shut(e)) continue;
+     id[a + "," + b] = R.length; q.push([a, b])
+    }
+   }
+   R.push(r)
+  }
+  const out = [], cnt = {};
+  for (const r of R) {
+   if (r.tiles.size > n0 * n0 * .6 && levels().length && R.length > 1) continue;   /* the open yard round the house */
+   const inn = objs.filter(o => r.tiles.has(Math.floor(o.x) + "," + Math.floor(o.y)));
+   let kd = null; for (const K of KIND) if (inn.some(o => { const it = ITEMS[o.type]; return it && Array.isArray(it.acts) && K[2](it.acts) })) { kd = K; break }
+   if (!kd) continue;
+   let sx = 0, sy = 0; for (const t of r.tiles) { const [a, b] = t.split(","); sx += +a; sy += +b }
+   const cx = sx / r.tiles.size + .5, cy = sy / r.tiles.size + .5;
+   cnt[kd[0]] = (cnt[kd[0]] || 0) + 1;
+   out.push({ k: `r${f}:${r.x0},${r.y0}`, kind: kd[0], n: kd[1], cx, cy, tiles: r.tiles, f })
+  }
+  for (const k in cnt) if (cnt[k] > 1) { let i = 0; for (const r of out) if (r.kind === k) r.n += " " + (++i) }
+  CACHE[f] = { sig, R: out };
+  return out
+ };
+ const tileOfS = s2 => Math.floor(s2.x) + "," + Math.floor(s2.y);
+ const awake = s2 => !(s2.cur && (s2.cur.act === "sleep" || s2.cur.act === "nap" || s2.cur.act === "passout"));
+ const homeNow = () => (S.sims || []).filter(s2 => s2 && !s2.away && !s2.visitFrom && !s2.dead);
+ const inRoom = (r, list) => list.some(s2 => (s2.f || 0) === r.f && r.tiles.has(tileOfS(s2)));
+ const allRooms = () => { if (S.visiting) return []; let a = []; for (const f of levels()) a = a.concat(rooms(f)); return a };
+ /* the hour (called from §1190's lampTick; returns true when it handled the hour) */
+ const tick = () => {
+  const L = L0(); if (!L) return false; const h = hr(), R = allRooms(); if (!R.length) return false;
+  for (const k of Object.keys(L.on)) if (k !== "laman" && !k.startsWith("r")) delete L.on[k];   /* the old floor lights */
+  const hm = homeNow(), aw = hm.filter(s2 => !isBaby(s2) && awake(s2));
+  if (h === 19) { for (const r of R) if (inRoom(r, hm)) L.on[r.k] = true; L.on.laman = true }
+  if (night(h)) {
+   for (const r of R) { const there = inRoom(r, aw); if (there) L.on[r.k] = true; if (L.on[r.k]) { if (there) L.used++; else L.waste++ } }
+   if (L.on.laman) { if (h >= 23 || h < 6) L.waste++; else L.used++ }
+   const left = R.filter(r => L.on[r.k] && !inRoom(r, aw));
+   if (h === 22 && L.nt !== dayIdx() && left.length) { L.nt = dayIdx(); toast(`💡 Lampu ${left.map(r => r.n.replace(/^\S+ /, "")).join(", ")} masih menyala, tiada orang di sana. Ketik suis 💡 di bilik itu untuk padam.`) }
+  }
+  if (h === 6) L.on = {};
+  if (h === 1 && dayIdx() > 0 && dayIdx() % 7 === 0 && L.wk !== dayIdx()) {
+   L.wk = dayIdx(); const w = L.waste, c = Math.round(w * .8);
+   if (w <= 3) { S.money += 15; toast(`💡 Bil elektrik minggu ini: keluarga rajin padam lampu (${w} unit membazir). Jimat RM 15!`) }
+   else { S.money -= c; toast(`💡 Bil elektrik minggu ini naik RM ${c}: ${w} unit lampu menyala di bilik kosong.`) }
+   try { diary(w <= 3 ? `Minggu ini keluarga jimat elektrik: lampu dipadam bila tiada orang.` : `Bil elektrik naik RM ${c} sebab lampu bilik kosong dibiarkan menyala.`) } catch (e) { }
+   L.lastW = w; L.waste = 0; L.used = 0
+  }
+  return true
+ };
+ const flip = k => { const L = L0(); if (!L) return; L.on[k] = !L.on[k]; const r = allRooms().find(x => x.k === k); try { toast(`💡 Lampu ${k === "laman" ? "laman" : r ? r.n.replace(/^\S+ /, "") : "bilik"} ${L.on[k] ? "dibuka" : "dipadam"}.`) } catch (e) { } draw(true) };
+ /* the switches on the house */
+ let box = null, last = "";
+ /* owner 27 Dis 21:37: "Boleh filter ada lampu tunjuk atau tidak": a 💡 button on the zoom bar shows or hides the switches (kept on this device) */
+ let vis = (() => { try { return localStorage.getItem("rkhf_lampu254") !== "0" } catch (e) { return true } })();
+ const tgl = () => {
+  const zc = document.getElementById("zoomctl"); if (!zc) return;
+  let b = zc.querySelector(".hfl254");
+  if (!b) { zc.insertAdjacentHTML("afterbegin", `<button class="hfb hfl254" type="button">💡</button>`); b = zc.querySelector(".hfl254"); b.addEventListener("click", e => { e.stopPropagation(); vis = !vis; try { localStorage.setItem("rkhf_lampu254", vis ? "1" : "0") } catch (x) { } tgl(); draw(true); try { toast(vis ? "💡 Suis lampu bilik ditunjukkan." : "💡 Suis lampu bilik disembunyikan. Ketik 💡 untuk tunjuk semula.") } catch (x) { } }) }
+  b.setAttribute("aria-pressed", vis ? "true" : "false"); b.setAttribute("aria-label", vis ? "Sembunyikan suis lampu" : "Tunjuk suis lampu"); b.title = vis ? "Sembunyikan suis lampu bilik" : "Tunjuk suis lampu bilik"; b.style.opacity = vis ? "1" : ".55"
+ };
+ const shown = () => { if (!vis) return false; try { if (typeof mode !== "undefined" && mode === "buy") return false } catch (e) { } return !S.visiting && (S.view === 0 || S.view === 1) && levels().includes(S.view) && !document.hidden };
+ const draw = force => {
+  try {
+   tgl();
+   const cv = document.getElementById("cv"); if (!cv || !cv.parentElement) return;
+   if (!box || !box.isConnected) { box = document.createElement("div"); box.id = "lmp254"; cv.parentElement.appendChild(box); box.addEventListener("click", e => { const b = e.target.closest("[data-l254]"); if (!b) return; e.stopPropagation(); flip(b.dataset.l254) }) }
+   if (!shown()) { if (!box.hidden) box.hidden = true; return }
+   box.hidden = false;
+   box.style.left = cv.offsetLeft + "px"; box.style.top = cv.offsetTop + "px"; box.style.width = cv.offsetWidth + "px"; box.style.height = cv.offsetHeight + "px";
+   const L = L0() || { on: {} }, f = S.view, W = cv.offsetWidth, H = cv.offsetHeight;
+   const items = rooms(f).map(r => { const p = P(r.cx, r.cy, 1.1); return [r.k, r.n, p[0], p[1]] }).filter(([, , x, y]) => x > 8 && y > 8 && x < W - 8 && y < H - 8);
+   const cr = cv.getBoundingClientRect(), pr = cv.parentElement.getBoundingClientRect(), lx = Math.round(Math.max(12, pr.left - cr.left + 12, -cr.left + 12)), ly = Math.round(Math.max(84, Math.min(cr.bottom, pr.bottom, innerHeight) - cr.top - 116));   /* the yard switch stays in the part of the canvas that shows */
+   const sig = items.map(i => i[0] + (L.on[i[0]] ? 1 : 0) + Math.round(i[2]) + "," + Math.round(i[3])).join("|") + (L.on.laman ? "L" : "") + (f === 0 ? "y" + lx + "," + ly : "");
+   if (!force && sig === last) return; last = sig;
+   box.innerHTML = items.map(([k, n, x, y]) => `<button type="button" class="sw${L.on[k] ? " on" : ""}" data-l254="${k}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px" aria-label="Suis lampu ${esc(n.replace(/^\S+ /, ""))}: ${L.on[k] ? "menyala" : "padam"}" title="${esc(n)}">${L.on[k] ? "💡" : "<i></i>"}</button>`).join("")
+    + (f === 0 ? `<button type="button" class="sw lm${L.on.laman ? " on" : ""}" data-l254="laman" style="left:${lx}px;top:${ly}px" aria-label="Suis lampu laman: ${L.on.laman ? "menyala" : "padam"}">${L.on.laman ? "💡" : "<i></i>"}<b>Laman</b></button>` : "")
+  } catch (e) { fail(e) }
+ };
+ setInterval(() => draw(false), 300);
+ HF.lampu254 = { rooms, allRooms, tick, flip, draw };
+ const cs = document.createElement("style"); cs.textContent = `#lmp254{position:absolute;z-index:6;pointer-events:none;overflow:hidden}#lmp254[hidden]{display:none}
+#lmp254 .sw{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;width:30px;height:30px;border-radius:50%;border:2px solid #8a7a62;background:rgba(255,253,246,.92);box-shadow:0 2px 6px rgba(0,0,0,.25);display:grid;place-items:center;font-size:.95rem;padding:0;cursor:pointer}
+#lmp254 .sw::after{content:"";position:absolute;inset:-8px}
+#lmp254 .sw i{display:block;width:10px;height:15px;border-radius:3px;background:#e9e2d2;border:1.5px solid #6b5e4a;box-shadow:inset 0 -6px 0 #b9ad96}
+#lmp254 .sw.on{border-color:#e0b84a;background:#fff4c2;box-shadow:0 0 0 4px rgba(255,214,90,.35),0 2px 6px rgba(0,0,0,.25)}
+#lmp254 .sw.lm{left:12px;top:84px;transform:none;width:auto;border-radius:16px;padding:0 10px 0 6px;gap:5px;grid-auto-flow:column;height:32px}#lmp254 .sw.lm b{font:800 .72rem system-ui;color:#3b2a20}`;
+ document.head.appendChild(cs);
+} catch (e) { try { window.RKHF.err++; console.warn("RKHF §1198", e) } catch (x) { } }
 
 const __go=d=>{try{start(d)}finally{try{window.rkLoaded&&window.rkLoaded()}catch(e){}}};window.claude?.hot?.ready?window.claude.hot.ready(__go):__go(window.claude?.hot?.data??{})})();
