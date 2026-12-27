@@ -22974,6 +22974,7 @@ ${W.fam ? famKites() : ""}${W.nb ? `<div class="kite wnb" data-wakn="1" style="l
      = the release's ?v= in index.html (tools/publish_build.py refuses to build when the newest key is not that version);
      a new key shows the card once on each device */
   const BARU = [
+   ["hf252", "27 Dis 2026", ["🪙 Lot baharu Kedai Emas Harmoni di peta: harga emas, Cermin tangan, Peti Emas dan beli emas, dengan lukisan kedai", "🏦 Lot baharu Pejabat KWSP Harmoni di peta dan app KWSP di telefon", "♻️ Pasar Jiran kini di Pasar Malam dan Bazar", "💰 Menu orang kini hanya ada Lelong nombor plat; Tabung kecemasan dibuang dari menu"]],
    ["hf251", "27 Dis 2026", ["💰 Item Duit & barang (emas, Cermin tangan, KWSP, tabung, lelong plat, Pasar Jiran) kini dalam menu orang; tab Duit & barang dibuang"]],
    ["hf250", "27 Dis 2026", ["📜 Sultan boleh memilih wanita Lagenda Nusantara sebagai Che Puan baharu", "💄 Gincu dan mata dilukis tepat pada muka dalam pakaian baharu (Seri Anggerik, Nadia, Ratu Cantik, Kavitha, Sasha, Aisyah): tiada lagi mulut berganda"]],
    ["hf249", "26 Dis 2026", ["Skrin rumah tidak lagi berkelip kosong dan bergoyang setiap setengah saat bila dizum dekat"]],
@@ -65110,7 +65111,7 @@ try {
  const foldIn = (bd, t) => { let first = true; for (const sec of bd.querySelectorAll(":scope>.sec")) { const cap = sec.querySelector(":scope>.cap"); if (!cap) continue; const key = t + ":" + cap.textContent.trim(); sec.classList.add("fold"); cap.setAttribute("role", "button"); cap.tabIndex = 0; sec.classList.toggle("open", OPEN.has(key) || (first && OPEN.has(t + ":"))); first = false; cap.dataset.key = key } };
  const mtEl = t => { let e = MTEL[t]; if (!e) { e = MTEL[t] = document.createElement("div"); e.className = "mt244"; e.dataset.t = t; e.innerHTML = '<div class="bd"></div>' } return e };
  const mtSet = (bd, h) => { const T = document.createElement("div"); T.innerHTML = h; const nw = [...T.children], ol = [...bd.children]; if (nw.length !== ol.length) { bd.innerHTML = ""; for (const n of nw) { n._h = n.outerHTML; bd.appendChild(n) } return } nw.forEach((n, i) => { const sH = n.outerHTML; if (ol[i]._h !== sH) { n._h = sH; ol[i].replaceWith(n) } }) };
- const mtFill = (t, force) => { try { const e = mtEl(t), bd = e.firstElementChild, a = document.activeElement; if (!force && a && a.tagName === "INPUT" && e.contains(a)) return; const h = (MT[t][1] ? `<p class="mt244h">${MT[t][1]}</p>` : "") + mtBody(t); if (force || MTH[t] !== h) { MTH[t] = h; mtSet(bd, h) } foldIn(bd, t) } catch (x) { fail(x) } };
+ const mtFill = (t, force) => { try { const e = mtEl(t), bd = e.firstElementChild, a = document.activeElement; if (!force && a && a.tagName === "INPUT" && e.contains(a)) return; const h = (MT[t][1] ? `<p class="mt244h">${MT[t][1]}</p>` : "") + mtBody(t); if (force || MTH[t] !== h) { MTH[t] = h; mtSet(bd, h) } foldIn(bd, t); if (t === "harta" && HF.hartaOnly251) HF.hartaOnly251(bd) } catch (x) { fail(x) } };
  const mtTab = () => { try { if (HF.noHartaTab251 || document.getElementById("p-harta")) return; const fp = document.getElementById("p-family"), tb = document.querySelector('.tabs [data-tab="family"]'); if (!fp || !tb) return; const p = document.createElement("div"); p.className = "panel"; p.id = "p-harta"; p.hidden = true; fp.insertAdjacentElement("afterend", p); const b = document.createElement("button"); b.setAttribute("role", "tab"); b.dataset.tab = "harta"; b.setAttribute("aria-selected", "false"); b.textContent = "Duit & barang"; b.addEventListener("pointerdown", e => { try { if (e.button > 0) return; setTab("harta") } catch (x) { fail(x) } }); b.onclick = () => setTab("harta"); tb.insertAdjacentElement("afterend", b) } catch (x) { fail(x) } };
  const mtPlace = () => { try { mtTab(); for (const t of Object.keys(MT)) { const p = document.getElementById(MT[t][0]); if (!p) continue; const e = mtEl(t); if (t === "hariini") { const bar = p.querySelector(":scope>.hf212-sub"); if (e.parentNode !== p || (bar ? e.previousElementSibling !== bar : p.firstElementChild !== e)) p.insertBefore(e, bar ? bar.nextSibling : p.firstChild) } else if (t === "keluarga") { if (e.parentNode !== p) { const a = p.querySelector(":scope>.sb239c") || p.querySelector(":scope>.lhr238") || p.querySelector(":scope>.hf212-sub"); p.insertBefore(e, a ? a.nextSibling : p.firstChild) } } else if (t !== "harta" && e.parentNode !== p) p.appendChild(e); if (MTH[t] == null) mtFill(t) } const o = document.querySelector("#p-family>.hb241"); if (o) o.remove() } catch (x) { fail(x) } };
  const put = mtPlace;
@@ -65129,16 +65130,81 @@ try {
     that part open (the same content and buttons as the tab had); every other part stays one tap away in the same sheet. */
  HF.noHartaTab251 = true;
  try { const pb = document.getElementById("p-harta"); if (pb) pb.remove(); const tb = document.querySelector('.tabs [data-tab="harta"]'); if (tb) tb.remove() } catch (e) { }
- const dSheet = () => { let d = document.getElementById("hfduit251"); if (!d) { d = document.createElement("div"); d.id = "hfduit251"; d.hidden = true; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Duit & barang"); d.innerHTML = '<div class="pn"><div class="hd"><b>💰 Duit &amp; barang</b><button type="button" class="x" aria-label="Tutup">✕</button></div><div class="sc"></div></div>'; document.body.appendChild(d); d.addEventListener("click", e => { if (e.target === d || e.target.closest(".x")) d.hidden = true }) } return d };
+ const dSheet = () => { let d = document.getElementById("hfduit251"); if (!d) { d = document.createElement("div"); d.id = "hfduit251"; d.hidden = true; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Duit & barang"); d.innerHTML = '<div class="pn"><div class="hd"><b>💰 Duit &amp; barang</b><button type="button" class="x" aria-label="Tutup">✕</button></div><div class="pic" hidden></div><div class="sc"></div></div>'; document.body.appendChild(d); d.addEventListener("click", e => { if (e.target === d || e.target.closest(".x")) d.hidden = true }) } return d };
  const dCaps = () => { mtFill("harta", true); return [...mtEl("harta").querySelectorAll(".bd>.sec>.cap")].map(c => c.textContent.trim()) };
- HF.duit251 = want => { try { const d = dSheet(), R = mtEl("harta"); d.querySelector(".sc").appendChild(R); mtFill("harta", true); let c = null; if (want) { c = [...R.querySelectorAll(".bd>.sec>.cap")].find(x => x.textContent.trim().startsWith(want)); if (c) { for (const k of [...OPEN]) if (k.startsWith("harta:") && k !== c.dataset.key) OPEN.delete(k); if (!c.parentElement.classList.contains("open")) capOpen(c.dataset.key, R); foldIn(R.firstElementChild, "harta") } } d.hidden = false; const sc = d.querySelector(".sc"); setTimeout(() => { try { const c2 = want && [...R.querySelectorAll(".bd>.sec>.cap")].find(x => x.textContent.trim().startsWith(want)); sc.scrollTop = c2 ? Math.max(0, c2.parentElement.offsetTop - 8) : 0 } catch (e) { } }, 30) } catch (e) { fail(e) } };
+ /* hf252 (owner 27 Dis 18:11-18:13): the gold parts (💍 ✋ 🧰 🛍️) live at the Kedai Emas lot on the Peta, KWSP (🏦) at its own lot and in a
+    phone app, Pasar Jiran (♻️) at the Pasar Malam and the Bazar; Tabung kecemasan (🧯) is taken out ("Buang"; the money in it is still used when
+    trouble comes). The person's menu keeps the rest (🔢 Lelong nombor plat). The sheet shows only the parts of the place it was opened from. */
+ const GRP252 = { emas: ["💍", "✋", "🧰", "🛍️"], kwsp: ["🏦"], pasar: ["♻️"], orang: ["🔢"] };
+ const HEAD252 = { emas: ["🪙 Kedai Emas Harmoni", "img/lot252/emas.webp"], kwsp: ["🏦 Pejabat KWSP Harmoni", "img/lot252/kwsp.webp"], pasar: ["♻️ Pasar Jiran", ""], orang: ["💰 Duit & barang", ""] };
+ let only252 = null;
+ const icoOf = t => (t || "").trim().split(" ")[0];
+ HF.hartaOnly251 = bd => { try { for (const sec of bd.querySelectorAll(":scope>.sec")) { const c = sec.querySelector(":scope>.cap"); const ok = !only252 || (c && only252.includes(icoOf(c.textContent))); if (sec.hidden !== !ok) sec.hidden = !ok } } catch (e) { fail(e) } };
+ HF.duit251 = (want, grp) => { try {
+   grp = grp || Object.keys(GRP252).find(g => GRP252[g].includes(icoOf(want))) || "orang"; only252 = GRP252[grp];
+   const d = dSheet(), R = mtEl("harta"), [ttl, img] = HEAD252[grp];
+   d.querySelector(".hd b").textContent = ttl; const pic = d.querySelector(".pic"); pic.hidden = !img; if (img) pic.style.backgroundImage = `url(${img})`;
+   d.querySelector(".sc").appendChild(R); mtFill("harta", true);
+   const caps = [...R.querySelectorAll(".bd>.sec>.cap")].filter(x => only252.includes(icoOf(x.textContent)));
+   const c = want ? caps.find(x => icoOf(x.textContent) === icoOf(want)) : caps[0];
+   if (c) { for (const k of [...OPEN]) if (k.startsWith("harta:") && k !== c.dataset.key) OPEN.delete(k); if (!c.parentElement.classList.contains("open")) capOpen(c.dataset.key, R); foldIn(R.firstElementChild, "harta"); HF.hartaOnly251(R.firstElementChild) }
+   d.hidden = false; d.querySelector(".sc").scrollTop = 0;
+  } catch (e) { fail(e) } };
  try { const sb = sgBuild; sgBuild = function () { const B = sb.apply(this, arguments); try { for (const k of Object.keys(B.G || {})) { const L = B.G[k], i = L.findIndex(x => x && x.label === "💰 Duit & barang"); if (i >= 0) { const [x] = L.splice(i, 1); B.bot.unshift(x); if (!L.length) delete B.G[k] } } } catch (e) { fail(e) } return B } } catch (e) { fail(e) }   /* its own row above 🪞 Tukar penampilan, not inside a group */
- try { SELFX.push((me, it, mx, my) => { try { if (!me || isBaby(me)) return; it.push({ label: "💰 Duit & barang", sub: "Emas, KWSP, tabung, lelong plat, Pasar Jiran", fn: () => { try { const caps = dCaps(), L0 = menu.style.left, T0 = menu.style.top; openMenu(mx, my, "💰 Duit & barang", me.name, caps.map(t => ({ label: t, fn: () => HF.duit251(t.split(" ")[0]) }))); if (L0) { menu.style.left = L0; menu.style.top = T0 } } catch (e) { fail(e) } } })   /* the list stands where the person's menu stood */ } catch (e) { fail(e) } }) } catch (e) { fail(e) }
+ try { SELFX.push((me, it, mx, my) => { try { if (!me || isBaby(me)) return; it.push({ label: "💰 Duit & barang", sub: "Lelong nombor plat", fn: () => { try { HF.duit251("🔢", "orang") } catch (e) { fail(e) } } }) } catch (e) { fail(e) } }) } catch (e) { fail(e) }
+ /* the two lots on the Peta, between the Bandar Diraja stalls and Jalan Pekan; drawn in code like the other lots (§300) */
+ const LOT252 = {
+  "lot-emas": { name: "Kedai Emas Harmoni", label: "Kedai Emas", icon: "🪙", pos: [948, -205], grp: "emas", btn: "🪙 Masuk Kedai Emas", note: "Harga emas hari ini, Cermin tangan, Peti Emas keluarga dan beli emas (harga emas + upah)." },
+  "lot-kwsp": { name: "Pejabat KWSP Harmoni", label: "Pejabat KWSP", icon: "🏦", pos: [1056, -205], grp: "kwsp", btn: "🏦 Masuk Pejabat KWSP", note: "Simpanan hari tua keluarga: semak baki dan keluarkan bila layak." }
+ };
+ HF.lot252 = LOT252;
+ const lotSync = () => { try { for (const [k, l] of Object.entries(LOT252)) { if (!PLACES[k] || !PLACES[k].__l252) PLACES[k] = { area: "both", name: l.name, icon: l.icon, acts: [], note: l.note, __l252: 1 }; WMPL[k] = l.pos.slice(); WMN[k] = l.label; if (typeof WMCAT !== "undefined") WMCAT[k] = k === "lot-kwsp" ? "civic" : "food" } } catch (e) { fail(e) } };
+ lotSync();
+ const PIX = 'stroke="#3b2a20" stroke-width="1.3" stroke-linejoin="round"';
+ const bld252 = k => k === "lot-emas"
+  ? `<rect x="-36" y="-30" width="72" height="30" fill="#f6e7c4" ${PIX}/><rect x="-39" y="-36" width="78" height="7" rx="1.5" fill="#b8860b" ${PIX}/><path d="M-33 -29h66v4q-5.5 5 -11 0q-5.5 5 -11 0q-5.5 5 -11 0q-5.5 5 -11 0q-5.5 5 -11 0q-5.5 5 -11 0z" fill="#c62f3a" ${PIX}/>`
+   + `<rect x="-16" y="-48" width="32" height="12" rx="2" fill="#fff6dc" ${PIX}/><circle cx="0" cy="-42" r="4.2" fill="#f2c13a" ${PIX}/><path d="M-2 -42h4" stroke="#b8860b" stroke-width="1"/>`
+   + `<rect x="-31" y="-20" width="20" height="14" rx="1.2" fill="#fdf3d6" ${PIX}/>${[-27, -21, -15].map(x => `<ellipse cx="${x + 1}" cy="-11" rx="2.6" ry="1.6" fill="none" stroke="#d9a41c" stroke-width="1.3"/>`).join("")}<path d="M-31 -9h20" stroke="#3b2a20" stroke-width=".8"/>`
+   + `<rect x="-6" y="-17" width="12" height="17" rx="1" fill="#9fd3e6" ${PIX}/><rect x="11" y="-20" width="20" height="14" rx="1.2" fill="#fdf3d6" ${PIX}/><path d="M15 -10q6 -7 12 0" stroke="#d9a41c" stroke-width="1.6" fill="none"/><circle cx="21" cy="-9" r="1.6" fill="#f2c13a" stroke="#3b2a20" stroke-width=".6"/><path d="M11 -9h20" stroke="#3b2a20" stroke-width=".8"/>`
+  : `<rect x="-38" y="-34" width="76" height="34" fill="#e9eef4" ${PIX}/><path d="M-42 -34L0 -46L42 -34Z" fill="#2f5d8e" ${PIX}/><rect x="-14" y="-31" width="28" height="7" rx="1.5" fill="#fffdf6" ${PIX}/><path d="M-9 -27.5h18" stroke="#2f5d8e" stroke-width="2"/>`
+   + [-32, -20, 12, 24].map(x => `<rect x="${x}" y="-21" width="8" height="10" rx="1" fill="#bfe3ec" ${PIX}/>`).join("") + `<path d="M-6 0v-15h12v15" fill="#7aa0c8" ${PIX}/><path d="M-38 -6h76" stroke="#8a97a6" stroke-width="1.2"/>`
+   + `<path d="M46 0V-30" stroke="#6b7a8a" stroke-width="2"/><path d="M46 -30h-10v6h10" fill="#c62f3a" stroke="#3b2a20" stroke-width=".8"/>`;
+ HF.bld252 = bld252;
+ if (typeof wmDecor === "function" && typeof wmTree === "function") {
+  const wd252 = wmDecor;
+  wmDecor = function (pk, x, y) {
+   if (!LOT252[pk]) return wd252.apply(this, arguments);
+   return `<g data-lot252="${pk}"><rect x="${x - 50}" y="${y - 52}" width="100" height="74" rx="12" fill="${pk === "lot-emas" ? "#efe2b0" : "#d6e2ea"}" stroke="#7a5a3a" stroke-width="2" stroke-dasharray="4 3"/><g transform="translate(${x} ${y - 17}) scale(.72)">${bld252(pk)}</g></g>`
+  }
+ }
+ /* the button under the card of the lot, the Pasar Malam and the Bazar (§300 does the same for the education lots) */
+ if (typeof renderMap === "function") {
+  const rm252 = renderMap;
+  renderMap = function () {
+   lotSync();
+   const r = rm252.apply(this, arguments);
+   try {
+    const info = document.querySelector("#kmap .wminfo[data-wmpk]"), k = info && info.dataset.wmpk;
+    if (info && !info.querySelector("[data-l252]")) {
+     const l = LOT252[k];
+     if (l) info.insertAdjacentHTML("beforeend", `<div class="acts" style="margin-top:6px"><button class="btn pri" type="button" data-l252="${l.grp}" style="min-height:46px;width:100%">${esc(l.btn)}</button></div>`);
+     else if (k === "pasar" || k === "bazaar") info.insertAdjacentHTML("beforeend", `<div class="acts" style="margin-top:6px"><button class="btn" type="button" data-l252="pasar" style="min-height:46px;width:100%">♻️ Pasar Jiran: jual & beli barang terpakai</button></div>`);
+    }
+   } catch (e) { fail(e) }
+   return r
+  }
+ }
+ document.addEventListener("click", ev => { try { const b = ev.target.closest && ev.target.closest("[data-l252]"); if (!b) return; ev.stopPropagation(); const g = b.dataset.l252; HF.duit251(GRP252[g][0], g); try { if (HF.suriStampPlace) HF.suriStampPlace(g === "emas" ? "lot-emas" : g === "kwsp" ? "lot-kwsp" : "pasar") } catch (e) { } } catch (e) { fail(e) } }, true);
+ /* KWSP in the phone too */
+ try { if (!APPS.some(x => x[0] === "kwsp252")) APPS.push(["kwsp252", "🏦", "KWSP", 1]) } catch (e) { fail(e) }
+ { const oa = openApp; openApp = function (k) { if (k === "kwsp252") { HF.duit251("🏦", "kwsp"); return } return oa.apply(this, arguments) } }
+ document.addEventListener("click", e => { try { const b = e.target && e.target.closest && e.target.closest('[data-v="app:kwsp252"],[data-app="kwsp252"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); HF.duit251("🏦", "kwsp") } catch (x) { fail(x) } }, true);
  { const cs = document.createElement("style"); cs.textContent = `#hfduit251{position:fixed;inset:0;z-index:80;background:rgba(40,30,20,.35);display:flex;align-items:flex-end;justify-content:center}#hfduit251[hidden]{display:none}
 #hfduit251 .pn{width:min(560px,100%);max-height:86vh;display:flex;flex-direction:column;background:#fffaf0;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
 #hfduit251 .hd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;font:800 1.05rem Figtree,system-ui,sans-serif;color:#2f5d3a;background:#fffaf0;border-radius:22px 22px 0 0}
 #hfduit251 .x{min-width:44px;min-height:44px;border-radius:50%;border:1.5px solid #c9b98f;background:#fff;font-size:1.1rem;cursor:pointer}
 #stage>#menu:not([hidden]){z-index:9}
+#hfduit251 .pic{height:150px;margin:0 12px 8px;border-radius:16px;background:center/cover no-repeat;flex:none}#hfduit251 .pic[hidden]{display:none}#hfduit251 .sec[hidden]{display:none}
 #hfduit251 .sc{overflow:auto;padding:0 12px calc(14px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}#hfduit251 .mt244h{display:none}`; document.head.appendChild(cs) }
  /* the small card in Keluarga */
  const card = () => { const x = X(); return `<div class="card hb241"><div class="ban" style="background-image:url(${IMG}suami.webp)" role="img" aria-label="Suami masak makan malam"></div><p class="cap">🏡 Harian keluarga · ${esc(rankName(x.m.tot))}</p><div class="chips">${TABS.map(t => `<button type="button" class="chip hb241b" data-v="${t[0]}">${t[1]} ${t[2]}</button>`).join("")}</div></div>` };
